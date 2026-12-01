@@ -112,70 +112,39 @@ fn string_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
 
 #[test]
 fn nimber_arithmetic_block_1() {
-    use ricemath_cgt::{nim_inverse, nim_order, nim_power, nim_product};
-    use ricemath_cgt::{nim_sqrt, nim_square, nim_trace};
+    use ricemath_cgt::{Error, nim_inverse, nim_order, nim_power};
+    use ricemath_cgt::{nim_product, nim_sqrt, nim_square, nim_trace};
     let (a, b) = (2_u64, 3_u64);
     let inverse = nim_inverse(a).unwrap();
     println!("{a} x {b} = {}, 1/{a} = {inverse}", nim_product(a, b));
     println!("sqrt({b}) = {}, trace = {}", nim_sqrt(b), nim_trace(a));
-    assert_eq!(nim_product(a, b), 1);
-    assert_eq!(nim_square(a), 3);
-    assert_eq!(nim_power(a, 3), 1);
-    assert_eq!(inverse, 3);
-    assert_eq!(nim_sqrt(b), 2);
-    assert_eq!(nim_trace(a), 0);
+    assert_eq!((nim_product(a, b), inverse, nim_sqrt(b)), (1, 3, 2));
+    assert_eq!((nim_square(a), nim_power(a, 3), nim_trace(a)), (3, 1, 0));
     assert_eq!(nim_order(a), Ok(3));
-}
-
-#[test]
-fn nimber_arithmetic_block_2() {
-    use ricemath_cgt::{Error, nim_inverse, nim_order};
-    match nim_inverse(0) {
-        Ok(value) => println!("inverse = {value}"),
-        Err(error) => println!("{error}"),
+    for error in [nim_inverse(0).err(), nim_order(0).err()] {
+        assert!(matches!(error, Some(Error::InvalidInput { name: "a", .. })));
     }
-    assert!(matches!(
-        nim_inverse(0),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
-    assert!(matches!(
-        nim_order(0),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
 }
 
 #[test]
 fn nim_winning_moves_block_1() {
-    use ricemath_cgt::nim_winning_move;
-    use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
-    let heaps = [3_u64, 4, 5];
-    let winning_move = nim_winning_move(&heaps);
+    use ricemath_cgt::{Error, misere_nim_is_p_position};
+    use ricemath_cgt::{moore_nim_is_p_position, nim_winning_move};
+    let winning_move = nim_winning_move(&[3, 4, 5]);
     println!("normal play move (index, tokens left): {winning_move:?}");
     assert_eq!(winning_move, Some((0, 1)));
+    assert_eq!(nim_winning_move(&[1, 2, 3]), None);
     let misere = misere_nim_is_p_position(&[1, 1, 1]);
     let moore = moore_nim_is_p_position(&[1, 1, 1], 2).unwrap();
     println!("misere P: {misere}, Nim_2 P: {moore}");
-    assert!(misere);
-    assert!(moore);
-}
-
-#[test]
-fn nim_winning_moves_block_2() {
-    use ricemath_cgt::{Error, moore_nim_is_p_position, nim_winning_move};
-    match nim_winning_move(&[1, 2, 3]) {
-        Some((index, left)) => println!("cut heap {index} to {left}"),
-        None => println!("no winning move"),
-    }
-    assert_eq!(nim_winning_move(&[1, 2, 3]), None);
-    assert!(matches!(
-        moore_nim_is_p_position(&[1], 0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
+    assert!(misere && moore);
+    let error = moore_nim_is_p_position(&[1], 0);
+    assert!(matches!(error, Err(Error::InvalidInput { name: "k", .. })));
 }
 
 #[test]
 fn subtraction_game_grundy_values_block_1() {
-    use ricemath_cgt::{subtraction_grundy, subtraction_period};
+    use ricemath_cgt::{Error, subtraction_grundy, subtraction_period};
     let set = [1_u32, 2, 3];
     let mut out = [0_u32; 8];
     subtraction_grundy(&set, &mut out).unwrap();
@@ -184,26 +153,15 @@ fn subtraction_game_grundy_values_block_1() {
     println!("preperiod = {preperiod}, period = {period}");
     assert_eq!(out, [0, 1, 2, 3, 0, 1, 2, 3]);
     assert_eq!((preperiod, period), (0, 4));
-}
-
-#[test]
-fn subtraction_game_grundy_values_block_2() {
-    use ricemath_cgt::{Error, subtraction_period};
-    match subtraction_period(&[2, 1]) {
-        Ok((mu, lambda)) => println!("preperiod {mu}, period {lambda}"),
-        Err(error) => println!("{error}"),
-    }
-    for set in [&[][..], &[2, 1], &[0], &[65]] {
-        assert!(matches!(
-            subtraction_period(set),
-            Err(Error::InvalidInput { name: "set", .. })
-        ));
+    for bad in [&[][..], &[2, 1], &[0], &[65]] {
+        let error = subtraction_period(bad);
+        assert!(matches!(error, Err(Error::InvalidInput { name: "set", .. })));
     }
 }
 
 #[test]
 fn octal_game_grundy_values_block_1() {
-    use ricemath_cgt::{octal_grundy, octal_period};
+    use ricemath_cgt::{Error, octal_grundy, octal_period};
     let mut first = [0_u32; 4];
     octal_grundy("0.77", &mut first).unwrap();
     let mut out = [0_u32; 200];
@@ -212,28 +170,15 @@ fn octal_game_grundy_values_block_1() {
     println!("(start, period) = {certificate:?}");
     assert_eq!(first, [0, 1, 2, 3]);
     assert_eq!(certificate, Some((71, 12)));
-}
-
-#[test]
-fn octal_game_grundy_values_block_2() {
-    use ricemath_cgt::{Error, octal_period};
-    let mut short = [0_u32; 20];
-    match octal_period("0.77", &mut short) {
-        Ok(Some((start, period))) => println!("start {start}, period {period}"),
-        Ok(None) => println!("no certificate in {} values", short.len()),
-        Err(error) => println!("{error}"),
-    }
-    assert_eq!(octal_period("0.77", &mut short), Ok(None));
-    assert!(matches!(
-        octal_period("0.70", &mut short),
-        Err(Error::InvalidInput { name: "code", .. })
-    ));
+    assert_eq!(octal_period("0.77", &mut out[..20]), Ok(None));
+    let error = octal_period("0.70", &mut out);
+    assert!(matches!(error, Err(Error::InvalidInput { name: "code", .. })));
 }
 
 #[test]
 fn surreal_numbers_block_1() {
-    use ricemath_cgt::{Dyadic, sign_expansion, simplest_between};
-    use ricemath_cgt::{birthday, canonical_options, from_sign_expansion};
+    use ricemath_cgt::{Dyadic, Error, birthday, canonical_options};
+    use ricemath_cgt::{from_sign_expansion, sign_expansion, simplest_between};
     let x = Dyadic::new(3, 2).unwrap();
     let mut buffer = [0_i8; 8];
     let length = sign_expansion(x, &mut buffer).unwrap();
@@ -241,37 +186,23 @@ fn surreal_numbers_block_1() {
     let (left, right) = canonical_options(x);
     println!("x = {x}, birthday = {}, signs = {signs:?}", birthday(x));
     println!("options: {left:?}, {right:?}");
-    assert_eq!(birthday(x), 3);
+    assert_eq!((birthday(x), from_sign_expansion(signs)), (3, Ok(x)));
     assert_eq!(signs, [1, -1, 1]);
-    assert_eq!(from_sign_expansion(signs), Ok(x));
     assert_eq!((left, right), (Dyadic::new(1, 1).ok(), Some(Dyadic::ONE)));
-    let lo = Dyadic::new(5, 4).unwrap();
-    let hi = Dyadic::new(1, 1).unwrap();
-    let simplest = simplest_between(Some(lo), Some(hi)).unwrap();
-    println!("simplest between {lo} and {hi}: {simplest}");
-    assert_eq!(Ok(simplest), Dyadic::new(3, 3));
-}
-
-#[test]
-fn surreal_numbers_block_2() {
-    use ricemath_cgt::{Dyadic, Error, from_sign_expansion, simplest_between};
-    match simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)) {
-        Ok(value) => println!("{value}"),
-        Err(error) => println!("{error}"),
-    }
-    assert!(matches!(
-        simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)),
-        Err(Error::InvalidInput { name: "hi", .. })
-    ));
-    assert!(matches!(
-        from_sign_expansion(&[0]),
-        Err(Error::InvalidInput { name: "signs", .. })
-    ));
+    let reversed = simplest_between(Some(x), left);
+    assert!(matches!(reversed, Err(Error::InvalidInput { name: "hi", .. })));
+    let simplest = simplest_between(left, Some(x)).unwrap();
+    println!("simplest between 1/2 and {x}: {simplest}");
+    assert_eq!(Ok(simplest), Dyadic::new(5, 3));
+    let error = from_sign_expansion(&[0]);
+    assert!(matches!(error, Err(Error::InvalidInput { name: "signs", .. })));
 }
 
 // Given the guide pages, when reading their Rust blocks, then each one is a test here.
 #[test]
 fn guide_blocks_are_mirrored() {
+    // Removing one indent level turns test bodies back into page blocks.
+    let tests = include_str!("doc_examples.rs").replace("\n    ", "\n");
     for page in [
         include_str!("../docs/guide/nimber-arithmetic.md"),
         include_str!("../docs/guide/nim-winning-moves.md"),
@@ -280,21 +211,11 @@ fn guide_blocks_are_mirrored() {
         include_str!("../docs/guide/surreal-numbers.md"),
     ] {
         // "At most about 70 lines per page".
-        assert!(page.lines().count() <= 76);
-        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_ne!(blocks.len(), 0);
-        for block in blocks {
+        assert!(page.lines().count() <= 70);
+        assert_ne!(page.split("```rust\n").skip(1).count(), 0);
+        for block in page.split("```rust\n").skip(1) {
             let body = block.split("```").next().unwrap_or_default();
-            let indented = body.lines().fold(String::new(), |mut text, line| {
-                text.push_str("    ");
-                text.push_str(line);
-                text.push('\n');
-                text
-            });
-            assert!(
-                include_str!("doc_examples.rs").contains(&indented),
-                "{body}"
-            );
+            assert!(tests.contains(body), "{body}");
         }
     }
 }
