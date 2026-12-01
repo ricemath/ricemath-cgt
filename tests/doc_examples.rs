@@ -109,3 +109,186 @@ fn string_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
         .step_by(2)
         .collect()
 }
+
+#[test]
+fn nimber_arithmetic_block_1() {
+    use ricemath_cgt::{nim_inverse, nim_order, nim_power, nim_product};
+    use ricemath_cgt::{nim_sqrt, nim_square, nim_trace};
+    let (a, b) = (2_u64, 3_u64);
+    let inverse = nim_inverse(a).unwrap();
+    println!("{a} x {b} = {}, 1/{a} = {inverse}", nim_product(a, b));
+    println!("sqrt({b}) = {}, trace = {}", nim_sqrt(b), nim_trace(a));
+    assert_eq!(nim_product(a, b), 1);
+    assert_eq!(nim_square(a), 3);
+    assert_eq!(nim_power(a, 3), 1);
+    assert_eq!(inverse, 3);
+    assert_eq!(nim_sqrt(b), 2);
+    assert_eq!(nim_trace(a), 0);
+    assert_eq!(nim_order(a), Ok(3));
+}
+
+#[test]
+fn nimber_arithmetic_block_2() {
+    use ricemath_cgt::{nim_inverse, nim_order, Error};
+    match nim_inverse(0) {
+        Ok(value) => println!("inverse = {value}"),
+        Err(error) => println!("{error}"),
+    }
+    assert!(matches!(
+        nim_inverse(0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        nim_order(0),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+}
+
+#[test]
+fn nim_winning_moves_block_1() {
+    use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
+    use ricemath_cgt::nim_winning_move;
+    let heaps = [3_u64, 4, 5];
+    let winning_move = nim_winning_move(&heaps);
+    println!("normal play move (index, tokens left): {winning_move:?}");
+    assert_eq!(winning_move, Some((0, 1)));
+    let misere = misere_nim_is_p_position(&[1, 1, 1]);
+    let moore = moore_nim_is_p_position(&[1, 1, 1], 2).unwrap();
+    println!("misere P: {misere}, Nim_2 P: {moore}");
+    assert!(misere);
+    assert!(moore);
+}
+
+#[test]
+fn nim_winning_moves_block_2() {
+    use ricemath_cgt::{moore_nim_is_p_position, nim_winning_move, Error};
+    match nim_winning_move(&[1, 2, 3]) {
+        Some((index, left)) => println!("cut heap {index} to {left}"),
+        None => println!("no winning move"),
+    }
+    assert_eq!(nim_winning_move(&[1, 2, 3]), None);
+    assert!(matches!(
+        moore_nim_is_p_position(&[1], 0),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+}
+
+#[test]
+fn subtraction_game_grundy_values_block_1() {
+    use ricemath_cgt::{subtraction_grundy, subtraction_period};
+    let set = [1_u32, 2, 3];
+    let mut out = [0_u32; 8];
+    subtraction_grundy(&set, &mut out).unwrap();
+    let (preperiod, period) = subtraction_period(&set).unwrap();
+    println!("G(0..8) = {out:?}");
+    println!("preperiod = {preperiod}, period = {period}");
+    assert_eq!(out, [0, 1, 2, 3, 0, 1, 2, 3]);
+    assert_eq!((preperiod, period), (0, 4));
+}
+
+#[test]
+fn subtraction_game_grundy_values_block_2() {
+    use ricemath_cgt::{subtraction_period, Error};
+    match subtraction_period(&[2, 1]) {
+        Ok((mu, lambda)) => println!("preperiod {mu}, period {lambda}"),
+        Err(error) => println!("{error}"),
+    }
+    for set in [&[][..], &[2, 1], &[0], &[65]] {
+        assert!(matches!(
+            subtraction_period(set),
+            Err(Error::InvalidInput { name: "set", .. })
+        ));
+    }
+}
+
+#[test]
+fn octal_game_grundy_values_block_1() {
+    use ricemath_cgt::{octal_grundy, octal_period};
+    let mut first = [0_u32; 4];
+    octal_grundy("0.77", &mut first).unwrap();
+    let mut out = [0_u32; 200];
+    let certificate = octal_period("0.77", &mut out).unwrap();
+    println!("Kayles G(0..4) = {first:?}");
+    println!("(start, period) = {certificate:?}");
+    assert_eq!(first, [0, 1, 2, 3]);
+    assert_eq!(certificate, Some((71, 12)));
+}
+
+#[test]
+fn octal_game_grundy_values_block_2() {
+    use ricemath_cgt::{octal_period, Error};
+    let mut short = [0_u32; 20];
+    match octal_period("0.77", &mut short) {
+        Ok(Some((start, period))) => println!("start {start}, period {period}"),
+        Ok(None) => println!("no certificate in {} values", short.len()),
+        Err(error) => println!("{error}"),
+    }
+    assert_eq!(octal_period("0.77", &mut short), Ok(None));
+    assert!(matches!(
+        octal_period("0.70", &mut short),
+        Err(Error::InvalidInput { name: "code", .. })
+    ));
+}
+
+#[test]
+fn surreal_numbers_block_1() {
+    use ricemath_cgt::{birthday, canonical_options, from_sign_expansion};
+    use ricemath_cgt::{sign_expansion, simplest_between, Dyadic};
+    let x = Dyadic::new(3, 2).unwrap();
+    let mut buffer = [0_i8; 8];
+    let length = sign_expansion(x, &mut buffer).unwrap();
+    let signs = &buffer[..length];
+    let (left, right) = canonical_options(x);
+    println!("x = {x}, birthday = {}, signs = {signs:?}", birthday(x));
+    println!("options: {left:?}, {right:?}");
+    assert_eq!(birthday(x), 3);
+    assert_eq!(signs, [1, -1, 1]);
+    assert_eq!(from_sign_expansion(signs), Ok(x));
+    assert_eq!((left, right), (Dyadic::new(1, 1).ok(), Some(Dyadic::ONE)));
+    let lo = Dyadic::new(5, 4).unwrap();
+    let hi = Dyadic::new(1, 1).unwrap();
+    let simplest = simplest_between(Some(lo), Some(hi)).unwrap();
+    println!("simplest between {lo} and {hi}: {simplest}");
+    assert_eq!(Ok(simplest), Dyadic::new(3, 3));
+}
+
+#[test]
+fn surreal_numbers_block_2() {
+    use ricemath_cgt::{from_sign_expansion, simplest_between, Dyadic, Error};
+    match simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)) {
+        Ok(value) => println!("{value}"),
+        Err(error) => println!("{error}"),
+    }
+    assert!(matches!(
+        simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)),
+        Err(Error::InvalidInput { name: "hi", .. })
+    ));
+    assert!(matches!(
+        from_sign_expansion(&[0]),
+        Err(Error::InvalidInput { name: "signs", .. })
+    ));
+}
+
+// Given the guide pages, when reading their Rust blocks, then each one is a test here.
+#[test]
+fn guide_blocks_are_mirrored() {
+    for page in [
+        include_str!("../docs/guide/nimber-arithmetic.md"),
+        include_str!("../docs/guide/nim-winning-moves.md"),
+        include_str!("../docs/guide/subtraction-game-grundy-values.md"),
+        include_str!("../docs/guide/octal-game-grundy-values.md"),
+        include_str!("../docs/guide/surreal-numbers.md"),
+    ] {
+        assert!(page.lines().count() <= 70);
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert!(!blocks.is_empty());
+        for block in blocks {
+            let body = block.split("```").next().unwrap_or_default();
+            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(
+                include_str!("doc_examples.rs").contains(&indented),
+                "{body}"
+            );
+        }
+    }
+}
