@@ -17,7 +17,10 @@ assert_eq!(first, [0, 1, 2, 3]);
 assert_eq!(certificate, Some((71, 12)));
 assert_eq!(octal_period("0.77", &mut out[..20]), Ok(None));
 let error = octal_period("0.70", &mut out);
-assert!(matches!(error, Err(Error::InvalidInput { name: "code", .. })));
+assert!(matches!(
+    error,
+    Err(Error::InvalidInput { name: "code", .. })
+));
 ```
 
 ## Read the octal code

@@ -155,7 +155,10 @@ fn subtraction_game_grundy_values_block_1() {
     assert_eq!((preperiod, period), (0, 4));
     for bad in [&[][..], &[2, 1], &[0], &[65]] {
         let error = subtraction_period(bad);
-        assert!(matches!(error, Err(Error::InvalidInput { name: "set", .. })));
+        assert!(matches!(
+            error,
+            Err(Error::InvalidInput { name: "set", .. })
+        ));
     }
 }
 
@@ -172,7 +175,10 @@ fn octal_game_grundy_values_block_1() {
     assert_eq!(certificate, Some((71, 12)));
     assert_eq!(octal_period("0.77", &mut out[..20]), Ok(None));
     let error = octal_period("0.70", &mut out);
-    assert!(matches!(error, Err(Error::InvalidInput { name: "code", .. })));
+    assert!(matches!(
+        error,
+        Err(Error::InvalidInput { name: "code", .. })
+    ));
 }
 
 #[test]
@@ -190,12 +196,18 @@ fn surreal_numbers_block_1() {
     assert_eq!(signs, [1, -1, 1]);
     assert_eq!((left, right), (Dyadic::new(1, 1).ok(), Some(Dyadic::ONE)));
     let reversed = simplest_between(Some(x), left);
-    assert!(matches!(reversed, Err(Error::InvalidInput { name: "hi", .. })));
+    assert!(matches!(
+        reversed,
+        Err(Error::InvalidInput { name: "hi", .. })
+    ));
     let simplest = simplest_between(left, Some(x)).unwrap();
     println!("simplest between 1/2 and {x}: {simplest}");
     assert_eq!(Ok(simplest), Dyadic::new(5, 3));
     let error = from_sign_expansion(&[0]);
-    assert!(matches!(error, Err(Error::InvalidInput { name: "signs", .. })));
+    assert!(matches!(
+        error,
+        Err(Error::InvalidInput { name: "signs", .. })
+    ));
 }
 
 // Given the guide pages, when reading their Rust blocks, then each one is a test here.
