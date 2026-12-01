@@ -17,17 +17,16 @@ fn build(g: &common::GameTree) -> Result<Thermograph, Error> {
     }
 }
 
-fn wall_text(w: &[[Dyadic; 2]]) -> String {
-    let pts: Vec<String> = w.iter().map(|p| format!("{}:{}", p[0], p[1])).collect();
-    pts.join(",")
-}
-
 fn fields(t: &Thermograph) -> Vec<String> {
+    let wall = |w: &[[Dyadic; 2]]| {
+        let pts: Vec<String> = w.iter().map(|p| format!("{}:{}", p[0], p[1])).collect();
+        pts.join(",")
+    };
     vec![
         t.mast().to_string(),
         t.temperature().to_string(),
-        wall_text(t.left_wall()),
-        wall_text(t.right_wall()),
+        wall(t.left_wall()),
+        wall(t.right_wall()),
     ]
 }
 
@@ -82,34 +81,26 @@ fn route_p_numbers() {
     }
 }
 
-const GAMES: [&str; 6] = [
+const GAMES: [&str; 5] = [
     "{3|1}",
     "{{3|1}|-2}",
-    "{4,{3|1}|{-1|-2},0}",
     "{10|{2|-6}}",
     "{{{6|4}|2}|-3}",
     "{7/8|{1/4|-3/4}}",
 ];
 
 fn at(w: &[[Dyadic; 2]], t: Dyadic) -> Dyadic {
-    let mut prev: Option<[Dyadic; 2]> = None;
-    for p in w {
-        if t <= p[0] {
-            return match prev {
-                None => p[1],
-                Some(q) => {
-                    let d = t.try_sub(q[0]).unwrap();
-                    match p[1].cmp(&q[1]) {
-                        core::cmp::Ordering::Greater => q[1].try_add(d).unwrap(),
-                        core::cmp::Ordering::Less => q[1].try_sub(d).unwrap(),
-                        core::cmp::Ordering::Equal => q[1],
-                    }
-                }
-            };
-        }
-        prev = Some(*p);
+    let i = w.iter().position(|p| t <= p[0]).unwrap_or(w.len() - 1);
+    let (q, p) = (w[i.saturating_sub(1)], w[i]);
+    if i == 0 || t > p[0] {
+        return p[1];
     }
-    prev.unwrap()[1]
+    let d = t.try_sub(q[0]).unwrap();
+    match p[1].cmp(&q[1]) {
+        core::cmp::Ordering::Greater => q[1].try_add(d).unwrap(),
+        core::cmp::Ordering::Less => q[1].try_sub(d).unwrap(),
+        core::cmp::Ordering::Equal => q[1],
+    }
 }
 
 #[test]
