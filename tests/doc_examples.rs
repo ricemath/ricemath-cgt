@@ -39,7 +39,10 @@ fn readme_indexes_every_root_function_and_mirrors_example() {
     for block in blocks {
         let body = block.split("```").next().unwrap_or_default();
         assert_eq!(body.lines().count(), 10);
-        let indented = body.lines().map(|line| format!("    {line}\n")).collect::<String>();
+        let indented = body
+            .lines()
+            .map(|line| format!("    {line}\n"))
+            .collect::<String>();
         assert!(include_str!("doc_examples.rs").contains(&indented));
     }
 }
@@ -58,7 +61,10 @@ fn readme_sections_follow_task_order() {
         "## Citations and licence",
     ] {
         let position = readme.find(heading);
-        assert!(position.is_some_and(|position| position > previous), "{heading}");
+        assert!(
+            position.is_some_and(|position| position > previous),
+            "{heading}"
+        );
         previous = position.unwrap_or_default();
     }
 }
