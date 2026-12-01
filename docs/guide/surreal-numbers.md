@@ -6,8 +6,8 @@ Values are dimensionless `Dyadic` numbers; birthdays count days.
 ## Compute birthday, sign expansion and simplest number in Rust
 
 ```rust
+use ricemath_cgt::{Dyadic, sign_expansion, simplest_between};
 use ricemath_cgt::{birthday, canonical_options, from_sign_expansion};
-use ricemath_cgt::{sign_expansion, simplest_between, Dyadic};
 let x = Dyadic::new(3, 2).unwrap();
 let mut buffer = [0_i8; 8];
 let length = sign_expansion(x, &mut buffer).unwrap();
@@ -40,7 +40,7 @@ assert_eq!(Ok(simplest), Dyadic::new(3, 3));
 `NoValue` reports a result that does not fit `Dyadic`, from `simplest_between` or `from_sign_expansion`.
 
 ```rust
-use ricemath_cgt::{from_sign_expansion, simplest_between, Dyadic, Error};
+use ricemath_cgt::{Dyadic, Error, from_sign_expansion, simplest_between};
 match simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)) {
     Ok(value) => println!("{value}"),
     Err(error) => println!("{error}"),

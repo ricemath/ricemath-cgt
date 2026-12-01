@@ -6,8 +6,8 @@ Heap sizes count tokens. A P-position is a losing position for the player to mov
 ## Find the winning move and test variants in Rust
 
 ```rust
-use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
 use ricemath_cgt::nim_winning_move;
+use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
 let heaps = [3_u64, 4, 5];
 let winning_move = nim_winning_move(&heaps);
 println!("normal play move (index, tokens left): {winning_move:?}");
@@ -39,7 +39,7 @@ The rules:
 `None` from `nim_winning_move` is an ordinary result: there is no winning move. It is not an error.
 
 ```rust
-use ricemath_cgt::{moore_nim_is_p_position, nim_winning_move, Error};
+use ricemath_cgt::{Error, moore_nim_is_p_position, nim_winning_move};
 match nim_winning_move(&[1, 2, 3]) {
     Some((index, left)) => println!("cut heap {index} to {left}"),
     None => println!("no winning move"),

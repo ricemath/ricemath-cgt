@@ -38,7 +38,7 @@ All inputs and results are dimensionless.
 Only `nim_inverse` and `nim_order` return `Result`.
 
 ```rust
-use ricemath_cgt::{nim_inverse, nim_order, Error};
+use ricemath_cgt::{Error, nim_inverse, nim_order};
 match nim_inverse(0) {
     Ok(value) => println!("inverse = {value}"),
     Err(error) => println!("{error}"),

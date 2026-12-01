@@ -31,7 +31,7 @@ assert_eq!((preperiod, period), (0, 4));
 `InvalidInput` reports a bad set. `NoValue` reports a period search that exceeds `2^24` steps without a cycle.
 
 ```rust
-use ricemath_cgt::{subtraction_period, Error};
+use ricemath_cgt::{Error, subtraction_period};
 match subtraction_period(&[2, 1]) {
     Ok((mu, lambda)) => println!("preperiod {mu}, period {lambda}"),
     Err(error) => println!("{error}"),
