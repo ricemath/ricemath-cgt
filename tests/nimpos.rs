@@ -74,7 +74,12 @@ fn winning_move_properties() {
                 assert!(v < after[i], "{h:?}");
                 after[i] = v;
                 assert_eq!(xor(&after), 0, "{h:?}");
-                assert!(h.iter().zip(&after).enumerate().all(|(j, (a, b))| j == i || a == b));
+                assert!(
+                    h.iter()
+                        .zip(&after)
+                        .enumerate()
+                        .all(|(j, (old, new))| j == i || old == new)
+                );
             }
         }
         let mut balanced = h.clone();
