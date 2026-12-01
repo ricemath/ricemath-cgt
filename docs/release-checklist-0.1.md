@@ -53,4 +53,13 @@ whether the target is installed. The gate output below records this host's resul
   failed as expected with `VERSION = 0.0.0` after asserting `0.1.0`, then passed after the metadata
   update (1 passed, 0 failed, 8 filtered out). Last nonempty line of the passing run:
   `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s`.
-- Package listing and gate results are recorded below after execution.
+- `nice -n 10 cargo package --list --allow-dirty --offline`: exit 0.
+  Last line: `tools/oracle/gen_fixtures.py`.
+  The package contains `tests/fixtures/exact.tsv`, `tests/fixtures/MANIFEST`,
+  `tests/common/mod.rs`, `examples/validation_report.rs`, and `docs/validation-report.json`.
+  Every current file under `tests/fixtures/` and `docs/` is present, including this checklist.
+  No fixture or documentation input needed by the tests or example is missing.
+- An in-memory release consistency check confirmed all 26 README function names and exact/error
+  counts match the report; all three metadata versions are 0.1.0 and `publish = false` remains set.
+  It also compared every fixture/documentation path against the successful package listing.
+- Gate result: pending completion.
