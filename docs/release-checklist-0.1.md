@@ -62,4 +62,8 @@ whether the target is installed. The gate output below records this host's resul
 - An in-memory release consistency check confirmed all 26 README function names and exact/error
   counts match the report; all three metadata versions are 0.1.0 and `publish = false` remains set.
   It also compared every fixture/documentation path against the successful package listing.
-- Gate result: pending completion.
+- `nice -n 10 tools/gate.sh`: exit 0. Last line: `GATE GREEN`.
+  Fixture/spec checks, formatting, clippy, lint checks, default and `no_std` Rust tests,
+  validation-report comparison, doctests and warning-free documentation passed.
+  The installed `thumbv7em-none-eabihf` target also built successfully without default features.
+  The C lint step reported `SKIPPED: no C files`.
