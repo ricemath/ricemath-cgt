@@ -17,7 +17,10 @@ assert_eq!(out, [0, 1, 2, 3, 0, 1, 2, 3]);
 assert_eq!((preperiod, period), (0, 4));
 for bad in [&[][..], &[2, 1], &[0], &[65]] {
     let error = subtraction_period(bad);
-    assert!(matches!(error, Err(Error::InvalidInput { name: "set", .. })));
+    assert!(matches!(
+        error,
+        Err(Error::InvalidInput { name: "set", .. })
+    ));
 }
 ```
 
