@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
-- Shared API: the exact type `Dyadic` (dyadic rationals `m / 2^k` in lowest terms, checked
-  arithmetic, order, text form) and `Error`.
-- `nim` (`nim_product`, `nim_square`, `nim_power`, `nim_inverse`): the field of the nimbers below
-  `2^64`. Unit tests, route P field laws and the replay of every fixture row.
-- Stub modules and specs for the other 22 functions; fixtures for all 26 functions (exact values in
-  `exact.tsv`); fixture, spec and lint checks in the gate.
+- Repository gate, licences, provenance, exact oracle fixtures and lint standard v1.
+- Shared API: `Dyadic` (exact dyadic rationals, checked arithmetic, ordering and text form),
+  `Error`, and `VERSION`.
+- `nim`: `nim_product`, `nim_square`, `nim_power`, `nim_inverse` for nimbers below `2^64`.
+- `nimfield`: `nim_sqrt`, `nim_trace`, `nim_order`.
+- `nimpos`: `nim_winning_move`, `misere_nim_is_p_position`, `moore_nim_is_p_position`.
+- `subtraction`: `subtraction_grundy`, `subtraction_period`.
+- `octal`: `octal_grundy`, `octal_period` with a periodicity certificate.
+- `surreal`: `birthday`, `simplest_between`, `sign_expansion`, `from_sign_expansion`,
+  `canonical_options`.
+- `hackenbush`: `blue_red_string_value`, `green_tree_value`.
+- `wythoff`: `wythoff_pair`, `is_wythoff_p_position`, `wythoff_winning_move`.
+- `thermograph`: `Thermograph`, `thermograph_of_number`, `thermograph`, and `MAX_POINTS`.
+- All 26 functions re-exported at the crate root; exact fixture replay and route P tests,
+  validation report and example, default and `no_std` host checks in the gate.
+- README function ranges and validation counts, synchronized 0.1.0 metadata, and an owner
+  release checklist. Publishing remains disabled until the owner acts.
