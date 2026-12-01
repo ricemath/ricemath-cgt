@@ -1,7 +1,6 @@
 //! Thermographs of short games built from numbers: the mast, the temperature and the walls.
 //!
-//! Status: implemented. Row `THERMOGRAPHS` wrote this module and its test file
-//! `tests/thermograph.rs`.
+//! Status: implemented.
 //!
 //! The thermograph of a game is made by the scaffold construction (temperatures `t >= -1`).
 //! A wall is a piecewise linear function of `t` on `[-1, T]`, given by the points `[t, v]`
@@ -10,8 +9,7 @@
 //! `RS(t) = min (LW(GR)(t) + t)`, `T` is the smallest `t >= -1` with `LS(t) <= RS(t)`, the
 //! mast is `LS(T)`, and the walls are the scaffolds on `[-1, T]`.
 //!
-//! An integer `n` has the mast `n` from `t = -1`. A number `x = m / 2^k` (`k >= 1`) is
-//! `{x - 1/2^k | x + 1/2^k}`, with `T = -1/2^k`.
+//! An integer `n` has the mast `n` from `t = -1`; `x = m / 2^k` is `{x - 1/2^k | x + 1/2^k}`.
 //!
 //! Method: the times are the option points, `-1` and the crossings of flat and sloped lines;
 //! the scaffolds are linear between two times. The times go into a stack array.
@@ -63,7 +61,6 @@ impl Thermograph {
     }
 }
 
-/// `v0` moved by `d` in the direction from `v0` to `v1` (the slopes are 0 or ±1).
 fn slide(v0: Dyadic, v1: Dyadic, d: Dyadic) -> Result<Dyadic, Error> {
     match v1.cmp(&v0) {
         Ordering::Greater => v0.try_add(d),
@@ -88,16 +85,22 @@ fn wall_at(points: &[[Dyadic; 2]], t: Dyadic) -> Result<Dyadic, Error> {
 }
 
 fn side_wall(g: &Thermograph, left_side: bool) -> &[[Dyadic; 2]] {
-    if left_side { g.right_wall() } else { g.left_wall() }
+    if left_side {
+        g.right_wall()
+    } else {
+        g.left_wall()
+    }
 }
 
-/// The value of the option `g` for the scaffold of a side, at `t`.
 fn line_at(g: &Thermograph, left_side: bool, t: Dyadic) -> Result<Dyadic, Error> {
     let v = wall_at(side_wall(g, left_side), t)?;
-    if left_side { v.try_sub(t) } else { v.try_add(t) }
+    if left_side {
+        v.try_sub(t)
+    } else {
+        v.try_add(t)
+    }
 }
 
-/// The scaffold of a side (`LS` for the Left options, `RS` for the Right options) at `t`.
 fn scaffold(opts: &[Thermograph], left_side: bool, t: Dyadic) -> Result<Dyadic, Error> {
     let mut best: Option<Dyadic> = None;
     for g in opts {
@@ -107,7 +110,6 @@ fn scaffold(opts: &[Thermograph], left_side: bool, t: Dyadic) -> Result<Dyadic, 
     best.ok_or_else(|| no_value("no options"))
 }
 
-/// The time in `(a, b)` where the sloped lines of a side pass the flat lines, if any.
 fn crossing(
     opts: &[Thermograph],
     left_side: bool,
@@ -120,8 +122,14 @@ fn crossing(
         let slot = if va == vb { &mut flat } else { &mut sloped };
         *slot = Some(slot.map_or(va, |s| if left_side { s.max(va) } else { s.min(va) }));
     }
-    let (Some(f), Some(s)) = (flat, sloped) else { return Ok(None) };
-    let gap = if left_side { s.try_sub(f)? } else { f.try_sub(s)? };
+    let (Some(f), Some(s)) = (flat, sloped) else {
+        return Ok(None);
+    };
+    let gap = if left_side {
+        s.try_sub(f)?
+    } else {
+        f.try_sub(s)?
+    };
     if gap <= Dyadic::ZERO {
         return Ok(None);
     }
@@ -135,7 +143,6 @@ fn push_time(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize, v: Dyadic) -> Result<(
     Ok(())
 }
 
-/// Sorts `ts[..n]` and removes repeated values.
 fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
     if let Some(s) = ts.get_mut(..*n) {
         s.sort_unstable();
@@ -146,7 +153,9 @@ fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
             break;
         };
         if prev != Some(&v) {
-            ts.get_mut(w).map(|slot| *slot = v);
+            if let Some(slot) = ts.get_mut(w) {
+                *slot = v;
+            }
             w += 1;
         }
     }
@@ -260,9 +269,9 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
     }
     let mut prev = (minus_one, diff(minus_one)?);
     let mut temp = (prev.1 <= Dyadic::ZERO).then_some(minus_one);
-    for &t in times.iter().skip(1).take_while(|_| temp.is_none()) {
+    for &t in times.iter().skip(1) {
         let d = diff(t)?;
-        if d <= Dyadic::ZERO {
+        if temp.is_none() && d <= Dyadic::ZERO {
             let step = if prev.1.try_sub(d)? == t.try_sub(prev.0)? {
                 prev.1
             } else {
@@ -272,10 +281,7 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
         }
         prev = (t, d);
     }
-    let temp = match temp {
-        Some(t) => t,
-        None => prev.0.try_add(prev.1.try_half()?)?,
-    };
+    let temp = temp.map_or_else(|| prev.0.try_add(prev.1.try_half()?), Ok)?;
     let mut out = Thermograph {
         mast: scaffold(left, true, temp)?,
         temp,
