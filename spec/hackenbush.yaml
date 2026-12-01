@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hackenbush
+module: hackenbush
+status: planned
+row: HACKENBUSH
+functions: [blue_red_string_value, green_tree_value]
+signatures: |
+  pub fn blue_red_string_value(blue: &[bool]) -> Result<Dyadic, Error>
+  pub fn green_tree_value(parent: &[u32]) -> Result<u64, Error>
+summary: "the value of a Blue-Red Hackenbush string and the nimber of a Green Hackenbush tree"
+fixture: exact.tsv blue_red_string_value
+formula: "Berlekamp's rule: +-r for the first run, then +-1/2^(i + 1 - r); the colon principle v(u) = nim sum over the children c of (v(c) + 1)"
+range_note: "strings whose value fits Dyadic (else NoValue); trees of at most 256 edges with parent[i - 1] < i (else InvalidInput parent)"
+citations:
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers and fractions: the two rules (route S: the game value of each prefix of the string by the simplicity rule over the moves; the Grundy value of the tree by brute force over the edge sets still joined to the ground, at most 14 edges), exact.tsv"
+    test: tests/hackenbush.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/hackenbush.rs
+  - route: P
+    what: "a single colour gives +-n; swapping the colours negates the value; a stalk of n green edges is the nimber n; the tree of a sum of stalks is the nim sum"
+    test: tests/hackenbush.rs
+types: [Dyadic, u64, bool]

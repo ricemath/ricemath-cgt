@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nim
+module: nim
+status: implemented
+row: seed
+functions: [nim_product, nim_square, nim_power, nim_inverse]
+signatures: |
+  pub fn nim_product(a: u64, b: u64) -> u64
+  pub fn nim_square(a: u64) -> u64
+  pub fn nim_power(a: u64, e: u64) -> u64
+  pub fn nim_inverse(a: u64) -> Result<u64, Error>
+summary: "the nim product, square, power and inverse of nimbers below 2^64 (the field of 2^64 nimbers)"
+fixture: exact.tsv nim_product
+formula: "a (x) b = ((a0 + a1)(b0 + b1) + a0 b0) F + a0 b0 + (a1 b1) (x) 2^(h-1) for a = a1 F + a0, F = 2^h, + the nim sum; a^e by square and multiply; 1 / a = a^(2^64 - 2)"
+range_note: "every u64; the inverse of 0 is InvalidInput a; a^0 = 1 also for a = 0"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lenstra, H. W., Nim multiplication (1977-1978 seminar notes; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the half split of the module doc (route S: the bit-by-bit distributive product with the products of powers of two from the Fermat 2-powers; for a, b < 32 the mex definition of Conway; the inverse checked by a (x) x = 1), exact.tsv"
+    test: tests/nim.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/nim.rs
+  - route: P
+    what: "commutative, associative, distributive over the nim sum, unit 1, a (x) (1 / a) = 1, the square is additive, a^(2^64 - 1) = 1, the subfields below 2^(2^k) are closed, F (x) F = 3F/2 and distinct Fermat 2-powers multiply as integers, power laws"
+    test: tests/nim.rs
+types: [u64]

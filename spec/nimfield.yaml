@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nimfield
+module: nimfield
+status: planned
+row: NIM-FIELD-FUNCTIONS
+functions: [nim_sqrt, nim_trace, nim_order]
+signatures: |
+  pub fn nim_sqrt(a: u64) -> u64
+  pub fn nim_trace(a: u64) -> u64
+  pub fn nim_order(a: u64) -> Result<u64, Error>
+summary: "the square root, the trace to GF(2) and the multiplicative order of a nimber below 2^64"
+fixture: exact.tsv nim_sqrt
+formula: "sqrt(a) = a^(2^63); Tr(a) = a + a^2 + ... + a^(2^63) (nim sums); the order: 2^64 - 1 divided by each prime p of 2^64 - 1 while a^(n / p) = 1"
+range_note: "every u64; the order of 0 is InvalidInput a"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Lenstra, H. W., Nim multiplication (1977-1978 seminar notes; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the powers of the module doc with the route O product (route S: s (x) s = a with the route S product; the trace by linearity over the bits of a; the order by repeated products for a < 256 and by the prime test a^n = 1, a^(n / p) != 1 with the route S product), exact.tsv"
+    test: tests/nimfield.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/nimfield.rs
+  - route: P
+    what: "sqrt(a (x) b) = sqrt(a) (x) sqrt(b); sqrt(a) squared is a; Tr(a ^ b) = Tr(a) ^ Tr(b), Tr(a^2) = Tr(a), Tr(1) = 0 (64 terms); a^order = 1 and the order divides 2^64 - 1; the order of an element below 2^(2^k) divides 2^(2^k) - 1"
+    test: tests/nimfield.rs
+types: [u64]

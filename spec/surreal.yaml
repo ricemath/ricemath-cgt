@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: surreal
+module: surreal
+status: planned
+row: SURREAL-NUMBERS
+functions: [birthday, simplest_between, sign_expansion, from_sign_expansion, canonical_options]
+signatures: |
+  pub fn birthday(x: Dyadic) -> u64
+  pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error>
+  pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error>
+  pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error>
+  pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>)
+summary: "surreal numbers with a finite birthday (dyadic rationals): birthday, simplest number between two numbers, sign expansions, canonical options"
+fixture: exact.tsv birthday
+formula: "birthday(m / 2^k) = floor(|x|) + 1 + k (|x| for an integer); the simplest number of an interval; the sign expansion walks the binary tree of the dyadic rationals"
+range_note: "every Dyadic; lo >= hi is InvalidInput hi; a sign other than +1 or -1 is InvalidInput signs; a short out is InvalidInput out; results outside Dyadic are NoValue"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python fractions: the formulas of the module doc (route S: the table of every number born by day 9, built day by day from the gaps of the earlier days, with its birthday and sign expansion; the simplest number as the youngest number of the table in the interval, or a tree search; {left | right} of the canonical options gives x again and its options are older), exact.tsv"
+    test: tests/surreal.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/surreal.rs
+  - route: P
+    what: "from_sign_expansion inverts sign_expansion; the length of the sign expansion is the birthday; simplest_between(x - e, x + e) = x for the canonical options; the birthday of -x is that of x"
+    test: tests/surreal.rs
+types: [Dyadic, u64, i8]

@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: subtraction
+module: subtraction
+status: planned
+row: SUBTRACTION-GAMES
+functions: [subtraction_grundy, subtraction_period]
+signatures: |
+  pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error>
+summary: "the Grundy values of a subtraction game and their preperiod and period"
+fixture: exact.tsv subtraction_grundy
+formula: "G(n) = mex { G(n - s) : s in S, s <= n }; (mu, lambda) the smallest period and then the smallest start of G"
+range_note: "S not empty, strictly increasing, from 1 to 64 (else InvalidInput set); more than 2^24 steps without a cycle is NoValue"
+citations:
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the mex recursion; the period from 20000 values with a tail of 4000 (route S: G(n) as the g with heap n plus a nim heap g a brute force P-position, no mex; the period by Floyd's cycle method on the windows of max(S) values), exact.tsv"
+    test: tests/subtraction.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/subtraction.rs
+  - route: P
+    what: "G(n) <= |S|; G(n) = 0 exactly for the P-positions; S = {1..k} gives n mod (k + 1); the period holds for a run three times longer"
+    test: tests/subtraction.rs
+types: [u32, usize]
