@@ -219,3 +219,37 @@ fn guide_blocks_are_mirrored() {
         }
     }
 }
+
+// Given README task links, when opening the index, then every task has a guide entry.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    for tail in include_str!("../README.md").split("](docs/guide/").skip(1) {
+        let name = tail.split(')').next().unwrap();
+        assert!(index.contains(name), "missing index entry: {name}");
+    }
+}
+
+// Given README and guides, when following links, then every target exists locally.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for tail in text.split("](").skip(1) {
+            let target = tail.split(')').next().unwrap();
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().unwrap();
+            assert!(page.parent().unwrap().join(file).exists(), "{}: {target}", page.display());
+        }
+    }
+}
