@@ -7,14 +7,15 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stderr,
-    clippy::expect_used,
     clippy::unwrap_used,
     dead_code,
     reason = "shared test helper reused by the validation report example"
 )]
 mod common;
 
+use core::fmt::Write as _;
 use std::collections::BTreeMap;
+use std::io::Write as _;
 use std::process::ExitCode;
 
 use common::{GameTree, boolean, colors, dyadic, game, int, list, one, opt_dyadic, show_list};
@@ -83,19 +84,19 @@ fn call(function: &str, a: &[&str]) -> Option<Out> {
         "nim_trace" => Ok(one(nim_trace(int(arg(a, 0))))),
         "nim_order" => nim_order(int(arg(a, 0))).map(one),
         "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(arg(a, 0))))),
-        "misere_nim_is_p_position" => {
-            Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(arg(a, 0))))])
-        }
+        "misere_nim_is_p_position" => Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(
+            arg(a, 0),
+        )))]),
         "moore_nim_is_p_position" => {
-            moore_nim_is_p_position(&list::<u64>(arg(a, 0)), int(arg(a, 1))).map(|b| vec![boolean(b)])
+            moore_nim_is_p_position(&list::<u64>(arg(a, 0)), int(arg(a, 1)))
+                .map(|b| vec![boolean(b)])
         }
         "subtraction_grundy" => {
             let mut out = size(1);
             subtraction_grundy(&list::<u32>(arg(a, 0)), &mut out).map(|()| vec![show_list(&out)])
         }
-        "subtraction_period" => {
-            subtraction_period(&list::<u32>(arg(a, 0))).map(|(m, l)| vec![m.to_string(), l.to_string()])
-        }
+        "subtraction_period" => subtraction_period(&list::<u32>(arg(a, 0)))
+            .map(|(m, l)| vec![m.to_string(), l.to_string()]),
         "octal_grundy" => {
             let mut out = size(1);
             octal_grundy(arg(a, 0), &mut out).map(|()| vec![show_list(&out)])
@@ -105,7 +106,9 @@ fn call(function: &str, a: &[&str]) -> Option<Out> {
             octal_period(arg(a, 0), &mut out).map(pair)
         }
         "birthday" => Ok(one(birthday(dyadic(arg(a, 0))))),
-        "simplest_between" => simplest_between(opt_dyadic(arg(a, 0)), opt_dyadic(arg(a, 1))).map(one),
+        "simplest_between" => {
+            simplest_between(opt_dyadic(arg(a, 0)), opt_dyadic(arg(a, 1))).map(one)
+        }
         "sign_expansion" => {
             let mut out = vec![0_i8; int::<usize>(arg(a, 1))];
             sign_expansion(dyadic(arg(a, 0)), &mut out).map(|n| {
@@ -130,9 +133,14 @@ fn call(function: &str, a: &[&str]) -> Option<Out> {
         "blue_red_string_value" => blue_red_string_value(&colors(arg(a, 0))).map(one),
         "green_tree_value" => green_tree_value(&list::<u32>(arg(a, 0))).map(one),
         "wythoff_pair" => wythoff_pair(int(arg(a, 0))).map(|p| pair(Some(p))),
-        "is_wythoff_p_position" => Ok(vec![boolean(is_wythoff_p_position(int(arg(a, 0)), int(arg(a, 1))))]),
+        "is_wythoff_p_position" => Ok(vec![boolean(is_wythoff_p_position(
+            int(arg(a, 0)),
+            int(arg(a, 1)),
+        ))]),
         "wythoff_winning_move" => Ok(pair(wythoff_winning_move(int(arg(a, 0)), int(arg(a, 1))))),
-        "thermograph_of_number" => thermograph_of_number(dyadic(arg(a, 0))).map(|t| thermo_fields(&t)),
+        "thermograph_of_number" => {
+            thermograph_of_number(dyadic(arg(a, 0))).map(|t| thermo_fields(&t))
+        }
         "thermograph" => build(&game(arg(a, 0))).map(|t| thermo_fields(&t)),
         _ => return None,
     })
@@ -159,10 +167,11 @@ fn main() -> ExitCode {
     let (ce, co, cx) = (t.col("error"), t.col("o"), t.col("x"));
     let mut counts: BTreeMap<String, Count> = BTreeMap::new();
     let mut bad = 0_usize;
+    let mut out = String::new();
     for r in &t.rows {
         let function = cell(r, cf);
         let Some(got) = call(function, &common::fields(cell(r, ca))) else {
-            println!("unknown function {function}");
+            writeln!(out, "unknown function {function}").ok();
             bad += 1;
             continue;
         };
@@ -172,27 +181,27 @@ fn main() -> ExitCode {
         if cell(r, ce) != "-" {
             c.error_rows += 1;
             if !error_ok(cell(r, ce), &got) {
-                println!("{at}: expected {}, got {got:?}", cell(r, ce));
+                writeln!(out, "{at}: expected {}, got {got:?}", cell(r, ce)).ok();
                 bad += 1;
             }
             continue;
         }
         let Ok(y) = got else {
-            println!("{at}: expected a value, got {got:?}");
+            writeln!(out, "{at}: expected a value, got {got:?}").ok();
             bad += 1;
             continue;
         };
         if y == common::fields(cell(r, co)) {
             c.o_rows += 1;
         } else {
-            println!("{at}: got {y:?}, oracle {}", cell(r, co));
+            writeln!(out, "{at}: got {y:?}, oracle {}", cell(r, co)).ok();
             bad += 1;
         }
         if cell(r, cx) != "-" {
             if y == common::fields(cell(r, cx)) {
                 c.x_rows += 1;
             } else {
-                println!("{at}: got {y:?}, x {}", cell(r, cx));
+                writeln!(out, "{at}: got {y:?}, x {}", cell(r, cx)).ok();
                 bad += 1;
             }
         }
@@ -206,12 +215,13 @@ fn main() -> ExitCode {
             )
         })
         .collect();
-    println!("{{\n  \"functions\": {{");
-    println!("{}", body.join(",\n"));
-    println!("  }},");
-    println!("  \"function_count\": {},", counts.len());
-    println!("  \"thermograph_max_points\": {MAX_POINTS}");
-    println!("}}");
+    writeln!(out, "{{\n  \"functions\": {{").ok();
+    writeln!(out, "{}", body.join(",\n")).ok();
+    writeln!(out, "  }},").ok();
+    writeln!(out, "  \"function_count\": {},", counts.len()).ok();
+    writeln!(out, "  \"thermograph_max_points\": {MAX_POINTS}").ok();
+    writeln!(out, "}}").ok();
+    std::io::stdout().write_all(out.as_bytes()).ok();
     if bad == 0 && counts.len() == 26 {
         ExitCode::SUCCESS
     } else {
