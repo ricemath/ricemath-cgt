@@ -1,8 +1,8 @@
 //! Octal games: the Grundy values of one heap and the period that the octal periodicity
 //! theorem proves.
 //!
-//! Status: planned. Row `OCTAL-GAMES` writes this module and its test file `tests/octal.rs`,
-//! and sets `status: implemented` in `spec/octal.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `OCTAL-GAMES`; tests in `tests/octal.rs`, spec in
+//! `spec/octal.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -34,3 +34,131 @@
 //! ```
 //!
 //! No allocation. The cost is O(n^2 t) for `n = out.len()`.
+
+use crate::Error;
+use crate::error::{invalid, no_value, overflow};
+
+/// Fills `out[n]` with the Grundy value of a heap of `n` tokens for `code`.
+/// Each value is the mex of the nim sums reachable by the permitted moves.
+///
+/// The code must be `0.` followed by 1 to 32 digits in `0..=7`, ending in a
+/// nonzero digit. The output may be empty. See the module documentation for
+/// the meaning of each digit's move bits.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `code` for a malformed code, or
+/// [`Error::NoValue`] if a Grundy value reaches 8192 or arithmetic overflows.
+///
+/// # Example
+/// ```
+/// let mut out = [0; 4];
+/// ricemath_cgt::octal::octal_grundy("0.3", &mut out)?;
+/// assert_eq!(out, [0, 1, 0, 1]);
+/// # Ok::<(), ricemath_cgt::Error>(())
+/// ```
+pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
+    let (digits, len) = parse_code(code)?;
+    fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)
+}
+
+/// Fills `out` with Grundy values and returns a certified `(start, period)`.
+/// Chooses the smallest period, then the smallest start. For `t` code digits,
+/// the certificate requires `2 * start + period + t <= out.len()` and equality
+/// of all computed values separated by the period from `start` onward.
+/// Returns `None` when the computed prefix contains no such certificate.
+///
+/// The code must be `0.` followed by 1 to 32 octal digits, with the last digit
+/// nonzero. An empty output is valid and has no certificate.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `code` for a malformed code, or
+/// [`Error::NoValue`] if a Grundy value reaches 8192 or arithmetic overflows.
+///
+/// # Example
+/// ```
+/// let mut out = [0; 200];
+/// assert_eq!(ricemath_cgt::octal::octal_period("0.77", &mut out)?, Some((71, 12)));
+/// # Ok::<(), ricemath_cgt::Error>(())
+/// ```
+pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error> {
+    let (digits, len) = parse_code(code)?;
+    fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)?;
+    for period in 1..out.len() {
+        let start = out
+            .iter()
+            .zip(out.iter().skip(period))
+            .rposition(|(a, b)| a != b)
+            .map_or(0, |last| last + 1);
+        let required = start
+            .checked_mul(2)
+            .and_then(|n| n.checked_add(period))
+            .and_then(|n| n.checked_add(len))
+            .ok_or_else(overflow)?;
+        if required <= out.len() {
+            return Ok(Some((start, period)));
+        }
+    }
+    Ok(None)
+}
+
+/// Validates the whole code before any output is changed.
+fn parse_code(code: &str) -> Result<([u8; 32], usize), Error> {
+    let text = code
+        .strip_prefix("0.")
+        .ok_or_else(|| invalid("code", "expected prefix 0."))?;
+    if text.is_empty()
+        || text.len() > 32
+        || text.ends_with('0')
+        || !text.bytes().all(|digit| matches!(digit, b'0'..=b'7'))
+    {
+        return Err(invalid(
+            "code",
+            "expected 1 to 32 octal digits ending nonzero",
+        ));
+    }
+    let mut digits = [0; 32];
+    for (slot, digit) in digits.iter_mut().zip(text.bytes()) {
+        *slot = digit - b'0';
+    }
+    Ok((digits, text.len()))
+}
+
+/// Marks a reachable nimber in the bounded mex bit set.
+fn mark(seen: &mut [u64; 128], value: u32) -> Result<(), Error> {
+    let word = usize::try_from(value / 64).map_err(|_| overflow())?;
+    let bits = seen.get_mut(word).ok_or_else(overflow)?;
+    *bits |= 1_u64 << (value % 64);
+    Ok(())
+}
+
+/// Computes the mex recursion using only already computed smaller heaps.
+fn fill_grundy(digits: &[u8], out: &mut [u32]) -> Result<(), Error> {
+    let mut seen = [0_u64; 128];
+    for n in 0..out.len() {
+        seen.fill(0);
+        for (index, &digit) in digits.iter().take(n).enumerate() {
+            let remaining = n - (index + 1);
+            if digit & 1 != 0 && remaining == 0 {
+                mark(&mut seen, 0)?;
+            }
+            if digit & 2 != 0 && remaining >= 1 {
+                mark(&mut seen, *out.get(remaining).ok_or_else(overflow)?)?;
+            }
+            if digit & 4 != 0 {
+                for a in 1..=remaining / 2 {
+                    let left = out.get(a).ok_or_else(overflow)?;
+                    let right = out.get(remaining - a).ok_or_else(overflow)?;
+                    mark(&mut seen, left ^ right)?;
+                }
+            }
+        }
+        let (word, bits) = seen
+            .iter()
+            .enumerate()
+            .find(|(_, bits)| **bits != u64::MAX)
+            .ok_or_else(|| no_value("the Grundy value is at least 8192"))?;
+        let value = u32::try_from(word).map_err(|_| overflow())? * 64 + bits.trailing_ones();
+        *out.get_mut(n).ok_or_else(overflow)? = value;
+    }
+    Ok(())
+}
