@@ -1,11 +1,10 @@
 //! Surreal numbers with a finite birthday (the dyadic rationals): the birthday, the
 //! simplest number between two numbers, sign expansions and the canonical form.
 //!
-//! Status: implemented. Row `SURREAL-NUMBERS` writes this module and its test file
-//! `tests/surreal.rs`, and sets `status: implemented` in `spec/surreal.yaml`.
+//! Status: implemented. The tests are in `tests/surreal.rs`.
 //!
-//! Functions to write (keep the signatures exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! Functions (the spec file `spec/surreal.yaml` holds the formula, the input rules, the
+//! citations and the routes):
 //!
 //! ```text
 //! pub fn birthday(x: Dyadic) -> u64
