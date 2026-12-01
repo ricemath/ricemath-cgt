@@ -36,11 +36,7 @@ fn replay_sign_expansion() {
             .collect();
         Ok(vec![
             n.to_string(),
-            if s.is_empty() {
-                "empty".to_string()
-            } else {
-                s
-            },
+            if s.is_empty() { "empty".to_string() } else { s },
         ])
     });
     assert_eq!((r.rows, r.error_rows), (130, 65));
