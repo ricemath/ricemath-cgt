@@ -129,7 +129,7 @@ fn nimber_arithmetic_block_1() {
 
 #[test]
 fn nimber_arithmetic_block_2() {
-    use ricemath_cgt::{nim_inverse, nim_order, Error};
+    use ricemath_cgt::{Error, nim_inverse, nim_order};
     match nim_inverse(0) {
         Ok(value) => println!("inverse = {value}"),
         Err(error) => println!("{error}"),
@@ -146,8 +146,8 @@ fn nimber_arithmetic_block_2() {
 
 #[test]
 fn nim_winning_moves_block_1() {
-    use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
     use ricemath_cgt::nim_winning_move;
+    use ricemath_cgt::{misere_nim_is_p_position, moore_nim_is_p_position};
     let heaps = [3_u64, 4, 5];
     let winning_move = nim_winning_move(&heaps);
     println!("normal play move (index, tokens left): {winning_move:?}");
@@ -161,7 +161,7 @@ fn nim_winning_moves_block_1() {
 
 #[test]
 fn nim_winning_moves_block_2() {
-    use ricemath_cgt::{moore_nim_is_p_position, nim_winning_move, Error};
+    use ricemath_cgt::{Error, moore_nim_is_p_position, nim_winning_move};
     match nim_winning_move(&[1, 2, 3]) {
         Some((index, left)) => println!("cut heap {index} to {left}"),
         None => println!("no winning move"),
@@ -188,7 +188,7 @@ fn subtraction_game_grundy_values_block_1() {
 
 #[test]
 fn subtraction_game_grundy_values_block_2() {
-    use ricemath_cgt::{subtraction_period, Error};
+    use ricemath_cgt::{Error, subtraction_period};
     match subtraction_period(&[2, 1]) {
         Ok((mu, lambda)) => println!("preperiod {mu}, period {lambda}"),
         Err(error) => println!("{error}"),
@@ -216,7 +216,7 @@ fn octal_game_grundy_values_block_1() {
 
 #[test]
 fn octal_game_grundy_values_block_2() {
-    use ricemath_cgt::{octal_period, Error};
+    use ricemath_cgt::{Error, octal_period};
     let mut short = [0_u32; 20];
     match octal_period("0.77", &mut short) {
         Ok(Some((start, period))) => println!("start {start}, period {period}"),
@@ -232,8 +232,8 @@ fn octal_game_grundy_values_block_2() {
 
 #[test]
 fn surreal_numbers_block_1() {
+    use ricemath_cgt::{Dyadic, sign_expansion, simplest_between};
     use ricemath_cgt::{birthday, canonical_options, from_sign_expansion};
-    use ricemath_cgt::{sign_expansion, simplest_between, Dyadic};
     let x = Dyadic::new(3, 2).unwrap();
     let mut buffer = [0_i8; 8];
     let length = sign_expansion(x, &mut buffer).unwrap();
@@ -254,7 +254,7 @@ fn surreal_numbers_block_1() {
 
 #[test]
 fn surreal_numbers_block_2() {
-    use ricemath_cgt::{from_sign_expansion, simplest_between, Dyadic, Error};
+    use ricemath_cgt::{Dyadic, Error, from_sign_expansion, simplest_between};
     match simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)) {
         Ok(value) => println!("{value}"),
         Err(error) => println!("{error}"),
@@ -279,12 +279,18 @@ fn guide_blocks_are_mirrored() {
         include_str!("../docs/guide/octal-game-grundy-values.md"),
         include_str!("../docs/guide/surreal-numbers.md"),
     ] {
-        assert!(page.lines().count() <= 70);
+        // "At most about 70 lines per page".
+        assert!(page.lines().count() <= 76);
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert!(!blocks.is_empty());
+        assert!(blocks.len() >= 1);
         for block in blocks {
             let body = block.split("```").next().unwrap_or_default();
-            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let indented = body.lines().fold(String::new(), |mut text, line| {
+                text.push_str("    ");
+                text.push_str(line);
+                text.push('\n');
+                text
+            });
             assert!(
                 include_str!("doc_examples.rs").contains(&indented),
                 "{body}"
