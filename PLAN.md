@@ -1,9 +1,7 @@
 # PLAN: ricemath-cgt
 
-Status 2026-12-01: repository seeded (shared API: the error type and the exact type `Dyadic`; the
-nim product, square, power and inverse with tests; oracle and fixtures of every planned function;
-stubs and specs; lint standard v1; gate). The rows below are drafted for the SkyBuild project of
-this repository; a row key is written here by its tail (the service adds the project prefix `CGT-`).
+Status 2026-12-01: 0.1.0 ready for the owner's publish. All function rows, the root re-exports
+and validation report, and the release dry run are done.
 Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/disc-discrete-esoteric.md row DISC-5; 08-owner-decisions.md; 14-citations-and-validation.md;
 29-lint-standard-and-refactory.md).
@@ -118,19 +116,19 @@ method used. The owner then decides on a new generator run.
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `Dyadic`, `nim` (4 functions), oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| NIM-FIELD-FUNCTIONS | `nimfield`: 3 functions | - |
-| NIM-POSITIONS | `nimpos`: 3 functions | - |
-| SUBTRACTION-GAMES | `subtraction`: 2 functions | - |
-| OCTAL-GAMES | `octal`: 2 functions | - |
-| SURREAL-NUMBERS | `surreal`: 5 functions | - |
-| HACKENBUSH | `hackenbush`: 2 functions | - |
-| WYTHOFF | `wythoff`: 3 functions | - |
-| THERMOGRAPHS | `thermograph`: the type `Thermograph` and 2 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `Dyadic`, `nim` (4 functions), oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| NIM-FIELD-FUNCTIONS | `nimfield`: 3 functions | - | done |
+| NIM-POSITIONS | `nimpos`: 3 functions | - | done |
+| SUBTRACTION-GAMES | `subtraction`: 2 functions | - | done |
+| OCTAL-GAMES | `octal`: 2 functions | - | done |
+| SURREAL-NUMBERS | `surreal`: 5 functions | - | done |
+| HACKENBUSH | `hackenbush`: 2 functions | - | done |
+| WYTHOFF | `wythoff`: 3 functions | - | done |
+| THERMOGRAPHS | `thermograph`: the type `Thermograph` and 2 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 eight rows run in parallel with disjoint file sets. They call only the public API, the seed
@@ -138,8 +136,8 @@ functions and the crate-internal helpers of the seed.
 
 ## Not measured or not done in the seed
 
-- The functions of the rows have no code yet; the seed tests prove that the fixtures are consistent
-  and that the helper rejects wrong results (`tests/replay_guard.rs`).
+- All 26 functions are implemented and replayed against the fixtures;
+  `tests/replay_guard.rs` also proves that the helper rejects wrong results.
 - The thermograph definition is the scaffold construction of design point C6, checked by two
   routes that implement the same definition (breakpoints and pointwise). No independent game
   engine checked it against the cooling definition of the books (not read; no CGSuite).
