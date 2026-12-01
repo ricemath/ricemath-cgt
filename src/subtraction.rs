@@ -1,8 +1,7 @@
 //! Subtraction games: the Grundy values and their period.
 //!
-//! Status: planned. Row `SUBTRACTION-GAMES` writes this module and its test file
+//! Status: implemented. Row `SUBTRACTION-GAMES` writes this module and its test file
 //! `tests/subtraction.rs`, and sets `status: implemented` in `spec/subtraction.yaml`.
-//! Nothing else is in this file yet.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -34,3 +33,133 @@
 //! ```
 //!
 //! No allocation.
+
+use crate::Error;
+use crate::error::{invalid, no_value, overflow};
+
+/// Validate the subtraction set before computing any values.
+fn width(set: &[u32]) -> Result<usize, Error> {
+    let mut previous = 0;
+    for &s in set {
+        if s <= previous || s > 64 {
+            return Err(invalid(
+                "set",
+                "must be strictly increasing with entries in 1..=64",
+            ));
+        }
+        previous = s;
+    }
+    if previous == 0 {
+        return Err(invalid("set", "must not be empty"));
+    }
+    usize::try_from(previous).map_err(|_| overflow())
+}
+
+/// Fill `out[n]` with the Grundy value `G(n)` of the subtraction game.
+///
+/// A move removes an element of `set`; `G(n)` is the least nonnegative integer
+/// absent from the values reachable by one move. The nonempty `set` must be
+/// strictly increasing with every element in `1..=64`. An empty `out` is valid.
+///
+/// # Errors
+/// Returns `Error::InvalidInput` named `set` for an invalid subtraction set,
+/// or `Error::NoValue` if an intermediate value does not fit its type.
+///
+/// # Example
+/// ```
+/// let mut out = [0; 4];
+/// ricemath_cgt::subtraction::subtraction_grundy(&[1, 2], &mut out)?;
+/// assert_eq!(out, [0, 1, 2, 0]);
+/// # Ok::<(), ricemath_cgt::Error>(())
+/// ```
+pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error> {
+    width(set)?;
+    for n in 0..out.len() {
+        let (before, remaining) = out.split_at_mut(n);
+        let mut options = 0_u128;
+        for &s in set {
+            let s = usize::try_from(s).map_err(|_| overflow())?;
+            if s > n {
+                break;
+            }
+            let g = before.get(n - s).ok_or_else(overflow)?;
+            options |= 1_u128.checked_shl(*g).ok_or_else(overflow)?;
+        }
+        *remaining.first_mut().ok_or_else(overflow)? = options.trailing_ones();
+    }
+    Ok(())
+}
+
+/// Advance one window with a checked, bounded count of transitions.
+fn advance(set: &[u32], window: &mut [u8; 64], w: usize, steps: &mut usize) -> Result<(), Error> {
+    *steps = steps.checked_add(1).ok_or_else(overflow)?;
+    if *steps > 1 << 24 {
+        return Err(no_value("subtraction cycle search exceeded 2^24 steps"));
+    }
+    let active = window.get_mut(..w).ok_or_else(overflow)?;
+    let mut options = 0_u128;
+    for &s in set {
+        let s = usize::try_from(s).map_err(|_| overflow())?;
+        let g = active
+            .get(w.checked_sub(s).ok_or_else(overflow)?)
+            .ok_or_else(overflow)?;
+        options |= 1_u128.checked_shl(u32::from(*g)).ok_or_else(overflow)?;
+    }
+    let next = u8::try_from(options.trailing_ones()).map_err(|_| overflow())?;
+    active.copy_within(1.., 0);
+    *active.last_mut().ok_or_else(overflow)? = next;
+    Ok(())
+}
+
+/// Return the exact preperiod `mu` and period `lambda` of the Grundy sequence.
+///
+/// The result uses the smallest positive `lambda`, then the smallest `mu`,
+/// such that `G(n + lambda) = G(n)` for every `n >= mu`. The nonempty `set`
+/// must be strictly increasing with every element in `1..=64`.
+/// Brent's cycle search uses fixed stack windows of width `max(set)`.
+///
+/// # Errors
+/// Returns `Error::InvalidInput` named `set` for an invalid subtraction set.
+/// Returns `Error::NoValue` if the search exceeds `2^24` window transitions
+/// or an intermediate value does not fit its type.
+///
+/// # Example
+/// ```
+/// assert_eq!(ricemath_cgt::subtraction::subtraction_period(&[1, 2])?, (0, 3));
+/// # Ok::<(), ricemath_cgt::Error>(())
+/// ```
+pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error> {
+    let w = width(set)?;
+    let mut values = [0_u32; 64];
+    subtraction_grundy(set, values.get_mut(..w).ok_or_else(overflow)?)?;
+    let mut initial = [0_u8; 64];
+    for (slot, &g) in initial.iter_mut().zip(values.iter()).take(w) {
+        *slot = u8::try_from(g).map_err(|_| overflow())?;
+    }
+    let mut tortoise = initial;
+    let mut hare = initial;
+    let mut steps = 0;
+    advance(set, &mut hare, w, &mut steps)?;
+    let (mut power, mut lambda) = (1_usize, 1_usize);
+    while tortoise != hare {
+        if power == lambda {
+            tortoise = hare;
+            power = power.checked_mul(2).ok_or_else(overflow)?;
+            lambda = 0;
+        }
+        advance(set, &mut hare, w, &mut steps)?;
+        lambda = lambda.checked_add(1).ok_or_else(overflow)?;
+    }
+    tortoise = initial;
+    hare = initial;
+    for _ in 0..lambda {
+        advance(set, &mut hare, w, &mut steps)?;
+    }
+    let mut mu = 0_usize;
+    while tortoise != hare {
+        advance(set, &mut tortoise, w, &mut steps)?;
+        advance(set, &mut hare, w, &mut steps)?;
+        mu = mu.checked_add(1).ok_or_else(overflow)?;
+    }
+    Ok((mu, lambda))
+}

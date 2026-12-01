@@ -35,7 +35,10 @@ fn consecutive_moves_have_modular_values() {
         for (n, &g) in out.iter().enumerate() {
             assert_eq!(g, u32::try_from(n).unwrap() % (k + 1));
         }
-        assert_eq!(subtraction_period(&set).unwrap(), (0, usize::try_from(k + 1).unwrap()));
+        assert_eq!(
+            subtraction_period(&set).unwrap(),
+            (0, usize::try_from(k + 1).unwrap())
+        );
     }
 }
 
@@ -47,7 +50,10 @@ fn periods_repeat_with_minimal_start_and_period() {
         assert!(lambda > 0);
         let mut out = vec![0; 3 * (mu + lambda) + 64];
         subtraction_grundy(set, &mut out).unwrap();
-        assert!(out.iter().all(|&g| usize::try_from(g).unwrap() <= set.len()));
+        assert!(
+            out.iter()
+                .all(|&g| usize::try_from(g).unwrap() <= set.len())
+        );
         for n in mu..out.len() - lambda {
             assert_eq!(out[n], out[n + lambda], "set={set:?}, n={n}");
         }
@@ -64,10 +70,19 @@ fn periods_repeat_with_minimal_start_and_period() {
 fn invalid_sets_are_rejected_before_output_changes() {
     for set in [&[][..], &[0], &[2, 1], &[1, 1], &[65]] {
         let mut out = [u32::MAX; 8];
-        assert!(matches!(subtraction_grundy(set, &mut out), Err(Error::InvalidInput { name: "set", .. })));
+        assert!(matches!(
+            subtraction_grundy(set, &mut out),
+            Err(Error::InvalidInput { name: "set", .. })
+        ));
         assert_eq!(out, [u32::MAX; 8]);
-        assert!(matches!(subtraction_grundy(set, &mut []), Err(Error::InvalidInput { name: "set", .. })));
-        assert!(matches!(subtraction_period(set), Err(Error::InvalidInput { name: "set", .. })));
+        assert!(matches!(
+            subtraction_grundy(set, &mut []),
+            Err(Error::InvalidInput { name: "set", .. })
+        ));
+        assert!(matches!(
+            subtraction_period(set),
+            Err(Error::InvalidInput { name: "set", .. })
+        ));
     }
 }
 
