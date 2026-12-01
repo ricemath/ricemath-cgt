@@ -208,6 +208,9 @@ fn guide_blocks_are_mirrored() {
         include_str!("../docs/guide/nim-winning-moves.md"),
         include_str!("../docs/guide/subtraction-game-grundy-values.md"),
         include_str!("../docs/guide/octal-game-grundy-values.md"),
+        include_str!("../docs/guide/hackenbush-values.md"),
+        include_str!("../docs/guide/wythoff-winning-moves.md"),
+        include_str!("../docs/guide/thermograph-mean-and-temperature.md"),
         include_str!("../docs/guide/surreal-numbers.md"),
     ] {
         // "At most about 70 lines per page".
@@ -218,4 +221,100 @@ fn guide_blocks_are_mirrored() {
             assert!(tests.contains(body), "{body}");
         }
     }
+}
+
+// Given README task links, when opening the index, then every task has a guide entry.
+#[test]
+fn guide_index_covers_readme_tasks() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    for tail in include_str!("../README.md").split("](docs/guide/").skip(1) {
+        let name = tail.split(')').next().unwrap();
+        assert!(
+            name == "index.md" || index.contains(name),
+            "missing index entry: {name}"
+        );
+    }
+}
+
+// Given README and guides, when following links, then every target exists locally.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for tail in text.split("](").skip(1) {
+            let target = tail.split(')').next().unwrap();
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().unwrap();
+            assert!(
+                page.parent().unwrap().join(file).exists(),
+                "{}: {target}",
+                page.display()
+            );
+        }
+    }
+}
+
+#[test]
+fn hackenbush_values_block_1() {
+    use ricemath_cgt::{Dyadic, Error, blue_red_string_value, green_tree_value};
+    let value = blue_red_string_value(&[true, false]).unwrap();
+    assert_eq!(Ok(value), Dyadic::new(1, 1));
+    assert_eq!(green_tree_value(&[0, 1]), Ok(2));
+    assert_eq!(green_tree_value(&[0, 0]), Ok(0));
+    assert_eq!(blue_red_string_value(&[]), Ok(Dyadic::ZERO));
+    assert_eq!(green_tree_value(&[]), Ok(0));
+    let error = green_tree_value(&[1]);
+    assert!(matches!(
+        error,
+        Err(Error::InvalidInput { name: "parent", .. })
+    ));
+    println!("Blue-Red value: {value}");
+}
+
+#[test]
+fn wythoff_winning_moves_block_1() {
+    use ricemath_cgt::{Error, is_wythoff_p_position, wythoff_pair, wythoff_winning_move};
+    let pair = wythoff_pair(1).unwrap();
+    assert_eq!(pair, (1, 2));
+    assert!(is_wythoff_p_position(pair.0, pair.1));
+    assert!(is_wythoff_p_position(pair.1, pair.0));
+    assert_eq!(wythoff_winning_move(pair.0, pair.1), None);
+    assert_eq!(wythoff_winning_move(2, 2), Some((2, 1)));
+    assert_eq!(wythoff_pair(0), Ok((0, 0)));
+    assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
+    println!("Wythoff pair: {pair:?}");
+}
+
+#[test]
+fn thermograph_mean_and_temperature_block_1() {
+    use ricemath_cgt::{Dyadic, Error, thermograph, thermograph_of_number};
+    let left = thermograph_of_number(Dyadic::ONE).unwrap();
+    let right = thermograph_of_number(Dyadic::from_int(-1)).unwrap();
+    let game = thermograph(&[left], &[right]).unwrap();
+    assert_eq!(game.mast(), Dyadic::ZERO);
+    assert_eq!(game.temperature(), Dyadic::ONE);
+    assert_eq!(left.temperature(), Dyadic::from_int(-1));
+    for wall in [game.left_wall(), game.right_wall()] {
+        assert_eq!(wall.last(), Some(&[game.temperature(), game.mast()]));
+    }
+    let error = thermograph(&[], &[right]);
+    assert!(matches!(
+        error,
+        Err(Error::InvalidInput { name: "left", .. })
+    ));
+    println!(
+        "mean = {}, temperature = {}",
+        game.mast(),
+        game.temperature()
+    );
 }
