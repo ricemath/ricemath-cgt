@@ -21,9 +21,8 @@ fn replay_nim_winning_move() {
 #[test]
 fn replay_misere_nim_is_p_position() {
     let r = common::replay("misere_nim_is_p_position", |a| {
-        Ok(vec![common::boolean(misere_nim_is_p_position(
-            &common::list::<u64>(a[0]),
-        ))])
+        let h: Vec<u64> = common::list(a[0]);
+        Ok(vec![common::boolean(misere_nim_is_p_position(&h))])
     });
     assert_eq!((r.rows, r.error_rows), (41, 0));
 }
@@ -116,7 +115,8 @@ fn misere_agrees_with_normal_play() {
 /// The edge cases of `Nim_k`: `k = 0`, the empty position and the largest `k`.
 #[test]
 fn moore_edge_cases() {
-    for h in [&[][..], &[1, 2, 3]] {
+    let empty: &[u64] = &[];
+    for h in [empty, &[1, 2, 3]] {
         assert!(matches!(
             moore_nim_is_p_position(h, 0),
             Err(Error::InvalidInput { name: "k", .. })
