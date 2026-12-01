@@ -1,0 +1,28 @@
+description = "Exact combinatorial game theory in Rust: nimber arithmetic, nim winning moves, Sprague-Grundy values and periods, Wythoff positions, Hackenbush, finite-birthday surreal numbers and thermographs. No allocation or dependencies; supports no_std."
+topics = [
+    "combinatorial-game-theory", "game-theory", "nim", "nimber", "nim-multiplication",
+    "sprague-grundy", "subtraction-games", "octal-games", "kayles", "wythoff-game",
+    "hackenbush", "surreal-numbers", "dyadic-rationals", "thermograph", "misere-nim",
+    "moore-nim", "exact-arithmetic", "rust", "no-std", "mathematics",
+]
+search_phrases = [
+    "exact combinatorial game theory Rust",
+    "nimber multiplication inverse square root",
+    "nimber field trace multiplicative order",
+    "nim winning move calculator",
+    "Bouton misere nim P positions",
+    "Moore Nim_k losing positions",
+    "Sprague Grundy subtraction game values",
+    "subtraction game preperiod and period",
+    "octal game Grundy values",
+    "Kayles Dawson Kayles period certificate",
+    "Guy Smith octal periodicity theorem",
+    "Wythoff game winning move Beatty sequences",
+    "Berlekamp Blue Red Hackenbush string value",
+    "Green Hackenbush tree colon principle",
+    "finite birthday surreal number dyadic rational",
+    "surreal number sign expansion canonical options",
+    "simplest surreal number between bounds",
+    "thermograph mean temperature scaffold construction",
+    "no_std game theory without allocation",
+]
