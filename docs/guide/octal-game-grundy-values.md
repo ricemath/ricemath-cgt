@@ -55,11 +55,7 @@ assert!(matches!(
 
 Results are exact; the tests compare for equality. Rows from [the validation report](../validation-report.json):
 
-| Function | Fixture rows | Error rows among them |
-|---|---|---|
-| `octal_grundy` | 55 | 6 |
-| `octal_period` | 31 | 6 |
-
+Fixture rows: `octal_grundy` 55, `octal_period` 31 (6 error rows each).
 The [specification](../../spec/octal.yaml) describes a brute force mex check over multisets of heaps for `n < 24`, and a check that the period holds in a sequence three times as long.
 No independent combinatorial game library checked the results.
 

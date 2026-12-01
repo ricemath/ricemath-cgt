@@ -55,12 +55,7 @@ assert!(matches!(
 
 Results are exact; the tests compare for equality. Rows from [the validation report](../validation-report.json):
 
-| Function | Fixture rows | Error rows among them |
-|---|---|---|
-| `nim_winning_move` | 41 | 0 |
-| `misere_nim_is_p_position` | 41 | 0 |
-| `moore_nim_is_p_position` | 134 | 11 |
-
+Fixture rows: `nim_winning_move` 41, `misere_nim_is_p_position` 41, `moore_nim_is_p_position` 134 (11 error rows).
 The [specification](../../spec/nimpos.yaml) also lists brute force P/N labels of every position with at most 4 heaps and at most 16 tokens, in normal and misere play and for `k` = 1, 2, 3.
 No independent combinatorial game library checked the results.
 

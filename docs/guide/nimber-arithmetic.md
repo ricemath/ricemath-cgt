@@ -59,16 +59,7 @@ assert!(matches!(
 
 Results are exact; the tests compare for equality. Rows from [the validation report](../validation-report.json):
 
-| Function | Fixture rows | Error rows among them |
-|---|---|---|
-| `nim_product` | 248 | 0 |
-| `nim_square` | 49 | 0 |
-| `nim_power` | 90 | 0 |
-| `nim_inverse` | 49 | 1 |
-| `nim_sqrt` | 54 | 0 |
-| `nim_trace` | 54 | 0 |
-| `nim_order` | 54 | 1 |
-
+Fixture rows: `nim_product` 248, `nim_square` 49, `nim_power` 90, `nim_inverse` 49 (1 error row), `nim_sqrt` 54, `nim_trace` 54, `nim_order` 54 (1 error row).
 The reference values come from Python integers. No independent combinatorial game library checked them. Speed is not measured.
 
 ## Pitfalls
@@ -80,6 +71,4 @@ The reference values come from Python integers. No independent combinatorial gam
 
 ## Related
 
-- Specifications: [nim.yaml](../../spec/nim.yaml) and [nimfield.yaml](../../spec/nimfield.yaml).
-- [Find winning nim moves](nim-winning-moves.md).
-- [Compute subtraction-game Grundy values](subtraction-game-grundy-values.md).
+Specifications [nim.yaml](../../spec/nim.yaml), [nimfield.yaml](../../spec/nimfield.yaml); [find winning nim moves](nim-winning-moves.md); [subtraction-game Grundy values](subtraction-game-grundy-values.md).

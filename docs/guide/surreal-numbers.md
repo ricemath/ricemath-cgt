@@ -59,14 +59,7 @@ assert!(matches!(
 
 Results are exact; the tests compare for equality. Rows from [the validation report](../validation-report.json):
 
-| Function | Fixture rows | Error rows among them |
-|---|---|---|
-| `birthday` | 68 | 0 |
-| `simplest_between` | 88 | 5 |
-| `sign_expansion` | 130 | 65 |
-| `from_sign_expansion` | 72 | 3 |
-| `canonical_options` | 68 | 0 |
-
+Fixture rows: `birthday` 68, `simplest_between` 88 (5 error rows), `sign_expansion` 130 (65), `from_sign_expansion` 72 (3), `canonical_options` 68.
 The [specification](../../spec/surreal.yaml) describes a separate table of every number born by day 9. No independent combinatorial game library checked the results.
 
 ## Pitfalls
