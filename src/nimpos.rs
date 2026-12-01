@@ -39,18 +39,22 @@ fn nim_sum(heaps: &[u64]) -> u64 {
 
 /// A winning move of nim, as the index of the heap and its new size.
 ///
-/// With `s` the nim sum (xor) of the heaps, the result is `None` when `s = 0` (the player
-/// to move loses). Otherwise it is `Some((i, heaps[i] ^ s))` for the first index `i` with
-/// `heaps[i] ^ s < heaps[i]`; after this move the nim sum is 0.
+/// # Usage
+/// Use for normal play, where taking the last token wins; use
+/// [`misere_nim_is_p_position`] for the last-token-loses rule.
+/// `heaps` contains token counts in `0..=u64::MAX`, with any length.
+/// Returns the first heap index and its new size, not the number removed.
+/// A zero nim sum, including an empty list, gives `None`.
 ///
-/// Every heap list is valid: any length, heaps of size 0 allowed. The empty list has no
-/// move and gives `None`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_cgt::nimpos::nim_winning_move(&[3, 4, 5]), Some((0, 1)));
+/// use ricemath_cgt::nim_winning_move;
+/// assert_eq!(nim_winning_move(&[3, 4, 5]), Some((0, 1)));
 /// ```
+///
+/// # See also
+/// [`misere_nim_is_p_position`] tests misere play;
+/// [`moore_nim_is_p_position`] tests play allowing several heaps per move.
 #[must_use]
 pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
     let s = nim_sum(heaps);
@@ -64,17 +68,23 @@ pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
 /// Whether the position is a P-position of misere nim (the player who takes the last token
 /// loses), by Bouton's rule.
 ///
-/// When every heap is 0 or 1, the result is `true` exactly when the number of heaps of size
-/// 1 is odd. Otherwise it is `true` exactly when the nim sum of the heaps is 0.
+/// # Usage
+/// Use to test whether the player to move loses under misere play.
+/// Use [`nim_winning_move`] for a move under normal play instead.
+/// `heaps` contains token counts in `0..=u64::MAX`, with any length.
+/// When all heaps are at most 1, an odd number of 1-heaps loses;
+/// otherwise a zero nim sum loses. The empty list gives `false`.
+/// Do not apply the normal-play zero-nim-sum rule to all-unit heaps.
 ///
-/// Every heap list is valid: any length, heaps of size 0 allowed. The empty list is not a
-/// P-position.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// assert!(ricemath_cgt::nimpos::misere_nim_is_p_position(&[1, 1, 1]));
+/// use ricemath_cgt::misere_nim_is_p_position;
+/// assert!(misere_nim_is_p_position(&[1, 1, 1]));
 /// ```
+///
+/// # See also
+/// [`nim_winning_move`] finds a normal-play move;
+/// [`moore_nim_is_p_position`] tests the multiple-heap variant.
 #[must_use]
 pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
     let s = nim_sum(heaps);
@@ -89,21 +99,29 @@ pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
 /// Whether the position is a P-position of Moore's `Nim_k`, where a move takes tokens from
 /// at least 1 and at most `k` heaps.
 ///
-/// The result is `true` exactly when, for every bit position `b`, the number of heaps with
-/// bit `b` set is divisible by `k + 1`.
-///
-/// Every heap list is valid: any length, heaps of size 0 allowed. The empty list is a
-/// P-position. `k` must be at least 1.
+/// # Usage
+/// Use to test a losing position when one move can reduce several heaps.
+/// `heaps` contains token counts in `0..=u64::MAX`, with any length;
+/// `k` is the number of heaps a move may affect, in `1..=u32::MAX`.
+/// Each bit's count must be divisible by `k + 1`; the empty list gives `true`.
+/// `k` limits heaps, not tokens. For a normal nim move (`k = 1`), use
+/// [`nim_winning_move`].
 ///
 /// # Errors
+/// [`Error::InvalidInput`] named `k` when `k = 0`.
 ///
-/// [`Error::InvalidInput`] with the name `k` when `k = 0`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_cgt::nimpos::moore_nim_is_p_position(&[1, 1, 1], 2), Ok(true));
+/// use ricemath_cgt::moore_nim_is_p_position;
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// assert!(moore_nim_is_p_position(&[1, 1, 1], 2)?);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`nim_winning_move`] handles one heap per move;
+/// [`misere_nim_is_p_position`] tests last-token-loses play.
 pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
     if k == 0 {
         return Err(invalid("k", "k must be at least 1"));
