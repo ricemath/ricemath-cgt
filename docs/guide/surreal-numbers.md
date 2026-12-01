@@ -6,8 +6,8 @@ Values are dimensionless `Dyadic` numbers; birthdays count days.
 ## Compute birthday, sign expansion and simplest number in Rust
 
 ```rust
-use ricemath_cgt::{Dyadic, sign_expansion, simplest_between};
-use ricemath_cgt::{birthday, canonical_options, from_sign_expansion};
+use ricemath_cgt::{Dyadic, Error, birthday, canonical_options};
+use ricemath_cgt::{from_sign_expansion, sign_expansion, simplest_between};
 let x = Dyadic::new(3, 2).unwrap();
 let mut buffer = [0_i8; 8];
 let length = sign_expansion(x, &mut buffer).unwrap();
@@ -15,51 +15,35 @@ let signs = &buffer[..length];
 let (left, right) = canonical_options(x);
 println!("x = {x}, birthday = {}, signs = {signs:?}", birthday(x));
 println!("options: {left:?}, {right:?}");
-assert_eq!(birthday(x), 3);
+assert_eq!((birthday(x), from_sign_expansion(signs)), (3, Ok(x)));
 assert_eq!(signs, [1, -1, 1]);
-assert_eq!(from_sign_expansion(signs), Ok(x));
 assert_eq!((left, right), (Dyadic::new(1, 1).ok(), Some(Dyadic::ONE)));
-let lo = Dyadic::new(5, 4).unwrap();
-let hi = Dyadic::new(1, 1).unwrap();
-let simplest = simplest_between(Some(lo), Some(hi)).unwrap();
-println!("simplest between {lo} and {hi}: {simplest}");
-assert_eq!(Ok(simplest), Dyadic::new(3, 3));
+let reversed = simplest_between(Some(x), left);
+assert!(matches!(reversed, Err(Error::InvalidInput { name: "hi", .. })));
+let simplest = simplest_between(left, Some(x)).unwrap();
+println!("simplest between 1/2 and {x}: {simplest}");
+assert_eq!(Ok(simplest), Dyadic::new(5, 3));
+let error = from_sign_expansion(&[0]);
+assert!(matches!(error, Err(Error::InvalidInput { name: "signs", .. })));
 ```
 
 ## Inputs
 
-| Input | Used by | Unit | Valid range | Outside the range |
-|---|---|---|---|---|
-| `x: Dyadic` | `birthday`, `sign_expansion`, `canonical_options` | dimensionless | `m / 2^k`, `m` an `i64`, `k <= 62` | `Dyadic::new` returns `InvalidInput` named `exp` |
-| `lo`, `hi: Option<Dyadic>` | `simplest_between` | dimensionless | `lo < hi`; `None` means no bound; both bounds are strict | `lo >= hi` gives `InvalidInput` named `hi` |
-| `out: &mut [i8]` | `sign_expansion` | signs | at least `birthday(x)` entries | `InvalidInput` named `out`; nothing is written |
-| `signs: &[i8]` | `from_sign_expansion` | signs | each +1 or -1; the empty slice gives 0 | `InvalidInput` named `signs` |
+| Input (dimensionless) | Used by | Valid range | Outside the range |
+|---|---|---|---|
+| `x: Dyadic` | `birthday`, `sign_expansion`, `canonical_options` | `m / 2^k`, `m` an `i64`, `k <= 62` | `Dyadic::new` returns `InvalidInput` named `exp` |
+| `lo`, `hi: Option<Dyadic>` | `simplest_between` | `lo < hi`; `None` means no bound; both are strict | `lo >= hi` gives `InvalidInput` named `hi` |
+| `out: &mut [i8]` | `sign_expansion` | at least `birthday(x)` entries | `InvalidInput` named `out`; nothing is written |
+| `signs: &[i8]` | `from_sign_expansion` | each +1 or -1; the empty slice gives 0 | `InvalidInput` named `signs` |
 
 ## Handle errors
 
+Match on the `Result` or use `?`.
 `NoValue` reports a result that does not fit `Dyadic`, from `simplest_between` or `from_sign_expansion`.
-
-```rust
-use ricemath_cgt::{Dyadic, Error, from_sign_expansion, simplest_between};
-match simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)) {
-    Ok(value) => println!("{value}"),
-    Err(error) => println!("{error}"),
-}
-assert!(matches!(
-    simplest_between(Some(Dyadic::ONE), Some(Dyadic::ZERO)),
-    Err(Error::InvalidInput { name: "hi", .. })
-));
-assert!(matches!(
-    from_sign_expansion(&[0]),
-    Err(Error::InvalidInput { name: "signs", .. })
-));
-```
 
 ## Accuracy
 
-Results are exact; the tests compare for equality. Rows from [the validation report](../validation-report.json):
-
-Fixture rows: `birthday` 68, `simplest_between` 88 (5 error rows), `sign_expansion` 130 (65), `from_sign_expansion` 72 (3), `canonical_options` 68.
+Results are exact; the tests compare for equality. Fixture rows in [the validation report](../validation-report.json): `birthday` 68, `simplest_between` 88 (5 error rows), `sign_expansion` 130 (65), `from_sign_expansion` 72 (3), `canonical_options` 68.
 The [specification](../../spec/surreal.yaml) describes a separate table of every number born by day 9. No independent combinatorial game library checked the results.
 
 ## Pitfalls
@@ -71,5 +55,4 @@ The [specification](../../spec/surreal.yaml) describes a separate table of every
 
 ## Related
 
-- Specifications: [surreal.yaml](../../spec/surreal.yaml); game values of [Hackenbush](../../spec/hackenbush.yaml) and [thermographs](../../spec/thermograph.yaml).
-- [Multiply and invert nimbers](nimber-arithmetic.md).
+Specifications [surreal.yaml](../../spec/surreal.yaml), [hackenbush.yaml](../../spec/hackenbush.yaml), [thermograph.yaml](../../spec/thermograph.yaml); [multiply and invert nimbers](nimber-arithmetic.md).
