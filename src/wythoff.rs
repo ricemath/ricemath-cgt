@@ -1,7 +1,7 @@
 //! Wythoff's game: the P-positions and a winning move.
 //!
-//! Status: planned. Row `WYTHOFF` writes this module and its test file `tests/wythoff.rs`,
-//! and sets `status: implemented` in `spec/wythoff.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `WYTHOFF` writes this module and its test file `tests/wythoff.rs`,
+//! and sets `status: implemented` in `spec/wythoff.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -33,3 +33,128 @@
 //! ```
 //!
 //! No allocation.
+
+use crate::Error;
+use crate::error::overflow;
+
+// floor(5 * square / root), splitting before multiplication to avoid overflow.
+// Newton iterates stay above 2*v, so both products fit in u128.
+fn quotient(square: u128, root: u128) -> Option<u128> {
+    (square / root).checked_mul(5)?.checked_add(
+        (square % root).checked_mul(5)? / root,
+    )
+}
+
+// Newton iteration from 3*v, above sqrt(5)*v. Comparisons with the quotient
+// perform the final square corrections without forming a 131-bit product.
+fn sqrt_five_square(v: u64) -> Option<u128> {
+    if v == 0 {
+        return Some(0);
+    }
+    let v = u128::from(v);
+    let square = v.checked_mul(v)?;
+    let mut root = v.checked_mul(3)?;
+    loop {
+        let next = root.checked_add(quotient(square, root)?)? / 2;
+        if next >= root {
+            break;
+        }
+        root = next;
+    }
+    while root > quotient(square, root)? {
+        root = root.checked_sub(1)?;
+    }
+    loop {
+        let next = root.checked_add(1)?;
+        if next > quotient(square, next)? {
+            return Some(root);
+        }
+        root = next;
+    }
+}
+
+/// Returns the ordered P-position `(a_k, b_k)` with `a_k = floor(k*phi)`
+/// and `b_k = a_k + k`. Every `u64` index is valid, including zero.
+///
+/// # Errors
+/// Returns [`Error::NoValue`] when the pair does not fit in `u64`.
+///
+/// # Example
+/// ```
+/// assert_eq!(ricemath_cgt::wythoff::wythoff_pair(2), Ok((3, 5)));
+/// ```
+pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
+    let root = sqrt_five_square(k).ok_or_else(overflow)?;
+    let a = u128::from(k).checked_add(root).ok_or_else(overflow)? / 2;
+    let b = a.checked_add(u128::from(k)).ok_or_else(overflow)?;
+    Ok((
+        u64::try_from(a).map_err(|_| overflow())?,
+        u64::try_from(b).map_err(|_| overflow())?,
+    ))
+}
+
+/// Tests whether heaps `(a, b)` form a P-position, in either order.
+/// Every pair of `u64` heaps is valid; `(0, 0)` is a P-position.
+///
+/// # Example
+/// ```
+/// assert!(ricemath_cgt::wythoff::is_wythoff_p_position(5, 3));
+/// ```
+#[must_use]
+pub fn is_wythoff_p_position(a: u64, b: u64) -> bool {
+    let x = a.min(b);
+    let y = a.max(b);
+    wythoff_pair(y - x).is_ok_and(|(lower, _)| lower == x)
+}
+
+// Only legal moves to P-positions enter the comparison. Totals use u128.
+fn consider(a: u64, b: u64, x: u64, y: u64, best: &mut Option<(u64, u64)>) {
+    if x > a || y > b || (x, y) == (a, b) {
+        return;
+    }
+    if x != a && y != b && a - x != b - y {
+        return;
+    }
+    let rank = |u: u64, v: u64| (u128::from(u) + u128::from(v), u);
+    if best.is_none_or(|(u, v)| rank(x, y) > rank(u, v)) {
+        *best = Some((x, y));
+    }
+}
+
+fn consider_pair(a: u64, b: u64, k: u64, best: &mut Option<(u64, u64)>) {
+    if let Ok((x, y)) = wythoff_pair(k) {
+        consider(a, b, x, y, best);
+        consider(a, b, y, x, best);
+    }
+}
+
+/// Returns a winning move in the original heap order, or `None` for a
+/// P-position. Every pair of `u64` heaps is valid. The move reaches a
+/// P-position, keeping the most tokens, then the larger first heap.
+///
+/// # Example
+/// ```
+/// assert_eq!(ricemath_cgt::wythoff::wythoff_winning_move(2, 2), Some((2, 1)));
+/// ```
+#[must_use]
+pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
+    if is_wythoff_p_position(a, b) {
+        return None;
+    }
+    let mut best = None;
+    consider_pair(a, b, a.abs_diff(b), &mut best);
+    for v in [a, b] {
+        let root = sqrt_five_square(v)?;
+        let wide = u128::from(v);
+        // Estimates for v/phi and v/phi^2; the neighborhood handles rounding.
+        let lower_index = root.checked_sub(wide)? / 2;
+        let upper_index = wide.checked_mul(3)?.checked_sub(root)? / 2;
+        for estimate in [lower_index, upper_index] {
+            let j = u64::try_from(estimate).ok()?;
+            for k in j.saturating_sub(3)..=j.saturating_add(3) {
+                consider_pair(a, b, k, &mut best);
+            }
+        }
+    }
+    best
+}
