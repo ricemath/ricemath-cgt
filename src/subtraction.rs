@@ -57,21 +57,33 @@ fn width(set: &[u32]) -> Result<usize, Error> {
 
 /// Fill `out[n]` with the Grundy value `G(n)` of the subtraction game.
 ///
-/// A move removes an element of `set`; `G(n)` is the least nonnegative integer
-/// absent from the values reachable by one move. The nonempty `set` must be
-/// strictly increasing with every element in `1..=64`. An empty `out` is valid.
+/// # Usage
+/// Use to tabulate normal-play values; use [`subtraction_period`] for the
+/// exact repeating pattern without choosing an output length.
+/// `set` lists token counts removable per move: nonempty, strictly increasing,
+/// and in `1..=64`. Duplicates and zero are invalid.
+/// `out[n]` corresponds to a heap of `n` tokens, starting with the empty heap;
+/// an empty `out` is valid. Each value is at most `set.len()`.
 ///
 /// # Errors
-/// Returns `Error::InvalidInput` named `set` for an invalid subtraction set,
-/// or `Error::NoValue` if an intermediate value does not fit its type.
+/// [`Error::InvalidInput`] named `set` for an empty, unsorted, duplicate,
+/// or out-of-range set. [`Error::NoValue`] if an intermediate value
+/// cannot fit its type.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_cgt::subtraction_grundy;
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
 /// let mut out = [0; 4];
-/// ricemath_cgt::subtraction::subtraction_grundy(&[1, 2], &mut out)?;
+/// subtraction_grundy(&[1, 2], &mut out)?;
 /// assert_eq!(out, [0, 1, 2, 0]);
-/// # Ok::<(), ricemath_cgt::Error>(())
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`subtraction_period`] finds the exact preperiod and period;
+/// [`crate::octal_grundy`] also supports splitting heaps.
 pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error> {
     width(set)?;
     for n in 0..out.len() {
@@ -113,21 +125,32 @@ fn advance(set: &[u32], window: &mut [u8; 64], w: usize, steps: &mut usize) -> R
 
 /// Return the exact preperiod `mu` and period `lambda` of the Grundy sequence.
 ///
-/// The result uses the smallest positive `lambda`, then the smallest `mu`,
-/// such that `G(n + lambda) = G(n)` for every `n >= mu`. The nonempty `set`
-/// must be strictly increasing with every element in `1..=64`.
-/// Brent's cycle search uses fixed stack windows of width `max(set)`.
+/// # Usage
+/// Use to describe the infinite sequence; use [`subtraction_grundy`] to
+/// compute values for particular heap sizes.
+/// `set` lists token counts removable per move: nonempty, strictly increasing,
+/// and in `1..=64`. Do not include zero or duplicate entries.
+/// Returns the smallest positive `lambda`, then the smallest `mu`, with
+/// `G(n + lambda) = G(n)` for all `n >= mu`; both count heap-size steps.
+/// The search uses fixed stack windows of width `max(set)`.
 ///
 /// # Errors
-/// Returns `Error::InvalidInput` named `set` for an invalid subtraction set.
-/// Returns `Error::NoValue` if the search exceeds `2^24` window transitions
-/// or an intermediate value does not fit its type.
+/// [`Error::InvalidInput`] named `set` for an empty, unsorted, duplicate,
+/// or out-of-range set. [`Error::NoValue`] if the search exceeds `2^24`
+/// window transitions or an intermediate value cannot fit its type.
 ///
-/// # Example
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_cgt::subtraction::subtraction_period(&[1, 2])?, (0, 3));
-/// # Ok::<(), ricemath_cgt::Error>(())
+/// use ricemath_cgt::subtraction_period;
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// assert_eq!(subtraction_period(&[1, 2])?, (0, 3));
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`subtraction_grundy`] fills a finite table;
+/// [`crate::octal_period`] requires a certificate in a caller-sized table.
 pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error> {
     let w = width(set)?;
     let mut values = [0_u32; 64];
