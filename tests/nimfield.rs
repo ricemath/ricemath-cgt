@@ -15,13 +15,17 @@ fn replay_nim_sqrt() {
 
 #[test]
 fn replay_nim_trace() {
-    let r = common::replay("nim_trace", |a| Ok(common::one(nim_trace(common::int(a[0])))));
+    let r = common::replay("nim_trace", |a| {
+        Ok(common::one(nim_trace(common::int(a[0]))))
+    });
     assert_eq!((r.rows, r.error_rows), (54, 0));
 }
 
 #[test]
 fn replay_nim_order() {
-    let r = common::replay("nim_order", |a| nim_order(common::int(a[0])).map(common::one));
+    let r = common::replay("nim_order", |a| {
+        nim_order(common::int(a[0])).map(common::one)
+    });
     assert_eq!((r.rows, r.error_rows), (54, 1));
 }
 
