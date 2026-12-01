@@ -13,8 +13,7 @@ Compute exact combinatorial game theory results in Rust for game developers, eng
 - [Find Wythoff P-positions and winning moves](docs/guide/wythoff-winning-moves.md): complementary Beatty sequences computed with integer square roots.
 - [Construct thermographs from game options](docs/guide/thermograph-mean-and-temperature.md): exact mast (mean), temperature and walls.
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
-Use the linked specifications in the function index for current formulas and input rules.
+See the [guide index](docs/guide/index.md) for a question-to-function map.
 
 ## Install and find a winning nim move
 
