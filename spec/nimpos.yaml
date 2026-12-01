@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: nimpos
 module: nimpos
-status: planned
+status: implemented
 row: NIM-POSITIONS
 functions: [nim_winning_move, misere_nim_is_p_position, moore_nim_is_p_position]
 signatures: |
