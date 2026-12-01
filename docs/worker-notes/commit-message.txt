@@ -1,6 +1,0 @@
-CGT-DOCS-HOW-TO-GUIDES-PART-1: five how-to guide pages with tested examples
-
-Pages: nimber arithmetic, nim winning moves, subtraction games, octal games,
-surreal numbers. Each Rust block is a test in tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
