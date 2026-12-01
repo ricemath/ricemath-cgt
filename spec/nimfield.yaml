@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: nimfield
 module: nimfield
-status: planned
+status: implemented
 row: NIM-FIELD-FUNCTIONS
 functions: [nim_sqrt, nim_trace, nim_order]
 signatures: |
