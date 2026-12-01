@@ -37,24 +37,106 @@ pub struct Thermograph {
 
 impl Thermograph {
     /// The value of the mast (the mean).
+    ///
+    /// # Usage
+    /// Use to read the exact mean of a constructed thermograph.
+    /// `self` may be any [`Thermograph`]; the result is a `Dyadic` game value,
+    /// not a temperature. Use [`Self::temperature`] for the meeting temperature.
+    /// Above that temperature both walls remain at this value.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cgt::{Dyadic, thermograph_of_number};
+    /// # fn main() -> Result<(), ricemath_cgt::Error> {
+    /// let g = thermograph_of_number(Dyadic::from_int(2))?;
+    /// assert_eq!(g.mast(), Dyadic::from_int(2));
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::temperature`] gives where the walls meet;
+    /// [`Self::left_wall`] gives the left wall below the mast.
     #[must_use]
     pub const fn mast(&self) -> Dyadic {
         self.mast
     }
 
     /// The temperature: where the walls meet (at least -1).
+    ///
+    /// # Usage
+    /// Use to read the exact meeting temperature of any [`Thermograph`].
+    /// The result is in game-value units, at least `-1`; it is not a physical temperature.
+    /// For a number `m / 2^k` in lowest terms it is `-1/2^k`, including `-1`
+    /// for integers. Negative temperatures are valid. Use [`Self::mast`] for the mean.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cgt::{Dyadic, thermograph_of_number};
+    /// # fn main() -> Result<(), ricemath_cgt::Error> {
+    /// let g = thermograph_of_number(Dyadic::new(1, 1)?)?;
+    /// assert_eq!(g.temperature(), Dyadic::new(-1, 1)?);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::mast`] gives the mean;
+    /// [`Self::right_wall`] gives the right wall ending at this temperature.
     #[must_use]
     pub const fn temperature(&self) -> Dyadic {
         self.temp
     }
 
     /// The points `[t, v]` of the left wall, `t` from -1 up.
+    ///
+    /// # Usage
+    /// Use to inspect or plot the left wall of any [`Thermograph`].
+    /// The borrowed slice has 1 to [`MAX_POINTS`] exact `[temperature, value]` pairs,
+    /// ordered from `t = -1` to [`Self::temperature`], including slope changes.
+    /// Interpolate linearly between points; above the last point use [`Self::mast`].
+    /// Do not swap the coordinates or assume equally spaced temperatures.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cgt::{Dyadic, thermograph_of_number};
+    /// # fn main() -> Result<(), ricemath_cgt::Error> {
+    /// let g = thermograph_of_number(Dyadic::from_int(2))?;
+    /// assert_eq!(g.left_wall(), &[[Dyadic::from_int(-1), Dyadic::from_int(2)]]);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::right_wall`] reads the other wall;
+    /// [`Self::mast`] gives the constant value above the meeting temperature.
     #[must_use]
     pub fn left_wall(&self) -> &[[Dyadic; 2]] {
         self.left.get(..self.nl).unwrap_or(&[])
     }
 
     /// The points `[t, v]` of the right wall, `t` from -1 up.
+    ///
+    /// # Usage
+    /// Use to inspect or plot the right wall of any [`Thermograph`].
+    /// The borrowed slice has 1 to [`MAX_POINTS`] exact `[temperature, value]` pairs,
+    /// ordered from `t = -1` to [`Self::temperature`], including slope changes.
+    /// Interpolate linearly between points; above the last point use [`Self::mast`].
+    /// Do not swap the coordinates or assume both walls have the same breakpoints.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cgt::{Dyadic, thermograph_of_number};
+    /// # fn main() -> Result<(), ricemath_cgt::Error> {
+    /// let g = thermograph_of_number(Dyadic::from_int(2))?;
+    /// assert_eq!(g.right_wall(), &[[Dyadic::from_int(-1), Dyadic::from_int(2)]]);
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::left_wall`] reads the other wall;
+    /// [`Self::temperature`] gives the temperature of the final point.
     #[must_use]
     pub fn right_wall(&self) -> &[[Dyadic; 2]] {
         self.right.get(..self.nr).unwrap_or(&[])
@@ -178,20 +260,33 @@ fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<()
 
 /// The thermograph of the number `x`.
 ///
-/// An integer has the temperature -1 and one point per wall; `m / 2^k` (`k >= 1`) is the game
-/// `{x - 1/2^k | x + 1/2^k}`.
+/// # Usage
+/// Use for a finite surreal number; use [`fn@thermograph`] for a game
+/// specified by option thermographs.
+/// Every `Dyadic` input is accepted (`i64` numerator, exponent at most 62),
+/// subject to representable intermediate coordinates and fixed buffer limits.
+/// An integer has temperature `-1` and one point per wall; a noninteger
+/// `m / 2^k` has temperature `-1/2^k`. Negative temperature is valid.
 ///
 /// # Errors
+/// [`Error::NoValue`] if coordinate arithmetic cannot fit `Dyadic`, a wall
+/// needs more than [`MAX_POINTS`] points, or construction exhausts the internal
+/// 1024-entry time buffer.
 ///
-/// [`Error::NoValue`] when a coordinate does not fit in `Dyadic`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
-/// let t = ricemath_cgt::thermograph::thermograph_of_number(Dyadic::new(1, 1).unwrap()).unwrap();
-/// assert_eq!(t.temperature().to_string(), "-1/2");
+/// use ricemath_cgt::{Dyadic, thermograph_of_number};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// let g = thermograph_of_number(Dyadic::new(1, 1)?)?;
+/// assert_eq!(g.temperature(), Dyadic::new(-1, 1)?);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`fn@thermograph`] builds from option thermographs;
+/// [`Thermograph::mast`] reads the mean;
+/// [`crate::canonical_options`] gives a number's canonical options.
 pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
     let minus_one = Dyadic::from_int(-1);
     if x.is_integer() {
@@ -214,25 +309,37 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
 
 /// The thermograph of `{left | right}` from the thermographs of the options.
 ///
-/// The walls are the scaffolds `LS(t) = max (RW(GL)(t) - t)` and `RS(t) = min (LW(GR)(t) + t)`
-/// up to the temperature, the first `t >= -1` with `LS(t) <= RS(t)`.
+/// # Usage
+/// Use to build a game's walls from nonempty `left` and `right` option lists;
+/// use [`thermograph_of_number`] for a known number instead.
+/// Temperatures and values are exact `Dyadic` coordinates, with `t >= -1`.
+/// The walls follow `LS(t) = max (RW(GL)(t) - t)` and
+/// `RS(t) = min (LW(GR)(t) + t)` until their first meeting.
+/// A form with `LS(-1) < RS(-1)` hides a number and is unsupported;
+/// for example, construct the value of `{-5 | 5}` as zero directly.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] named `left`, then `right`, for an empty list.
+/// [`Error::NoValue`] if `LS(-1) < RS(-1)`, a wall needs more than
+/// [`MAX_POINTS`] points, the internal 1024-entry time buffer is exhausted,
+/// or coordinate arithmetic cannot fit `Dyadic`.
 ///
-/// [`Error::InvalidInput`] (`left`, then `right`) for an empty list; [`Error::NoValue`] when
-/// `LS(-1) < RS(-1)` (the form hides a number), a wall has more than `MAX_POINTS` points, or a
-/// coordinate does not fit in `Dyadic`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_cgt::thermograph::{thermograph, thermograph_of_number};
-/// use ricemath_cgt::Dyadic;
-/// let a = thermograph_of_number(Dyadic::from_int(1)).unwrap();
-/// let b = thermograph_of_number(Dyadic::from_int(-1)).unwrap();
-/// let t = thermograph(&[a], &[b]).unwrap();
-/// assert_eq!(t.temperature().to_string(), "1");
+/// use ricemath_cgt::{Dyadic, thermograph, thermograph_of_number};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// let a = thermograph_of_number(Dyadic::ONE)?;
+/// let b = thermograph_of_number(Dyadic::from_int(-1))?;
+/// let g = thermograph(&[a], &[b])?;
+/// assert_eq!(g.temperature(), Dyadic::ONE);
+/// assert_eq!(g.mast(), Dyadic::ZERO);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`thermograph_of_number`] starts from a number;
+/// [`Thermograph::left_wall`] and [`Thermograph::right_wall`] expose wall points.
 pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error> {
     for (o, name) in [(left, "left"), (right, "right")] {
         if o.is_empty() {

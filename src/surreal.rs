@@ -46,13 +46,25 @@ use crate::error::{Error, invalid, overflow};
 /// The birthday of `x = m / 2^k` (lowest terms): `|x|` for an integer, else
 /// `floor(|x|) + 1 + k`. Every `Dyadic` is a valid input.
 ///
-/// # Example
+/// # Usage
+/// Use to measure the construction day of a finite surreal number, or size
+/// an output buffer for [`sign_expansion`]. All `Dyadic` values are valid:
+/// a numerator in `i64` and a denominator `2^k` with `k <= 62`.
+/// The result counts days (signs), not the magnitude of `x`.
+/// Zero has birthday 0; negative values have the same birthday as their opposites.
 ///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
-/// let x = Dyadic::new(3, 2).unwrap();
-/// assert_eq!(ricemath_cgt::surreal::birthday(x), 3);
+/// use ricemath_cgt::{Dyadic, birthday};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// assert_eq!(birthday(Dyadic::new(3, 2)?), 3);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`sign_expansion`] writes the path whose length is the birthday;
+/// [`simplest_between`] chooses the smallest birthday in an open interval.
 #[must_use]
 pub fn birthday(x: Dyadic) -> u64 {
     let magnitude = x.numerator().unsigned_abs();
@@ -67,20 +79,33 @@ pub fn birthday(x: Dyadic) -> u64 {
 
 /// The number of the smallest birthday strictly between `lo` and `hi` (`None`: no bound).
 ///
+/// # Usage
+/// Use to choose the simplest finite surreal in an open interval; use
+/// [`canonical_options`] to obtain bounds for a known number instead.
+/// Bounds are exact `Dyadic` values with `i64` numerators and exponents at most 62.
+/// `None` leaves that side unbounded; two absent bounds give zero.
+/// Present bounds must satisfy `lo < hi`. Endpoints are excluded, so equal
+/// bounds are invalid even if that value is representable.
+///
 /// # Errors
+/// [`Error::InvalidInput`] named `hi` when both bounds exist and `lo >= hi`.
+/// [`Error::NoValue`] when the search requires a numerator outside `i64`
+/// or an exponent above 62.
 ///
-/// [`Error::InvalidInput`] (`hi`) when `lo >= hi`. [`Error::NoValue`] when the result does
-/// not fit `Dyadic`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
-/// let lo = Dyadic::new(5, 4).unwrap();
-/// let hi = Dyadic::new(1, 1).unwrap();
-/// let x = ricemath_cgt::surreal::simplest_between(Some(lo), Some(hi));
-/// assert_eq!(x, Dyadic::new(3, 3));
+/// use ricemath_cgt::{Dyadic, simplest_between};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// let lo = Dyadic::new(5, 4)?;
+/// let hi = Dyadic::new(1, 1)?;
+/// assert_eq!(simplest_between(Some(lo), Some(hi))?, Dyadic::new(3, 3)?);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`birthday`] measures simplicity;
+/// [`canonical_options`] gives a number's canonical left and right options.
 pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error> {
     if lo.zip(hi).is_some_and(|(l, h)| l >= h) {
         return Err(invalid("hi", "must be above lo"));
@@ -124,20 +149,31 @@ pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic
 /// tree of the surreal numbers. Writes it to the front of `out` and returns its length,
 /// which is the birthday of `x`.
 ///
+/// # Usage
+/// Use to encode any `Dyadic` as signs; use [`from_sign_expansion`] to decode.
+/// `x` has an `i64` numerator and denominator `2^k`, `k <= 62`.
+/// Provide at least [`birthday`]`(x)` slots in `out`; only that prefix is written.
+/// Entries are signs `+1` and `-1`, not binary digits or token counts.
+/// Zero writes no signs. Large integers need large buffers despite exponent 0.
+///
 /// # Errors
+/// [`Error::InvalidInput`] named `out` if its length is less than the birthday
+/// of `x`, including when that birthday cannot fit `usize`. Nothing is written.
 ///
-/// [`Error::InvalidInput`] (`out`) when `out` is shorter than the birthday of `x`; nothing
-/// is written then.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
+/// use ricemath_cgt::{Dyadic, sign_expansion};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
 /// let mut out = [0_i8; 4];
-/// let x = Dyadic::new(3, 2).unwrap();
-/// assert_eq!(ricemath_cgt::surreal::sign_expansion(x, &mut out), Ok(3));
+/// assert_eq!(sign_expansion(Dyadic::new(3, 2)?, &mut out)?, 3);
 /// assert_eq!(out, [1, -1, 1, 0]);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`from_sign_expansion`] reverses this encoding;
+/// [`birthday`] gives the required buffer length.
 pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
     let short = || invalid("out", "shorter than the birthday of x");
     let len = usize::try_from(birthday(x)).map_err(|_| short())?;
@@ -171,18 +207,30 @@ pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
 /// The number with the sign expansion `signs`: each `+1` or `-1` goes one step up or down
 /// the tree of the surreal numbers from 0. The empty slice gives 0.
 ///
+/// # Usage
+/// Use to decode a path produced by [`sign_expansion`].
+/// `signs` may have any length, but each entry must be `+1` or `-1`;
+/// zero is not a sign. An empty slice represents zero.
+/// The exact result and intermediate arithmetic must fit `Dyadic`
+/// (`i64` numerator, exponent at most 62); valid signs alone do not ensure this.
+///
 /// # Errors
+/// [`Error::InvalidInput`] named `signs` if any entry is not `+1` or `-1`.
+/// [`Error::NoValue`] if a path value or an intermediate sum or halving
+/// cannot fit `Dyadic`.
 ///
-/// [`Error::InvalidInput`] (`signs`) when an entry is not `+1` or `-1`. [`Error::NoValue`]
-/// when a value on the path does not fit `Dyadic`.
-///
-/// # Example
-///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
-/// let x = ricemath_cgt::surreal::from_sign_expansion(&[1, -1, 1]);
-/// assert_eq!(x, Dyadic::new(3, 2));
+/// use ricemath_cgt::{Dyadic, from_sign_expansion};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// assert_eq!(from_sign_expansion(&[1, -1, 1])?, Dyadic::new(3, 2)?);
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`sign_expansion`] encodes a number;
+/// [`birthday`] counts the signs in its expansion.
 pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
     if signs.iter().any(|&s| s != 1 && s != -1) {
         return Err(invalid("signs", "each entry must be +1 or -1"));
@@ -210,14 +258,26 @@ pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
 /// `n` has the left option `n - 1`; a negative integer `n` has the right option `n + 1`;
 /// `m / 2^k` with `k >= 1` has `x - 1/2^k` and `x + 1/2^k`.
 ///
-/// # Example
+/// # Usage
+/// Use to express a known number as its canonical left and right options;
+/// use [`simplest_between`] to construct a number from bounds instead.
+/// Every `Dyadic` is valid (`i64` numerator, exponent at most 62).
+/// `None` means that side has no option, not an option of value zero.
+/// Both sides are absent for zero; integers have only the option toward zero.
 ///
+/// # Examples
 /// ```
-/// use ricemath_cgt::Dyadic;
-/// let x = Dyadic::new(3, 2).unwrap();
-/// let options = ricemath_cgt::surreal::canonical_options(x);
-/// assert_eq!(options, (Dyadic::new(1, 1).ok(), Some(Dyadic::ONE)));
+/// use ricemath_cgt::{Dyadic, canonical_options};
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
+/// let options = canonical_options(Dyadic::new(3, 2)?);
+/// assert_eq!(options, (Some(Dyadic::new(1, 1)?), Some(Dyadic::ONE)));
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`simplest_between`] recovers the number from these open bounds;
+/// [`crate::thermograph_of_number`] constructs the number's walls.
 #[must_use]
 pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>) {
     if x.is_integer() {
