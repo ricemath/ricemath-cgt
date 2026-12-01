@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: surreal
 module: surreal
-status: planned
+status: implemented
 row: SURREAL-NUMBERS
 functions: [birthday, simplest_between, sign_expansion, from_sign_expansion, canonical_options]
 signatures: |
