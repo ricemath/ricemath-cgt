@@ -61,16 +61,37 @@ fn parity_games_and_shared_output() {
 #[test]
 fn invalid_codes_are_checked_before_output() {
     for code in [
-        "1.07", "0.8", "0.70", "0.", "0.111111111111111111111111111111111", "07",
-        "", "0.0", "0.７", "0.7\n", " 0.7",
+        "1.07",
+        "0.8",
+        "0.70",
+        "0.",
+        "0.111111111111111111111111111111111",
+        "07",
+        "",
+        "0.0",
+        "0.７",
+        "0.7\n",
+        " 0.7",
     ] {
         let mut out = [u32::MAX; 8];
-        for result in [octal_grundy(code, &mut out), octal_period(code, &mut out).map(|_| ())] {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "code", .. })));
+        for result in [
+            octal_grundy(code, &mut out),
+            octal_period(code, &mut out).map(|_| ()),
+        ] {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "code", .. })
+            ));
         }
         assert_eq!(out, [u32::MAX; 8]);
-        assert!(matches!(octal_grundy(code, &mut []), Err(Error::InvalidInput { name: "code", .. })));
-        assert!(matches!(octal_period(code, &mut []), Err(Error::InvalidInput { name: "code", .. })));
+        assert!(matches!(
+            octal_grundy(code, &mut []),
+            Err(Error::InvalidInput { name: "code", .. })
+        ));
+        assert!(matches!(
+            octal_period(code, &mut []),
+            Err(Error::InvalidInput { name: "code", .. })
+        ));
     }
 }
 
