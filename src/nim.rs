@@ -40,15 +40,25 @@ fn product(a: u64, b: u64, bits: u32) -> u64 {
 /// Fermat 2-power `F = 2^(2^k)` gives `F (x) F = 3 F / 2`, and a product of distinct Fermat
 /// 2-powers is their ordinary product.
 ///
-/// # Example
+/// # Usage
+///
+/// Multiply two nimbers, each any `u64` (`0..2^64`), with no physical units.
+/// Use [`nim_square`] for equal operands. Ordinary integer multiplication is
+/// not nim multiplication; nim addition is bitwise XOR, not this function.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_cgt::nim::nim_product;
+/// use ricemath_cgt::nim_product;
 /// assert_eq!(nim_product(2, 2), 3);
 /// assert_eq!(nim_product(16, 16), 24); // 3 * 16 / 2
 /// assert_eq!(nim_product(4, 16), 64); // distinct Fermat 2-powers
 /// assert_eq!(nim_product(7, 9), nim_product(9, 7));
 /// ```
+///
+/// # See also
+///
+/// [`nim_square`] squares one nimber; [`nim_inverse`] finds a multiplicative inverse.
 #[must_use]
 pub fn nim_product(a: u64, b: u64) -> u64 {
     product(a, b, 64)
@@ -59,13 +69,23 @@ pub fn nim_product(a: u64, b: u64) -> u64 {
 /// The square is additive (`(a ^ b)` squared is the nim sum of the squares), so it is a
 /// bijection of the field (the Frobenius map).
 ///
-/// # Example
+/// # Usage
+///
+/// Square any `u64` nimber (`0..2^64`), including zero.
+/// Use [`nim_product`] for distinct operands. This is a nim product,
+/// not integer squaring or the Rust XOR operator `^`.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_cgt::nim::nim_square;
+/// use ricemath_cgt::nim_square;
 /// assert_eq!(nim_square(2), 3);
 /// assert_eq!(nim_square(1 << 32), 3 << 31);
 /// ```
+///
+/// # See also
+///
+/// [`nim_product`] multiplies distinct operands; [`crate::nim_sqrt`] reverses squaring.
 #[must_use]
 pub fn nim_square(a: u64) -> u64 {
     product(a, a, 64)
@@ -75,14 +95,24 @@ pub fn nim_square(a: u64) -> u64 {
 ///
 /// Method: square and multiply over the bits of `e`, from the lowest bit.
 ///
-/// # Example
+/// # Usage
+///
+/// Raise any `u64` nimber `a` to the dimensionless `u64` exponent `e`.
+/// Use [`nim_square`] for a square. An exponent of zero returns 1 even for
+/// `a = 0`; Rust `^` computes XOR, not this power.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_cgt::nim::nim_power;
+/// use ricemath_cgt::nim_power;
 /// assert_eq!(nim_power(2, 3), 1); // 2 has the order 3
 /// assert_eq!(nim_power(0, 0), 1);
 /// assert_eq!(nim_power(12_345, u64::MAX), 1); // the group has 2^64 - 1 elements
 /// ```
+///
+/// # See also
+///
+/// [`nim_square`] squares; [`nim_inverse`] inverts; [`crate::nim_order`] finds the least exponent giving 1.
 #[must_use]
 pub fn nim_power(a: u64, e: u64) -> u64 {
     let (mut base, mut e, mut r) = (a, e, 1_u64);
@@ -100,19 +130,29 @@ pub fn nim_power(a: u64, e: u64) -> u64 {
 ///
 /// Method: `a^(2^64 - 2)` (the group of the nonzero nimbers has `2^64 - 1` elements).
 ///
+/// # Usage
+///
+/// Invert a nonzero `u64` nimber (`1..2^64`) for nim multiplication.
+/// Use [`nim_power`] for general powers. Zero has no inverse; ordinary
+/// integer division does not give a nim inverse.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`a`) when `a` is 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cgt::nim::{nim_inverse, nim_product};
+/// use ricemath_cgt::{nim_inverse, nim_product};
 /// assert_eq!(nim_inverse(2), Ok(3));
 /// let x = nim_inverse(1_000_003).unwrap();
 /// assert_eq!(nim_product(x, 1_000_003), 1);
 /// assert!(nim_inverse(0).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`nim_product`] checks the inverse identity; [`nim_power`] computes general powers.
 pub fn nim_inverse(a: u64) -> Result<u64, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no inverse"));
