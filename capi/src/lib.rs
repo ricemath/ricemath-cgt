@@ -1,0 +1,360 @@
+//! C library for `ricemath-cgt`, part 1: nimbers, Wythoff's game and the birthday.
+//!
+//! Every computing function returns a status code: 0, or `kind + 256 * (position + 1)`, where
+//! `position` is the 0-based place of the argument in the C parameter list. Without an
+//! argument the code is the kind alone. The library keeps no state and does not allocate.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
+use ricemath_cgt::Error;
+use ricemath_cgt::{Dyadic, nim, nimfield, surreal, wythoff};
+
+/// No error.
+pub const RM_CGT_OK: i32 = 0;
+/// An input is not valid.
+pub const RM_CGT_INVALID_INPUT: i32 = 1;
+/// The inputs are valid, but the result does not exist or does not fit.
+pub const RM_CGT_NO_VALUE: i32 = 2;
+/// A pointer argument is null.
+pub const RM_CGT_NULL_POINTER: i32 = 3;
+/// The computation panicked.
+pub const RM_CGT_PANIC: i32 = 4;
+/// An error of a kind that this library does not know.
+pub const RM_CGT_UNKNOWN_ERROR: i32 = 5;
+
+/// A dyadic rational `num / 2^exp`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtDyadic {
+    /// The numerator.
+    pub num: i64,
+    /// The exponent of the denominator.
+    pub exp: u32,
+}
+
+/// An optional pair of numbers; all fields are 0 for no pair.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtPair {
+    /// 1 when the pair exists, else 0.
+    pub found: i32,
+    /// The first number.
+    pub a: u64,
+    /// The second number.
+    pub b: u64,
+}
+
+/// A failure inside an export: a core error, or a bad value of a C argument.
+enum Fail {
+    Core(Error),
+    Input(&'static str),
+}
+
+impl From<Error> for Fail {
+    fn from(e: Error) -> Self {
+        Self::Core(e)
+    }
+}
+
+/// The code for `kind` and the argument `name` in `params`; the kind alone if it is not there.
+fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
+    params
+        .iter()
+        .position(|p| *p == name)
+        .and_then(|i| i32::try_from(i + 1).ok())
+        .map_or(kind, |n| kind + 256 * n)
+}
+
+/// The status code of a core error for a function with the C parameter names `params`.
+#[must_use]
+pub fn error_code(e: &Error, params: &[&str]) -> i32 {
+    match e {
+        Error::InvalidInput { name, .. } => at(RM_CGT_INVALID_INPUT, name, params),
+        Error::NoValue { .. } => RM_CGT_NO_VALUE,
+        _ => RM_CGT_UNKNOWN_ERROR,
+    }
+}
+
+/// Runs `f` (under `std`, catching a panic) and turns its result into a status code.
+fn finish<F: FnOnce() -> Result<(), Fail>>(params: &[&str], f: F) -> i32 {
+    #[cfg(feature = "std")]
+    let Ok(r) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_CGT_PANIC;
+    };
+    #[cfg(not(feature = "std"))]
+    let r = f();
+    match r {
+        Ok(()) => RM_CGT_OK,
+        Err(Fail::Core(e)) => error_code(&e, params),
+        Err(Fail::Input(name)) => at(RM_CGT_INVALID_INPUT, name, params),
+    }
+}
+
+/// Reads a C dyadic into the core type.
+///
+/// # Errors
+/// The core error for an exponent that gives a denominator above `2^62` in lowest terms.
+pub fn dyadic_of(d: RmCgtDyadic) -> Result<Dyadic, Error> {
+    Dyadic::new(d.num, d.exp)
+}
+
+/// Writes a core dyadic as a C dyadic in lowest terms.
+#[must_use]
+pub fn dyadic_out(x: Dyadic) -> RmCgtDyadic {
+    RmCgtDyadic {
+        num: x.numerator(),
+        exp: x.exponent(),
+    }
+}
+
+/// The C pair for an optional core pair.
+fn pair_out(p: Option<(u64, u64)>) -> RmCgtPair {
+    p.map_or(
+        RmCgtPair {
+            found: 0,
+            a: 0,
+            b: 0,
+        },
+        |(a, b)| RmCgtPair { found: 1, a, b },
+    )
+}
+
+/// Reads a value from a pointer that the caller has checked.
+fn get<T: Copy>(p: *const T) -> T {
+    // SAFETY: the export checked that `p` is not null; the C caller passes a valid place.
+    unsafe { p.read() }
+}
+
+/// Writes a value to a pointer that the caller has checked.
+fn put<T>(p: *mut T, v: T) {
+    // SAFETY: the export checked that `p` is not null; the C caller passes a valid place.
+    unsafe { p.write(v) }
+}
+
+macro_rules! load_one {
+    (dyadic $x:ident) => {
+        let $x = dyadic_of(get($x)).map_err(|_| Fail::Input(stringify!($x)))?;
+    };
+}
+
+macro_rules! export {
+    { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $lp:ident)),*), store($($o:ident),*), $e:expr } => {
+        #[doc = $doc]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($p: $t),*) -> i32 {
+            const PARAMS: &[&str] = &[$(stringify!($p)),*];
+            $( if $np.is_null() { return at(RM_CGT_NULL_POINTER, stringify!($np), PARAMS); } )*
+            finish(PARAMS, || {
+                $( load_one!($lk $lp); )*
+                let value = $e;
+                $( put($o, value); )*
+                Ok(())
+            })
+        }
+    };
+}
+
+export! { "`nim::nim_product`.", rm_cgt_nim_product(a: u64, b: u64, out: *mut u64), null(out), load(), store(out), nim::nim_product(a, b) }
+export! { "`nim::nim_square`.", rm_cgt_nim_square(a: u64, out: *mut u64), null(out), load(), store(out), nim::nim_square(a) }
+export! { "`nim::nim_power`.", rm_cgt_nim_power(a: u64, e: u64, out: *mut u64), null(out), load(), store(out), nim::nim_power(a, e) }
+export! { "`nim::nim_inverse`.", rm_cgt_nim_inverse(a: u64, out: *mut u64), null(out), load(), store(out), nim::nim_inverse(a)? }
+export! { "`nimfield::nim_sqrt`.", rm_cgt_nim_sqrt(a: u64, out: *mut u64), null(out), load(), store(out), nimfield::nim_sqrt(a) }
+export! { "`nimfield::nim_trace`.", rm_cgt_nim_trace(a: u64, out: *mut u64), null(out), load(), store(out), nimfield::nim_trace(a) }
+export! { "`nimfield::nim_order`.", rm_cgt_nim_order(a: u64, out: *mut u64), null(out), load(), store(out), nimfield::nim_order(a)? }
+export! { "`wythoff::wythoff_pair`.", rm_cgt_wythoff_pair(k: u64, out: *mut RmCgtPair), null(out), load(), store(out), pair_out(Some(wythoff::wythoff_pair(k)?)) }
+export! { "`wythoff::is_wythoff_p_position`; 1 or 0.", rm_cgt_is_wythoff_p_position(a: u64, b: u64, out: *mut i32), null(out), load(), store(out), i32::from(wythoff::is_wythoff_p_position(a, b)) }
+export! { "`wythoff::wythoff_winning_move`.", rm_cgt_wythoff_winning_move(a: u64, b: u64, out: *mut RmCgtPair), null(out), load(), store(out), pair_out(wythoff::wythoff_winning_move(a, b)) }
+export! { "`surreal::birthday`.", rm_cgt_birthday(x: *const RmCgtDyadic, out: *mut u64), null(x, out), load((dyadic x)), store(out), surreal::birthday(x) }
+
+/// The kind of a status code (its low byte).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cgt_error_kind(code: i32) -> i32 {
+    code & 255
+}
+
+/// The name of the kind of a full status code, as a C string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cgt_error_kind_name(code: i32) -> *const c_char {
+    match code & 255 {
+        RM_CGT_OK => c"ok",
+        RM_CGT_INVALID_INPUT => c"invalid_input",
+        RM_CGT_NO_VALUE => c"no_value",
+        RM_CGT_NULL_POINTER => c"null_pointer",
+        RM_CGT_PANIC => c"panic",
+        RM_CGT_UNKNOWN_ERROR => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
+}
+
+/// The version of the library, as a C string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cgt_version() -> *const c_char {
+    concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
+}
+
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
+    loop {
+        core::hint::spin_loop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::ffi::CStr;
+    use core::mem::{offset_of, size_of};
+
+    const M: u64 = 0xDEAD;
+
+    fn run1(f: extern "C" fn(u64, *mut u64) -> i32, a: u64) -> (i32, u64) {
+        let mut o = M;
+        (f(a, &raw mut o), o)
+    }
+    fn name(code: i32) -> &'static str {
+        // SAFETY: the function returns a pointer to a static C string.
+        unsafe { CStr::from_ptr(rm_cgt_error_kind_name(code)) }
+            .to_str()
+            .unwrap_or("")
+    }
+
+    #[test]
+    fn nim_values_equal_core() {
+        let mut o = M;
+        assert_eq!(rm_cgt_nim_product(2, 3, &raw mut o), 0);
+        assert_eq!((o, nim::nim_product(2, 3)), (1, 1));
+        assert_eq!(run1(rm_cgt_nim_square, 3), (0, nim::nim_square(3)));
+        let r = rm_cgt_nim_power(0, 0, &raw mut o);
+        assert_eq!((r, o), (0, 1));
+        assert_eq!(run1(rm_cgt_nim_inverse, 2), (0, 3));
+        assert_eq!(run1(rm_cgt_nim_sqrt, 12345), (0, nimfield::nim_sqrt(12345)));
+        assert_eq!(run1(rm_cgt_nim_trace, 6), (0, nimfield::nim_trace(6)));
+        assert_eq!(
+            run1(rm_cgt_nim_order, 2),
+            (0, nimfield::nim_order(2).unwrap_or(0))
+        );
+    }
+
+    #[test]
+    fn wythoff_values() {
+        let mut p = RmCgtPair {
+            found: 7,
+            a: 7,
+            b: 7,
+        };
+        assert_eq!(rm_cgt_wythoff_pair(1, &raw mut p), 0);
+        assert_eq!(
+            p,
+            RmCgtPair {
+                found: 1,
+                a: 1,
+                b: 2
+            }
+        );
+        let mut o = 9;
+        assert_eq!(rm_cgt_is_wythoff_p_position(1, 2, &raw mut o), 0);
+        assert_eq!(o, 1);
+        assert_eq!(rm_cgt_is_wythoff_p_position(1, 3, &raw mut o), 0);
+        assert_eq!(o, 0);
+        assert_eq!(rm_cgt_wythoff_winning_move(0, 0, &raw mut p), 0);
+        assert_eq!(p.found, 0);
+        assert_eq!(rm_cgt_wythoff_winning_move(0, 4, &raw mut p), 0);
+        assert_eq!(
+            p,
+            RmCgtPair {
+                found: 1,
+                a: 0,
+                b: 0
+            }
+        );
+    }
+
+    #[test]
+    fn birthday_value() {
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let mut o = M;
+        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o), 0);
+        assert_eq!(o, 8);
+    }
+
+    #[test]
+    fn error_codes_keep_marker() {
+        assert_eq!(run1(rm_cgt_nim_inverse, 0), (257, M));
+        assert_eq!(run1(rm_cgt_nim_order, 0), (257, M));
+        let mut p = RmCgtPair {
+            found: 5,
+            a: 5,
+            b: 5,
+        };
+        assert_eq!(rm_cgt_wythoff_pair(u64::MAX, &raw mut p), 2);
+        assert_eq!(
+            p,
+            RmCgtPair {
+                found: 5,
+                a: 5,
+                b: 5
+            }
+        );
+        let x = RmCgtDyadic { num: 1, exp: 63 };
+        let mut o = M;
+        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o), 257);
+        assert_eq!(o, M);
+    }
+
+    #[test]
+    fn null_pointers() {
+        let mut o = 0;
+        assert_eq!(rm_cgt_birthday(core::ptr::null(), &raw mut o), 259);
+        assert_eq!(rm_cgt_nim_inverse(2, core::ptr::null_mut()), 515);
+        assert_eq!(rm_cgt_nim_product(2, 3, core::ptr::null_mut()), 771);
+    }
+
+    #[test]
+    fn dyadic_conversion() {
+        assert_eq!(dyadic_of(RmCgtDyadic { num: 6, exp: 3 }), Dyadic::new(3, 2));
+        assert_eq!(
+            dyadic_of(RmCgtDyadic { num: 2, exp: 63 }),
+            Dyadic::new(1, 62)
+        );
+        let d = dyadic_out(Dyadic::new(6, 3).unwrap_or(Dyadic::ZERO));
+        assert_eq!(d, RmCgtDyadic { num: 3, exp: 2 });
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_gives_4() {
+        let r = finish(&[], || {
+            let c = core::hint::black_box(99);
+            let _ = char::from_digit(1, c);
+            Ok(())
+        });
+        assert_eq!(r, RM_CGT_PANIC);
+    }
+
+    #[test]
+    fn names_kind_version_layout() {
+        assert_eq!(name(0), "ok");
+        assert_eq!(name(1), "invalid_input");
+        assert_eq!(name(2), "no_value");
+        assert_eq!(name(3), "null_pointer");
+        assert_eq!(name(4), "panic");
+        assert_eq!(name(5), "unknown_error");
+        assert_eq!(name(771), "null_pointer");
+        assert_eq!(name(99), "unknown");
+        assert_eq!(rm_cgt_error_kind(771), 3);
+        // SAFETY: the function returns a pointer to a static C string.
+        let v = unsafe { CStr::from_ptr(rm_cgt_version()) };
+        assert_eq!(v.to_str().unwrap_or(""), ricemath_cgt::VERSION);
+        assert_eq!(
+            (size_of::<RmCgtDyadic>(), offset_of!(RmCgtDyadic, exp)),
+            (16, 8)
+        );
+        assert_eq!(size_of::<RmCgtPair>(), 24);
+        assert_eq!(
+            (offset_of!(RmCgtPair, a), offset_of!(RmCgtPair, b)),
+            (8, 16)
+        );
+    }
+}
