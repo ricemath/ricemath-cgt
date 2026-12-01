@@ -70,3 +70,33 @@ fn readme_sections_follow_task_order() {
         previous = position.unwrap_or_default();
     }
 }
+
+// Given package metadata, when checking search fields, then all documented limits hold.
+#[test]
+fn package_metadata_meets_search_limits() {
+    assert!(env!("CARGO_PKG_DESCRIPTION").chars().count() <= 200);
+    let keywords: Vec<_> = env!("CARGO_PKG_KEYWORDS").split(':').collect();
+    assert!((1..=5).contains(&keywords.len()));
+    assert!(keywords.iter().all(|word| *word == word.to_lowercase()));
+    for category in env!("CARGO_PKG_CATEGORIES").split(':') {
+        assert!(["science", "mathematics", "no-std"].contains(&category));
+    }
+    let metadata = include_str!("../docs/metadata.toml");
+    let description = metadata.split('"').nth(1).unwrap_or_default();
+    assert!(!description.is_empty() && description.chars().count() <= 350);
+    for (key, min, max) in [("topics", 1, 20), ("search_phrases", 10, 20)] {
+        let array = metadata
+            .split_once(&format!("{key} = ["))
+            .and_then(|(_, tail)| tail.split_once(']'))
+            .map_or("", |(array, _)| array);
+        let values: Vec<_> = array.split('"').skip(1).step_by(2).collect();
+        assert!((min..=max).contains(&values.len()), "{key}");
+        if key == "topics" {
+            assert!(values.iter().all(|value| {
+                value
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+            }));
+        }
+    }
+}
