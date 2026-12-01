@@ -3,3 +3,4 @@
 Review: gate fails because spec/surreal.yaml is `implemented` but check_specs reports functions in src/surreal.rs do not exist. I will read AGENTS.md, PLAN.md, the module doc, the spec, and the tests, then implement birthday, simplest_between, sign expansions, and canonical_options exactly as specified, and re-run tools/gate.sh.
 
 Next: open the named sources and the spec checker so the signatures match what it expects.
+- 2026-12-01T09:49:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f74305a5384c4f63b13cafec2debb1f7.md, spec/nimfield.yaml, src/nimfield.rs, tests/nimfield.rs.
