@@ -1,0 +1,32 @@
+{
+  "functions": {
+    "birthday": {"error_rows": 0, "o_rows": 68, "rows": 68, "x_rows": 0},
+    "blue_red_string_value": {"error_rows": 2, "o_rows": 43, "rows": 45, "x_rows": 0},
+    "canonical_options": {"error_rows": 0, "o_rows": 68, "rows": 68, "x_rows": 0},
+    "from_sign_expansion": {"error_rows": 3, "o_rows": 69, "rows": 72, "x_rows": 0},
+    "green_tree_value": {"error_rows": 3, "o_rows": 30, "rows": 33, "x_rows": 0},
+    "is_wythoff_p_position": {"error_rows": 0, "o_rows": 206, "rows": 206, "x_rows": 0},
+    "misere_nim_is_p_position": {"error_rows": 0, "o_rows": 41, "rows": 41, "x_rows": 0},
+    "moore_nim_is_p_position": {"error_rows": 11, "o_rows": 123, "rows": 134, "x_rows": 0},
+    "nim_inverse": {"error_rows": 1, "o_rows": 48, "rows": 49, "x_rows": 0},
+    "nim_order": {"error_rows": 1, "o_rows": 53, "rows": 54, "x_rows": 0},
+    "nim_power": {"error_rows": 0, "o_rows": 90, "rows": 90, "x_rows": 0},
+    "nim_product": {"error_rows": 0, "o_rows": 248, "rows": 248, "x_rows": 0},
+    "nim_sqrt": {"error_rows": 0, "o_rows": 54, "rows": 54, "x_rows": 0},
+    "nim_square": {"error_rows": 0, "o_rows": 49, "rows": 49, "x_rows": 0},
+    "nim_trace": {"error_rows": 0, "o_rows": 54, "rows": 54, "x_rows": 0},
+    "nim_winning_move": {"error_rows": 0, "o_rows": 41, "rows": 41, "x_rows": 0},
+    "octal_grundy": {"error_rows": 6, "o_rows": 49, "rows": 55, "x_rows": 0},
+    "octal_period": {"error_rows": 6, "o_rows": 25, "rows": 31, "x_rows": 0},
+    "sign_expansion": {"error_rows": 65, "o_rows": 65, "rows": 130, "x_rows": 0},
+    "simplest_between": {"error_rows": 5, "o_rows": 83, "rows": 88, "x_rows": 0},
+    "subtraction_grundy": {"error_rows": 5, "o_rows": 29, "rows": 34, "x_rows": 0},
+    "subtraction_period": {"error_rows": 5, "o_rows": 28, "rows": 33, "x_rows": 0},
+    "thermograph": {"error_rows": 5, "o_rows": 25, "rows": 30, "x_rows": 0},
+    "thermograph_of_number": {"error_rows": 0, "o_rows": 16, "rows": 16, "x_rows": 0},
+    "wythoff_pair": {"error_rows": 3, "o_rows": 29, "rows": 32, "x_rows": 29},
+    "wythoff_winning_move": {"error_rows": 0, "o_rows": 206, "rows": 206, "x_rows": 0}
+  },
+  "function_count": 26,
+  "thermograph_max_points": 32
+}
