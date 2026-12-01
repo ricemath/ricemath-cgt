@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wythoff
+module: wythoff
+status: planned
+row: WYTHOFF
+functions: [wythoff_pair, is_wythoff_p_position, wythoff_winning_move]
+signatures: |
+  pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error>
+  pub fn is_wythoff_p_position(a: u64, b: u64) -> bool
+  pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)>
+summary: "the P-positions of Wythoff's game and a winning move"
+fixture: exact.tsv wythoff_pair
+formula: "a_k = floor(k phi) = (k + isqrt(5 k^2)) / 2, b_k = a_k + k; (a, b) is P exactly when min = a_(max - min); the winning move is the reachable P-position with the most tokens left"
+range_note: "every u64; a pair above u64::MAX is NoValue"
+citations:
+  - source: "Wythoff, W. A., A modification of the game of nim (1907; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers with math.isqrt (route S: a brute force table of the P-positions below 48 and the best move over every move; the pairs with mpmath phi at 60 digits), exact.tsv"
+    test: tests/wythoff.rs
+  - route: X
+    what: "mpmath 1.3.0 floor(k phi) and floor(k phi^2) at 60 digits (BSD-3-Clause), the x column of wythoff_pair"
+    test: tests/wythoff.rs
+  - route: P
+    what: "the a_k and b_k cover each positive integer once (complementary Beatty sequences); b_k - a_k = k; a winning move reaches a P-position; no move joins two P-positions"
+    test: tests/wythoff.rs
+types: [u64]

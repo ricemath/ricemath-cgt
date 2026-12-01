@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-cgt"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Combinatorial game theory with exact results: nimber arithmetic, nim positions, Grundy values of subtraction and octal games, Wythoff's game, Hackenbush, surreal numbers with a finite birthday and thermographs."

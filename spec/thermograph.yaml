@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: thermograph
+module: thermograph
+status: planned
+row: THERMOGRAPHS
+functions: [thermograph_of_number, thermograph]
+signatures: |
+  pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error>
+  pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error>
+summary: "thermographs of short games built from numbers: mast (mean), temperature and walls"
+fixture: exact.tsv thermograph
+formula: "LS(t) = max (RW(GL)(t) - t), RS(t) = min (LW(GR)(t) + t) for t >= -1; T = the smallest t with LS <= RS; mast = LS(T); integers are masts from t = -1, other numbers by their canonical form"
+range_note: "both option lists not empty (else InvalidInput left, right); NoValue when LS(-1) < RS(-1) or a wall needs more than 32 points"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python fractions: the walls by breakpoints and the crossings of the linear pieces (route S: a pointwise evaluation of the walls at single temperatures, the temperature by a binary search on the grid -1 + i / 2^16 and the linear piece; the walls agree at every point, midpoint and above the temperature), exact.tsv"
+    test: tests/thermograph.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/thermograph.rs
+  - route: P
+    what: "{a | b} with a >= b numbers has the mast (a + b) / 2 and the temperature (a - b) / 2; a number m / 2^k has the temperature -1/2^k; the left wall is at least the right wall; the negative game mirrors the walls"
+    test: tests/thermograph.rs
+types: [Dyadic]

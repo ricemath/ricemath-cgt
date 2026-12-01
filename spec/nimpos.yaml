@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nimpos
+module: nimpos
+status: planned
+row: NIM-POSITIONS
+functions: [nim_winning_move, misere_nim_is_p_position, moore_nim_is_p_position]
+signatures: |
+  pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)>
+  pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool
+  pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error>
+summary: "the winning move of nim, the P-positions of misere nim and of Moore's Nim_k"
+fixture: exact.tsv nim_winning_move
+formula: "nim: P exactly when the nim sum is 0, the move cuts the first heap h with h ^ s < h to h ^ s; misere (Bouton): all heaps <= 1: P exactly when the count of 1-heaps is odd, else when the nim sum is 0; Nim_k (Moore): P exactly when each binary column sum is divisible by k + 1"
+range_note: "any heap list; k = 0 is InvalidInput k"
+citations:
+  - source: "Bouton, C. L., Nim, a game with a complete mathematical theory (1901-1902; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Moore, E. H., A generalization of the game called nim (1910; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the rules of the module doc (route S: brute force P/N labels of every position with at most 4 heaps and at most 16 tokens, normal and misere play, k = 1, 2, 3; the winning move leads to a brute force P-position), exact.tsv"
+    test: tests/nimpos.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/nimpos.rs
+  - route: P
+    what: "the winning move gives nim sum 0 and cuts one heap; a P-position has no winning move; Nim_1 is nim; misere and normal play agree when a heap is at least 2"
+    test: tests/nimpos.rs
+types: [u64, usize, bool]

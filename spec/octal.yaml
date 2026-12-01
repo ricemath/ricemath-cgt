@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: octal
+module: octal
+status: planned
+row: OCTAL-GAMES
+functions: [octal_grundy, octal_period]
+signatures: |
+  pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error>
+  pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error>
+summary: "the Grundy values of one heap of an octal game and the period that the octal periodicity theorem proves"
+fixture: exact.tsv octal_grundy
+formula: "G(n) = mex over the moves the digits allow of 0, G(n - j), G(a) ^ G(n - j - a); period: the first p with n0 minimal and 2 n0 + p + t <= n (Guy and Smith)"
+range_note: "code 0.d1..dt, 1 <= t <= 32, last digit not 0 (else InvalidInput code); a Grundy value >= 8192 is NoValue"
+citations:
+  - source: "Guy, R. K. and Smith, C. A. B., The G-values of various games (1956; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the single heap recursion with the nim sum (route S: brute force mex over every position as a multiset of heaps, without the nim sum rule, n < 24; the period holds in a sequence three times as long), exact.tsv"
+    test: tests/octal.rs
+  - route: X
+    what: "none: no combinatorial game library is installed on the machine of the seed (CGSuite is GPL and may not be read or run); route S and the properties of route P take its place"
+    test: tests/octal.rs
+  - route: P
+    what: "Kayles 0.77 has the period 12 from 71; Dawson's Kayles 0.07 has the period 34; 0.3 gives n mod 2; the certificate needs 2 n0 + p + t values"
+    test: tests/octal.rs
+types: [u32, usize]
