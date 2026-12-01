@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: octal
 module: octal
-status: planned
+status: implemented
 row: OCTAL-GAMES
 functions: [octal_grundy, octal_period]
 signatures: |
