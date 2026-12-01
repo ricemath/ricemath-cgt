@@ -14,7 +14,10 @@ assert_eq!(green_tree_value(&[0, 0]), Ok(0));
 assert_eq!(blue_red_string_value(&[]), Ok(Dyadic::ZERO));
 assert_eq!(green_tree_value(&[]), Ok(0));
 let error = green_tree_value(&[1]);
-assert!(matches!(error, Err(Error::InvalidInput { name: "parent", .. })));
+assert!(matches!(
+    error,
+    Err(Error::InvalidInput { name: "parent", .. })
+));
 println!("Blue-Red value: {value}");
 ```
 

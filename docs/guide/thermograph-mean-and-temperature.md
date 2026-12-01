@@ -17,8 +17,15 @@ for wall in [game.left_wall(), game.right_wall()] {
     assert_eq!(wall.last(), Some(&[game.temperature(), game.mast()]));
 }
 let error = thermograph(&[], &[right]);
-assert!(matches!(error, Err(Error::InvalidInput { name: "left", .. })));
-println!("mean = {}, temperature = {}", game.mast(), game.temperature());
+assert!(matches!(
+    error,
+    Err(Error::InvalidInput { name: "left", .. })
+));
+println!(
+    "mean = {}, temperature = {}",
+    game.mast(),
+    game.temperature()
+);
 ```
 
 ## Inputs
