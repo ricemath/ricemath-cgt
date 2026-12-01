@@ -60,10 +60,8 @@ def headings(source: str, code: str, start: int) -> set[str]:
         marker = re.match(r"(`{3,}|~{3,})", line)
         if marker:
             run = marker.group()
-            if not fence:
-                fence = run
-            elif run[0] == fence[0] and len(run) >= len(fence):
-                fence = ""
+            if not fence or (run[0] == fence[0] and len(run) >= len(fence)):
+                fence = "" if fence else run
         elif not fence:
             heading = re.fullmatch(r"#\s+(.+?)(?:\s+#+)?\s*", line)
             if heading:
