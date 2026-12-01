@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: subtraction
 module: subtraction
-status: planned
+status: implemented
 row: SUBTRACTION-GAMES
 functions: [subtraction_grundy, subtraction_period]
 signatures: |
