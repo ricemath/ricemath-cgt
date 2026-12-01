@@ -6,11 +6,9 @@
 //! `m / 2^k`. A result that does not fit its type is [`Error::NoValue`], never a wrong
 //! value. There is no floating point in the crate.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the type [`Dyadic`] and the module [`nim`] (the nim product, square, power and
-//! inverse) are written. Each other module holds the description of the functions that a
-//! row writes; functions are called by their module path, for example
-//! `ricemath_cgt::nim::nim_product`.
+//! Every function of the modules [`nim`], [`nimfield`], [`nimpos`], [`subtraction`],
+//! [`octal`], [`surreal`], [`hackenbush`], [`wythoff`] and [`thermograph`] is also
+//! available at the crate root, for example `ricemath_cgt::nim_product`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
@@ -21,6 +19,19 @@
 //! assert_eq!(nim_inverse(2), Ok(3));
 //! let x: Dyadic = "3/4".parse().unwrap();
 //! assert_eq!(x.checked_half().unwrap().to_string(), "3/8");
+//! // One function of each function module, through the root path.
+//! assert_eq!(ricemath_cgt::nim_sqrt(1), 1);
+//! assert_eq!(ricemath_cgt::nim_winning_move(&[1, 2]), Some((1, 1)));
+//! let mut g = [0_u32; 4];
+//! ricemath_cgt::subtraction_grundy(&[1, 2], &mut g).unwrap();
+//! assert_eq!(g, [0, 1, 2, 0]);
+//! let mut o = [0_u32; 3];
+//! assert!(ricemath_cgt::octal_grundy("0.77", &mut o).is_ok());
+//! assert_eq!(ricemath_cgt::birthday(Dyadic::from_int(2)), 2);
+//! assert_eq!(ricemath_cgt::blue_red_string_value(&[true, true]), Ok(Dyadic::from_int(2)));
+//! assert!(ricemath_cgt::is_wythoff_p_position(1, 2));
+//! let t = ricemath_cgt::thermograph_of_number(Dyadic::ZERO).unwrap();
+//! assert_eq!(t.mast(), Dyadic::ZERO);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -41,9 +52,18 @@ pub mod wythoff;
 pub use dyadic::Dyadic;
 pub use error::Error;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions of every function module.
+pub use hackenbush::{blue_red_string_value, green_tree_value};
 pub use nim::{nim_inverse, nim_power, nim_product, nim_square};
+pub use nimfield::{nim_order, nim_sqrt, nim_trace};
+pub use nimpos::{misere_nim_is_p_position, moore_nim_is_p_position, nim_winning_move};
+pub use octal::{octal_grundy, octal_period};
+pub use subtraction::{subtraction_grundy, subtraction_period};
+pub use surreal::{
+    birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
+};
+pub use thermograph::{MAX_POINTS, Thermograph, thermograph, thermograph_of_number};
+pub use wythoff::{is_wythoff_p_position, wythoff_pair, wythoff_winning_move};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
