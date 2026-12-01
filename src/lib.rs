@@ -7,7 +7,7 @@
 //! value. There is no floating point in the crate.
 //!
 //! Every function of the modules [`nim`], [`nimfield`], [`nimpos`], [`subtraction`],
-//! [`octal`], [`surreal`], [`hackenbush`], [`wythoff`] and [`thermograph`] is also
+//! [`octal`], [`surreal`], [`hackenbush`], [`wythoff`] and [`mod@thermograph`] is also
 //! available at the crate root, for example `ricemath_cgt::nim_product`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
