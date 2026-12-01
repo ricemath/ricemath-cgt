@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: thermograph
 module: thermograph
-status: planned
+status: implemented
 row: THERMOGRAPHS
 functions: [thermograph_of_number, thermograph]
 signatures: |
