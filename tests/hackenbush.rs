@@ -142,7 +142,14 @@ fn green_two_stalks_are_nim_sum() {
             );
         }
     }
-    let edges = [(0_u32, 256), (256, 0), (128, 128), (1, 255), (255, 1), (7, 249)];
+    let edges = [
+        (0_u32, 256),
+        (256, 0),
+        (128, 128),
+        (1, 255),
+        (255, 1),
+        (7, 249),
+    ];
     for (a, b) in edges {
         assert_eq!(
             green_tree_value(&two_stalks(a, b)).unwrap(),
