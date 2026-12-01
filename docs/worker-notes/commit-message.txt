@@ -1,5 +1,0 @@
-CGT-DOCS-HOW-TO-GUIDES-PART-1: trim guide pages to the line budget
-
-One tested Rust block per page; the change drops from 558 to under 400 lines.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
