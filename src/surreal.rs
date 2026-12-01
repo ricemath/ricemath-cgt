@@ -82,9 +82,7 @@ pub fn birthday(x: Dyadic) -> u64 {
 /// assert_eq!(x, Dyadic::new(3, 3));
 /// ```
 pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error> {
-    if let (Some(l), Some(h)) = (lo, hi)
-        && l >= h
-    {
+    if lo.zip(hi).is_some_and(|(l, h)| l >= h) {
         return Err(invalid("hi", "must be above lo"));
     }
     let above_lo = |x: Dyadic| lo.is_none_or(|l| l < x);
