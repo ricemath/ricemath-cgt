@@ -282,7 +282,7 @@ fn guide_blocks_are_mirrored() {
         // "At most about 70 lines per page".
         assert!(page.lines().count() <= 76);
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert!(blocks.len() >= 1);
+        assert_ne!(blocks.len(), 0);
         for block in blocks {
             let body = block.split("```").next().unwrap_or_default();
             let indented = body.lines().fold(String::new(), |mut text, line| {

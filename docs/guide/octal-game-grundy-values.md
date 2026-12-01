@@ -37,7 +37,7 @@ bit 1 allows it when it takes the whole heap, bit 2 when it leaves one heap, and
 `NoValue` reports a Grundy value of 8192 or more, or an arithmetic overflow.
 
 ```rust
-use ricemath_cgt::{octal_period, Error};
+use ricemath_cgt::{Error, octal_period};
 let mut short = [0_u32; 20];
 match octal_period("0.77", &mut short) {
     Ok(Some((start, period))) => println!("start {start}, period {period}"),
