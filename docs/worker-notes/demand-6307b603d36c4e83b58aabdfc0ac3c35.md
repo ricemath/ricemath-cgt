@@ -3,3 +3,4 @@ Use repository specifications and implementations for ranges and errors.
 Preserve summaries, signatures, behavior, tests, and fixtures.
 Validate runnable examples, intra-doc links, and the project gate.
 Read rules, specs, and implementations; empty CodeGraph index required direct reads. Updated nim, subtraction, and octal rustdoc; next cover surreal and thermograph APIs.
+- 2026-12-01T15:40:07Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-6307b603d36c4e83b58aabdfc0ac3c35.md, src/nimpos.rs, src/octal.rs, src/subtraction.rs.
