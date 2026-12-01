@@ -76,13 +76,30 @@ fn sqrt_five_square(v: u64) -> Option<u128> {
 /// Returns the ordered P-position `(a_k, b_k)` with `a_k = floor(k*phi)`
 /// and `b_k = a_k + k`. Every `u64` index is valid, including zero.
 ///
-/// # Errors
-/// Returns [`Error::NoValue`] when the pair does not fit in `u64`.
+/// # Usage
+/// Generate a losing position for the player about to move in Wythoff's game.
+/// `k` is a dimensionless pair index in `0..=u64::MAX`; the returned values
+/// are heap sizes in tokens, with the smaller heap first. Index zero gives `(0, 0)`.
+/// A valid index can still produce a pair too large to represent.
+/// Use [`is_wythoff_p_position`] to classify existing heaps instead of treating
+/// a heap size as an index.
 ///
-/// # Example
+/// # Errors
+/// Returns [`Error::NoValue`] when `b_k = a_k + k` exceeds `u64::MAX`.
+///
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_cgt::wythoff::wythoff_pair(2), Ok((3, 5)));
+/// use ricemath_cgt::wythoff_pair;
+///
+/// fn main() -> Result<(), ricemath_cgt::Error> {
+///     assert_eq!(wythoff_pair(2)?, (3, 5));
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`is_wythoff_p_position`] tests a supplied pair of heaps.
+/// - [`wythoff_winning_move`] finds a move to a P-position from existing heaps.
 pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
     let root = sqrt_five_square(k).ok_or_else(overflow)?;
     let a = u128::from(k).checked_add(root).ok_or_else(overflow)? / 2;
@@ -96,10 +113,24 @@ pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
 /// Tests whether heaps `(a, b)` form a P-position, in either order.
 /// Every pair of `u64` heaps is valid; `(0, 0)` is a P-position.
 ///
-/// # Example
+/// # Usage
+/// Check whether the player about to move loses with best play in Wythoff's game.
+/// `a` and `b` are heap sizes in tokens, each in `0..=u64::MAX`.
+/// Heap order does not matter, and an empty heap is valid.
+/// A `true` result includes the terminal position `(0, 0)`; it does not mean
+/// that a winning move exists. Use [`wythoff_winning_move`] to choose a move,
+/// or [`wythoff_pair`] to generate a P-position from its index.
+///
+/// # Examples
 /// ```
-/// assert!(ricemath_cgt::wythoff::is_wythoff_p_position(5, 3));
+/// use ricemath_cgt::is_wythoff_p_position;
+///
+/// assert!(is_wythoff_p_position(5, 3));
 /// ```
+///
+/// # See also
+/// - [`wythoff_pair`] generates the ordered pair for a given index.
+/// - [`wythoff_winning_move`] returns a winning destination when one exists.
 #[must_use]
 pub fn is_wythoff_p_position(a: u64, b: u64) -> bool {
     let x = a.min(b);
@@ -132,10 +163,24 @@ fn consider_pair(a: u64, b: u64, k: u64, best: &mut Option<(u64, u64)>) {
 /// P-position. Every pair of `u64` heaps is valid. The move reaches a
 /// P-position, keeping the most tokens, then the larger first heap.
 ///
-/// # Example
+/// # Usage
+/// Choose a move for Wythoff's game: remove tokens from one heap, or equally
+/// from both. `a` and `b` are heap sizes in tokens, each in `0..=u64::MAX`.
+/// The returned tuple contains the remaining heap sizes, not the amounts removed;
+/// it preserves input heap order rather than sorting the heaps.
+/// `None` means the position is already a P-position, including `(0, 0)`.
+/// Use [`is_wythoff_p_position`] when only classification is needed.
+///
+/// # Examples
 /// ```
-/// assert_eq!(ricemath_cgt::wythoff::wythoff_winning_move(2, 2), Some((2, 1)));
+/// use ricemath_cgt::wythoff_winning_move;
+///
+/// assert_eq!(wythoff_winning_move(2, 2), Some((2, 1)));
 /// ```
+///
+/// # See also
+/// - [`is_wythoff_p_position`] tests whether a position has no winning move.
+/// - [`wythoff_pair`] generates a P-position without starting from existing heaps.
 #[must_use]
 pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
     if is_wythoff_p_position(a, b) {
