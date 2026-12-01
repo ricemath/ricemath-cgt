@@ -39,11 +39,22 @@ use crate::nim::{nim_power, nim_square};
 /// Every `u64` is a valid input, including zero. The inverse Frobenius map is
 /// `a^(2^63)`, computed by 63 successive nim squarings.
 ///
-/// # Example
+/// # Usage
+///
+/// Undo nim squaring for any `u64` nimber (`0..2^64`), including zero.
+/// Use [`nim_square`] for the forward operation. The result is exact and
+/// unique; an ordinary integer square root gives a different operation.
+///
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_cgt::nimfield::nim_sqrt(3), 2);
+/// use ricemath_cgt::nim_sqrt;
+/// assert_eq!(nim_sqrt(3), 2);
 /// ```
+///
+/// # See also
+///
+/// [`nim_square`] reverses this map; [`nim_power`] computes other nim powers.
 #[must_use]
 pub fn nim_sqrt(a: u64) -> u64 {
     let mut root = a;
@@ -58,11 +69,22 @@ pub fn nim_sqrt(a: u64) -> u64 {
 /// Every `u64` is a valid input. The result is 0 or 1: the nim sum of the
 /// 64 Frobenius powers `a, a^2, ..., a^(2^63)`.
 ///
-/// # Example
+/// # Usage
+///
+/// Map any `u64` nimber (`0..2^64`) to its absolute trace, either 0 or 1.
+/// Use [`nim_power`] for a single Frobenius power. The trace uses the full
+/// 64-dimensional field, even for small inputs; it is not integer parity.
+///
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_cgt::nimfield::nim_trace(1), 0);
+/// use ricemath_cgt::nim_trace;
+/// assert_eq!(nim_trace(1), 0);
 /// ```
+///
+/// # See also
+///
+/// [`nim_square`] preserves the trace; [`nim_power`] computes individual powers.
 #[must_use]
 pub fn nim_trace(a: u64) -> u64 {
     let mut term = a;
@@ -79,15 +101,26 @@ pub fn nim_trace(a: u64) -> u64 {
 /// The input must be nonzero. Starting with `2^64 - 1`, remove each prime
 /// factor while the reduced exponent still gives 1.
 ///
+/// # Usage
+///
+/// Find the multiplicative cycle length of a nonzero `u64` nimber (`1..2^64`).
+/// The dimensionless result divides `2^64 - 1`. Use [`nim_power`] to evaluate
+/// a chosen exponent; zero has no multiplicative order.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `"a"` when `a` is zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_cgt::nimfield::nim_order(2), Ok(3));
+/// use ricemath_cgt::nim_order;
+/// assert_eq!(nim_order(2).unwrap(), 3);
 /// ```
+///
+/// # See also
+///
+/// [`nim_power`] evaluates powers; [`crate::nim_inverse`] finds the multiplicative inverse.
 pub fn nim_order(a: u64) -> Result<u64, Error> {
     const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
     if a == 0 {
