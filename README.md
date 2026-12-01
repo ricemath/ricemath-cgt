@@ -1,67 +1,138 @@
 # ricemath-cgt
 
-Combinatorial game theory in Rust with exact results: the field of nimbers below `2^64` (product,
-inverse, square root, trace, order), nim and its variants (the winning move, misere nim, Moore's
-`Nim_k`), Grundy values of subtraction and octal games with their proven periods, Wythoff's game,
-Blue-Red and Green Hackenbush, surreal numbers with a finite birthday (dyadic rationals: birthday,
-simplest number, sign expansion, canonical form) and thermographs of short games built from numbers.
-`no_std`, no allocation, no dependency, no unsafe code, no floating point; an overflow is an error,
-never a wrong value.
+Compute exact combinatorial game theory results in Rust for game developers, engineers and scientists: nimber arithmetic, Sprague-Grundy values, Bouton's nim, Moore's Nim_k, Wythoff's game, Hackenbush, finite-birthday surreal numbers and thermographs.
 
-## Status: 0.1.0 ready for the owner's publish
+## What you can compute
 
-All 26 functions are implemented, re-exported at the crate root and checked by the gate.
-The release dry run is complete; nothing is published. The crate keeps `publish = false`.
-See [`docs/release-checklist-0.1.md`](docs/release-checklist-0.1.md) for the owner steps.
+- [Multiply, invert and take square roots of nimbers](docs/guide/nimber-arithmetic.md): field operations, trace and multiplicative order.
+- [Find winning nim moves and test nim variants](docs/guide/nim-winning-moves.md): normal play, Bouton's misere rule and Moore's Nim_k.
+- [Compute subtraction-game Grundy values and periods](docs/guide/subtraction-game-grundy-values.md): mex recurrence and window cycle detection.
+- [Compute octal-game Grundy values and certified periods](docs/guide/octal-game-grundy-values.md): Kayles, Dawson's Kayles and the Guy-Smith periodicity theorem.
+- [Work with finite-birthday surreal numbers](docs/guide/surreal-numbers.md): dyadic rationals, birthdays, sign expansions and canonical options.
+- [Evaluate Hackenbush strings and trees](docs/guide/hackenbush-values.md): Berlekamp's Blue-Red rule and the Green-tree colon principle.
+- [Find Wythoff P-positions and winning moves](docs/guide/wythoff-winning-moves.md): complementary Beatty sequences computed with integer square roots.
+- [Construct thermographs from game options](docs/guide/thermograph-mean-and-temperature.md): exact mast (mean), temperature and walls.
 
-Every value is checked for equality against an exact Python oracle and a second independent method
-(brute force over game positions, the mex definition, other recurrences, a pointwise evaluation).
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the linked specifications in the function index for current formulas and input rules.
 
-```rust
-use ricemath_cgt::{Dyadic, nim_inverse, nim_product};
+## Install and find a winning nim move
 
-assert_eq!(nim_product(16, 16), 24); // F (x) F = 3F/2 for a Fermat 2-power F
-assert_eq!(nim_inverse(2), Ok(3)); // 2 (x) 3 = 1
-let x: Dyadic = "5/8".parse().unwrap();
-assert_eq!((x.numerator(), x.exponent()), (5, 3));
+The package is `ricemath-cgt`; Rust imports use `ricemath_cgt`.
+Version 0.1.0 is prepared for release, but nothing is published and `publish = false` remains set.
+After the owner publishes it, add this dependency to `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-cgt = "0.1.0"
 ```
 
-## Functions
+For a local checkout now, use `ricemath-cgt = { path = "../ricemath-cgt-rust" }`,
+replacing the path with the checkout location. This quick start finds a normal-play move:
 
-Ranges follow [`spec/`](spec/). `Dyadic` is `m / 2^k`, with `m: i64` and `k <= 62`.
-Counts come from [`docs/validation-report.json`](docs/validation-report.json):
-fixture rows equal counts successful exact output rows (`o_rows`); error rows count checked errors.
-Their sum is the total replayed rows. `wythoff_pair` also has 29 matching route X rows.
+```rust
+use ricemath_cgt::nim_winning_move;
+let mut heaps = [1_u64, 2];
+let winning_move = nim_winning_move(&heaps);
+assert_eq!(winning_move, Some((1, 1)));
+if let Some((index, remaining)) = winning_move {
+    heaps[index] = remaining;
+}
+let nim_sum = heaps.iter().fold(0, |sum, heap| sum ^ heap);
+assert_eq!(nim_sum, 0);
+assert_eq!(nim_winning_move(&heaps), None);
+```
 
-| Function | What it gives | Stated range | Fixture rows equal | Error rows |
-|---|---|---|---:|---:|
-| [`blue_red_string_value`](spec/hackenbush.yaml) | Blue-Red Hackenbush string value | Strings whose value fits `Dyadic`; else `NoValue` | 43 | 2 |
-| [`green_tree_value`](spec/hackenbush.yaml) | Green Hackenbush tree nimber | At most 256 edges, `parent[i - 1] < i`; else `InvalidInput parent` | 30 | 3 |
-| [`nim_product`](spec/nim.yaml) | Nim product | Every `u64` | 248 | 0 |
-| [`nim_square`](spec/nim.yaml) | Nim square | Every `u64` | 49 | 0 |
-| [`nim_power`](spec/nim.yaml) | Nim power | Every `u64`; exponent 0 gives 1, including `0^0` | 90 | 0 |
-| [`nim_inverse`](spec/nim.yaml) | Multiplicative inverse | Nonzero `u64`; 0 is `InvalidInput a` | 48 | 1 |
-| [`nim_sqrt`](spec/nimfield.yaml) | Nim square root | Every `u64` | 54 | 0 |
-| [`nim_trace`](spec/nimfield.yaml) | Trace to GF(2) | Every `u64` | 54 | 0 |
-| [`nim_order`](spec/nimfield.yaml) | Multiplicative order | Nonzero `u64`; 0 is `InvalidInput a` | 53 | 1 |
-| [`nim_winning_move`](spec/nimpos.yaml) | First winning nim move, if any | Any heap list | 41 | 0 |
-| [`misere_nim_is_p_position`](spec/nimpos.yaml) | Misere nim P-position test | Any heap list | 41 | 0 |
-| [`moore_nim_is_p_position`](spec/nimpos.yaml) | Moore Nim_k P-position test | Any heap list; `k > 0`, else `InvalidInput k` | 123 | 11 |
-| [`octal_grundy`](spec/octal.yaml) | Single-heap Grundy values | Code `0.d1..dt`, 1..=32 digits, last digit nonzero; Grundy value >= 8192 is `NoValue` | 49 | 6 |
-| [`octal_period`](spec/octal.yaml) | Theorem-certified period, if found | Same code and Grundy bounds; invalid code is `InvalidInput code` | 25 | 6 |
-| [`subtraction_grundy`](spec/subtraction.yaml) | Grundy values into a caller buffer | Nonempty, strictly increasing set in 1..=64; else `InvalidInput set` | 29 | 5 |
-| [`subtraction_period`](spec/subtraction.yaml) | Exact preperiod and period | Same set rule; more than `2^24` steps without a cycle is `NoValue` | 28 | 5 |
-| [`birthday`](spec/surreal.yaml) | Finite surreal birthday | Every `Dyadic` | 68 | 0 |
-| [`simplest_between`](spec/surreal.yaml) | Simplest number between optional bounds | `Dyadic` bounds; `lo >= hi` is `InvalidInput hi`; unrepresentable result is `NoValue` | 83 | 5 |
-| [`sign_expansion`](spec/surreal.yaml) | Sign expansion into a caller buffer | Every `Dyadic`; short buffer is `InvalidInput out` | 65 | 65 |
-| [`from_sign_expansion`](spec/surreal.yaml) | Dyadic value of a sign expansion | Only +1 and -1, else `InvalidInput signs`; unrepresentable result is `NoValue` | 69 | 3 |
-| [`canonical_options`](spec/surreal.yaml) | Canonical left and right options | Every `Dyadic` | 68 | 0 |
-| [`thermograph_of_number`](spec/thermograph.yaml) | Number mast, temperature and walls | `Dyadic` input; at most 32 points per wall | 16 | 0 |
-| [`thermograph`](spec/thermograph.yaml) | Mast, temperature and walls from options | Both option lists nonempty; `NoValue` if `LS(-1) < RS(-1)` or a wall needs >32 points | 25 | 5 |
-| [`wythoff_pair`](spec/wythoff.yaml) | Wythoff P-position pair | Every `u64` index; pair above `u64::MAX` is `NoValue` | 29 | 3 |
-| [`is_wythoff_p_position`](spec/wythoff.yaml) | Wythoff P-position test | Every pair of `u64` heaps | 206 | 0 |
-| [`wythoff_winning_move`](spec/wythoff.yaml) | Winning move retaining most tokens, if any | Every pair of `u64` heaps | 206 | 0 |
+The tuple contains the heap index and its new token count. `None` means no winning move.
+The same block runs in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Licence
+## Find a public function
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+All functions below are re-exported by [src/lib.rs](src/lib.rs).
+They return exact values. None uses physical units: heap sizes count tokens, indices count
+entries, periods count heap sizes, birthdays count days, and game values and temperatures
+are dimensionless. A nimber is a field element, not an ordinary integer product.
+`P` means a losing position for the player to move under the specified play convention.
+Rows returning a fallible value use `Result<_, Error>`; see the error rules below.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| [`nim_product`](spec/nim.yaml) | Product nimber `u64` (dimensionless) | `a`, `b`: nimbers | Conway nim multiplication by half splitting; Lenstra is cited. |
+| [`nim_square`](spec/nim.yaml) | Square nimber `u64` (dimensionless) | `a`: nimber | Nim product of `a` with itself. |
+| [`nim_power`](spec/nim.yaml) | Power nimber `u64` (dimensionless) | `a`: nimber; `e`: integer exponent | Square and multiply; exponent zero gives one, including for zero. |
+| [`nim_inverse`](spec/nim.yaml) | Inverse nimber `u64` (dimensionless) | `a`: nonzero nimber | Zero is invalid. |
+| [`nim_sqrt`](spec/nimfield.yaml) | Square-root nimber `u64` (dimensionless) | `a`: nimber | Inverts nim squaring. |
+| [`nim_trace`](spec/nimfield.yaml) | GF(2) element `u64` (zero or one) | `a`: nimber | Field trace from the field of `2^64` nimbers. |
+| [`nim_order`](spec/nimfield.yaml) | Multiplicative order `u64` (count) | `a`: nonzero nimber | Smallest positive exponent giving one. |
+| [`nim_winning_move`](spec/nimpos.yaml) | Optional `(usize, u64)` (heap index, tokens left) | `heaps`: token counts | Normal play; chooses the first heap that works. |
+| [`misere_nim_is_p_position`](spec/nimpos.yaml) | P-position flag `bool` (unitless) | `heaps`: token counts | Bouton's rule; taking the last token loses. |
+| [`moore_nim_is_p_position`](spec/nimpos.yaml) | P-position flag `bool` (unitless) | `heaps`: token counts; `k`: heap count | Moore's Nim_k; `k` must be positive. |
+| [`subtraction_grundy`](spec/subtraction.yaml) | Fills `out` with `u32` nimbers (dimensionless) | `set`: allowed token counts; `out`: heap-size-indexed buffer | Sprague-Grundy mex recurrence; no allocation. |
+| [`subtraction_period`](spec/subtraction.yaml) | `(usize, usize)` (preperiod, period in heap sizes) | `set`: allowed token counts | Exact window cycle detection by Brent's method. |
+| [`octal_grundy`](spec/octal.yaml) | Fills `out` with `u32` nimbers (dimensionless) | `code`: octal move rules; `out`: heap-size-indexed buffer | One-heap Grundy values. |
+| [`octal_period`](spec/octal.yaml) | Optional `(usize, usize)` (start, period in heap sizes) | `code`: octal rules; `out`: heap-size-indexed buffer | Fills `out`; `None` means no certificate in this prefix. |
+| [`birthday`](spec/surreal.yaml) | Birthday `u64` (days) | `x`: dimensionless `Dyadic` | Finite-birthday surreal number. |
+| [`simplest_between`](spec/surreal.yaml) | Simplest `Dyadic` (dimensionless) | `lo`, `hi`: optional dimensionless bounds | Strictly between bounds; `None` means unbounded. |
+| [`sign_expansion`](spec/surreal.yaml) | Written length `usize` (sign count) | `x`: dimensionless `Dyadic`; `out`: sign buffer | Writes signs as `i8` values, each +1 or -1. |
+| [`from_sign_expansion`](spec/surreal.yaml) | `Dyadic` (dimensionless) | `signs`: sequence of +1 and -1 | Inverse sign expansion. |
+| [`canonical_options`](spec/surreal.yaml) | Two optional `Dyadic` values (dimensionless) | `x`: dimensionless `Dyadic` | Left and right options of the canonical number form. |
+| [`blue_red_string_value`](spec/hackenbush.yaml) | `Dyadic` game value (dimensionless) | `blue`: edge colours, ground upward | Berlekamp's rule; true is Blue/Left, false is Red/Right. |
+| [`green_tree_value`](spec/hackenbush.yaml) | Tree nimber `u64` (dimensionless) | `parent`: vertex indices | Colon principle; ground is vertex zero. |
+| [`wythoff_pair`](spec/wythoff.yaml) | `(u64, u64)` P-position (tokens per heap) | `k`: pair index | Integer evaluation of the golden-ratio Beatty sequences. |
+| [`is_wythoff_p_position`](spec/wythoff.yaml) | P-position flag `bool` (unitless) | `a`, `b`: token counts | Either heap order is accepted. |
+| [`wythoff_winning_move`](spec/wythoff.yaml) | Optional `(u64, u64)` (tokens left per heap) | `a`, `b`: token counts | Keeps most tokens, then the larger first heap; preserves heap order. |
+| [`thermograph_of_number`](spec/thermograph.yaml) | `Thermograph` (dimensionless game values and temperatures) | `x`: dimensionless `Dyadic` | Number mast, temperature and walls. |
+| [`thermograph`](spec/thermograph.yaml) | `Thermograph` (dimensionless game values and temperatures) | `left`, `right`: option thermographs | Scaffold construction for temperatures `t >= -1`. |
+
+The root also exports `Dyadic`, `Error`, `Thermograph`, `MAX_POINTS` and `VERSION`.
+`Thermograph` exposes `mast()`, `temperature()`, `left_wall()` and `right_wall()`.
+
+## Handle errors and exact inputs
+
+`Error` is non-exhaustive and implements `Display` and `core::error::Error`.
+`InvalidInput { name, reason }` identifies the first invalid argument, checked in argument order.
+`NoValue { reason }` reports a result that does not exist, exceeds a supported bound or overflows.
+
+- Nim inverse and order reject zero as `InvalidInput` named `a`; Moore's Nim_k rejects `k = 0`.
+- Subtraction sets must be nonempty, strictly increasing and within `1..=64`; otherwise `InvalidInput` names `set`. Period search is bounded by `2^24` steps and can return `NoValue`.
+- Octal codes must be `0.` followed by 1 to 32 octal digits, ending in a nonzero digit; otherwise `InvalidInput` names `code`. Grundy values reaching 8192 give `NoValue`.
+- `Dyadic` stores `m / 2^k` in lowest terms, with `m: i64` and `k <= 62`. `Dyadic::new` rejects a larger exponent; arithmetic outside the representation gives `NoValue`. Its `checked_*` methods return `Option`; its `try_*` methods return `Result`.
+- Surreal bounds with `lo >= hi` give `InvalidInput` named `hi`; signs other than +1 or -1 name `signs`. A short sign buffer names `out`; unrepresentable results give `NoValue`.
+- Green trees allow at most 256 edges and require `parent[i - 1] < i`; otherwise `InvalidInput` names `parent`. Blue-Red values and Wythoff pairs outside their result types give `NoValue`.
+- Thermograph option lists must both be nonempty; otherwise `InvalidInput` names `left` or `right`. Hidden-number forms such as `{-5 | 5}` and walls exceeding 32 points give `NoValue`. See [PLAN.md](PLAN.md) for the scaffold limits.
+
+For Grundy functions, the caller's output length selects the computed prefix; an empty output is valid.
+Heap lists may be empty and may contain zero-sized heaps. `None` from a move search is an ordinary result.
+
+There is no `f32` or `f64` API. Keep inputs and outputs as integers, nimbers or `Dyadic` values.
+The crate has no dependencies, allocates nothing and forbids unsafe code.
+For `no_std`, disable the default `std` feature:
+`ricemath-cgt = { version = "0.1.0", default-features = false }` after publication;
+use `path` instead of `version` for a local checkout. Caller-provided buffers work in either mode.
+
+## Check accuracy and validation
+
+[The validation report](docs/validation-report.json) covers 26 functions: 1961 fixture rows, comprising 1840 successful exact-output rows and 121 error rows.
+Route O uses Python integers and fractions; every output field is checked for equality, without floating point tolerance.
+Route S uses separate methods such as brute force, independent recurrences and pointwise wall evaluation; [PLAN.md](PLAN.md) describes these checks and route P algebraic properties.
+Route X adds 29 mpmath Wythoff-pair checks; other functions use routes S and P instead. S and P counts are not recorded in the report.
+Thermographs validate the scaffold definition; no independent game engine checked the cooling definition. Speed and floating point accuracy are not measured.
+
+## Citations and licence
+
+The [specifications](spec/) record these sources as `read: none`, with locator `missing`:
+
+- Berlekamp, Conway and Guy, *Winning Ways for your Mathematical Plays*: game theory, Berlekamp's rule and the colon principle.
+- Conway, *On Numbers and Games*: nimbers, surreal numbers and thermographs.
+- Siegel, *Combinatorial Game Theory*: games, periods, Hackenbush and thermographs.
+- Bouton, *Nim, a game with a complete mathematical theory*: normal and misere nim.
+- Moore, *A generalization of the game called nim*: Nim_k.
+- Wythoff, *A modification of the game of nim*: two-heap P-positions.
+- Guy and Smith, *The G-values of various games*: octal periodicity.
+- Lenstra, *Nim multiplication*: nimber arithmetic.
+
+mpmath 1.3.0 (BSD-3-Clause) supplies route X values only. The specs record `read: none`
+with a locator naming the generator routes and documentation; its source was not read.
+See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded provenance.
+
+Licence: `MIT OR Apache-2.0`, as stated in [Cargo.toml](Cargo.toml).
