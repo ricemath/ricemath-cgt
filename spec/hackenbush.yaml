@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: hackenbush
 module: hackenbush
-status: planned
+status: implemented
 row: HACKENBUSH
 functions: [blue_red_string_value, green_tree_value]
 signatures: |
