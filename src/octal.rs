@@ -39,47 +39,68 @@ use crate::Error;
 use crate::error::{invalid, no_value, overflow};
 
 /// Fills `out[n]` with the Grundy value of a heap of `n` tokens for `code`.
-/// Each value is the mex of the nim sums reachable by the permitted moves.
 ///
-/// The code must be `0.` followed by 1 to 32 digits in `0..=7`, ending in a
-/// nonzero digit. The output may be empty. See the module documentation for
-/// the meaning of each digit's move bits.
+/// # Usage
+/// Use for normal-play values of games that may remove or split heaps;
+/// use [`octal_period`] to also seek a certified repeating pattern.
+/// `code` is `0.` followed by 1 to 32 digits in `0..=7`, ending nonzero;
+/// it is text, not a decimal number. The module explains the move bits.
+/// `out[n]` describes `n` tokens, including the empty heap at index 0.
+/// An empty `out` is valid; allocate one more slot than the largest heap size.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] named `code` for a malformed code, or
-/// [`Error::NoValue`] if a Grundy value reaches 8192 or arithmetic overflows.
+/// [`Error::InvalidInput`] named `code` for a missing `0.` prefix, an invalid
+/// digit count or digit, or a trailing zero. [`Error::NoValue`] if a Grundy
+/// value reaches 8192 or arithmetic overflows.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_cgt::octal_grundy;
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
 /// let mut out = [0; 4];
-/// ricemath_cgt::octal::octal_grundy("0.3", &mut out)?;
+/// octal_grundy("0.3", &mut out)?;
 /// assert_eq!(out, [0, 1, 0, 1]);
-/// # Ok::<(), ricemath_cgt::Error>(())
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`octal_period`] also certifies periodicity;
+/// [`crate::subtraction_grundy`] accepts a set of removable token counts.
 pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)
 }
 
 /// Fills `out` with Grundy values and returns a certified `(start, period)`.
-/// Chooses the smallest period, then the smallest start. For `t` code digits,
-/// the certificate requires `2 * start + period + t <= out.len()` and equality
-/// of all computed values separated by the period from `start` onward.
-/// Returns `None` when the computed prefix contains no such certificate.
 ///
-/// The code must be `0.` followed by 1 to 32 octal digits, with the last digit
-/// nonzero. An empty output is valid and has no certificate.
+/// # Usage
+/// Use for a proven infinite repetition; use [`octal_grundy`] for values only.
+/// `code` is `0.` followed by 1 to 32 digits in `0..=7`, ending nonzero.
+/// `out[n]` represents `n` tokens; an empty buffer is valid and gives `None`.
+/// The smallest period, then smallest start, is returned in heap-size steps.
+/// For `t` digits, certification requires `2 * start + period + t <= out.len()`
+/// and matching computed values. `None` means insufficient evidence,
+/// not proof of nonperiodicity; a longer buffer may provide a certificate.
 ///
 /// # Errors
-/// Returns [`Error::InvalidInput`] named `code` for a malformed code, or
-/// [`Error::NoValue`] if a Grundy value reaches 8192 or arithmetic overflows.
+/// [`Error::InvalidInput`] named `code` for a missing `0.` prefix, an invalid
+/// digit count or digit, or a trailing zero. [`Error::NoValue`] if a Grundy
+/// value reaches 8192 or arithmetic overflows.
 ///
-/// # Example
+/// # Examples
 /// ```
+/// use ricemath_cgt::octal_period;
+/// # fn main() -> Result<(), ricemath_cgt::Error> {
 /// let mut out = [0; 200];
-/// assert_eq!(ricemath_cgt::octal::octal_period("0.77", &mut out)?, Some((71, 12)));
-/// # Ok::<(), ricemath_cgt::Error>(())
+/// assert_eq!(octal_period("0.77", &mut out)?, Some((71, 12)));
+/// # Ok(())
+/// # }
 /// ```
+///
+/// # See also
+/// [`octal_grundy`] computes values without a period search;
+/// [`crate::subtraction_period`] finds a cycle without a caller-sized table.
 pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)?;
