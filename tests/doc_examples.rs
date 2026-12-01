@@ -39,10 +39,12 @@ fn readme_indexes_every_root_function_and_mirrors_example() {
     for block in blocks {
         let body = block.split("```").next().unwrap_or_default();
         assert_eq!(body.lines().count(), 10);
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let indented = body.lines().fold(String::new(), |mut text, line| {
+            text.push_str("    ");
+            text.push_str(line);
+            text.push('\n');
+            text
+        });
         assert!(include_str!("doc_examples.rs").contains(&indented));
     }
 }
