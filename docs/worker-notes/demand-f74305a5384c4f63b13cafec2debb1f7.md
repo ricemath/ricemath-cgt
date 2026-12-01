@@ -5,3 +5,4 @@ Review: gate fails because spec/surreal.yaml is `implemented` but check_specs re
 Next: open the named sources and the spec checker so the signatures match what it expects.
 - 2026-12-01T09:49:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f74305a5384c4f63b13cafec2debb1f7.md, spec/nimfield.yaml, src/nimfield.rs, tests/nimfield.rs.
 - 2026-12-01T09:50:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-f74305a5384c4f63b13cafec2debb1f7.md, spec/nimfield.yaml, src/nimfield.rs, tests/nimfield.rs.
+- 2026-12-01T09:51:17Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-f74305a5384c4f63b13cafec2debb1f7.md, spec/nimfield.yaml, src/nimfield.rs, tests/nimfield.rs.
