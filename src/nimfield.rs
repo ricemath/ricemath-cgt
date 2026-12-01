@@ -1,9 +1,8 @@
 //! Field functions of the nimbers below `2^64`: the square root, the trace and the
 //! multiplicative order.
 //!
-//! Status: planned. Row `NIM-FIELD-FUNCTIONS` writes this module and its test file
-//! `tests/nimfield.rs`, and sets `status: implemented` in `spec/nimfield.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `NIM-FIELD-FUNCTIONS` supplies this module and its test file
+//! `tests/nimfield.rs`, with `status: implemented` in `spec/nimfield.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -31,3 +30,74 @@
 //! ```
 //!
 //! No allocation; the seven primes are a constant array.
+
+use crate::error::{Error, invalid};
+use crate::nim::{nim_power, nim_square};
+
+/// The unique nimber `s` whose nim square is `a`.
+///
+/// Every `u64` is a valid input, including zero. The inverse Frobenius map is
+/// `a^(2^63)`, computed by 63 successive nim squarings.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_sqrt(3), 2);
+/// ```
+#[must_use]
+pub fn nim_sqrt(a: u64) -> u64 {
+    let mut root = a;
+    for _ in 0..63 {
+        root = nim_square(root);
+    }
+    root
+}
+
+/// The trace of `a` from the nimber field of size `2^64` to `GF(2)`.
+///
+/// Every `u64` is a valid input. The result is 0 or 1: the nim sum of the
+/// 64 Frobenius powers `a, a^2, ..., a^(2^63)`.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_trace(1), 0);
+/// ```
+#[must_use]
+pub fn nim_trace(a: u64) -> u64 {
+    let mut term = a;
+    let mut trace = a;
+    for _ in 1..64 {
+        term = nim_square(term);
+        trace ^= term;
+    }
+    trace
+}
+
+/// The least positive exponent `n` for which the nim power `a^n` is 1.
+///
+/// The input must be nonzero. Starting with `2^64 - 1`, remove each prime
+/// factor while the reduced exponent still gives 1.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `"a"` when `a` is zero.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_order(2), Ok(3));
+/// ```
+pub fn nim_order(a: u64) -> Result<u64, Error> {
+    const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
+    if a == 0 {
+        return Err(invalid("a", "the nimber 0 has no multiplicative order"));
+    }
+    let mut order = u64::MAX;
+    for prime in PRIMES {
+        while order % prime == 0 && nim_power(a, order / prime) == 1 {
+            order /= prime;
+        }
+    }
+    Ok(order)
+}
