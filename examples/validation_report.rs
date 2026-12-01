@@ -8,6 +8,7 @@
     clippy::indexing_slicing,
     clippy::print_stderr,
     clippy::expect_used,
+    clippy::unwrap_used,
     dead_code,
     reason = "shared test helper reused by the validation report example"
 )]
@@ -29,6 +30,14 @@ use ricemath_cgt::{
 
 type Out = Result<Vec<String>, Error>;
 
+fn arg<'a>(a: &[&'a str], i: usize) -> &'a str {
+    a.get(i).copied().unwrap_or("")
+}
+
+fn cell(r: &[String], i: usize) -> &str {
+    r.get(i).map_or("", String::as_str)
+}
+
 fn pair(p: Option<(impl ToString, impl ToString)>) -> Vec<String> {
     match p {
         None => vec!["none".to_string()],
@@ -49,7 +58,10 @@ fn build(g: &GameTree) -> Result<Thermograph, Error> {
 
 fn thermo_fields(t: &Thermograph) -> Vec<String> {
     let wall = |w: &[[Dyadic; 2]]| {
-        let pts: Vec<String> = w.iter().map(|p| format!("{}:{}", p[0], p[1])).collect();
+        let pts: Vec<String> = w
+            .iter()
+            .map(|p| p.map(|d| d.to_string()).join(":"))
+            .collect();
         pts.join(",")
     };
     vec![
@@ -61,42 +73,42 @@ fn thermo_fields(t: &Thermograph) -> Vec<String> {
 }
 
 fn call(function: &str, a: &[&str]) -> Option<Out> {
-    let size = |i: usize| vec![0_u32; int::<usize>(a[i])];
+    let size = |i: usize| vec![0_u32; int::<usize>(arg(a, i))];
     Some(match function {
-        "nim_product" => Ok(one(nim_product(int(a[0]), int(a[1])))),
-        "nim_square" => Ok(one(nim_square(int(a[0])))),
-        "nim_power" => Ok(one(nim_power(int(a[0]), int(a[1])))),
-        "nim_inverse" => nim_inverse(int(a[0])).map(one),
-        "nim_sqrt" => Ok(one(nim_sqrt(int(a[0])))),
-        "nim_trace" => Ok(one(nim_trace(int(a[0])))),
-        "nim_order" => nim_order(int(a[0])).map(one),
-        "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(a[0])))),
+        "nim_product" => Ok(one(nim_product(int(arg(a, 0)), int(arg(a, 1))))),
+        "nim_square" => Ok(one(nim_square(int(arg(a, 0))))),
+        "nim_power" => Ok(one(nim_power(int(arg(a, 0)), int(arg(a, 1))))),
+        "nim_inverse" => nim_inverse(int(arg(a, 0))).map(one),
+        "nim_sqrt" => Ok(one(nim_sqrt(int(arg(a, 0))))),
+        "nim_trace" => Ok(one(nim_trace(int(arg(a, 0))))),
+        "nim_order" => nim_order(int(arg(a, 0))).map(one),
+        "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(arg(a, 0))))),
         "misere_nim_is_p_position" => {
-            Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(a[0])))])
+            Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(arg(a, 0))))])
         }
         "moore_nim_is_p_position" => {
-            moore_nim_is_p_position(&list::<u64>(a[0]), int(a[1])).map(|b| vec![boolean(b)])
+            moore_nim_is_p_position(&list::<u64>(arg(a, 0)), int(arg(a, 1))).map(|b| vec![boolean(b)])
         }
         "subtraction_grundy" => {
             let mut out = size(1);
-            subtraction_grundy(&list::<u32>(a[0]), &mut out).map(|()| vec![show_list(&out)])
+            subtraction_grundy(&list::<u32>(arg(a, 0)), &mut out).map(|()| vec![show_list(&out)])
         }
         "subtraction_period" => {
-            subtraction_period(&list::<u32>(a[0])).map(|(m, l)| vec![m.to_string(), l.to_string()])
+            subtraction_period(&list::<u32>(arg(a, 0))).map(|(m, l)| vec![m.to_string(), l.to_string()])
         }
         "octal_grundy" => {
             let mut out = size(1);
-            octal_grundy(a[0], &mut out).map(|()| vec![show_list(&out)])
+            octal_grundy(arg(a, 0), &mut out).map(|()| vec![show_list(&out)])
         }
         "octal_period" => {
             let mut out = size(1);
-            octal_period(a[0], &mut out).map(pair)
+            octal_period(arg(a, 0), &mut out).map(pair)
         }
-        "birthday" => Ok(one(birthday(dyadic(a[0])))),
-        "simplest_between" => simplest_between(opt_dyadic(a[0]), opt_dyadic(a[1])).map(one),
+        "birthday" => Ok(one(birthday(dyadic(arg(a, 0))))),
+        "simplest_between" => simplest_between(opt_dyadic(arg(a, 0)), opt_dyadic(arg(a, 1))).map(one),
         "sign_expansion" => {
-            let mut out = vec![0_i8; int::<usize>(a[1])];
-            sign_expansion(dyadic(a[0]), &mut out).map(|n| {
+            let mut out = vec![0_i8; int::<usize>(arg(a, 1))];
+            sign_expansion(dyadic(arg(a, 0)), &mut out).map(|n| {
                 let s: String = out
                     .iter()
                     .take(n)
@@ -112,16 +124,16 @@ fn call(function: &str, a: &[&str]) -> Option<Out> {
             from_sign_expansion(&signs(a.first().copied().unwrap_or("-"))).map(one)
         }
         "canonical_options" => {
-            let (l, r) = canonical_options(dyadic(a[0]));
+            let (l, r) = canonical_options(dyadic(arg(a, 0)));
             Ok(vec![show_opt(l), show_opt(r)])
         }
-        "blue_red_string_value" => blue_red_string_value(&colors(a[0])).map(one),
-        "green_tree_value" => green_tree_value(&list::<u32>(a[0])).map(one),
-        "wythoff_pair" => wythoff_pair(int(a[0])).map(|p| pair(Some(p))),
-        "is_wythoff_p_position" => Ok(vec![boolean(is_wythoff_p_position(int(a[0]), int(a[1])))]),
-        "wythoff_winning_move" => Ok(pair(wythoff_winning_move(int(a[0]), int(a[1])))),
-        "thermograph_of_number" => thermograph_of_number(dyadic(a[0])).map(|t| thermo_fields(&t)),
-        "thermograph" => build(&game(a[0])).map(|t| thermo_fields(&t)),
+        "blue_red_string_value" => blue_red_string_value(&colors(arg(a, 0))).map(one),
+        "green_tree_value" => green_tree_value(&list::<u32>(arg(a, 0))).map(one),
+        "wythoff_pair" => wythoff_pair(int(arg(a, 0))).map(|p| pair(Some(p))),
+        "is_wythoff_p_position" => Ok(vec![boolean(is_wythoff_p_position(int(arg(a, 0)), int(arg(a, 1))))]),
+        "wythoff_winning_move" => Ok(pair(wythoff_winning_move(int(arg(a, 0)), int(arg(a, 1))))),
+        "thermograph_of_number" => thermograph_of_number(dyadic(arg(a, 0))).map(|t| thermo_fields(&t)),
+        "thermograph" => build(&game(arg(a, 0))).map(|t| thermo_fields(&t)),
         _ => return None,
     })
 }
@@ -148,39 +160,39 @@ fn main() -> ExitCode {
     let mut counts: BTreeMap<String, Count> = BTreeMap::new();
     let mut bad = 0_usize;
     for r in &t.rows {
-        let function = r[cf].as_str();
-        let Some(got) = call(function, &common::fields(&r[ca])) else {
-            eprintln!("unknown function {function}");
+        let function = cell(r, cf);
+        let Some(got) = call(function, &common::fields(cell(r, ca))) else {
+            println!("unknown function {function}");
             bad += 1;
             continue;
         };
         let c = counts.entry(function.to_string()).or_default();
         c.rows += 1;
-        let at = format!("{function} case={} args={}", r[cc], r[ca]);
-        if r[ce] != "-" {
+        let at = format!("{function} case={} args={}", cell(r, cc), cell(r, ca));
+        if cell(r, ce) != "-" {
             c.error_rows += 1;
-            if !error_ok(&r[ce], &got) {
-                eprintln!("{at}: expected {}, got {got:?}", r[ce]);
+            if !error_ok(cell(r, ce), &got) {
+                println!("{at}: expected {}, got {got:?}", cell(r, ce));
                 bad += 1;
             }
             continue;
         }
         let Ok(y) = got else {
-            eprintln!("{at}: expected a value, got {got:?}");
+            println!("{at}: expected a value, got {got:?}");
             bad += 1;
             continue;
         };
-        if y == common::fields(&r[co]) {
+        if y == common::fields(cell(r, co)) {
             c.o_rows += 1;
         } else {
-            eprintln!("{at}: got {y:?}, oracle {}", r[co]);
+            println!("{at}: got {y:?}, oracle {}", cell(r, co));
             bad += 1;
         }
-        if r[cx] != "-" {
-            if y == common::fields(&r[cx]) {
+        if cell(r, cx) != "-" {
+            if y == common::fields(cell(r, cx)) {
                 c.x_rows += 1;
             } else {
-                eprintln!("{at}: got {y:?}, x {}", r[cx]);
+                println!("{at}: got {y:?}, x {}", cell(r, cx));
                 bad += 1;
             }
         }
