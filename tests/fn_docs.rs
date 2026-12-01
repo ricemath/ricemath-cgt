@@ -55,6 +55,8 @@ fn given_result_return_when_errors_missing_then_rejected() {
     for signature in [
         "pub fn fallible() -> Result<(), Error> { Ok(()) }",
         "pub const fn fallible(\n)\n -> core::result::Result<(), Error> { Ok(()) }",
+        "pub fn fallible<F: Fn() -> u8>(f: F) -> Result<u8, Error> { Ok(f()) }",
+        "pub fn fallible() -> Result { Ok(()) }",
     ] {
         let output = check(&format!("{SECTIONS}#[must_use]\n{signature}\n"));
         assert_eq!(output.status.code(), Some(1));
@@ -91,6 +93,39 @@ fn given_unattached_or_fenced_headings_when_checked_then_rejected() {
             assert!(output.status.success(), "{output:?}");
         }
     }
+}
+
+#[test]
+fn given_result_only_in_input_or_nested_output_when_checked_then_errors_not_required() {
+    for signature in [
+        "pub fn plain(input: Result<(), Error>) {}",
+        "pub fn plain() -> Option<Result<(), Error>> { None }",
+        "pub fn plain<F: Fn() -> Result<(), Error>>(f: F) {}",
+    ] {
+        let output = check(&format!("{SECTIONS}{signature}"));
+        assert!(output.status.success(), "{output:?}");
+    }
+}
+
+#[test]
+fn given_comments_and_literals_when_checked_then_ignores_fake_functions() {
+    let output = check(
+        "/* outer /* inner */ // text */\n\
+         const TEXT: &str = r###\"\n\
+         pub fn fake() {}\n\
+         \"###;\n\
+         /* \" // comment\n\
+         pub fn fake() {} */\n\
+         pub(crate) fn internal() {}",
+    );
+    assert!(output.status.success(), "{output:?}");
+    let output = check("impl Value { pub fn missing() {} }");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("missing")
+    );
 }
 
 #[test]

@@ -16,29 +16,29 @@ TOKENS = re.compile(
     re.DOTALL,
 )
 FUNCTION = re.compile(
-    r"^[ \t]*pub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)",
-    re.MULTILINE,
+    r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)",
 )
 REQUIRED = ("Usage", "Examples", "See also")
+
+
+def block_end(source: str, start: int) -> int:
+    """Find the end of a Rust block comment, including nested comments."""
+    depth = 1
+    for marker in re.finditer(r"/\*|\*/", source[start:]):
+        depth += 1 if marker.group() == "/*" else -1
+        if depth == 0:
+            return start + marker.end()
+    return len(source)
 
 
 def code_only(source: str) -> str:
     """Mask comments and literals while preserving offsets and line numbers."""
     output = list(source)
-    depth = 0
-    start = 0
-    for token in TOKENS.finditer(source):
-        value = token.group()
-        if value == "/*":
-            if depth == 0:
-                start = token.start()
-            depth += 1
-        elif value == "*/" and depth:
-            depth -= 1
-            if depth == 0:
-                output[start:token.end()] = re.sub(r"[^\n]", " ", source[start:token.end()])
-        elif depth == 0:
-            output[token.start():token.end()] = re.sub(r"[^\n]", " ", value)
+    offset = 0
+    while token := TOKENS.search(source, offset):
+        end = block_end(source, token.end()) if token.group() == "/*" else token.end()
+        output[token.start():end] = re.sub(r"[^\n]", " ", source[token.start():end])
+        offset = end
     return "".join(output)
 
 
@@ -80,7 +80,18 @@ def headings(docs: str) -> set[str]:
 
 def returns_result(signature: str) -> bool:
     """Test the outer return type, excluding parameter and where-clause types."""
-    opening = signature.find("(")
+    angles = 0
+    opening = -1
+    for offset, char in enumerate(signature):
+        if char == "<":
+            angles += 1
+        elif char == ">" and signature[offset - 1:offset] != "-":
+            angles -= 1
+        elif char == "(" and angles == 0:
+            opening = offset
+            break
+    if opening < 0:
+        return False
     depth = 0
     for offset, char in enumerate(signature[opening:], start=opening):
         if char == "(":
@@ -89,7 +100,7 @@ def returns_result(signature: str) -> bool:
             depth -= 1
             if depth == 0:
                 return bool(re.match(
-                    r"\s*->\s*(?:(?:\w+)?::)*Result\s*<",
+                    r"\s*->\s*(?:(?:\w+)?::)*Result\b",
                     signature[offset + 1:],
                 ))
     return False
@@ -100,8 +111,7 @@ def check_source(path: pathlib.Path, source: str) -> list[str]:
     code = code_only(source)
     errors = []
     for function in FUNCTION.finditer(code):
-        end = code.find("{", function.end())
-        signature = code[function.end():end if end >= 0 else len(code)]
+        signature = code[function.end():]
         required = (*REQUIRED, "Errors") if returns_result(signature) else REQUIRED
         found = headings(attached_docs(source, code, function.start()))
         missing = [f"# {section}" for section in required if section not in found]
