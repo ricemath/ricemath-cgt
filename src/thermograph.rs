@@ -13,9 +13,8 @@
 //! An integer `n` has the mast `n` from `t = -1`. A number `x = m / 2^k` (`k >= 1`) is
 //! `{x - 1/2^k | x + 1/2^k}`, with `T = -1/2^k`.
 //!
-//! Method: the times are the option points and `-1`, plus the crossings of the lines of
-//! slope 0 and of slope `-1` (`+1`) inside each interval; the scaffolds are linear between
-//! two times. No allocation: the times go into a stack array of 1024 entries.
+//! Method: the times are the option points, `-1` and the crossings of flat and sloped lines;
+//! the scaffolds are linear between two times. The times go into a stack array.
 
 use crate::Dyadic;
 use crate::error::{Error, invalid, no_value, overflow};
@@ -88,23 +87,14 @@ fn wall_at(points: &[[Dyadic; 2]], t: Dyadic) -> Result<Dyadic, Error> {
     prev.map(|[_, v]| v).ok_or_else(|| no_value("empty wall"))
 }
 
-/// The wall of an option that bounds the scaffold of a side.
 fn side_wall(g: &Thermograph, left_side: bool) -> &[[Dyadic; 2]] {
-    if left_side {
-        g.right_wall()
-    } else {
-        g.left_wall()
-    }
+    if left_side { g.right_wall() } else { g.left_wall() }
 }
 
 /// The value of the option `g` for the scaffold of a side, at `t`.
 fn line_at(g: &Thermograph, left_side: bool, t: Dyadic) -> Result<Dyadic, Error> {
     let v = wall_at(side_wall(g, left_side), t)?;
-    if left_side {
-        v.try_sub(t)
-    } else {
-        v.try_add(t)
-    }
+    if left_side { v.try_sub(t) } else { v.try_add(t) }
 }
 
 /// The scaffold of a side (`LS` for the Left options, `RS` for the Right options) at `t`.
@@ -130,14 +120,8 @@ fn crossing(
         let slot = if va == vb { &mut flat } else { &mut sloped };
         *slot = Some(slot.map_or(va, |s| if left_side { s.max(va) } else { s.min(va) }));
     }
-    let (Some(f), Some(s)) = (flat, sloped) else {
-        return Ok(None);
-    };
-    let gap = if left_side {
-        s.try_sub(f)?
-    } else {
-        f.try_sub(s)?
-    };
+    let (Some(f), Some(s)) = (flat, sloped) else { return Ok(None) };
+    let gap = if left_side { s.try_sub(f)? } else { f.try_sub(s)? };
     if gap <= Dyadic::ZERO {
         return Ok(None);
     }
@@ -162,9 +146,7 @@ fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
             break;
         };
         if prev != Some(&v) {
-            if let Some(slot) = ts.get_mut(w) {
-                *slot = v;
-            }
+            ts.get_mut(w).map(|slot| *slot = v);
             w += 1;
         }
     }
@@ -243,16 +225,14 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
 /// assert_eq!(t.temperature().to_string(), "1");
 /// ```
 pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error> {
-    if left.is_empty() {
-        return Err(invalid("left", "no Left option"));
-    }
-    if right.is_empty() {
-        return Err(invalid("right", "no Right option"));
+    for (o, name) in [(left, "left"), (right, "right")] {
+        if o.is_empty() {
+            return Err(invalid(name, "no option"));
+        }
     }
     let minus_one = Dyadic::from_int(-1);
     let sides = [(left, true), (right, false)];
-    let mut ts = [Dyadic::ZERO; MAX_TIMES];
-    let mut n = 0;
+    let (mut ts, mut n) = ([Dyadic::ZERO; MAX_TIMES], 0);
     push_time(&mut ts, &mut n, minus_one)?;
     for (opts, ls) in sides {
         for g in opts {
@@ -279,14 +259,8 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
         return Err(no_value("the form hides a number"));
     }
     let mut prev = (minus_one, diff(minus_one)?);
-    let mut temp = None;
-    if prev.1 <= Dyadic::ZERO {
-        temp = Some(minus_one);
-    }
-    for &t in times.iter().skip(1) {
-        if temp.is_some() {
-            break;
-        }
+    let mut temp = (prev.1 <= Dyadic::ZERO).then_some(minus_one);
+    for &t in times.iter().skip(1).take_while(|_| temp.is_none()) {
         let d = diff(t)?;
         if d <= Dyadic::ZERO {
             let step = if prev.1.try_sub(d)? == t.try_sub(prev.0)? {

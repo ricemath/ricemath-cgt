@@ -47,17 +47,11 @@ fn replay_thermograph() {
     assert_eq!((r.rows, r.error_rows), (30, 5));
 }
 
-fn half_steps() -> Vec<Dyadic> {
-    (-8..=8).map(|i| Dyadic::new(i, 1).unwrap()).collect()
-}
-
 #[test]
 fn route_p_number_options() {
-    for &a in &half_steps() {
-        for &b in &half_steps() {
-            if a <= b {
-                continue;
-            }
+    let steps: Vec<Dyadic> = (-8..=8).map(|i| Dyadic::new(i, 1).unwrap()).collect();
+    for &a in &steps {
+        for &b in steps.iter().filter(|&&b| b < a) {
             let t = thermograph(
                 &[thermograph_of_number(a).unwrap()],
                 &[thermograph_of_number(b).unwrap()],
