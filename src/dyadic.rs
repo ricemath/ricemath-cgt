@@ -55,10 +55,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(6, 3)?, Dyadic::new(3, 2)?);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(6, 3).unwrap(), Dyadic::new(3, 2).unwrap());
     /// ```
     ///
     /// # See also
@@ -103,10 +100,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(6, 3)?.numerator(), 3);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(6, 3).unwrap().numerator(), 3);
     /// ```
     ///
     /// # See also
@@ -129,10 +123,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(6, 3)?.exponent(), 2);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(6, 3).unwrap().exponent(), 2);
     /// ```
     ///
     /// # See also
@@ -154,10 +145,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert!(Dyadic::new(6, 1)?.is_integer());
-    /// # Ok(())
-    /// # }
+    /// assert!(Dyadic::new(6, 1).unwrap().is_integer());
     /// ```
     ///
     /// # See also
@@ -180,10 +168,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(-5, 2)?.floor(), -2);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(-5, 2).unwrap().floor(), -2);
     /// ```
     ///
     /// # See also
@@ -224,14 +209,15 @@ impl Dyadic {
     /// Use [`Self::try_add`] for an error result. A reduced numerator outside `i64`
     /// returns `None`; operands with different exponents need no manual alignment.
     ///
+    /// # Errors
+    ///
+    /// Returns `None` if the reduced sum has a numerator outside `i64`.
+    ///
     /// # Examples
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(3, 2)?.checked_add(Dyadic::new(1, 2)?), Some(Dyadic::ONE));
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(3, 2).unwrap().checked_add(Dyadic::new(1, 2).unwrap()), Some(Dyadic::ONE));
     /// ```
     ///
     /// # See also
@@ -251,14 +237,15 @@ impl Dyadic {
     /// Use [`Self::try_sub`] for an error result. A reduced numerator outside `i64`
     /// returns `None`; different exponents need no manual alignment.
     ///
+    /// # Errors
+    ///
+    /// Returns `None` if the reduced difference has a numerator outside `i64`.
+    ///
     /// # Examples
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(3, 2)?.checked_sub(Dyadic::new(1, 2)?), Some(Dyadic::new(1, 1)?));
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(3, 2).unwrap().checked_sub(Dyadic::new(1, 2).unwrap()), Some(Dyadic::new(1, 1).unwrap()));
     /// ```
     ///
     /// # See also
@@ -277,6 +264,10 @@ impl Dyadic {
     /// Reverse the sign of any dyadic, preserving its application units.
     /// Use [`Self::try_neg`] for an error result. Negating the integer `i64::MIN`
     /// returns `None` because its positive counterpart does not fit.
+    ///
+    /// # Errors
+    ///
+    /// Returns `None` when negating the integer `i64::MIN`.
     ///
     /// # Examples
     ///
@@ -301,14 +292,15 @@ impl Dyadic {
     /// Use [`Self::try_half`] for an error result. An odd numerator with exponent 62
     /// returns `None`; halving an even integer can reduce without increasing its exponent.
     ///
+    /// # Errors
+    ///
+    /// Returns `None` if an odd numerator at exponent 62 would require exponent 63.
+    ///
     /// # Examples
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::from_int(3).checked_half(), Some(Dyadic::new(3, 1)?));
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::from_int(3).checked_half(), Some(Dyadic::new(3, 1).unwrap()));
     /// ```
     ///
     /// # See also
@@ -335,10 +327,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(3, 2)?.try_add(Dyadic::new(1, 2)?)?, Dyadic::ONE);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(3, 2).unwrap().try_add(Dyadic::new(1, 2).unwrap()).unwrap(), Dyadic::ONE);
     /// ```
     ///
     /// # See also
@@ -364,10 +353,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::new(3, 2)?.try_sub(Dyadic::new(1, 2)?)?, Dyadic::new(1, 1)?);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::new(3, 2).unwrap().try_sub(Dyadic::new(1, 2).unwrap()).unwrap(), Dyadic::new(1, 1).unwrap());
     /// ```
     ///
     /// # See also
@@ -393,10 +379,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::from_int(-3).try_neg()?, Dyadic::from_int(3));
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::from_int(-3).try_neg().unwrap(), Dyadic::from_int(3));
     /// ```
     ///
     /// # See also
@@ -422,10 +405,7 @@ impl Dyadic {
     ///
     /// ```
     /// use ricemath_cgt::Dyadic;
-    /// # fn main() -> Result<(), ricemath_cgt::Error> {
-    /// assert_eq!(Dyadic::from_int(3).try_half()?, Dyadic::new(3, 1)?);
-    /// # Ok(())
-    /// # }
+    /// assert_eq!(Dyadic::from_int(3).try_half().unwrap(), Dyadic::new(3, 1).unwrap());
     /// ```
     ///
     /// # See also
