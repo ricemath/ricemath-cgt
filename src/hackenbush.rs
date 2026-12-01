@@ -35,21 +35,28 @@ const fn edge_sign(blue_edge: bool) -> i64 {
 /// `+1` for blue and `-1` for red. The value is `s * r + sum_{i >= r} s_i / 2^(i + 1 - r)`
 /// (`i` from 0).
 ///
+/// # Usage
+///
+/// Evaluate a single Blue-Red stalk; use [`green_tree_value`] for green trees.
+/// The boolean edges run from ground upward (`true` is blue); do not reverse them.
+/// The empty slice is zero; the exact value must fit an `i64` numerator and
+/// a reduced denominator exponent at most 62.
+///
 /// # Errors
 ///
 /// [`Error::NoValue`] when the value does not fit a [`Dyadic`] (an exponent above 62, or
 /// a numerator outside `i64`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_cgt::hackenbush::blue_red_string_value(&[true, false])
-///         .unwrap()
-///         .to_string(),
-///     "1/2"
-/// );
+/// use ricemath_cgt::{blue_red_string_value, Dyadic};
+/// assert_eq!(blue_red_string_value(&[true, false]).unwrap(), Dyadic::new(1, 1).unwrap());
 /// ```
+///
+/// # See also
+///
+/// [`green_tree_value`] evaluates green trees; [`crate::from_sign_expansion`] reads surreal signs.
 pub fn blue_red_string_value(blue: &[bool]) -> Result<Dyadic, Error> {
     let Some(&first) = blue.first() else {
         return Ok(Dyadic::ZERO);
@@ -103,17 +110,29 @@ fn check_parents(parent: &[u32]) -> Result<(), Error> {
 /// addition, then the nim sum). The result is the value of the ground. Vertex values
 /// are kept in a stack array `[u64; 257]` and filled from the last vertex down.
 ///
+/// # Usage
+///
+/// Evaluate a rooted green tree of at most 256 edges; use
+/// [`blue_red_string_value`] for a Blue-Red stalk. Entry `parent[i - 1]` names
+/// the parent vertex of vertex `i`, with `0 <= parent[i - 1] < i`; vertex 0
+/// is ground. An empty slice is zero; vertex labels are not edge lengths.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`parent`) when a parent index is at or above its vertex, or
 /// when the tree has more than 256 edges.
 /// [`Error::NoValue`] when a vertex value does not fit `u64`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_cgt::hackenbush::green_tree_value(&[0, 1, 2]).unwrap(), 3);
+/// use ricemath_cgt::green_tree_value;
+/// assert_eq!(green_tree_value(&[0, 1, 2]).unwrap(), 3);
 /// ```
+///
+/// # See also
+///
+/// [`blue_red_string_value`] evaluates coloured stalks; [`crate::nim_product`] multiplies resulting nimbers.
 pub fn green_tree_value(parent: &[u32]) -> Result<u64, Error> {
     check_parents(parent)?;
     let mut val = [0_u64; VERTICES];
