@@ -262,7 +262,8 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
         }
     }
     normalize(&mut ts, &mut n);
-    for i in 1..n {
+    let base = n;
+    for i in 1..base {
         if let (Some(&a), Some(&b)) = (ts.get(i - 1), ts.get(i)) {
             for (opts, ls) in sides {
                 if let Some(t) = crossing(opts, ls, a, b)? {
