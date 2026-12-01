@@ -22,18 +22,30 @@ fn check(source: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait_with_output().unwrap()
 }
 
-const SECTIONS: &str = "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
+const SECTIONS: &str =
+    "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_location_and_each_heading() {
     let output = check("pub fn undocumented() {}\n");
     assert_eq!(output.status.code(), Some(1));
     let message = String::from_utf8(output.stdout).unwrap();
-    for expected in ["src/sample.rs:1", "undocumented", "# Usage", "# Examples", "# See also"] {
+    for expected in [
+        "src/sample.rs:1",
+        "undocumented",
+        "# Usage",
+        "# Examples",
+        "# See also",
+    ] {
         assert!(message.contains(expected), "{message}");
     }
 }
@@ -68,7 +80,8 @@ fn given_attached_sections_when_checked_then_accepts_public_methods_and_function
 fn given_unattached_or_fenced_headings_when_checked_then_rejected() {
     for source in [
         format!("{SECTIONS}fn private() {{}}\npub fn missing() {{}}"),
-        "/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}".to_owned(),
+        "/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}"
+            .to_owned(),
         "// pub fn fake() {}\nconst TEXT: &str = \"pub fn fake() {}\";".to_owned(),
     ] {
         let output = check(&source);
