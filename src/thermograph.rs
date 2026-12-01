@@ -90,13 +90,21 @@ fn wall_at(points: &[[Dyadic; 2]], t: Dyadic) -> Result<Dyadic, Error> {
 
 /// The wall of an option that bounds the scaffold of a side.
 fn side_wall(g: &Thermograph, left_side: bool) -> &[[Dyadic; 2]] {
-    if left_side { g.right_wall() } else { g.left_wall() }
+    if left_side {
+        g.right_wall()
+    } else {
+        g.left_wall()
+    }
 }
 
 /// The value of the option `g` for the scaffold of a side, at `t`.
 fn line_at(g: &Thermograph, left_side: bool, t: Dyadic) -> Result<Dyadic, Error> {
     let v = wall_at(side_wall(g, left_side), t)?;
-    if left_side { v.try_sub(t) } else { v.try_add(t) }
+    if left_side {
+        v.try_sub(t)
+    } else {
+        v.try_add(t)
+    }
 }
 
 /// The scaffold of a side (`LS` for the Left options, `RS` for the Right options) at `t`.
@@ -110,15 +118,26 @@ fn scaffold(opts: &[Thermograph], left_side: bool, t: Dyadic) -> Result<Dyadic, 
 }
 
 /// The time in `(a, b)` where the sloped lines of a side pass the flat lines, if any.
-fn crossing(opts: &[Thermograph], left_side: bool, a: Dyadic, b: Dyadic) -> Result<Option<Dyadic>, Error> {
+fn crossing(
+    opts: &[Thermograph],
+    left_side: bool,
+    a: Dyadic,
+    b: Dyadic,
+) -> Result<Option<Dyadic>, Error> {
     let (mut flat, mut sloped): (Option<Dyadic>, Option<Dyadic>) = (None, None);
     for g in opts {
         let (va, vb) = (line_at(g, left_side, a)?, line_at(g, left_side, b)?);
         let slot = if va == vb { &mut flat } else { &mut sloped };
         *slot = Some(slot.map_or(va, |s| if left_side { s.max(va) } else { s.min(va) }));
     }
-    let (Some(f), Some(s)) = (flat, sloped) else { return Ok(None) };
-    let gap = if left_side { s.try_sub(f)? } else { f.try_sub(s)? };
+    let (Some(f), Some(s)) = (flat, sloped) else {
+        return Ok(None);
+    };
+    let gap = if left_side {
+        s.try_sub(f)?
+    } else {
+        f.try_sub(s)?
+    };
     if gap <= Dyadic::ZERO {
         return Ok(None);
     }
@@ -137,9 +156,11 @@ fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
     if let Some(s) = ts.get_mut(..*n) {
         s.sort_unstable();
     }
-    let mut w = 0;
+    let mut w: usize = 0;
     for r in 0..*n {
-        let (Some(&v), prev) = (ts.get(r), w.checked_sub(1).and_then(|p| ts.get(p))) else { break };
+        let (Some(&v), prev) = (ts.get(r), w.checked_sub(1).and_then(|p| ts.get(p))) else {
+            break;
+        };
         if prev != Some(&v) {
             if let Some(slot) = ts.get_mut(w) {
                 *slot = v;
@@ -152,8 +173,10 @@ fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
 
 /// Adds the point `(t, v)` to a wall; a point on the line of the last two replaces the last.
 fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<(), Error> {
-    if let (Some(p1), Some(p0)) = (n.checked_sub(1).and_then(|i| wall.get(i)), n.checked_sub(2).and_then(|i| wall.get(i)))
-        && p1[1].cmp(&p0[1]) == v.cmp(&p1[1])
+    if let (Some(p1), Some(p0)) = (
+        n.checked_sub(1).and_then(|i| wall.get(i)),
+        n.checked_sub(2).and_then(|i| wall.get(i)),
+    ) && p1[1].cmp(&p0[1]) == v.cmp(&p1[1])
     {
         *n -= 1;
     }
@@ -183,7 +206,14 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
     if x.is_integer() {
         let mut left = [[Dyadic::ZERO; 2]; MAX_POINTS];
         *left.first_mut().ok_or_else(overflow)? = [minus_one, x];
-        return Ok(Thermograph { mast: x, temp: minus_one, left, right: left, nl: 1, nr: 1 });
+        return Ok(Thermograph {
+            mast: x,
+            temp: minus_one,
+            left,
+            right: left,
+            nl: 1,
+            nr: 1,
+        });
     }
     let d = Dyadic::new(1, x.exponent())?;
     let lo = thermograph_of_number(x.try_sub(d)?)?;
@@ -258,7 +288,11 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
         }
         let d = diff(t)?;
         if d <= Dyadic::ZERO {
-            let step = if prev.1.try_sub(d)? == t.try_sub(prev.0)? { prev.1 } else { prev.1.try_half()? };
+            let step = if prev.1.try_sub(d)? == t.try_sub(prev.0)? {
+                prev.1
+            } else {
+                prev.1.try_half()?
+            };
             temp = Some(prev.0.try_add(step)?);
         }
         prev = (t, d);

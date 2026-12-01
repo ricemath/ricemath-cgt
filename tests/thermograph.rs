@@ -58,9 +58,10 @@ fn route_p_number_options() {
             if a <= b {
                 continue;
             }
-            let t = thermograph(&[thermograph_of_number(a).unwrap()], &[
-                thermograph_of_number(b).unwrap(),
-            ])
+            let t = thermograph(
+                &[thermograph_of_number(a).unwrap()],
+                &[thermograph_of_number(b).unwrap()],
+            )
             .unwrap();
             let sum = a.try_add(b).unwrap().try_half().unwrap();
             let dif = a.try_sub(b).unwrap().try_half().unwrap();
