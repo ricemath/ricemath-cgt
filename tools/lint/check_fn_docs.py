@@ -21,29 +21,27 @@ FUNCTION = re.compile(
 REQUIRED = ("Usage", "Examples", "See also")
 
 
-def block_end(source: str, start: int) -> int:
-    """Find the end of a Rust block comment, including nested comments."""
-    depth = 1
-    for marker in re.finditer(r"/\*|\*/", source[start:]):
-        depth += 1 if marker.group() == "/*" else -1
-        if depth == 0:
-            return start + marker.end()
-    return len(source)
-
-
 def code_only(source: str) -> str:
     """Mask comments and literals while preserving offsets and line numbers."""
     output = list(source)
     offset = 0
     while token := TOKENS.search(source, offset):
-        end = block_end(source, token.end()) if token.group() == "/*" else token.end()
+        end = token.end()
+        if token.group() == "/*":
+            depth = 1
+            end = len(source)
+            for marker in re.finditer(r"/\*|\*/", source[token.end():]):
+                depth += 1 if marker.group() == "/*" else -1
+                if depth == 0:
+                    end = token.end() + marker.end()
+                    break
         output[token.start():end] = re.sub(r"[^\n]", " ", source[token.start():end])
         offset = end
     return "".join(output)
 
 
-def attached_docs(source: str, code: str, start: int) -> str:
-    """Read the outer line docs before a declaration, skipping its attributes."""
+def headings(source: str, code: str, start: int) -> set[str]:
+    """Read attached rustdoc headings, skipping attributes and fenced examples."""
     lines = source[:start].splitlines()
     masked = code[:start].splitlines()
     docs = []
@@ -56,14 +54,9 @@ def attached_docs(source: str, code: str, start: int) -> str:
             docs.append(text[3:].strip())
         elif text:
             break
-    return "\n".join(reversed(docs))
-
-
-def headings(docs: str) -> set[str]:
-    """Return level-one headings outside fenced examples."""
     found = set()
     fence = ""
-    for line in docs.splitlines():
+    for line in reversed(docs):
         marker = re.match(r"(`{3,}|~{3,})", line)
         if marker:
             run = marker.group()
@@ -113,7 +106,7 @@ def check_source(path: pathlib.Path, source: str) -> list[str]:
     for function in FUNCTION.finditer(code):
         signature = code[function.end():]
         required = (*REQUIRED, "Errors") if returns_result(signature) else REQUIRED
-        found = headings(attached_docs(source, code, function.start()))
+        found = headings(source, code, function.start())
         missing = [f"# {section}" for section in required if section not in found]
         if missing:
             line = source.count("\n", 0, function.start()) + 1
@@ -121,18 +114,12 @@ def check_source(path: pathlib.Path, source: str) -> list[str]:
     return errors
 
 
-def main() -> int:
-    """Check all crate sources and return a failing status for missing sections."""
+if __name__ == "__main__":
     errors = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
         errors.extend(check_source(path.relative_to(ROOT), path.read_text(encoding="utf-8")))
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
-        return 1
+        sys.exit(1)
     print("check_fn_docs: all public functions have the required rustdoc sections")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

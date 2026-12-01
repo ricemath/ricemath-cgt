@@ -35,7 +35,7 @@ const SECTIONS: &str =
     "/// # Usage\n/// Use it.\n/// # Examples\n/// Example.\n/// # See also\n/// Related.\n";
 
 #[test]
-fn given_missing_sections_when_checked_then_reports_location_and_each_heading() {
+fn given_missing_required_sections_when_checked_then_reports_each_heading() {
     let output = check("pub fn undocumented() {}\n");
     assert_eq!(output.status.code(), Some(1));
     let message = String::from_utf8(output.stdout).unwrap();
@@ -48,10 +48,7 @@ fn given_missing_sections_when_checked_then_reports_location_and_each_heading() 
     ] {
         assert!(message.contains(expected), "{message}");
     }
-}
 
-#[test]
-fn given_result_return_when_errors_missing_then_rejected() {
     for signature in [
         "pub fn fallible() -> Result<(), Error> { Ok(()) }",
         "pub const fn fallible(\n)\n -> core::result::Result<(), Error> { Ok(()) }",
@@ -67,7 +64,7 @@ fn given_result_return_when_errors_missing_then_rejected() {
 }
 
 #[test]
-fn given_attached_sections_when_checked_then_accepts_public_methods_and_functions() {
+fn given_rust_sources_when_checked_then_only_attached_unfenced_headings_count() {
     let source = format!(
         "impl Value {{\n{SECTIONS}#[must_use]\n    pub const fn value(self) -> u64 {{ 0 }}\n}}
          {SECTIONS}/// # Errors\n/// Invalid input.\n#[cfg(\n feature = \"std\"\n)]
@@ -76,10 +73,7 @@ fn given_attached_sections_when_checked_then_accepts_public_methods_and_function
     );
     let output = check(&source);
     assert!(output.status.success(), "{output:?}");
-}
 
-#[test]
-fn given_unattached_or_fenced_headings_when_checked_then_rejected() {
     for source in [
         format!("{SECTIONS}fn private() {{}}\npub fn missing() {{}}"),
         "/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn missing() {}"
@@ -93,10 +87,7 @@ fn given_unattached_or_fenced_headings_when_checked_then_rejected() {
             assert!(output.status.success(), "{output:?}");
         }
     }
-}
 
-#[test]
-fn given_result_only_in_input_or_nested_output_when_checked_then_errors_not_required() {
     for signature in [
         "pub fn plain(input: Result<(), Error>) {}",
         "pub fn plain() -> Option<Result<(), Error>> { None }",
@@ -105,10 +96,7 @@ fn given_result_only_in_input_or_nested_output_when_checked_then_errors_not_requ
         let output = check(&format!("{SECTIONS}{signature}"));
         assert!(output.status.success(), "{output:?}");
     }
-}
 
-#[test]
-fn given_comments_and_literals_when_checked_then_ignores_fake_functions() {
     let output = check(
         "/* outer /* inner */ // text */\n\
          const TEXT: &str = r###\"\n\
