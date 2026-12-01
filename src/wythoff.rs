@@ -40,9 +40,9 @@ use crate::error::overflow;
 // floor(5 * square / root), splitting before multiplication to avoid overflow.
 // Newton iterates stay above 2*v, so both products fit in u128.
 fn quotient(square: u128, root: u128) -> Option<u128> {
-    (square / root).checked_mul(5)?.checked_add(
-        (square % root).checked_mul(5)? / root,
-    )
+    (square / root)
+        .checked_mul(5)?
+        .checked_add((square % root).checked_mul(5)? / root)
 }
 
 // Newton iteration from 3*v, above sqrt(5)*v. Comparisons with the quotient
