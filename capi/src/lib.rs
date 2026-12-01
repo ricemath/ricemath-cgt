@@ -305,7 +305,8 @@ mod tests {
 
     #[test]
     fn null_pointers() {
-        assert_eq!(rm_cgt_birthday(core::ptr::null(), &raw mut 0), 259);
+        let mut o = 0;
+        assert_eq!(rm_cgt_birthday(core::ptr::null(), &raw mut o), 259);
         assert_eq!(rm_cgt_nim_inverse(2, core::ptr::null_mut()), 515);
         assert_eq!(rm_cgt_nim_product(2, 3, core::ptr::null_mut()), 771);
     }
