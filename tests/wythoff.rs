@@ -17,7 +17,8 @@ fn replay_wythoff_pair() {
 fn replay_is_wythoff_p_position() {
     let r = common::replay("is_wythoff_p_position", |a| {
         Ok(vec![common::boolean(is_wythoff_p_position(
-            common::int(a[0]), common::int(a[1]),
+            common::int(a[0]),
+            common::int(a[1]),
         ))])
     });
     assert_eq!((r.rows, r.error_rows), (206, 0));
@@ -26,10 +27,12 @@ fn replay_is_wythoff_p_position() {
 #[test]
 fn replay_wythoff_winning_move() {
     let r = common::replay("wythoff_winning_move", |a| {
-        Ok(match wythoff_winning_move(common::int(a[0]), common::int(a[1])) {
-            None => vec!["none".to_string()],
-            Some((x, y)) => vec![x.to_string(), y.to_string()],
-        })
+        Ok(
+            match wythoff_winning_move(common::int(a[0]), common::int(a[1])) {
+                None => vec!["none".to_string()],
+                Some((x, y)) => vec![x.to_string(), y.to_string()],
+            },
+        )
     });
     assert_eq!((r.rows, r.error_rows), (206, 0));
 }
@@ -48,15 +51,18 @@ fn complementary_pairs() -> Result<(), Error> {
     }
     let (limit, _) = wythoff_pair(2000)?;
     for (value, count) in counts.iter().enumerate().skip(1) {
-        if value <= 3000 { assert!(*count <= 1); }
-        if value < usize::try_from(limit).unwrap() { assert_eq!(*count, 1); }
+        if value <= 3000 {
+            assert!(*count <= 1);
+        }
+        if value < usize::try_from(limit).unwrap() {
+            assert_eq!(*count, 1);
+        }
     }
     Ok(())
 }
 
 fn legal(a: u64, b: u64, x: u64, y: u64) -> bool {
-    x <= a && y <= b && (x, y) != (a, b)
-        && (x == a || y == b || a - x == b - y)
+    x <= a && y <= b && (x, y) != (a, b) && (x == a || y == b || a - x == b - y)
 }
 
 #[test]
@@ -68,8 +74,10 @@ fn small_positions_and_best_moves() {
             let mut best = None;
             for x in 0..=a {
                 for y in 0..=b {
-                    if legal(a, b, x, y) && is_wythoff_p_position(x, y)
-                        && best.is_none_or(|(u, v)| (x + y, x) > (u + v, u)) {
+                    if legal(a, b, x, y)
+                        && is_wythoff_p_position(x, y)
+                        && best.is_none_or(|(u, v)| (x + y, x) > (u + v, u))
+                    {
                         best = Some((x, y));
                     }
                 }
@@ -88,8 +96,13 @@ fn small_positions_and_best_moves() {
 #[test]
 fn full_width_boundaries() {
     assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
-    for (a, b) in [(0, u64::MAX), (u64::MAX, 0), (u64::MAX, u64::MAX),
-        (u64::MAX - 1, u64::MAX), (1, u64::MAX)] {
+    for (a, b) in [
+        (0, u64::MAX),
+        (u64::MAX, 0),
+        (u64::MAX, u64::MAX),
+        (u64::MAX - 1, u64::MAX),
+        (1, u64::MAX),
+    ] {
         assert_eq!(is_wythoff_p_position(a, b), is_wythoff_p_position(b, a));
         let (x, y) = wythoff_winning_move(a, b).unwrap();
         assert!(legal(a, b, x, y));
