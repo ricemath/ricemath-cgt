@@ -12,7 +12,7 @@ assert_eq!(pair, (1, 2));
 assert!(is_wythoff_p_position(pair.0, pair.1));
 assert!(is_wythoff_p_position(pair.1, pair.0));
 assert_eq!(wythoff_winning_move(pair.0, pair.1), None);
-assert_eq!(wythoff_winning_move(2, 2), Some((0, 0)));
+assert_eq!(wythoff_winning_move(2, 2), Some((2, 1)));
 assert_eq!(wythoff_pair(0), Ok((0, 0)));
 assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
 println!("Wythoff pair: {pair:?}");

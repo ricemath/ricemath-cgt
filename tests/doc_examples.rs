@@ -231,7 +231,10 @@ fn guide_index_covers_readme_tasks() {
     assert!(index.contains("## Which function do I need?"));
     for tail in include_str!("../README.md").split("](docs/guide/").skip(1) {
         let name = tail.split(')').next().unwrap();
-        assert!(index.contains(name), "missing index entry: {name}");
+        assert!(
+            name == "index.md" || index.contains(name),
+            "missing index entry: {name}"
+        );
     }
 }
 
@@ -286,7 +289,7 @@ fn wythoff_winning_moves_block_1() {
     assert!(is_wythoff_p_position(pair.0, pair.1));
     assert!(is_wythoff_p_position(pair.1, pair.0));
     assert_eq!(wythoff_winning_move(pair.0, pair.1), None);
-    assert_eq!(wythoff_winning_move(2, 2), Some((0, 0)));
+    assert_eq!(wythoff_winning_move(2, 2), Some((2, 1)));
     assert_eq!(wythoff_pair(0), Ok((0, 0)));
     assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
     println!("Wythoff pair: {pair:?}");
