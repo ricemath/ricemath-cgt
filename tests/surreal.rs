@@ -45,7 +45,9 @@ fn replay_sign_expansion() {
 #[test]
 fn replay_from_sign_expansion() {
     let r = common::replay("from_sign_expansion", |a| {
-        from_sign_expansion(&common::signs(a[0])).map(common::one)
+        // The args field `-` is the one-sign expansion `-`, but `common::fields` reads it as no field.
+        let signs = common::signs(a.first().copied().unwrap_or("-"));
+        from_sign_expansion(&signs).map(common::one)
     });
     assert_eq!((r.rows, r.error_rows), (72, 3));
 }
