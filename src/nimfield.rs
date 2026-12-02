@@ -1,5 +1,5 @@
-//! Field functions of the nimbers below `2^64`: the square root, the trace and the
-//! multiplicative order.
+//! Nimber field functions: square root, trace, order and logarithm below `2^64`,
+//! and product, square, power and inverse below `2^128`.
 //!
 //! Status: implemented. Row `NIM-FIELD-FUNCTIONS` supplies this module and its test file
 //! `tests/nimfield.rs`, with `status: implemented` in `spec/nimfield.yaml`.
