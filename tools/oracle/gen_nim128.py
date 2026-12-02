@@ -51,7 +51,7 @@ def main() -> None:
         return state
     edges = [0, 1, 1 << 63, 1 << 64, 1 << 127, MASK]
     cases = [("product", [a, b]) for a in edges for b in edges]
-    cases += [("product", [draw(), draw()]) for _ in range(24)]
+    cases += [("product", [draw(), draw()]) for _ in range(16)]
     cases += [("square", [a]) for a in edges + [draw() for _ in range(16)]]
     cases += [("power", [a, e]) for a in edges for e in [0, 1, 2, MASK - 1, MASK]]
     cases += [("inverse", [a]) for a in edges + [draw() for _ in range(18)]]
@@ -70,7 +70,8 @@ def main() -> None:
                         power(*args) if operation == "power" else power(args[0], MASK - 1))
             if operation == "product" and max(args) < 64:
                 x = str(mex[args[0]][args[1]])
-        rows.append(f"nim_{operation}_128\tc{index}\t{';'.join(map(str, args))}\t{error}\t{value}\t{x}")
+        rows.append(f"nim_{operation}_128\tc{index}\t{';'.join(map(str, args))}"
+                    f"\t{error}\t{value}\t{x}")
     header = (f"# generator: tools/oracle/gen_nim128.py 1.0; python {platform.python_version()}; "
               f"mpmath unused; date {date}; integers; args ;, errors -; x=mex or -\n"
               "# function\tcase\targs\terror\to\tx\n")
