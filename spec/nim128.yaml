@@ -1,0 +1,29 @@
+name: nim128
+module: nimfield
+status: implemented
+row: CGT-NIMBER-FIELD-2-128
+functions: [nim_product_128, nim_square_128, nim_power_128, nim_inverse_128]
+signatures: |
+  pub fn nim_product_128(a: u128, b: u128) -> u128
+  pub fn nim_square_128(a: u128) -> u128
+  pub fn nim_power_128(a: u128, e: u128) -> u128
+  pub fn nim_inverse_128(a: u128) -> Result<u128, Error>
+summary: "exact arithmetic in the nimber field below 2^128"
+fixture: ../data/nim128.tsv nim_product_128
+formula: "half split with h=64 and F=2^64; square by half-size squares; square-and-multiply powers; inverse a^(2^128-2)"
+range_note: "all u128 values; 0^0=1; inverse(0) is InvalidInput a"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; source text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "shared Python integer recursive half split configured for 128 bits; exact replay in replay_nim128"
+    test: tests/nim128.rs
+  - route: X
+    what: "mex definition for every a,b<64 compared with O; each row has seeded associativity, distributivity and inverse certificates in O; x is mex only where available, otherwise -"
+    test: tests/nim128.rs
+  - route: P
+    what: "replay_nim128: u64 subfield, F square, commutativity, square/product equality, inverse identity, nonzero a^(2^128-1)=1"
+    test: tests/nim128.rs
+types: [u128]
