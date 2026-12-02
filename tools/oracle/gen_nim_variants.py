@@ -178,7 +178,7 @@ def build(date: str) -> list[str]:
     lasker_pos("zero", [0, 0])
     lasker_pos("p1", [1, 1])
     lasker_pos("p2", [4, 3])
-    lasker_pos("p3", [1, 2, 3][:0] + [5, 5])
+    lasker_pos("p3", [5, 5])
     lasker_pos("n1", [1])
     lasker_pos("n2", [3, 4, 5])
     lasker_pos("n3", [7, 8, 1])
