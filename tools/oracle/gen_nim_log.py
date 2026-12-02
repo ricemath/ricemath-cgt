@@ -16,7 +16,6 @@ if SPEC is None or SPEC.loader is None:
     raise SystemExit(message)
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
-# Cache only arithmetic values; both oracle methods remain independent.
 F.nim_mul_o = functools.lru_cache(maxsize=65536)(F.nim_mul_o)
 F.nim_order_o = functools.cache(F.nim_order_o)
 U64 = (1 << 64) - 1
