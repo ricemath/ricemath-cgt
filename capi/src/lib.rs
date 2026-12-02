@@ -343,12 +343,13 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
     use core::mem::{offset_of, size_of};
+    use core::ptr::{null, null_mut};
 
     const M: u64 = 0xDEAD;
 
     fn run1(f: extern "C" fn(u64, *mut u64, *mut RmCgtErrorDetail) -> i32, a: u64) -> (i32, u64) {
         let mut o = M;
-        (f(a, &raw mut o, core::ptr::null_mut()), o)
+        (f(a, &raw mut o, null_mut()), o)
     }
     fn name(code: i32) -> &'static str {
         // SAFETY: the function returns a pointer to a static C string.
@@ -360,13 +361,10 @@ mod tests {
     #[test]
     fn nim_values_equal_core() {
         let mut o = M;
-        assert_eq!(
-            rm_cgt_nim_product(2, 3, &raw mut o, core::ptr::null_mut()),
-            0
-        );
+        assert_eq!(rm_cgt_nim_product(2, 3, &raw mut o, null_mut()), 0);
         assert_eq!((o, nim::nim_product(2, 3)), (1, 1));
         assert_eq!(run1(rm_cgt_nim_square, 3), (0, nim::nim_square(3)));
-        let r = rm_cgt_nim_power(0, 0, &raw mut o, core::ptr::null_mut());
+        let r = rm_cgt_nim_power(0, 0, &raw mut o, null_mut());
         assert_eq!((r, o), (0, 1));
         assert_eq!(run1(rm_cgt_nim_inverse, 2), (0, 3));
         assert_eq!(run1(rm_cgt_nim_sqrt, 12345), (0, nimfield::nim_sqrt(12345)));
@@ -384,7 +382,7 @@ mod tests {
             a: 7,
             b: 7,
         };
-        assert_eq!(rm_cgt_wythoff_pair(1, &raw mut p, core::ptr::null_mut()), 0);
+        assert_eq!(rm_cgt_wythoff_pair(1, &raw mut p, null_mut()), 0);
         assert_eq!(
             p,
             RmCgtPair {
@@ -395,24 +393,18 @@ mod tests {
         );
         let mut o = 9;
         assert_eq!(
-            rm_cgt_is_wythoff_p_position(1, 2, &raw mut o, core::ptr::null_mut()),
+            rm_cgt_is_wythoff_p_position(1, 2, &raw mut o, null_mut()),
             0
         );
         assert_eq!(o, 1);
         assert_eq!(
-            rm_cgt_is_wythoff_p_position(1, 3, &raw mut o, core::ptr::null_mut()),
+            rm_cgt_is_wythoff_p_position(1, 3, &raw mut o, null_mut()),
             0
         );
         assert_eq!(o, 0);
-        assert_eq!(
-            rm_cgt_wythoff_winning_move(0, 0, &raw mut p, core::ptr::null_mut()),
-            0
-        );
+        assert_eq!(rm_cgt_wythoff_winning_move(0, 0, &raw mut p, null_mut()), 0);
         assert_eq!(p.found, 0);
-        assert_eq!(
-            rm_cgt_wythoff_winning_move(0, 4, &raw mut p, core::ptr::null_mut()),
-            0
-        );
+        assert_eq!(rm_cgt_wythoff_winning_move(0, 4, &raw mut p, null_mut()), 0);
         assert_eq!(
             p,
             RmCgtPair {
@@ -427,10 +419,7 @@ mod tests {
     fn birthday_value() {
         let x = RmCgtDyadic { num: -39, exp: 3 };
         let mut o = M;
-        assert_eq!(
-            rm_cgt_birthday(&raw const x, &raw mut o, core::ptr::null_mut()),
-            0
-        );
+        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o, null_mut()), 0);
         assert_eq!(o, 8);
     }
 
@@ -443,10 +432,7 @@ mod tests {
             a: 5,
             b: 5,
         };
-        assert_eq!(
-            rm_cgt_wythoff_pair(u64::MAX, &raw mut p, core::ptr::null_mut()),
-            2
-        );
+        assert_eq!(rm_cgt_wythoff_pair(u64::MAX, &raw mut p, null_mut()), 2);
         assert_eq!(
             p,
             RmCgtPair {
@@ -457,28 +443,16 @@ mod tests {
         );
         let x = RmCgtDyadic { num: 1, exp: 63 };
         let mut o = M;
-        assert_eq!(
-            rm_cgt_birthday(&raw const x, &raw mut o, core::ptr::null_mut()),
-            257
-        );
+        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o, null_mut()), 257);
         assert_eq!(o, M);
     }
 
     #[test]
     fn null_pointers() {
         let mut o = 0;
-        assert_eq!(
-            rm_cgt_birthday(core::ptr::null(), &raw mut o, core::ptr::null_mut()),
-            259
-        );
-        assert_eq!(
-            rm_cgt_nim_inverse(2, core::ptr::null_mut(), core::ptr::null_mut()),
-            515
-        );
-        assert_eq!(
-            rm_cgt_nim_product(2, 3, core::ptr::null_mut(), core::ptr::null_mut()),
-            771
-        );
+        assert_eq!(rm_cgt_birthday(null(), &raw mut o, null_mut()), 259);
+        assert_eq!(rm_cgt_nim_inverse(2, null_mut(), null_mut()), 515);
+        assert_eq!(rm_cgt_nim_product(2, 3, null_mut(), null_mut()), 771);
     }
 
     #[test]
@@ -584,38 +558,38 @@ mod tests {
     }
 
     fn failure_case(case: u8) -> RmCgtErrorDetail {
+        const PAIR: RmCgtPair = RmCgtPair {
+            found: 7,
+            a: M,
+            b: M,
+        };
+        const INVERSE: &str = "the nimber 0 has no inverse";
+        const OVERFLOW: &str = "the result or an intermediate value does not fit its type";
+        const EXPONENT: &str = "the denominator in lowest terms is above 2^62";
         let mut detail = dirty_detail();
         for with_detail in [true, false] {
             let ptr = if with_detail {
                 &raw mut detail
             } else {
-                core::ptr::null_mut()
+                null_mut()
             };
             let mut out = M;
-            let mut pair = RmCgtPair {
-                found: 7,
-                a: M,
-                b: M,
-            };
+            let mut pair = PAIR;
             let x = RmCgtDyadic { num: 1, exp: 63 };
             let (code, field, reason) = match case {
-                0 => (
-                    rm_cgt_nim_inverse(0, &raw mut out, ptr),
-                    "a",
-                    "the nimber 0 has no inverse",
-                ),
+                0 => (rm_cgt_nim_inverse(0, &raw mut out, ptr), "a", INVERSE),
                 1 => (
                     rm_cgt_wythoff_pair(u64::MAX, &raw mut pair, ptr),
                     "",
-                    "the result or an intermediate value does not fit its type",
+                    OVERFLOW,
                 ),
                 2 => (
                     rm_cgt_birthday(&raw const x, &raw mut out, ptr),
                     "exp",
-                    "the denominator in lowest terms is above 2^62",
+                    EXPONENT,
                 ),
                 _ => (
-                    rm_cgt_nim_product(2, 3, core::ptr::null_mut(), ptr),
+                    rm_cgt_nim_product(2, 3, null_mut(), ptr),
                     "out",
                     "the pointer is null",
                 ),
@@ -629,14 +603,7 @@ mod tests {
                 }
             );
             assert_eq!(out, M);
-            assert_eq!(
-                pair,
-                RmCgtPair {
-                    found: 7,
-                    a: M,
-                    b: M
-                }
-            );
+            assert_eq!(pair, PAIR);
             assert_eq!(detail.code, code);
             text(&detail.field, field);
             text(&detail.reason, reason);
