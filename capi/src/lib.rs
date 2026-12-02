@@ -725,7 +725,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn details_are_owned_by_each_thread() {
-        let threads: std::vec::Vec<_> = (0..4)
+        let threads: Vec<_> = (0..4)
             .map(|case| std::thread::spawn(move || failure_case(case)))
             .collect();
         for thread in threads {
