@@ -1,0 +1,53 @@
+# generator: tools/oracle/gen_nim_log.py 1.0; python 3.14.4; mpmath 1.4.1; date 2026-12-01
+# exact integers and booleans; args separated by ; ; errors have - outputs
+# O: Pohlig-Hellman; X: independent powers and subfield cycle tables
+# function	case	args	error	o	x
+nim_discrete_log	power-0	1;1	-	0	0
+nim_discrete_log	power-1	2;3	-	2	2
+nim_discrete_log	power-2	3;1	-	0	0
+nim_discrete_log	power-3	16;20	-	64	64
+nim_discrete_log	power-4	255;132	-	175	175
+nim_discrete_log	power-5	256;35360	-	17468	17468
+nim_discrete_log	power-6	65535;40454	-	25380	25380
+nim_discrete_log	power-7	65536;3086960867	-	1201728112	1201728112
+nim_discrete_log	power-8	4294967295;528235500	-	1715141262	1715141262
+nim_discrete_log	power-9	2;2	-	1	1
+nim_discrete_log	power-10	4;14	-	3	3
+nim_discrete_log	power-11	16;114	-	45	45
+nim_discrete_log	power-12	256;30504	-	20422	20422
+nim_discrete_log	power-13	65536;2912046129	-	978708460	978708460
+nim_discrete_log	power-14	4294967296;13036621173900284107	-	1142495123254096475	1142495123254096475
+nim_discrete_log	power-15	16653068502039449290;12470593411698401309	-	8616049663563683720	8616049663563683720
+nim_discrete_log	power-16	4596850793224241148;13815006337915756048	-	4549038153476313979	4549038153476313979
+nim_discrete_log	power-17	4309404618751586772;18123593055449520890	-	868234465854310079	868234465854310079
+nim_discrete_log	power-18	3045435184413602882;1976891655248424142	-	6725044895030620472	6725044895030620472
+nim_discrete_log	power-19	18392489277999264530;2890164044628414637	-	739866206815197898	739866206815197898
+nim_discrete_log	power-20	16440377744082968526;16581849148880067990	-	1018057157945437742	1018057157945437742
+nim_discrete_log	power-21	1572410762532880005;13403601782780923529	-	562022307038046712	562022307038046712
+nim_discrete_log	unit-0	1;1	-	0	0
+nim_discrete_log	base-0	1;1	-	0	0
+nim_discrete_log	unit-1	2;1	-	0	0
+nim_discrete_log	base-1	2;2	-	1	1
+nim_discrete_log	unit-2	256;1	-	0	0
+nim_discrete_log	base-2	256;256	-	1	1
+nim_discrete_log	unit-3	4294967296;1	-	0	0
+nim_discrete_log	base-3	4294967296;4294967296	-	1	1
+nim_discrete_log	unit-4	1572410762532880005;1	-	0	0
+nim_discrete_log	base-4	1572410762532880005;1572410762532880005	-	1	1
+nim_discrete_log	edge-0	0;0	InvalidInput:base	-	-
+nim_discrete_log	edge-1	0;1	InvalidInput:base	-	-
+nim_discrete_log	edge-2	1;0	InvalidInput:a	-	-
+nim_discrete_log	edge-3	2;0	InvalidInput:a	-	-
+nim_discrete_log	edge-4	1;2	NoValue	-	-
+nim_discrete_log	edge-5	2;4	NoValue	-	-
+nim_discrete_log	edge-6	256;4294967296	NoValue	-	-
+nim_is_primitive	primitive-0	0	-	false	false
+nim_is_primitive	primitive-1	1	-	false	false
+nim_is_primitive	primitive-2	2	-	false	false
+nim_is_primitive	primitive-3	16653068502039449290	-	true	true
+nim_is_primitive	primitive-4	4596850793224241148	-	false	false
+nim_is_primitive	primitive-5	4309404618751586772	-	false	false
+nim_is_primitive	primitive-6	3045435184413602882	-	true	true
+nim_is_primitive	primitive-7	18392489277999264530	-	false	false
+nim_is_primitive	primitive-8	16440377744082968526	-	false	false
+nim_is_primitive	primitive-9	1572410762532880005	-	false	false
