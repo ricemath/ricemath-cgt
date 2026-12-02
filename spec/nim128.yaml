@@ -24,6 +24,6 @@ validation:
     what: "mex definition for every a,b<64 compared with O; each row has seeded associativity, distributivity and inverse certificates in O; x is mex only where available, otherwise -"
     test: tests/nim128.rs
   - route: P
-    what: "field_laws: u64 subfield, F square, commutativity, square/product equality, inverse identity, nonzero a^(2^128-1)=1"
+    what: "replay_nim128: u64 subfield, F square, commutativity, square/product equality, inverse identity, nonzero a^(2^128-1)=1"
     test: tests/nim128.rs
 types: [u128]

@@ -1,6 +1,7 @@
 """Generate exact 128-bit nimbers with mex and field-law certificates."""
 import argparse
 import functools
+import importlib.util
 import pathlib
 import platform
 
@@ -19,16 +20,6 @@ def product(a: int, b: int, bits: int = 128) -> int:
     return ((mid ^ lo) << h) ^ lo ^ product(hi, 1 << (h - 1), h)
 
 
-def power(a: int, e: int) -> int:
-    """Evaluate a nonnegative power with integer-only nim products."""
-    value = 1
-    while e:
-        if e & 1:
-            value = product(value, a)
-        a, e = product(a, a), e >> 1
-    return value
-
-
 def main() -> None:
     """Check mex and seeded field laws before writing the reference rows."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -44,16 +35,17 @@ def main() -> None:
                 value += 1
             mex[a][b] = value
             assert value == product(a, b)
-    state = 20261201
-    def draw() -> int:
-        nonlocal state
+    # Preserve the seeded sequence; 66 case draws plus 3 draws for each of 128 rows.
+    state, samples = 20261201, []
+    for _ in range(450):
         state = (state * 47026247687942121848144207491837523525 + 1) & MASK
-        return state
+        samples.append(state)
+    draw = iter(samples).__next__
     edges = [0, 1, 1 << 63, 1 << 64, 1 << 127, MASK]
     cases = [("product", [a, b]) for a in edges for b in edges]
     cases += [("product", [draw(), draw()]) for _ in range(16)]
     cases += [("square", [a]) for a in edges + [draw() for _ in range(16)]]
-    cases += [("power", [a, e]) for a in edges for e in [0, 1, 2, MASK - 1, MASK]]
+    cases += [("power", [a, e]) for a in edges for e in (0, 1, 2, MASK - 1, MASK)]
     cases += [("inverse", [a]) for a in edges + [draw() for _ in range(18)]]
     rows = []
     for index, (operation, args) in enumerate(cases):
@@ -80,4 +72,14 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    spec = importlib.util.spec_from_file_location(
+        "formulas", pathlib.Path(__file__).resolve().with_name("formulas.py"))
+    if spec is None or spec.loader is None:
+        message = "cannot load formulas.py"
+        raise SystemExit(message)
+    formulas = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(formulas)
+    # Reuse exponentiation with the standalone 128-bit recursive product as route O.
+    vars(formulas).update(nim_mul_o=product)
+    power = formulas.nim_pow_o
     main()
