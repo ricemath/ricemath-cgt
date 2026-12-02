@@ -88,7 +88,9 @@ static void invalid_calls(void)
     CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_birthday(&bad, &scalar, NULL) == 257); CHECK(scalar == 42);
     CHECK(rm_cgt_simplest_between(1, &three, 1, &three, &dyadic, NULL) == 1025);
+    CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_simplest_between(2, &three, 0, &three, &dyadic, NULL) == 257);
+    CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_simplest_between(0, &three, 2, &three, &dyadic, NULL) == 769);
     CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_sign_expansion(&number, signs, 7, &len, NULL) == 513); CHECK(len == 42);
@@ -98,6 +100,7 @@ static void invalid_calls(void)
     CHECK(rm_cgt_octal_period("0.77", values, 400, NULL, NULL) == 1027);
     CHECK(rm_cgt_sign_expansion(&number, signs, 8, NULL, NULL) == 1027);
     CHECK(rm_cgt_simplest_between(0, NULL, 0, &three, &dyadic, NULL) == 515);
+    CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_simplest_between(0, &three, 0, NULL, &dyadic, NULL) == 1027);
     CHECK(dyadic.num == 42 && dyadic.exp == 1);
     CHECK(rm_cgt_simplest_between(0, &three, 0, &three, NULL, NULL) == 1283);
@@ -110,7 +113,7 @@ int main(void)
         CHECK(sizeof(rm_cgt_nim_move) == 24); CHECK(sizeof(rm_cgt_period) == 24);
         CHECK(sizeof(rm_cgt_options) == 40); CHECK(sizeof(rm_cgt_thermograph) == 2096);
     }
-    valid_calls();
+    if (failures == 0) { valid_calls(); }
     invalid_calls();
     CHECK(rm_cgt_error_kind(769) == 1);
     CHECK(strcmp(rm_cgt_error_kind_name(0), "ok") == 0);
