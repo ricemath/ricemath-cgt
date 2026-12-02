@@ -72,8 +72,8 @@ if __name__ == "__main__":
     cases = [("empty", [])]
     for n in range(1, 7):
         cycle = [(v, (v + 1) % n) for v in range(n)]
-        cases.append((f"cycle{n}", cycle))
-        cases.append((f"stalk_cycle{n}", [(0, 1)] + [(u + 1, v + 1) for u, v in cycle]))
+        cases.extend(((f"cycle{n}", cycle),
+                      (f"stalk_cycle{n}", [(0, 1)] + [(u + 1, v + 1) for u, v in cycle])))
     cases.append(("k4", list(itertools.combinations(range(4), 2))))
     cases.extend((f"theta{n}", [(0, 1)] + [(0, v) for v in range(2, n + 3)] + [
         (v, 1) for v in range(2, n + 3)]) for n in range(1, 4))
@@ -89,9 +89,9 @@ if __name__ == "__main__":
             seed = (1664525 * seed + 1013904223) % (1 << 32)
             vertices.append((seed >> 16) % 6)
         cases.append((f"random{n}", list(zip(vertices[::2], vertices[1::2], strict=True))))
-    cases.append(("cycle256", [(v, (v + 1) % 256) for v in range(256)]))
-    cases.append(("edges257", [(0, 0)] * 257))
-    cases.append(("label257", [(257, 257)]))
+    cases.extend((("cycle256", [(v, (v + 1) % 256) for v in range(256)]),
+                  ("edges257", [(0, 0)] * 257),
+                  ("label257", [(257, 257)])))
     lines = [("# generator: tools/oracle/gen_green_graph.py 1.0; "
               f"python {platform.python_version()}; mpmath {formulas.mp.__version__}; "
               f"date {args.date}"),
