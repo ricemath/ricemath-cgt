@@ -54,18 +54,18 @@ def fusion(edges):
 @functools.cache
 def search(edges):
     """Route X: cut each edge, flood-fill from ground, then take mex of moves."""
-    options = set()
-    for cut in range(len(edges)):
-        remaining = edges[:cut] + edges[cut + 1:]
-        reached, pending = {0}, [0]
-        while pending:
-            vertex = pending.pop()
-            for u, v in remaining:
-                other = v if u == vertex else u if v == vertex else None
-                if other is not None and other not in reached:
-                    reached.add(other)
-                    pending.append(other)
-        options.add(search(tuple(e for e in remaining if set(e) <= reached)))
+    reached, pending = {0}, [0]
+    while pending:
+        vertex = pending.pop()
+        for u, v in edges:
+            other = v if u == vertex else u if v == vertex else None
+            if other is not None and other not in reached:
+                reached.add(other)
+                pending.append(other)
+    attached = tuple(e for e in edges if set(e) <= reached)
+    if attached != edges:
+        return search(attached)
+    options = {search(edges[:cut] + edges[cut + 1:]) for cut in range(len(edges))}
     return next(v for v in range(len(options) + 1) if v not in options)
 
 

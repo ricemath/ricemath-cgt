@@ -1,0 +1,26 @@
+name: green_graph
+module: hackenbush
+status: implemented
+row: GREEN-GRAPH-FUSION
+functions: [green_graph_value]
+signatures: |
+  pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error>
+summary: "The nimber of a Green Hackenbush graph by fusion."
+fixture: ../data/green_graph.tsv green_graph_value
+formula: "Discard floating components; fuse non-bridge endpoints; v(class) = (loops mod 2) xor XOR_children(v(child) + 1)."
+range_note: "At most 256 edges, vertex labels 0..=256, ground 0; loops and parallel edges allowed; invalid inputs name edges; overflow gives NoValue."
+citations:
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer fusion, identifying bridges independently by edge deletion."
+    test: tests/green_graph.rs
+  - route: X
+    what: "Independent brute-force edge-cut search and mex for at most 14 edges; abort generation on disagreement."
+    test: tests/green_graph.rs
+  - route: P
+    what: "Trees agree with green_tree_value; ground-preserving relabelling and edge permutations preserve values; ground joins give nim sums; floating parts contribute nothing."
+    test: tests/green_graph.rs
+types: [u64, u32]
