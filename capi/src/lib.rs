@@ -1,4 +1,4 @@
-//! C library for `ricemath-cgt`, part 1: nimbers, Wythoff's game and the birthday.
+//! C library for `ricemath-cgt`, nimbers, positions, games and surreal numbers.
 //!
 //! Every computing function returns a status code: 0, or `kind + 256 * (position + 1)`, where
 //! `position` is the 0-based place of the argument in the C parameter list. Without an
@@ -11,7 +11,9 @@ extern crate std;
 
 use core::ffi::c_char;
 use ricemath_cgt::Error;
-use ricemath_cgt::{Dyadic, nim, nimfield, surreal, wythoff};
+use ricemath_cgt::{
+    Dyadic, hackenbush, nim, nimfield, nimpos, octal, subtraction, surreal, thermograph, wythoff,
+};
 
 /// No error.
 pub const RM_CGT_OK: i32 = 0;
@@ -138,6 +140,109 @@ pub struct RmCgtPair {
     pub b: u64,
 }
 
+/// Maximum number of points on each thermograph wall.
+pub const RM_CGT_MAX_POINTS: usize = 32;
+
+/// An optional winning move; absent fields are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtNimMove {
+    /// 1 for a move, otherwise 0.
+    pub found: i32,
+    /// The heap index.
+    pub heap: usize,
+    /// The remaining heap size.
+    pub size: u64,
+}
+
+/// An optional period certificate; absent fields are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtPeriod {
+    /// 1 for a period, otherwise 0.
+    pub found: i32,
+    /// The first periodic index.
+    pub start: usize,
+    /// The period length.
+    pub period: usize,
+}
+
+/// Canonical options, with zeros for absent values.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtOptions {
+    /// Whether the left option exists.
+    pub has_left: i32,
+    /// Whether the right option exists.
+    pub has_right: i32,
+    /// The left option.
+    pub left: RmCgtDyadic,
+    /// The right option.
+    pub right: RmCgtDyadic,
+}
+
+/// A thermograph with wall points `[t, v]`; unused points are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtThermograph {
+    /// The mean.
+    pub mast: RmCgtDyadic,
+    /// The temperature.
+    pub temperature: RmCgtDyadic,
+    /// The left wall length.
+    pub left_len: usize,
+    /// The right wall length.
+    pub right_len: usize,
+    /// The left wall.
+    pub left: [[RmCgtDyadic; 2]; RM_CGT_MAX_POINTS],
+    /// The right wall.
+    pub right: [[RmCgtDyadic; 2]; RM_CGT_MAX_POINTS],
+}
+
+fn move_out(value: Option<(usize, u64)>) -> RmCgtNimMove {
+    let (heap, size) = value.unwrap_or((0, 0));
+    RmCgtNimMove {
+        found: i32::from(value.is_some()),
+        heap,
+        size,
+    }
+}
+fn period_out(value: Option<(usize, usize)>) -> RmCgtPeriod {
+    let (start, period) = value.unwrap_or((0, 0));
+    RmCgtPeriod {
+        found: i32::from(value.is_some()),
+        start,
+        period,
+    }
+}
+fn options_out((left, right): (Option<Dyadic>, Option<Dyadic>)) -> RmCgtOptions {
+    RmCgtOptions {
+        has_left: i32::from(left.is_some()),
+        has_right: i32::from(right.is_some()),
+        left: dyadic_out(left.unwrap_or(Dyadic::ZERO)),
+        right: dyadic_out(right.unwrap_or(Dyadic::ZERO)),
+    }
+}
+fn thermograph_out(value: &thermograph::Thermograph) -> RmCgtThermograph {
+    let mut out = RmCgtThermograph {
+        mast: dyadic_out(value.mast()),
+        temperature: dyadic_out(value.temperature()),
+        left_len: value.left_wall().len(),
+        right_len: value.right_wall().len(),
+        left: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
+        right: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
+    };
+    for (dest, source) in [
+        (&mut out.left, value.left_wall()),
+        (&mut out.right, value.right_wall()),
+    ] {
+        for (point, value) in dest.iter_mut().zip(source) {
+            *point = value.map(dyadic_out);
+        }
+    }
+    out
+}
+
 /// A failure inside an export: a core error, or a bad value of a C argument.
 enum Fail {
     Core(Error),
@@ -254,7 +359,47 @@ fn put<T>(p: *mut T, v: T) {
     unsafe { p.write(v) }
 }
 
+fn slice_of<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    // SAFETY: null was checked; the caller provides aligned memory valid for the length.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+fn buffer_of<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
+    // SAFETY: null was checked; the caller provides disjoint writable memory for the length.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+fn text_of<'a>(p: *const c_char) -> &'a core::ffi::CStr {
+    // SAFETY: null was checked; the caller provides a terminated C string.
+    unsafe { core::ffi::CStr::from_ptr(p) }
+}
+
 macro_rules! load_one {
+    (slice $p:ident $n:ident) => {
+        let $p = slice_of($p, $n);
+    };
+    (buffer $p:ident $n:ident) => {
+        let $p = buffer_of($p, $n);
+    };
+    (text $p:ident) => {
+        let $p = text_of($p).to_str().map_err(|_| Fail::Input {
+            argument: stringify!($p), field: stringify!($p), reason: "the text is not UTF-8",
+        })?;
+    };
+    (bound $has:ident $p:ident) => {
+        let $p = match $has {
+            0 => None,
+            1 => { load_one!(dyadic $p); Some($p) }
+            _ => return Err(Fail::Input { argument: stringify!($has), field: stringify!($has), reason: "the flag is not 0 or 1" }),
+        };
+    };
+    (blue $p:ident $n:ident) => {
+        load_one!(slice $p $n);
+        if $p.iter().any(|byte| *byte > 1) {
+            return Err(Fail::Input { argument: stringify!($p), field: stringify!($p), reason: "each byte must be 0 or 1" });
+        }
+        // SAFETY: every byte was checked to be a valid bool; bool has byte size and alignment.
+        let $p = unsafe { core::slice::from_raw_parts($p.as_ptr().cast::<bool>(), $n) };
+    };
+
     (dyadic $x:ident) => {
         let $x = dyadic_of(get($x)).map_err(|e| {
             let fault = fault_of(&e, &[]);
@@ -268,9 +413,13 @@ macro_rules! load_one {
 }
 
 macro_rules! export {
-    { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $lp:ident)),*), store($($o:ident),*), $e:expr } => {
+    { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $($lp:ident)+)),*), store($($o:ident),*), $e:expr } => {
         #[doc = $doc]
         #[doc = "`detail` is null, or aligned and valid for writing one struct, with no overlap with another argument; overlap is not checked. Each call in progress uses its own struct."]
+        #[doc = "Scalar and struct outputs are written only on success. Output arrays may contain partial values after `NO_VALUE`.
+
+# Safety
+Pointers must be null or aligned and valid for their lengths (at most `isize::MAX` bytes). Text must end in a zero byte. An output must overlap no other argument."]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($p: $t),*, detail: *mut RmCgtErrorDetail) -> i32 {
             const PARAMS: &[&str] = &[$(stringify!($p)),*];
@@ -280,9 +429,9 @@ macro_rules! export {
                         field: stringify!($np), reason: "the pointer is null" });
                 } )*
                 run(PARAMS, || {
-                    $( load_one!($lk $lp); )*
-                    let value = $e;
-                    $( put($o, value); )*
+                    $( load_one!($lk $($lp)+); )*
+                    let _value = $e;
+                    $( put($o, _value); )*
                     Ok(())
                 })
             })();
@@ -302,6 +451,21 @@ export! { "`wythoff::wythoff_pair`.", rm_cgt_wythoff_pair(k: u64, out: *mut RmCg
 export! { "`wythoff::is_wythoff_p_position`; 1 or 0.", rm_cgt_is_wythoff_p_position(a: u64, b: u64, out: *mut i32), null(out), load(), store(out), i32::from(wythoff::is_wythoff_p_position(a, b)) }
 export! { "`wythoff::wythoff_winning_move`.", rm_cgt_wythoff_winning_move(a: u64, b: u64, out: *mut RmCgtPair), null(out), load(), store(out), pair_out(wythoff::wythoff_winning_move(a, b)) }
 export! { "`surreal::birthday`.", rm_cgt_birthday(x: *const RmCgtDyadic, out: *mut u64), null(x, out), load((dyadic x)), store(out), surreal::birthday(x) }
+
+export! { "`nimpos::nim_winning_move`.", rm_cgt_nim_winning_move(heaps: *const u64, heaps_len: usize, out: *mut RmCgtNimMove), null(heaps, out), load((slice heaps heaps_len)), store(out), move_out(nimpos::nim_winning_move(heaps)) }
+export! { "`nimpos::misere_nim_is_p_position`.", rm_cgt_misere_nim_is_p_position(heaps: *const u64, heaps_len: usize, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::misere_nim_is_p_position(heaps)) }
+export! { "`nimpos::moore_nim_is_p_position`.", rm_cgt_moore_nim_is_p_position(heaps: *const u64, heaps_len: usize, k: u32, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::moore_nim_is_p_position(heaps, k)?) }
+export! { "`subtraction::subtraction_grundy`.", rm_cgt_subtraction_grundy(set: *const u32, set_len: usize, out: *mut u32, out_len: usize), null(set, out), load((slice set set_len), (buffer out out_len)), store(), subtraction::subtraction_grundy(set, out)? }
+export! { "`subtraction::subtraction_period`.", rm_cgt_subtraction_period(set: *const u32, set_len: usize, out: *mut RmCgtPeriod), null(set, out), load((slice set set_len)), store(out), period_out(Some(subtraction::subtraction_period(set)?)) }
+export! { "`octal::octal_grundy`.", rm_cgt_octal_grundy(code: *const c_char, out: *mut u32, out_len: usize), null(code, out), load((text code), (buffer out out_len)), store(), octal::octal_grundy(code, out)? }
+export! { "`octal::octal_period`.", rm_cgt_octal_period(code: *const c_char, out: *mut u32, out_len: usize, period: *mut RmCgtPeriod), null(code, out, period), load((text code), (buffer out out_len)), store(period), period_out(octal::octal_period(code, out)?) }
+export! { "`hackenbush::blue_red_string_value`.", rm_cgt_blue_red_string_value(blue: *const u8, blue_len: usize, out: *mut RmCgtDyadic), null(blue, out), load((blue blue blue_len)), store(out), dyadic_out(hackenbush::blue_red_string_value(blue)?) }
+export! { "`hackenbush::green_tree_value`.", rm_cgt_green_tree_value(parent: *const u32, parent_len: usize, out: *mut u64), null(parent, out), load((slice parent parent_len)), store(out), hackenbush::green_tree_value(parent)? }
+export! { "`surreal::simplest_between`.", rm_cgt_simplest_between(has_lo: i32, lo: *const RmCgtDyadic, has_hi: i32, hi: *const RmCgtDyadic, out: *mut RmCgtDyadic), null(lo, hi, out), load((bound has_lo lo), (bound has_hi hi)), store(out), dyadic_out(surreal::simplest_between(lo, hi)?) }
+export! { "`surreal::sign_expansion`.", rm_cgt_sign_expansion(x: *const RmCgtDyadic, out: *mut i8, out_len: usize, len: *mut usize), null(x, out, len), load((dyadic x), (buffer out out_len)), store(len), surreal::sign_expansion(x, out)? }
+export! { "`surreal::from_sign_expansion`.", rm_cgt_from_sign_expansion(signs: *const i8, signs_len: usize, out: *mut RmCgtDyadic), null(signs, out), load((slice signs signs_len)), store(out), dyadic_out(surreal::from_sign_expansion(signs)?) }
+export! { "`surreal::canonical_options`.", rm_cgt_canonical_options(x: *const RmCgtDyadic, out: *mut RmCgtOptions), null(x, out), load((dyadic x)), store(out), options_out(surreal::canonical_options(x)) }
+export! { "`thermograph::thermograph_of_number`.", rm_cgt_thermograph_of_number(x: *const RmCgtDyadic, out: *mut RmCgtThermograph), null(x, out), load((dyadic x)), store(out), thermograph_out(&thermograph::thermograph_of_number(x)?) }
 
 /// The kind of a status code (its low byte).
 #[unsafe(no_mangle)]
@@ -694,5 +858,293 @@ mod tests {
         for thread in threads {
             assert!(thread.join().is_ok());
         }
+    }
+
+    fn same<T: core::fmt::Debug + PartialEq>(actual: &T, expected: &T) {
+        assert_eq!(actual, expected);
+    }
+    macro_rules! check {
+        ($actual:expr => $expected:expr) => {
+            same(&$actual, &$expected);
+        };
+    }
+    #[test]
+    fn positions_games_values() {
+        let heaps = [1, 2, 4];
+        let mut mv = move_out(Some((9, 9)));
+        check! { rm_cgt_nim_winning_move(heaps.as_ptr(), 3, &raw mut mv, null_mut()) => 0 };
+        check! { mv.found => 1 };
+        check! { Some((mv.heap, mv.size)) => nimpos::nim_winning_move(&heaps) };
+        let mut b = 9;
+        check! { rm_cgt_misere_nim_is_p_position(heaps.as_ptr(), 3, &raw mut b, null_mut()) => 0 };
+        check! { b => i32::from(nimpos::misere_nim_is_p_position(&heaps)) };
+        check! { rm_cgt_moore_nim_is_p_position(heaps.as_ptr(), 3, 2, &raw mut b, null_mut()) => 0 };
+        check! { Ok(b != 0) => nimpos::moore_nim_is_p_position(&heaps, 2) };
+        check! { rm_cgt_nim_winning_move(heaps.as_ptr(), 0, &raw mut mv, null_mut()) => 0 };
+        check! { (mv.found, mv.heap, mv.size) => (0, 0, 0) };
+    }
+
+    #[test]
+    fn games_values() {
+        let set = [1, 3];
+        let mut out = [99; 400];
+        let mut expected = [0; 400];
+        let mut period = period_out(Some((9, 9)));
+        check! { rm_cgt_subtraction_grundy(set.as_ptr(), 2, out.as_mut_ptr(), 400, null_mut()) => 0 };
+        check! { subtraction::subtraction_grundy(&set, &mut expected).is_ok() => true };
+        check! { out => expected };
+        check! { rm_cgt_subtraction_period(set.as_ptr(), 2, &raw mut period, null_mut()) => 0 };
+        check! { Ok((period.start, period.period)) => subtraction::subtraction_period(&set) };
+        check! { period.found => 1 };
+        check! { rm_cgt_octal_grundy(c"0.77".as_ptr(), out.as_mut_ptr(), 400, null_mut()) => 0 };
+        check! { octal::octal_grundy("0.77", &mut expected).is_ok() => true };
+        check! { out => expected };
+        check! { rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 400, &raw mut period, null_mut()) => 0 };
+        check! { Ok(Some((period.start, period.period))) => octal::octal_period("0.77", &mut expected) };
+        check! { (period.found, period.start, period.period) => (1, 71, 12) };
+        check! { out => expected };
+        check! { rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 0, &raw mut period, null_mut()) => 0 };
+        check! { (period.found, period.start, period.period) => (0, 0, 0) };
+        let mut d = RmCgtDyadic { num: 99, exp: 0 };
+        check! { rm_cgt_blue_red_string_value([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()) => 0 };
+        check! { dyadic_of(d) => hackenbush::blue_red_string_value(&[true, false, true]) };
+        let mut tree = M;
+        check! { rm_cgt_green_tree_value([0, 1].as_ptr(), 2, &raw mut tree, null_mut()) => 0 };
+        check! { Ok(tree) => hackenbush::green_tree_value(&[0, 1]) };
+    }
+
+    #[test]
+    fn surreal_values() {
+        let mut d = RmCgtDyadic { num: 99, exp: 0 };
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let core = dyadic_of(x).unwrap_or(Dyadic::ZERO);
+        let mut signs = [0; 8];
+        let mut want = [0; 8];
+        let mut len = 99;
+        check! { rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, &raw mut len, null_mut()) => 0 };
+        check! { Ok(len) => surreal::sign_expansion(core, &mut want) };
+        check! { (len, signs) => (8, want) };
+        check! { rm_cgt_from_sign_expansion(signs.as_ptr(), 8, &raw mut d, null_mut()) => 0 };
+        check! { dyadic_of(d) => surreal::from_sign_expansion(&signs) };
+        let mut options = options_out((None, None));
+        check! { rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()) => 0 };
+        check! { options => options_out(surreal::canonical_options(core)) };
+        for num in [-2, 0, 2] {
+            let x = RmCgtDyadic { num, exp: 0 };
+            check! { rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()) => 0 };
+            let expected = match num.cmp(&0) {
+                core::cmp::Ordering::Less => (0, 1, 0, num + 1),
+                core::cmp::Ordering::Equal => (0, 0, 0, 0),
+                core::cmp::Ordering::Greater => (1, 0, num - 1, 0),
+            };
+            check! { (options.has_left, options.has_right, options.left.num, options.right.num) => expected };
+            check! { (options.left.exp, options.right.exp) => (0, 0) };
+        }
+        let mut graph = RmCgtThermograph {
+            mast: d,
+            temperature: d,
+            left_len: 99,
+            right_len: 99,
+            left: [[d; 2]; RM_CGT_MAX_POINTS],
+            right: [[d; 2]; RM_CGT_MAX_POINTS],
+        };
+        check! { rm_cgt_thermograph_of_number(&raw const x, &raw mut graph, null_mut()) => 0 };
+        if let Ok(expected) = thermograph::thermograph_of_number(core) {
+            check! { graph.mast => dyadic_out(expected.mast()) };
+            check! { graph.temperature => dyadic_out(expected.temperature()) };
+            for (wall, source, len) in [
+                (&graph.left, expected.left_wall(), graph.left_len),
+                (&graph.right, expected.right_wall(), graph.right_len),
+            ] {
+                check! { len => source.len() };
+                for (point, want) in wall.iter().zip(source) {
+                    check! { *point => want.map(dyadic_out) };
+                }
+                check! { wall.iter().skip(len).all(|p| *p == [dyadic_out(Dyadic::ZERO); 2]) => true };
+            }
+        }
+        let hi = RmCgtDyadic { num: 3, exp: 0 };
+        check! { rm_cgt_simplest_between(1, &raw const x, 1, &raw const hi, &raw mut d, null_mut()) => 0 };
+        check! { dyadic_of(d) => surreal::simplest_between(Some(core), Some(Dyadic::from_int(3))) };
+    }
+
+    #[test]
+    fn positions_games_errors() {
+        let good = RmCgtDyadic { num: 3, exp: 0 };
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let marker = RmCgtDyadic { num: 99, exp: 7 };
+        let mut d = marker;
+        let mut out = [99; 8];
+        let mut len = 99;
+        let mut b = 99;
+        let mut tree = M;
+        let mut period = period_out(Some((9, 9)));
+        let mut mv = move_out(Some((9, 9)));
+
+        check! { rm_cgt_moore_nim_is_p_position([1, 1].as_ptr(), 2, 0, &raw mut b, null_mut()) => 769 };
+        for set in [&[3, 2][..], &[][..]] {
+            check! { rm_cgt_subtraction_grundy(set.as_ptr(), set.len(), out.as_mut_ptr(), 8, null_mut()) => 257 };
+            check! { rm_cgt_subtraction_period(set.as_ptr(), set.len(), &raw mut period, null_mut()) => 257 };
+        }
+        let invalid = [c_char::from_ne_bytes([255]), 0];
+        for code in [
+            c"0.8".as_ptr(),
+            c"1.07".as_ptr(),
+            c"0.70".as_ptr(),
+            invalid.as_ptr(),
+        ] {
+            check! { rm_cgt_octal_grundy(code, out.as_mut_ptr(), 8, null_mut()) => 257 };
+            check! { rm_cgt_octal_period(code, out.as_mut_ptr(), 8, &raw mut period, null_mut()) => 257 };
+        }
+        check! { rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut d, null_mut()) => 257 };
+        check! { rm_cgt_green_tree_value([0, 2].as_ptr(), 2, &raw mut tree, null_mut()) => 257 };
+        check! { rm_cgt_from_sign_expansion([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()) => 257 };
+        let mut signs = [99; 8];
+        check! { rm_cgt_sign_expansion(&raw const bad, signs.as_mut_ptr(), 8, &raw mut len, null_mut()) => 257 };
+        check! { rm_cgt_simplest_between(0, &raw const good, 1, &raw const bad, &raw mut d, null_mut()) => 1025 };
+        check! { rm_cgt_simplest_between(2, &raw const good, 0, &raw const good, &raw mut d, null_mut()) => 257 };
+        let max = RmCgtDyadic {
+            num: i64::MAX,
+            exp: 0,
+        };
+        check! { rm_cgt_simplest_between(1, &raw const max, 0, &raw const good, &raw mut d, null_mut()) => 2 };
+        check! { rm_cgt_nim_winning_move(null(), 0, &raw mut mv, null_mut()) => 259 };
+        check! { rm_cgt_subtraction_grundy([1].as_ptr(), 1, null_mut(), 0, null_mut()) => 771 };
+        check! { rm_cgt_octal_grundy(null(), out.as_mut_ptr(), 8, null_mut()) => 259 };
+        check! { rm_cgt_octal_period(c"0.77".as_ptr(), null_mut(), 0, &raw mut period, null_mut()) => 515 };
+        check! { rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 8, null_mut(), null_mut()) => 1027 };
+        check! { rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, null_mut(), null_mut()) => 1027 };
+        check! { rm_cgt_simplest_between(0, null(), 0, &raw const good, &raw mut d, null_mut()) => 515 };
+        check! { rm_cgt_simplest_between(0, &raw const good, 0, null(), &raw mut d, null_mut()) => 1027 };
+        check! { rm_cgt_simplest_between(0, &raw const good, 0, &raw const good, null_mut(), null_mut()) => 1283 };
+        check! { d => marker };
+        check! { (b, tree, len, signs) => (99, M, 99, [99; 8]) };
+        check! { (mv.found, mv.heap, mv.size) => (1, 9, 9) };
+        check! { (period.found, period.start, period.period) => (1, 9, 9) };
+        for x in [good, bad] {
+            check! { rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()) => 0 };
+            check! { d => dyadic_out(Dyadic::ZERO) };
+        }
+    }
+
+    #[test]
+    fn surreal_error_details() {
+        let good = RmCgtDyadic { num: 3, exp: 0 };
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let mut d = good;
+        let mut signs = [99; 8];
+        let mut len = 99;
+        for with_detail in [true, false] {
+            let mut detail = dirty_detail();
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                null_mut()
+            };
+            macro_rules! detail_case {
+                ($call:expr => $code:expr, $field:expr, $reason:expr) => {
+                    check! { $call => $code };
+                    if with_detail {
+                        check! { detail.code => $code };
+                        text(&detail.field, $field);
+                        text(&detail.reason, $reason);
+                        no_numbers(&detail);
+                    }
+                };
+            }
+            detail_case! { rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr) => 1025, "hi", "must be above lo" };
+            detail_case! { rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr) => 513, "exp", "the denominator in lowest terms is above 2^62" };
+            detail_case! { rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr) => 769, "has_hi", "the flag is not 0 or 1" };
+            detail_case! { rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr) => 513, "out", "shorter than the birthday of x" };
+        }
+        check! { d => good };
+        check! { (len, signs) => (99, [99; 8]) };
+    }
+
+    #[test]
+    fn c_input_details_and_validation_order() {
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let marker = RmCgtDyadic { num: 99, exp: 7 };
+        let mut out = marker;
+        let mut values = [99; 1];
+        let invalid = [c_char::from_ne_bytes([255]), 0];
+        for with_detail in [true, false] {
+            let mut detail = dirty_detail();
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                null_mut()
+            };
+            macro_rules! failure {
+                ($call:expr, $code:literal, $field:literal, $reason:literal) => {
+                    check! { $call => $code };
+                    if with_detail {
+                        check! { detail.code => $code };
+                        text(&detail.field, $field);
+                        text(&detail.reason, $reason);
+                        no_numbers(&detail);
+                    }
+                    check! { out => marker };
+                    check! { values => [99] };
+                };
+            }
+            failure!(
+                rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut out, ptr),
+                257,
+                "blue",
+                "each byte must be 0 or 1"
+            );
+            failure!(
+                rm_cgt_octal_grundy(invalid.as_ptr(), values.as_mut_ptr(), 1, ptr),
+                257,
+                "code",
+                "the text is not UTF-8"
+            );
+            failure!(
+                rm_cgt_simplest_between(2, &raw const bad, 2, &raw const bad, &raw mut out, ptr),
+                257,
+                "has_lo",
+                "the flag is not 0 or 1"
+            );
+            failure!(
+                rm_cgt_simplest_between(1, &raw const bad, 2, &raw const bad, &raw mut out, ptr),
+                513,
+                "exp",
+                "the denominator in lowest terms is above 2^62"
+            );
+            failure!(
+                rm_cgt_simplest_between(0, &raw const bad, 1, &raw const bad, &raw mut out, ptr),
+                1025,
+                "exp",
+                "the denominator in lowest terms is above 2^62"
+            );
+            failure!(
+                rm_cgt_simplest_between(2, &raw const bad, 2, null(), &raw mut out, ptr),
+                1027,
+                "hi",
+                "the pointer is null"
+            );
+            failure!(
+                rm_cgt_octal_grundy(invalid.as_ptr(), null_mut(), 0, ptr),
+                515,
+                "out",
+                "the pointer is null"
+            );
+        }
+    }
+
+    #[test]
+    fn positions_games_layouts() {
+        macro_rules! layout { ($t:ty, $size:literal, $($field:ident: $offset:literal),*) => {
+            check! { size_of::<$t>() => $size };
+            $(check! { offset_of!($t, $field) => $offset };)*
+        }; }
+        layout!(RmCgtNimMove, 24, found: 0, heap: 8, size: 16);
+        layout!(RmCgtPeriod, 24, found: 0, start: 8, period: 16);
+        layout!(RmCgtOptions, 40, has_left: 0, has_right: 4, left: 8, right: 24);
+        layout!(RmCgtThermograph, 2096, mast: 0, temperature: 16, left_len: 32, right_len: 40, left: 48, right: 1072);
+        check! { RM_CGT_MAX_POINTS => thermograph::MAX_POINTS };
     }
 }
