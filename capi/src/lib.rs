@@ -5,6 +5,10 @@
 //! argument the code is the kind alone. The library keeps no state and does not allocate.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Hosted C library artifacts need a panic runtime even when the core uses `no_std`.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::c_char;
 use ricemath_cgt::Error;
 use ricemath_cgt::{Dyadic, nim, nimfield, surreal, wythoff};
@@ -558,30 +562,25 @@ mod tests {
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmCgtErrorDetail>(), 208);
-        assert_eq!(
-            [
-                offset_of!(RmCgtErrorDetail, code),
-                offset_of!(RmCgtErrorDetail, set),
-                offset_of!(RmCgtErrorDetail, expected),
-                offset_of!(RmCgtErrorDetail, found),
-                offset_of!(RmCgtErrorDetail, index),
-                offset_of!(RmCgtErrorDetail, expected_value),
-                offset_of!(RmCgtErrorDetail, found_value),
-                offset_of!(RmCgtErrorDetail, field),
-                offset_of!(RmCgtErrorDetail, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
-        assert_eq!(
-            [
-                RM_CGT_DETAIL_EXPECTED,
-                RM_CGT_DETAIL_FOUND,
-                RM_CGT_DETAIL_INDEX,
-                RM_CGT_DETAIL_EXPECTED_VALUE,
-                RM_CGT_DETAIL_FOUND_VALUE
-            ],
-            [1, 2, 4, 8, 16]
-        );
+        macro_rules! offset {
+            ($field:ident, $value:literal) => {
+                assert_eq!(offset_of!(RmCgtErrorDetail, $field), $value);
+            };
+        }
+        offset!(code, 0);
+        offset!(set, 4);
+        offset!(expected, 8);
+        offset!(found, 16);
+        offset!(index, 24);
+        offset!(expected_value, 32);
+        offset!(found_value, 40);
+        offset!(field, 48);
+        offset!(reason, 80);
+        assert_eq!(RM_CGT_DETAIL_EXPECTED, 1);
+        assert_eq!(RM_CGT_DETAIL_FOUND, 2);
+        assert_eq!(RM_CGT_DETAIL_INDEX, 4);
+        assert_eq!(RM_CGT_DETAIL_EXPECTED_VALUE, 8);
+        assert_eq!(RM_CGT_DETAIL_FOUND_VALUE, 16);
     }
 
     fn failure_case(case: u8) -> RmCgtErrorDetail {
@@ -641,15 +640,17 @@ mod tests {
             assert_eq!(detail.code, code);
             text(&detail.field, field);
             text(&detail.reason, reason);
-            let mut zero = Fault {
-                code,
-                field: "",
-                reason: "",
-            }
-            .detail();
-            zero.field = detail.field;
-            zero.reason = detail.reason;
-            assert_eq!(detail, zero);
+            assert_eq!(
+                (detail.set, detail.expected, detail.found, detail.index),
+                (0, 0, 0, 0)
+            );
+            assert_eq!(
+                (
+                    detail.expected_value.to_bits(),
+                    detail.found_value.to_bits()
+                ),
+                (0, 0)
+            );
         }
         detail
     }
@@ -663,14 +664,19 @@ mod tests {
         let mut out = M;
         assert_eq!(rm_cgt_nim_product(2, 3, &raw mut out, &raw mut detail), 0);
         assert_eq!(out, 1);
+        assert_eq!(detail.code, 0);
+        text(&detail.field, "");
+        text(&detail.reason, "");
         assert_eq!(
-            detail,
-            Fault {
-                code: 0,
-                field: "",
-                reason: ""
-            }
-            .detail()
+            (detail.set, detail.expected, detail.found, detail.index),
+            (0, 0, 0, 0)
+        );
+        assert_eq!(
+            (
+                detail.expected_value.to_bits(),
+                detail.found_value.to_bits()
+            ),
+            (0, 0)
         );
     }
 
@@ -691,35 +697,39 @@ mod tests {
         assert_eq!(detail.set, 0);
         text(&detail.field, "");
         text(&detail.reason, "absent");
+        const ASCII31: &str = "1234567890123456789012345678901";
+        const ASCII32: &str = "12345678901234567890123456789012";
+        const ASCII40: &str = "1234567890123456789012345678901234567890";
+        const UTF32: &str = "123456789012345678901234567890é";
+        const UTF30: &str = "123456789012345678901234567890";
         for (input, expected) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "123456789012345678901234567890é",
-                "123456789012345678901234567890",
-            ),
+            (ASCII31, ASCII31),
+            (ASCII32, ASCII31),
+            (ASCII40, ASCII31),
+            (UTF32, UTF30),
         ] {
-            text(
-                &Fault {
-                    code: 1,
-                    field: input,
-                    reason: input,
-                }
-                .detail()
-                .field,
-                expected,
-            );
+            let detail = Fault {
+                code: 1,
+                field: input,
+                reason: input,
+            }
+            .detail();
+            text(&detail.field, expected);
+            text(&detail.reason, input);
         }
+        let mut reason = [1; 128];
+        let ascii128 = [b'a'; 128];
+        let ascii = core::str::from_utf8(&ascii128).unwrap_or("");
+        copy_text(&mut reason, ascii);
+        text(&reason, ascii.get(..127).unwrap_or(""));
+        reason.fill(1);
+        const UTF128: &str = concat!(
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890123456é"
+        );
+        copy_text(&mut reason, UTF128);
+        text(&reason, UTF128.get(..126).unwrap_or(""));
     }
 
     #[cfg(feature = "std")]
