@@ -3,10 +3,10 @@
 import argparse
 import functools
 import importlib.util
+import itertools
 import math
 import pathlib
 import platform
-from collections.abc import Iterator
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -80,20 +80,14 @@ def log_row(case: str, base: int, target: int) -> list[str]:
     return ["nim_discrete_log", case, f"{base};{target}", error, output, output]
 
 
-def seeded_values() -> Iterator[int]:
-    """Yield deterministic full-width pseudorandom inputs from a fixed seed."""
-    state = 20261201
-    while True:
-        state = (state * 6364136223846793005 + 1442695040888963407) & U64
-        yield state
-
-
 def main() -> None:
     """Write deterministic fixtures after all cross-checks pass."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    values = seeded_values()
+    values = itertools.accumulate(range(30),
+        lambda state, _: (state * 6364136223846793005 + 1442695040888963407) & U64,
+        initial=20261201)
     bases = [1, 2, 3, 16, 255, 256, 65535, 65536, (1 << 32) - 1]
     bases += [1 << (1 << k) for k in range(6)]
     bases += [next(values) or 1 for _ in range(7)]
@@ -115,8 +109,7 @@ def main() -> None:
         rows.append(["nim_is_primitive", f"primitive-{index}", str(base), "-", output, output])
     header = [(f"# generator: tools/oracle/gen_nim_log.py 1.0; python {platform.python_version()};"
               f" mpmath {F.mp.__version__}; date {date}"),
-              "# exact integers and booleans; args separated by ; ; errors have - outputs",
-              "# O: Pohlig-Hellman; X: independent powers and subfield cycle tables",
+              "# exact int/bool; args: semicolons; errors: - outputs; O: PH; X: powers/cycles",
               "# function\tcase\targs\terror\to\tx"]
     path = ROOT / "tests" / "data" / "nim_log.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)

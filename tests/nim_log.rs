@@ -45,20 +45,16 @@ fn replay_nim_log() {
     assert_eq!((logs, primitives, errors), (39, 10, 7));
 }
 
-fn next_value(state: &mut u64) -> u64 {
-    *state = state
-        .wrapping_mul(6_364_136_223_846_793_005)
-        .wrapping_add(1);
-    *state
-}
-
 #[test]
 fn logarithm_reduces_exponents() -> Result<(), Error> {
-    let mut state = 0xD1B5_4A32_D192_ED03;
+    let mut state = 0xD1B5_4A32_D192_ED03_u64;
     // Exercise complete subfield cycles with full-width seeded exponents.
     for index in 0..200 {
         let base = [1, 2, 3, 16, 255][index % 5];
-        let exponent = next_value(&mut state);
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005_u64)
+            .wrapping_add(1);
+        let exponent = state;
         assert_eq!(
             nim_discrete_log(base, nim_power(base, exponent))?,
             exponent % nim_order(base)?
