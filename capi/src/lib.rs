@@ -357,4 +357,94 @@ mod tests {
             (8, 16)
         );
     }
+
+    fn dirty_detail() -> RmCgtErrorDetail {
+        RmCgtErrorDetail { code: 99, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+    }
+
+    fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
+        let bytes = bytes.map(|b| *b.to_ne_bytes().first().unwrap_or(&0));
+        let end = bytes.iter().position(|b| *b == 0).unwrap_or(N);
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap_or_default()), Ok(expected));
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmCgtErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmCgtErrorDetail, code), offset_of!(RmCgtErrorDetail, set),
+            offset_of!(RmCgtErrorDetail, expected), offset_of!(RmCgtErrorDetail, found),
+            offset_of!(RmCgtErrorDetail, index), offset_of!(RmCgtErrorDetail, expected_value),
+            offset_of!(RmCgtErrorDetail, found_value), offset_of!(RmCgtErrorDetail, field),
+            offset_of!(RmCgtErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_CGT_DETAIL_EXPECTED, RM_CGT_DETAIL_FOUND, RM_CGT_DETAIL_INDEX,
+            RM_CGT_DETAIL_EXPECTED_VALUE, RM_CGT_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    fn failure_case(case: u8) -> RmCgtErrorDetail {
+        let mut detail = dirty_detail();
+        for with_detail in [true, false] {
+            let ptr = if with_detail { &raw mut detail } else { core::ptr::null_mut() };
+            let mut out = M;
+            let mut pair = RmCgtPair { found: 7, a: M, b: M };
+            let x = RmCgtDyadic { num: 1, exp: 63 };
+            let (code, field, reason) = match case {
+                0 => (rm_cgt_nim_inverse(0, &raw mut out, ptr), "a", "the nimber 0 has no inverse"),
+                1 => (rm_cgt_wythoff_pair(u64::MAX, &raw mut pair, ptr), "", "the result or an intermediate value does not fit its type"),
+                2 => (rm_cgt_birthday(&raw const x, &raw mut out, ptr), "exp", "the denominator in lowest terms is above 2^62"),
+                _ => (rm_cgt_nim_product(2, 3, core::ptr::null_mut(), ptr), "out", "the pointer is null"),
+            };
+            assert_eq!(code, match case { 1 => 2, 3 => 771, _ => 257 });
+            assert_eq!(out, M);
+            assert_eq!(pair, RmCgtPair { found: 7, a: M, b: M });
+            assert_eq!(detail.code, code);
+            text(&detail.field, field);
+            text(&detail.reason, reason);
+            let mut zero = Fault { code, field: "", reason: "" }.detail();
+            zero.field = detail.field;
+            zero.reason = detail.reason;
+            assert_eq!(detail, zero);
+        }
+        detail
+    }
+
+    #[test]
+    fn error_details_and_success_reset() {
+        for case in 0..4 { let _ = failure_case(case); }
+        let mut detail = failure_case(0);
+        let mut out = M;
+        assert_eq!(rm_cgt_nim_product(2, 3, &raw mut out, &raw mut detail), 0);
+        assert_eq!(out, 1);
+        assert_eq!(detail, Fault { code: 0, field: "", reason: "" }.detail());
+    }
+
+    #[test]
+    fn core_faults_and_utf8() {
+        let fault = fault_of(&Error::InvalidInput { name: "a", reason: "bad" }, &["a", "out"]);
+        assert_eq!(fault.code, 257);
+        text(&fault.detail().field, "a");
+        assert_eq!(fault.detail().set, 0);
+        let detail = fault_of(&Error::NoValue { reason: "absent" }, &[]).detail();
+        assert_eq!(detail.code, 2);
+        assert_eq!(detail.set, 0);
+        text(&detail.field, "");
+        text(&detail.reason, "absent");
+        for (input, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            text(&Fault { code: 1, field: input, reason: input }.detail().field, expected);
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn details_are_owned_by_each_thread() {
+        let threads: std::vec::Vec<_> = (0..4).map(|case| std::thread::spawn(move || failure_case(case))).collect();
+        for thread in threads { assert!(thread.join().is_ok()); }
+    }
+
 }
