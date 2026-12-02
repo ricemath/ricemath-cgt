@@ -231,7 +231,7 @@ mod tests {
             );
         }
         eprintln!("replay: {total} rows, {errors} error rows, {error_codes} error codes");
-        assert!(total >= 1042 && errors >= 5);
+        assert!(total >= 1931 && errors >= 116);
         assert_eq!(error_codes, errors);
     }
 }
