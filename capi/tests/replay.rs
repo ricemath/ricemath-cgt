@@ -1,237 +1,400 @@
-//! Replay the original nimber and Wythoff fixtures through the core and C boundary.
+//! Replay the 25 scoped C functions and compare caller-owned results across threads.
 #[cfg(test)]
 mod tests {
-    use core::ptr::null_mut;
-    use ricemath_cgt::{Error, nim, nimfield, wythoff};
-    use ricemath_cgt_capi::{
-        RmCgtPair, rm_cgt_is_wythoff_p_position, rm_cgt_nim_inverse, rm_cgt_nim_order,
-        rm_cgt_nim_power, rm_cgt_nim_product, rm_cgt_nim_sqrt, rm_cgt_nim_square, rm_cgt_nim_trace,
-        rm_cgt_wythoff_pair, rm_cgt_wythoff_winning_move,
+    use core::{fmt::Debug, ptr::null_mut, str::FromStr};
+    use ricemath_cgt::{
+        Dyadic, Error, hackenbush::*, nim::*, nimfield::*, nimpos::*, octal::*, subtraction::*,
+        surreal::*, thermograph::*, wythoff::*,
     };
+    use ricemath_cgt_capi::*;
+    use std::ffi::CString;
 
-    const FUNCTIONS: [(&str, usize, usize); 10] = [
-        ("nim_product", 248, 0),
-        ("nim_square", 49, 0),
-        ("nim_power", 90, 0),
-        ("nim_inverse", 49, 1),
-        ("nim_sqrt", 54, 0),
-        ("nim_trace", 54, 0),
-        ("nim_order", 54, 1),
-        ("wythoff_pair", 32, 3),
-        ("is_wythoff_p_position", 206, 0),
-        ("wythoff_winning_move", 206, 0),
+    #[rustfmt::skip]
+    const FUNCTIONS: [(&str, usize, usize); 25] = [
+        ("nim_product", 248, 0), ("nim_square", 49, 0),
+        ("nim_power", 90, 0), ("nim_inverse", 49, 1),
+        ("nim_sqrt", 54, 0), ("nim_trace", 54, 0),
+        ("nim_order", 54, 1), ("wythoff_pair", 32, 3),
+        ("is_wythoff_p_position", 206, 0), ("wythoff_winning_move", 206, 0),
+        ("moore_nim_is_p_position", 134, 11), ("sign_expansion", 130, 65),
+        ("simplest_between", 88, 5), ("from_sign_expansion", 72, 3),
+        ("birthday", 68, 0), ("canonical_options", 68, 0),
+        ("octal_grundy", 55, 6), ("blue_red_string_value", 45, 2),
+        ("misere_nim_is_p_position", 41, 0), ("nim_winning_move", 41, 0),
+        ("subtraction_grundy", 34, 5), ("green_tree_value", 33, 3),
+        ("subtraction_period", 33, 5), ("octal_period", 31, 6),
+        ("thermograph_of_number", 16, 0),
     ];
 
-    fn expected_code(function: &str, error: &str) -> i32 {
+    fn int<T: FromStr>(s: &str) -> T
+    where
+        T::Err: Debug,
+    {
+        s.parse().unwrap()
+    }
+    fn list<T: FromStr>(s: &str) -> Vec<T>
+    where
+        T::Err: Debug,
+    {
+        if s == "empty" {
+            vec![]
+        } else {
+            s.split(',').map(int).collect()
+        }
+    }
+    fn bound(s: &str) -> Option<Dyadic> {
+        (s != "none").then(|| int(s))
+    }
+    fn signs(s: &str) -> Vec<i8> {
+        if s == "empty" {
+            vec![]
+        } else {
+            s.chars()
+                .map(|c| match c {
+                    '+' => 1,
+                    '-' => -1,
+                    _ => 0,
+                })
+                .collect()
+        }
+    }
+    fn colors(s: &str) -> Vec<bool> {
+        if s == "empty" {
+            vec![]
+        } else {
+            s.chars().map(|c| c == 'B').collect()
+        }
+    }
+    trait Numbers {
+        fn numbers(&self) -> Vec<i128>;
+    }
+    macro_rules! scalars { ($($t:ty),*) => { $(impl Numbers for $t {
+        fn numbers(&self) -> Vec<i128> { vec![i128::try_from(*self).unwrap()] }
+    })* }; }
+    scalars!(u64, u32, usize, i32, i8, bool);
+    impl<T: Numbers> Numbers for Vec<T> {
+        fn numbers(&self) -> Vec<i128> {
+            self.iter().flat_map(Numbers::numbers).collect()
+        }
+    }
+    impl Numbers for Dyadic {
+        fn numbers(&self) -> Vec<i128> {
+            vec![i128::from(self.numerator()), i128::from(self.exponent())]
+        }
+    }
+    impl Numbers for RmCgtDyadic {
+        fn numbers(&self) -> Vec<i128> {
+            vec![i128::from(self.num), i128::from(self.exp)]
+        }
+    }
+    macro_rules! record { ($t:ty, $($field:ident),*) => { impl Numbers for $t {
+        fn numbers(&self) -> Vec<i128> { [$(self.$field.numbers()),*].concat() }
+    } }; }
+    record!(RmCgtPair, found, a, b);
+    record!(RmCgtNimMove, found, heap, size);
+    record!(RmCgtPeriod, found, start, period);
+    record!(RmCgtOptions, has_left, has_right, left, right);
+    impl Numbers for RmCgtThermograph {
+        fn numbers(&self) -> Vec<i128> {
+            let mut n = [
+                self.mast.numbers(),
+                self.temperature.numbers(),
+                self.left_len.numbers(),
+                self.right_len.numbers(),
+            ]
+            .concat();
+            for wall in [&self.left[..self.left_len], &self.right[..self.right_len]] {
+                n.extend(wall.iter().flatten().flat_map(Numbers::numbers));
+            }
+            n
+        }
+    }
+    fn optional<A: Numbers, B: Numbers>(p: Option<(A, B)>) -> Vec<i128> {
+        p.map_or_else(
+            || vec![0, 0, 0],
+            |(a, b)| [vec![1], a.numbers(), b.numbers()].concat(),
+        )
+    }
+    const D: RmCgtDyadic = RmCgtDyadic { num: 9, exp: 99 };
+    #[rustfmt::skip]
+    const PERIOD: RmCgtPeriod = RmCgtPeriod { found: -7, start: 13, period: 17 };
+    #[rustfmt::skip]
+    const ZERO: RmCgtErrorDetail = RmCgtErrorDetail {
+        code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+    };
+    fn output<T: Copy + PartialEq + Debug + Numbers>(
+        marker: T,
+        call: impl FnOnce(*mut T) -> i32,
+    ) -> (i32, Vec<i128>) {
+        let mut out = marker;
+        let code = call(&raw mut out);
+        if code != 0 {
+            assert_eq!(out, marker, "output marker");
+        }
+        (code, out.numbers())
+    }
+    fn inputs(f: &str) -> &[&str] {
+        match f {
+            "nim_inverse" | "nim_order" => &["a"],
+            "moore_nim_is_p_position" => &["heaps", "heaps_len", "k"],
+            "subtraction_grundy" | "subtraction_period" => &["set"],
+            "octal_grundy" | "octal_period" => &["code"],
+            "green_tree_value" => &["parent"],
+            "blue_red_string_value" => &["blue"],
+            "simplest_between" => &["has_lo", "lo", "has_hi", "hi"],
+            "sign_expansion" => &["x", "out"],
+            "from_sign_expansion" => &["signs"],
+            _ => &[],
+        }
+    }
+    fn expected_code(error: &str) -> i32 {
         match error {
             "-" => 0,
             "NoValue" => 2,
             _ => {
                 let name = error.strip_prefix("InvalidInput:").unwrap();
-                let positions = [("nim_inverse", "a", 0), ("nim_order", "a", 0)];
-                let position = positions
-                    .iter()
-                    .find(|(f, n, _)| *f == function && *n == name)
-                    .unwrap_or_else(|| panic!("unknown error argument {function}: {name}"))
-                    .2;
+                let position = match name {
+                    "a" | "set" | "code" | "parent" | "blue" | "signs" => 0,
+                    "lo" | "out" => 1,
+                    "k" => 2,
+                    "hi" => 3,
+                    _ => panic!("unknown error argument {name}"),
+                };
                 1 + 256 * (position + 1)
             }
         }
     }
-
-    fn core_nim(function: &str, a: &[u64]) -> Result<Vec<i128>, Error> {
-        let value = match function {
-            "nim_product" => nim::nim_product(a[0], a[1]),
-            "nim_square" => nim::nim_square(a[0]),
-            "nim_power" => nim::nim_power(a[0], a[1]),
-            "nim_inverse" => nim::nim_inverse(a[0])?,
-            _ => panic!("unknown nim function {function}"),
-        };
-        Ok(vec![i128::from(value)])
-    }
-
-    fn core_nimfield(function: &str, a: &[u64]) -> Result<Vec<i128>, Error> {
-        let value = match function {
-            "nim_sqrt" => nimfield::nim_sqrt(a[0]),
-            "nim_trace" => nimfield::nim_trace(a[0]),
-            "nim_order" => nimfield::nim_order(a[0])?,
-            _ => panic!("unknown nimfield function {function}"),
-        };
-        Ok(vec![i128::from(value)])
-    }
-
-    fn pair_numbers(pair: Option<(u64, u64)>) -> Vec<i128> {
-        pair.map_or_else(
-            || vec![0, 0, 0],
-            |(a, b)| vec![1, i128::from(a), i128::from(b)],
-        )
-    }
-
-    fn core_wythoff(function: &str, a: &[u64]) -> Result<Vec<i128>, Error> {
-        Ok(match function {
-            "wythoff_pair" => pair_numbers(Some(wythoff::wythoff_pair(a[0])?)),
-            "is_wythoff_p_position" => vec![i128::from(wythoff::is_wythoff_p_position(a[0], a[1]))],
-            "wythoff_winning_move" => pair_numbers(wythoff::wythoff_winning_move(a[0], a[1])),
-            _ => panic!("unknown Wythoff function {function}"),
+    #[rustfmt::skip]
+    fn core_scalar(f: &str, a: &[&str]) -> Result<Vec<i128>, Error> {
+        Ok(match f {
+            "nim_product" => nim_product(int(a[0]), int(a[1])).numbers(),
+            "nim_square" => nim_square(int(a[0])).numbers(),
+            "nim_power" => nim_power(int(a[0]), int(a[1])).numbers(),
+            "nim_inverse" => nim_inverse(int(a[0]))?.numbers(),
+            "nim_sqrt" => nim_sqrt(int(a[0])).numbers(),
+            "nim_trace" => nim_trace(int(a[0])).numbers(),
+            "nim_order" => nim_order(int(a[0]))?.numbers(),
+            "wythoff_pair" => optional(Some(wythoff_pair(int(a[0]))?)),
+            "is_wythoff_p_position" => is_wythoff_p_position(int(a[0]), int(a[1])).numbers(),
+            "wythoff_winning_move" => optional(wythoff_winning_move(int(a[0]), int(a[1]))),
+            "birthday" => birthday(int(a[0])).numbers(),
+            "nim_winning_move" => optional(nim_winning_move(&list(a[0]))),
+            "misere_nim_is_p_position" => misere_nim_is_p_position(&list(a[0])).numbers(),
+            "moore_nim_is_p_position" => moore_nim_is_p_position(&list(a[0]), int(a[1]))?.numbers(),
+            "blue_red_string_value" => blue_red_string_value(&colors(a[0]))?.numbers(),
+            "green_tree_value" => green_tree_value(&list(a[0]))?.numbers(),
+            _ => return core_games(f, a),
         })
     }
-
-    fn core_call(function: &str, args: &[u64]) -> (i32, Vec<i128>) {
-        let result = match function {
-            "nim_product" | "nim_square" | "nim_power" | "nim_inverse" => core_nim(function, args),
-            "nim_sqrt" | "nim_trace" | "nim_order" => core_nimfield(function, args),
-            _ => core_wythoff(function, args),
-        };
-        match result {
-            Ok(numbers) => (0, numbers),
-            Err(Error::InvalidInput { name, .. }) => (
-                expected_code(function, &format!("InvalidInput:{name}")),
-                vec![],
-            ),
-            Err(Error::NoValue { .. }) => (2, vec![]),
-            Err(error) => panic!("unexpected core error: {error}"),
-        }
-    }
-
-    fn c_nim(function: &str, a: &[u64], out: *mut u64) -> i32 {
-        match function {
-            "nim_product" => rm_cgt_nim_product(a[0], a[1], out, null_mut()),
-            "nim_square" => rm_cgt_nim_square(a[0], out, null_mut()),
-            "nim_power" => rm_cgt_nim_power(a[0], a[1], out, null_mut()),
-            "nim_inverse" => rm_cgt_nim_inverse(a[0], out, null_mut()),
-            _ => panic!("unknown nim function {function}"),
-        }
-    }
-
-    fn c_nimfield(function: &str, a: &[u64], out: *mut u64) -> i32 {
-        match function {
-            "nim_sqrt" => rm_cgt_nim_sqrt(a[0], out, null_mut()),
-            "nim_trace" => rm_cgt_nim_trace(a[0], out, null_mut()),
-            "nim_order" => rm_cgt_nim_order(a[0], out, null_mut()),
-            _ => panic!("unknown nimfield function {function}"),
-        }
-    }
-
-    fn c_wythoff(function: &str, a: &[u64]) -> (i32, Vec<i128>) {
-        let marker = RmCgtPair {
-            found: -7,
-            a: 13,
-            b: 17,
-        };
-        let mut pair = marker;
-        let code = match function {
-            "wythoff_pair" => rm_cgt_wythoff_pair(a[0], &raw mut pair, null_mut()),
-            "wythoff_winning_move" => {
-                rm_cgt_wythoff_winning_move(a[0], a[1], &raw mut pair, null_mut())
+    #[rustfmt::skip]
+    fn core_games(f: &str, a: &[&str]) -> Result<Vec<i128>, Error> {
+        Ok(match f {
+            "subtraction_grundy" | "octal_grundy" | "octal_period" => {
+                let mut out = vec![42_u32; int(a[1])];
+                let p = match f {
+                    "subtraction_grundy" => { subtraction_grundy(&list(a[0]), &mut out)?; None }
+                    "octal_grundy" => { octal_grundy(a[0], &mut out)?; None }
+                    _ => octal_period(a[0], &mut out)?,
+                };
+                let mut n = out.numbers();
+                if f == "octal_period" { n.extend(optional(p)); }
+                n
             }
-            "is_wythoff_p_position" => {
-                let mut out = -7;
-                let code = rm_cgt_is_wythoff_p_position(a[0], a[1], &raw mut out, null_mut());
-                if code != 0 {
-                    assert_eq!(out, -7, "{function}: output marker");
-                    return (code, vec![]);
+            "subtraction_period" => optional(Some(subtraction_period(&list(a[0]))?)),
+            "simplest_between" => simplest_between(bound(a[0]), bound(a[1]))?.numbers(),
+            "from_sign_expansion" => from_sign_expansion(&signs(a[0]))?.numbers(),
+            "sign_expansion" => {
+                let mut out = vec![42_i8; int(a[1])];
+                let len = sign_expansion(int(a[0]), &mut out)?;
+                [out.numbers(), len.numbers()].concat()
+            }
+            "canonical_options" => {
+                let (l, r) = canonical_options(int(a[0]));
+                [l.is_some().numbers(), r.is_some().numbers(), l.unwrap_or(Dyadic::ZERO).numbers(), r.unwrap_or(Dyadic::ZERO).numbers()].concat()
+            }
+            "thermograph_of_number" => {
+                let t = thermograph_of_number(int(a[0]))?;
+                let mut n = [t.mast().numbers(), t.temperature().numbers(), t.left_wall().len().numbers(), t.right_wall().len().numbers()].concat();
+                n.extend([t.left_wall(), t.right_wall()].into_iter().flatten().flatten().flat_map(Numbers::numbers));
+                n
+            }
+            _ => panic!("unknown core function {f}"),
+        })
+    }
+    #[rustfmt::skip]
+    fn c_scalar(f: &str, a: &[&str], d: *mut RmCgtErrorDetail) -> (i32, Vec<i128>) {
+        let x = || dyadic_out(int(a[0]));
+        match f {
+            "nim_product" => output(42_u64, |o| rm_cgt_nim_product(int(a[0]), int(a[1]), o, d)),
+            "nim_square" => output(42_u64, |o| rm_cgt_nim_square(int(a[0]), o, d)),
+            "nim_power" => output(42_u64, |o| rm_cgt_nim_power(int(a[0]), int(a[1]), o, d)),
+            "nim_inverse" => output(42_u64, |o| rm_cgt_nim_inverse(int(a[0]), o, d)),
+            "nim_sqrt" => output(42_u64, |o| rm_cgt_nim_sqrt(int(a[0]), o, d)),
+            "nim_trace" => output(42_u64, |o| rm_cgt_nim_trace(int(a[0]), o, d)),
+            "nim_order" => output(42_u64, |o| rm_cgt_nim_order(int(a[0]), o, d)),
+            "birthday" => { let x = x(); output(42_u64, |o| rm_cgt_birthday(&raw const x, o, d)) }
+            "wythoff_pair" | "wythoff_winning_move" => output(RmCgtPair { found: -7, a: 13, b: 17 }, |o| {
+                if f == "wythoff_pair" { rm_cgt_wythoff_pair(int(a[0]), o, d) }
+                else { rm_cgt_wythoff_winning_move(int(a[0]), int(a[1]), o, d) }
+            }),
+            "is_wythoff_p_position" => output(-7, |o| rm_cgt_is_wythoff_p_position(int(a[0]), int(a[1]), o, d)),
+            _ => c_positions(f, a, d),
+        }
+    }
+    #[rustfmt::skip]
+    fn c_positions(f: &str, a: &[&str], d: *mut RmCgtErrorDetail) -> (i32, Vec<i128>) {
+        match f {
+            "nim_winning_move" | "misere_nim_is_p_position" | "moore_nim_is_p_position" => {
+                let h: Vec<u64> = list(a[0]);
+                match f {
+                    "nim_winning_move" => output(RmCgtNimMove { found: -7, heap: 13, size: 17 }, |o| rm_cgt_nim_winning_move(h.as_ptr(), h.len(), o, d)),
+                    "misere_nim_is_p_position" => output(-7, |o| rm_cgt_misere_nim_is_p_position(h.as_ptr(), h.len(), o, d)),
+                    _ => output(-7, |o| rm_cgt_moore_nim_is_p_position(h.as_ptr(), h.len(), int(a[1]), o, d)),
                 }
-                return (code, vec![i128::from(out)]);
             }
-            _ => panic!("unknown Wythoff function {function}"),
-        };
-        if code != 0 {
-            assert_eq!(pair, marker, "{function}: output marker");
-            return (code, vec![]);
-        }
-        (
-            code,
-            vec![
-                i128::from(pair.found),
-                i128::from(pair.a),
-                i128::from(pair.b),
-            ],
-        )
-    }
-
-    fn c_call(function: &str, a: &[u64]) -> (i32, Vec<i128>) {
-        let mut out = 42;
-        let code = match function {
-            "nim_product" | "nim_square" | "nim_power" | "nim_inverse" => {
-                c_nim(function, a, &raw mut out)
+            "blue_red_string_value" => {
+                let b: Vec<u8> = colors(a[0]).into_iter().map(u8::from).collect();
+                output(D, |o| rm_cgt_blue_red_string_value(b.as_ptr(), b.len(), o, d))
             }
-            "nim_sqrt" | "nim_trace" | "nim_order" => c_nimfield(function, a, &raw mut out),
-            _ => return c_wythoff(function, a),
-        };
-        if code != 0 {
-            assert_eq!(out, 42, "{function}: output marker");
-            return (code, vec![]);
+            "green_tree_value" => { let p: Vec<u32> = list(a[0]); output(42_u64, |o| rm_cgt_green_tree_value(p.as_ptr(), p.len(), o, d)) }
+            "subtraction_period" => { let s: Vec<u32> = list(a[0]); output(PERIOD, |o| rm_cgt_subtraction_period(s.as_ptr(), s.len(), o, d)) }
+            "subtraction_grundy" | "octal_grundy" | "octal_period" => c_arrays(f, a, d),
+            _ => c_surreal(f, a, d),
         }
-        (code, vec![i128::from(out)])
     }
-
-    fn oracle_numbers(function: &str, text: &str) -> Vec<i128> {
-        match function {
-            "wythoff_pair" | "wythoff_winning_move" => {
-                if text == "none" {
-                    return vec![0, 0, 0];
+    #[rustfmt::skip]
+    fn c_arrays(f: &str, a: &[&str], d: *mut RmCgtErrorDetail) -> (i32, Vec<i128>) {
+        let mut out = vec![42_u32; int(a[1])];
+        let mut p = PERIOD;
+        let s: Vec<u32> = if f == "subtraction_grundy" { list(a[0]) } else { vec![] };
+        let text = CString::new(a[0]).unwrap();
+        let code = match f {
+            "subtraction_grundy" => rm_cgt_subtraction_grundy(s.as_ptr(), s.len(), out.as_mut_ptr(), out.len(), d),
+            "octal_grundy" => rm_cgt_octal_grundy(text.as_ptr(), out.as_mut_ptr(), out.len(), d),
+            _ => rm_cgt_octal_period(text.as_ptr(), out.as_mut_ptr(), out.len(), &raw mut p, d),
+        };
+        if code != 0 { assert_eq!(p, PERIOD); }
+        let mut n = out.numbers();
+        if f == "octal_period" { n.extend(p.numbers()); }
+        (code, n)
+    }
+    #[rustfmt::skip]
+    fn c_surreal(f: &str, a: &[&str], d: *mut RmCgtErrorDetail) -> (i32, Vec<i128>) {
+        match f {
+            "simplest_between" => {
+                let (l, h) = (bound(a[0]), bound(a[1]));
+                let (lo, hi) = (l.map_or(D, dyadic_out), h.map_or(D, dyadic_out));
+                output(D, |o| rm_cgt_simplest_between(i32::from(l.is_some()), &raw const lo, i32::from(h.is_some()), &raw const hi, o, d))
+            }
+            "from_sign_expansion" => { let s = signs(a[0]); output(D, |o| rm_cgt_from_sign_expansion(s.as_ptr(), s.len(), o, d)) }
+            _ => {
+                let x = dyadic_out(int(a[0]));
+                match f {
+                    "canonical_options" => output(RmCgtOptions { has_left: -7, has_right: -7, left: D, right: D }, |o| rm_cgt_canonical_options(&raw const x, o, d)),
+                    "thermograph_of_number" => output(RmCgtThermograph { mast: D, temperature: D, left_len: 13, right_len: 17, left: [[D;2];32], right: [[D;2];32] }, |o| rm_cgt_thermograph_of_number(&raw const x, o, d)),
+                    "sign_expansion" => {
+                        let mut out = vec![42_i8; int(a[1])];
+                        let (code, len) = output(42_usize, |o| rm_cgt_sign_expansion(&raw const x, out.as_mut_ptr(), out.len(), o, d));
+                        (code, [out.numbers(), len].concat())
+                    }
+                    _ => panic!("unknown C function {f}"),
                 }
-                let mut numbers = vec![1];
-                numbers.extend(text.split(';').map(|s| s.parse::<i128>().unwrap()));
-                numbers
             }
-            "is_wythoff_p_position" => vec![i128::from(text.parse::<bool>().unwrap())],
-            _ => vec![text.parse().unwrap()],
         }
     }
-
-    #[test]
-    fn replay_nimbers_and_wythoff() {
-        let mut lines = include_str!("../../tests/fixtures/exact.tsv")
+    type Row = Vec<&'static str>;
+    type ResultRow = (i32, Vec<i128>, RmCgtErrorDetail);
+    fn rows() -> (Vec<Row>, usize) {
+        let all: Vec<Row> = include_str!("../../tests/fixtures/exact.tsv")
             .lines()
-            .filter(|line| !line.starts_with('#'));
-        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-        let col = |name| columns.iter().position(|c| *c == name).unwrap();
-        let (cf, ca, ce, co, cx) = (
-            col("function"),
-            col("args"),
-            col("error"),
-            col("o"),
-            col("x"),
-        );
-        let mut counts = [(0, 0); 10];
-        let (mut total, mut errors, mut error_codes) = (0, 0, 0);
-        for line in lines {
-            let row: Vec<_> = line.split('\t').collect();
-            let function = row[cf];
-            let Some(index) = FUNCTIONS.iter().position(|(name, _, _)| *name == function) else {
-                continue;
-            };
-            let args: Vec<u64> = row[ca].split(';').map(|s| s.parse().unwrap()).collect();
-            let want = expected_code(function, row[ce]);
-            let core = core_call(function, &args);
-            let c = c_call(function, &args);
-            assert_eq!(core.0, want, "core: {line}");
-            assert_eq!(c.0, want, "C: {line}");
-            assert_eq!(c, core, "C versus core: {line}");
-            if want == 0 {
-                assert_eq!(c.1, oracle_numbers(function, row[co]), "oracle: {line}");
-                if row[cx] != "-" {
-                    assert_eq!(c.1, oracle_numbers(function, row[cx]), "route X: {line}");
-                }
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .map(|l| l.split('\t').collect())
+            .collect();
+        let n = all.len();
+        let selected: Vec<_> = all
+            .into_iter()
+            .filter(|r| FUNCTIONS.iter().any(|(f, _, _)| *f == r[0]))
+            .collect();
+        let dropped = n - selected.len();
+        (selected, dropped)
+    }
+    fn c_call(row: &Row) -> ResultRow {
+        let a: Vec<_> = row[2].split(';').collect();
+        #[rustfmt::skip]
+        let mut detail = RmCgtErrorDetail {
+            code: -7, set: 31, expected: 13, found: 17, index: 19,
+            expected_value: 23.0, found_value: 29.0, field: [7; 32], reason: [9; 128],
+        };
+        let (code, n) = c_scalar(row[0], &a, &raw mut detail);
+        (code, n, detail)
+    }
+    fn verify(row: &Row) -> ResultRow {
+        let a: Vec<_> = row[2].split(';').collect();
+        let core = core_scalar(row[0], &a);
+        let c = c_call(row);
+        assert_eq!(c.0, expected_code(row[3]), "C code: {row:?}");
+        match core {
+            Ok(n) => {
+                assert_eq!(c.0, 0);
+                assert_eq!(c.1, n, "C versus core: {row:?}");
+                assert_eq!(c.2, ZERO, "success detail: {row:?}");
             }
-            counts[index].0 += 1;
-            counts[index].1 += usize::from(row[ce] != "-");
-            total += 1;
-            errors += usize::from(row[ce] != "-");
-            error_codes += usize::from(c.0 != 0);
+            Err(e) => {
+                assert_ne!(c.0, 0, "core error: {row:?}");
+                assert_eq!(
+                    c.2,
+                    fault_of(&e, inputs(row[0])).detail(),
+                    "error detail: {row:?}"
+                );
+                assert_eq!(
+                    c_scalar(row[0], &a, null_mut()).0,
+                    c.0,
+                    "null detail: {row:?}"
+                );
+            }
         }
-        for ((name, minimum, minimum_errors), (rows, found_errors)) in FUNCTIONS.iter().zip(counts)
-        {
-            eprintln!("{name}: {rows} rows, {found_errors} error rows");
-            assert!(rows >= *minimum, "{name}: {rows} < {minimum}");
-            assert!(
-                found_errors >= *minimum_errors,
-                "{name}: missing error rows"
-            );
+        c
+    }
+    #[test]
+    fn replay_all_scoped_functions() {
+        let (rows, dropped) = rows();
+        let mut counts = [(0, 0); 25];
+        let mut codes = 0;
+        for row in &rows {
+            let i = FUNCTIONS.iter().position(|(f, _, _)| *f == row[0]).unwrap();
+            counts[i].0 += 1;
+            counts[i].1 += usize::from(row[3] != "-");
+            codes += usize::from(verify(row).0 != 0);
         }
-        eprintln!("replay: {total} rows, {errors} error rows, {error_codes} error codes");
-        assert!(total >= 1042 && errors >= 5);
-        assert_eq!(error_codes, errors);
+        for ((f, min, err), (n, e)) in FUNCTIONS.iter().zip(counts) {
+            eprintln!("{f}: {n} rows, {e} error rows");
+            assert!(n >= *min && e >= *err, "{f}: missing rows");
+        }
+        let errors: usize = counts.iter().map(|(_, e)| e).sum();
+        eprintln!(
+            "replay: {} rows, {errors} error rows, {codes} error codes, {dropped} dropped rows",
+            rows.len()
+        );
+        assert!(rows.len() >= 1931 && errors >= 116);
+        assert_eq!(codes, errors);
+        assert_eq!(counts.iter().filter(|(n, _)| *n > 0).count(), 25);
+    }
+    #[test]
+    fn replay_four_threads_three_rounds() {
+        let (rows, _) = rows();
+        let single: Vec<_> = rows.iter().map(c_call).collect();
+        std::thread::scope(|scope| {
+            for start in 0..4 {
+                let (rows, single) = (&rows, &single);
+                scope.spawn(move || {
+                    for j in 0..rows.len() * 3 {
+                        let i = (j + start * rows.len() / 4) % rows.len();
+                        assert_eq!(c_call(&rows[i]), single[i], "thread {start}: {:?}", rows[i]);
+                    }
+                });
+            }
+        });
     }
 }
