@@ -1,5 +1,6 @@
 //! Octal games: the Grundy values of one heap and the period that the octal periodicity
-//! theorem proves.
+//! theorem proves. Hexadecimal games also allow three-way splits and splits without taking.
+//! `hex_grundy` is covered by `tests/hex_games.rs` and `spec/hex_games.yaml`.
 //!
 //! Status: implemented. Row `OCTAL-GAMES`; tests in `tests/octal.rs`, spec in
 //! `spec/octal.yaml`.
@@ -8,6 +9,7 @@
 //! input rules, the citations and the routes):
 //!
 //! ```text
+//! pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error>
 //! pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error>
 //! pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error>
 //! ```
@@ -69,7 +71,7 @@ use crate::error::{invalid, no_value, overflow};
 /// [`crate::subtraction_grundy`] accepts a set of removable token counts.
 pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (digits, len) = parse_code(code)?;
-    fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)
+    fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)
 }
 
 /// Fills `out` with Grundy values and returns a certified `(start, period)`.
@@ -103,7 +105,7 @@ pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
 /// [`crate::subtraction_period`] finds a cycle without a caller-sized table.
 pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error> {
     let (digits, len) = parse_code(code)?;
-    fill_grundy(digits.get(..len).ok_or_else(overflow)?, out)?;
+    fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)?;
     for period in 1..out.len() {
         let start = out
             .iter()
@@ -153,10 +155,11 @@ fn mark(seen: &mut [u64; 128], value: u32) -> Result<(), Error> {
 }
 
 /// Computes the mex recursion using only already computed smaller heaps.
-fn fill_grundy(digits: &[u8], out: &mut [u32]) -> Result<(), Error> {
+fn fill_grundy(initial: u8, digits: &[u8], out: &mut [u32]) -> Result<(), Error> {
     let mut seen = [0_u64; 128];
     for n in 0..out.len() {
         seen.fill(0);
+        mark_splits(out, n, initial, &mut seen)?;
         for (index, &digit) in digits.iter().take(n).enumerate() {
             let remaining = n - (index + 1);
             if digit & 1 != 0 && remaining == 0 {
@@ -165,13 +168,7 @@ fn fill_grundy(digits: &[u8], out: &mut [u32]) -> Result<(), Error> {
             if digit & 2 != 0 && remaining >= 1 {
                 mark(&mut seen, *out.get(remaining).ok_or_else(overflow)?)?;
             }
-            if digit & 4 != 0 {
-                for a in 1..=remaining / 2 {
-                    let left = out.get(a).ok_or_else(overflow)?;
-                    let right = out.get(remaining - a).ok_or_else(overflow)?;
-                    mark(&mut seen, left ^ right)?;
-                }
-            }
+            mark_splits(out, remaining, digit, &mut seen)?;
         }
         let (word, bits) = seen
             .iter()
@@ -182,4 +179,72 @@ fn fill_grundy(digits: &[u8], out: &mut [u32]) -> Result<(), Error> {
         *out.get_mut(n).ok_or_else(overflow)? = value;
     }
     Ok(())
+}
+
+/// Marks moves leaving two or three nonempty heaps, each smaller than the source.
+fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Result<(), Error> {
+    if digit & 4 != 0 {
+        for a in 1..=n / 2 {
+            mark(seen, out.get(a).ok_or_else(overflow)? ^ out.get(n - a).ok_or_else(overflow)?)?;
+        }
+    }
+    if digit & 8 != 0 {
+        for a in 1..=n / 3 {
+            for b in a..=(n - a) / 2 {
+                let value = out.get(a).ok_or_else(overflow)?
+                    ^ out.get(b).ok_or_else(overflow)?
+                    ^ out.get(n - a - b).ok_or_else(overflow)?;
+                mark(seen, value)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Fills `out[n]` with the hexadecimal game's Grundy value of `n` tokens.
+///
+/// # Usage
+/// `code` is `d0.` followed by 1 to 32 lowercase hexadecimal digits.
+/// `d0` is one of `0`, `4`, `8`, `c`. The last digit is nonzero, except
+/// a single `0` is allowed when `d0 != 0`. An empty output is valid.
+/// Bits `1`, `2`, `4` have the meanings in [`octal_grundy`]; bit `8` leaves
+/// three nonempty heaps. The initial digit permits two-way or three-way
+/// splitting without taking tokens. All resulting heaps are smaller.
+/// The mex DP enumerates `1 <= a <= b <= c`, `a + b + c = n - j`;
+/// it uses a stack bit set of 8192 bits, no allocation, and `O(n^3 t)` time
+/// for `n = out.len()` and `t` digits after the point.
+///
+/// # Errors
+/// [`Error::InvalidInput`] named `code` for any invalid code, checked before
+/// writing output. [`Error::NoValue`] if a Grundy value reaches 8192 or
+/// arithmetic overflows. On that error an already computed prefix may remain.
+///
+/// # Examples
+/// ```
+/// use ricemath_cgt::octal::hex_grundy;
+/// let mut values = [0; 3];
+/// hex_grundy("4.0", &mut values).unwrap();
+/// assert_eq!(values, [0, 0, 1]);
+/// ```
+///
+/// # See also
+/// [`octal_grundy`] handles octal codes; [`octal_period`] certifies octal periods.
+pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
+    let (initial, text) = code.split_once('.')
+        .ok_or_else(|| invalid("code", "expected hexadecimal code d0.digits"))?;
+    let initial = match initial {
+        "0" => 0, "4" => 4, "8" => 8, "c" => 12,
+        _ => return Err(invalid("code", "expected initial digit 0, 4, 8 or c")),
+    };
+    if text.is_empty() || text.len() > 32
+        || (text.ends_with('0') && !(text == "0" && initial != 0))
+        || !text.bytes().all(|d| d.is_ascii_digit() || matches!(d, b'a'..=b'f'))
+    {
+        return Err(invalid("code", "expected 1 to 32 hexadecimal digits ending nonzero"));
+    }
+    let mut digits = [0; 32];
+    for (slot, digit) in digits.iter_mut().zip(text.bytes()) {
+        *slot = if digit <= b'9' { digit - b'0' } else { digit - b'a' + 10 };
+    }
+    fill_grundy(initial, digits.get(..text.len()).ok_or_else(overflow)?, out)
 }
