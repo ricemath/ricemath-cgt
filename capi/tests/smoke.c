@@ -26,7 +26,8 @@ static void valid_calls(void)
     uint32_t values[400] = {0};
     int8_t signs[8] = {0};
     size_t len = 0;
-    const rm_cgt_dyadic zero = {0, 0}, number = {-39, 3};
+    const rm_cgt_dyadic zero = {0, 0};
+    const rm_cgt_dyadic number = {-39, 3};
     rm_cgt_dyadic dyadic = {0, 0};
     rm_cgt_pair pair = {0, 0, 0};
     rm_cgt_nim_move move = {0, 0, 0};
@@ -76,7 +77,9 @@ static void invalid_calls(void)
     uint32_t values[400] = {0};
     int8_t signs[8] = {0};
     size_t len = 42;
-    const rm_cgt_dyadic bad = {1, 63}, three = {3, 0}, number = {-39, 3};
+    const rm_cgt_dyadic bad = {1, 63};
+    const rm_cgt_dyadic three = {3, 0};
+    const rm_cgt_dyadic number = {-39, 3};
     rm_cgt_dyadic dyadic = {42, 1};
     rm_cgt_pair pair = {42, 43, 44};
     CHECK(rm_cgt_nim_inverse(0, &scalar, NULL) == 257); CHECK(scalar == 42);
