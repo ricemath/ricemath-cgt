@@ -44,6 +44,14 @@ def table(code: str, length: int) -> list[int] | None:
     return values
 
 
+def compositions(n: int, count: int) -> list[tuple[int, ...]]:
+    """Enumerate positive compositions independently for route X."""
+    if count == 0:
+        return [()] if n == 0 else []
+    return [tuple(b - a for a, b in itertools.pairwise((0, *cuts, n)))
+            for cuts in itertools.combinations(range(1, n), count - 1) if n >= count]
+
+
 def search(code: str) -> list[int]:
     """Route X: recurse on sorted heap tuples, with no single-heap xor rule."""
     rules = tuple(int(d, 16) for d in code.replace(".", ""))
@@ -58,15 +66,8 @@ def search(code: str) -> list[int]:
                 for count in range(4):
                     if not rules[taken] & (1 << count):
                         continue
-                    if count == 0:
-                        if remaining == 0:
-                            reachable.add(grundy(rest))
-                        continue
-                    for cuts in itertools.combinations(range(1, remaining), count - 1):
-                        bounds = (0, *cuts, remaining)
-                        parts = tuple(b - a for a, b in itertools.pairwise(bounds))
-                        if min(parts) > 0:
-                            reachable.add(grundy(tuple(sorted(rest + parts))))
+                    for parts in compositions(remaining, count):
+                        reachable.add(grundy(tuple(sorted(rest + parts))))
         answer = 0
         while answer in reachable:
             answer += 1
