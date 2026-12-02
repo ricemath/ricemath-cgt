@@ -10,6 +10,9 @@
 //! pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)>
 //! pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool
 //! pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error>
+//! pub fn staircase_nim_winning_move(coins: &[u64]) -> Option<(usize, u64)>
+//! pub fn lasker_nim_grundy(n: u64) -> u64
+//! pub fn lasker_nim_is_p_position(heaps: &[u64]) -> bool
 //! ```
 //!
 //! Inputs: `heaps` are the heap sizes (any length, 0 allowed; the empty slice is the
@@ -132,4 +135,103 @@ pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
         let count: u64 = heaps.iter().map(|&h| (h >> b) & 1).sum();
         count % modulus == 0
     }))
+}
+
+/// A winning move of staircase nim, as the index of the step and the number of coins moved.
+///
+/// # Usage
+/// Use for staircase nim: `coins[i]` lie on step `i + 1`, and a move takes coins from a
+/// step to the step below it (step 0 is out of play).
+/// `coins` contains coin counts in `0..=u64::MAX`, with any length.
+/// Returns the first index with a winning move and the coins moved, not the new count.
+/// A position with a zero nim sum on the even indexes, including an empty list, gives `None`.
+/// Coins on even steps do not count in the nim sum.
+///
+/// # Examples
+/// ```
+/// use ricemath_cgt::nimpos::staircase_nim_winning_move;
+/// assert_eq!(staircase_nim_winning_move(&[2, 0, 1]), Some((0, 1)));
+/// ```
+///
+/// # See also
+/// [`nim_winning_move`] gives the move of plain nim;
+/// [`lasker_nim_is_p_position`] tests the split variant.
+#[must_use]
+pub fn staircase_nim_winning_move(coins: &[u64]) -> Option<(usize, u64)> {
+    // Only the coins on odd steps (even indexes) form the nim heaps.
+    let s = coins.iter().step_by(2).fold(0, |a, &c| a ^ c);
+    if s == 0 {
+        return None;
+    }
+    coins.iter().enumerate().find_map(|(i, &c)| {
+        if i % 2 == 0 {
+            let t = c ^ s;
+            (t < c).then(|| (i, c - t))
+        } else {
+            // Moving coins down raises the heap below.
+            let prev = *coins.get(i - 1)?;
+            let t = prev ^ s;
+            (t > prev && t - prev <= c).then(|| (i, t - prev))
+        }
+    })
+}
+
+/// The Grundy value of a heap of Lasker's nim, as a `u128` (it exceeds `u64` only at
+/// `u64::MAX`).
+fn lasker_value(n: u64) -> u128 {
+    let wide = u128::from(n);
+    match n % 4 {
+        3 => wide + 1,
+        0 if n > 0 => wide - 1,
+        _ => wide,
+    }
+}
+
+/// The Grundy value of a heap of Lasker's nim (a move removes tokens from a heap or splits
+/// it into two nonempty heaps).
+///
+/// # Usage
+/// Use to get the nim value of one heap; the value of a position is the nim sum of its
+/// heap values.
+/// `n` is a heap size in `0..=u64::MAX`.
+/// The value is `n` when `n` mod 4 is 1 or 2, `n + 1` when it is 3, and `n - 1` when it is
+/// 0 (and `n > 0`).
+/// The value of `u64::MAX` is 2^64, which does not fit: the result then is `u64::MAX`.
+/// Use [`lasker_nim_is_p_position`] for a test that is exact for every heap.
+///
+/// # Examples
+/// ```
+/// use ricemath_cgt::nimpos::lasker_nim_grundy;
+/// assert_eq!(lasker_nim_grundy(3), 4);
+/// ```
+///
+/// # See also
+/// [`lasker_nim_is_p_position`] tests a whole position;
+/// [`staircase_nim_winning_move`] handles staircase nim.
+#[must_use]
+pub fn lasker_nim_grundy(n: u64) -> u64 {
+    u64::try_from(lasker_value(n)).unwrap_or(u64::MAX)
+}
+
+/// Whether the position is a P-position of Lasker's nim.
+///
+/// # Usage
+/// Use to test whether the player to move loses.
+/// `heaps` contains token counts in `0..=u64::MAX`, with any length.
+/// The position is a P-position exactly when the nim sum of the heap Grundy values is 0;
+/// the empty list gives `true`.
+/// The test is exact for every heap, including `u64::MAX`.
+///
+/// # Examples
+/// ```
+/// use ricemath_cgt::nimpos::lasker_nim_is_p_position;
+/// assert!(lasker_nim_is_p_position(&[5, 5]));
+/// ```
+///
+/// # See also
+/// [`lasker_nim_grundy`] gives the value of one heap;
+/// [`nim_winning_move`] handles plain nim.
+#[must_use]
+pub fn lasker_nim_is_p_position(heaps: &[u64]) -> bool {
+    heaps.iter().fold(0, |s, &h| s ^ lasker_value(h)) == 0
 }

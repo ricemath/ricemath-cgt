@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nim_variants
+module: nimpos
+status: implemented
+row: STAIRCASE-AND-LASKER-NIM
+functions: [staircase_nim_winning_move, lasker_nim_grundy, lasker_nim_is_p_position]
+signatures: |
+  pub fn staircase_nim_winning_move(coins: &[u64]) -> Option<(usize, u64)>
+  pub fn lasker_nim_grundy(n: u64) -> u64
+  pub fn lasker_nim_is_p_position(heaps: &[u64]) -> bool
+summary: "the winning move of staircase nim, the Grundy value and the P-positions of Lasker's nim"
+fixture: ../data/nim_variants.tsv staircase_nim_winning_move
+formula: "staircase: coins[i] lie on step i + 1, P exactly when the nim sum of the even indexes is 0, the move is the first index that reaches a zero sum (the result is the index and the coins moved); Lasker: the Grundy value is n for n mod 4 in 1, 2; n + 1 for n mod 4 = 3; n - 1 for n mod 4 = 0 and n > 0; P exactly when the nim sum of the Grundy values is 0"
+range_note: "any coin or heap list; the Grundy value of u64::MAX (2^64) gives u64::MAX; the P test is exact"
+citations:
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integers: the rules of the formula, tests/data/nim_variants.tsv"
+    test: tests/nim_variants.rs
+  - route: X
+    what: "brute force P/N labels of staircase positions (at most 4 steps, 6 coins each) and Lasker positions (at most 3 heaps, 12 tokens), and the Lasker mex table to 1000; each move reaches a P-position"
+    test: tests/nim_variants.rs
+  - route: P
+    what: "the staircase move keeps the coin total (coins leaving step 0 counted) and leaves no winning move; Lasker P exactly when the nim sum of the Grundy values is 0"
+    test: tests/nim_variants.rs
+types: [u64, usize, bool]
