@@ -18,7 +18,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "standalone Python integer recursive half split; exact replay in replay_nim128"
+    what: "shared Python integer recursive half split configured for 128 bits; exact replay in replay_nim128"
     test: tests/nim128.rs
   - route: X
     what: "mex definition for every a,b<64 compared with O; each row has seeded associativity, distributivity and inverse certificates in O; x is mex only where available, otherwise -"
