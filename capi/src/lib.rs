@@ -871,12 +871,9 @@ mod tests {
     #[test]
     fn positions_games_values() {
         let heaps = [1, 2, 4];
-        let mut mv = RmCgtNimMove {
-            found: 9,
-            heap: 9,
-            size: 9,
-        };
+        let mut mv = move_out(Some((9, 9)));
         check! { rm_cgt_nim_winning_move(heaps.as_ptr(), 3, &raw mut mv, null_mut()) => 0 };
+        check! { mv.found => 1 };
         check! { Some((mv.heap, mv.size)) => nimpos::nim_winning_move(&heaps) };
         let mut b = 9;
         check! { rm_cgt_misere_nim_is_p_position(heaps.as_ptr(), 3, &raw mut b, null_mut()) => 0 };
@@ -892,11 +889,7 @@ mod tests {
         let set = [1, 3];
         let mut out = [99; 400];
         let mut expected = [0; 400];
-        let mut period = RmCgtPeriod {
-            found: 9,
-            start: 9,
-            period: 9,
-        };
+        let mut period = period_out(Some((9, 9)));
         check! { rm_cgt_subtraction_grundy(set.as_ptr(), 2, out.as_mut_ptr(), 400, null_mut()) => 0 };
         check! { subtraction::subtraction_grundy(&set, &mut expected).is_ok() => true };
         check! { out => expected };
@@ -939,7 +932,13 @@ mod tests {
         for num in [-2, 0, 2] {
             let x = RmCgtDyadic { num, exp: 0 };
             check! { rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()) => 0 };
-            check! { options => options_out(surreal::canonical_options(Dyadic::from_int(num))) };
+            let expected = match num.cmp(&0) {
+                core::cmp::Ordering::Less => (0, 1, 0, num + 1),
+                core::cmp::Ordering::Equal => (0, 0, 0, 0),
+                core::cmp::Ordering::Greater => (1, 0, num - 1, 0),
+            };
+            check! { (options.has_left, options.has_right, options.left.num, options.right.num) => expected };
+            check! { (options.left.exp, options.right.exp) => (0, 0) };
         }
         let mut graph = RmCgtThermograph {
             mast: d,
@@ -980,16 +979,8 @@ mod tests {
         let mut len = 99;
         let mut b = 99;
         let mut tree = M;
-        let mut period = RmCgtPeriod {
-            found: 9,
-            start: 9,
-            period: 9,
-        };
-        let mut mv = RmCgtNimMove {
-            found: 9,
-            heap: 9,
-            size: 9,
-        };
+        let mut period = period_out(Some((9, 9)));
+        let mut mv = move_out(Some((9, 9)));
 
         check! { rm_cgt_moore_nim_is_p_position([1, 1].as_ptr(), 2, 0, &raw mut b, null_mut()) => 769 };
         for set in [&[3, 2][..], &[][..]] {
@@ -1029,8 +1020,8 @@ mod tests {
         check! { rm_cgt_simplest_between(0, &raw const good, 0, &raw const good, null_mut(), null_mut()) => 1283 };
         check! { d => marker };
         check! { (b, tree, len, signs) => (99, M, 99, [99; 8]) };
-        check! { (mv.found, mv.heap, mv.size) => (9, 9, 9) };
-        check! { (period.found, period.start, period.period) => (9, 9, 9) };
+        check! { (mv.found, mv.heap, mv.size) => (1, 9, 9) };
+        check! { (period.found, period.start, period.period) => (1, 9, 9) };
         for x in [good, bad] {
             check! { rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()) => 0 };
             check! { d => dyadic_out(Dyadic::ZERO) };
