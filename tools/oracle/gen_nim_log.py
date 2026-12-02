@@ -16,8 +16,8 @@ if SPEC is None or SPEC.loader is None:
     raise SystemExit(message)
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
-F.nim_mul_o = functools.lru_cache(maxsize=65536)(F.nim_mul_o)
-F.nim_order_o = functools.cache(F.nim_order_o)
+vars(F).update(nim_mul_o=functools.lru_cache(maxsize=65536)(F.nim_mul_o),
+               nim_order_o=functools.cache(F.nim_order_o))
 U64 = (1 << 64) - 1
 
 
@@ -38,7 +38,7 @@ def prime_log(base: int, target: int, prime: int) -> int:
 
 def logarithm(base: int, target: int) -> int:
     """Apply Pohlig-Hellman and integer CRT; verify subgroup membership."""
-    if base == 0 or target == 0:
+    if 0 in (base, target):
         name = "base" if base == 0 else "a"
         raise F.InvalidInputError(name)
     order, exponent = F.nim_order_o(base), 0
@@ -67,7 +67,7 @@ def log_row(case: str, base: int, target: int) -> list[str]:
     except F.NoValueError:
         error = "NoValue"
         assert F.nim_pow_s(target, F.nim_order_o(base)) != 1
-    if base == 0 or target == 0:
+    if 0 in (base, target):
         assert error == ("InvalidInput:base" if base == 0 else "InvalidInput:a")
     if 0 < base < 256:
         table, value = {}, 1
@@ -95,8 +95,8 @@ def main() -> None:
         exponent = next(values)
         rows.append(log_row(f"power-{index}", base, F.nim_pow_s(base, exponent)))
     for index, base in enumerate([1, 2, 256, 1 << 32, bases[-1]]):
-        rows.append(log_row(f"unit-{index}", base, 1))
-        rows.append(log_row(f"base-{index}", base, base))
+        rows.extend((log_row(f"unit-{index}", base, 1),
+                     log_row(f"base-{index}", base, base)))
     for index, (base, target) in enumerate([(0, 0), (0, 1), (1, 0), (2, 0),
                                             (1, 2), (2, 4), (256, 1 << 32)]):
         rows.append(log_row(f"edge-{index}", base, target))
