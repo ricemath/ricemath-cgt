@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared, 25 functions, not `thermograph`, stateless status codes and error details; generated header `capi/include/ricemath_cgt.h`; not published).
+
 ## 0.1.0
 
 - Repository gate, licences, provenance, exact oracle fixtures and lint standard v1.
