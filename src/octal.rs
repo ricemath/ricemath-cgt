@@ -185,7 +185,10 @@ fn fill_grundy(initial: u8, digits: &[u8], out: &mut [u32]) -> Result<(), Error>
 fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Result<(), Error> {
     if digit & 4 != 0 {
         for a in 1..=n / 2 {
-            mark(seen, out.get(a).ok_or_else(overflow)? ^ out.get(n - a).ok_or_else(overflow)?)?;
+            mark(
+                seen,
+                out.get(a).ok_or_else(overflow)? ^ out.get(n - a).ok_or_else(overflow)?,
+            )?;
         }
     }
     if digit & 8 != 0 {
@@ -230,21 +233,35 @@ fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Resul
 /// # See also
 /// [`octal_grundy`] handles octal codes; [`octal_period`] certifies octal periods.
 pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
-    let (initial, text) = code.split_once('.')
+    let (initial, text) = code
+        .split_once('.')
         .ok_or_else(|| invalid("code", "expected hexadecimal code d0.digits"))?;
     let initial = match initial {
-        "0" => 0, "4" => 4, "8" => 8, "c" => 12,
+        "0" => 0,
+        "4" => 4,
+        "8" => 8,
+        "c" => 12,
         _ => return Err(invalid("code", "expected initial digit 0, 4, 8 or c")),
     };
-    if text.is_empty() || text.len() > 32
+    if text.is_empty()
+        || text.len() > 32
         || (text.ends_with('0') && !(text == "0" && initial != 0))
-        || !text.bytes().all(|d| d.is_ascii_digit() || matches!(d, b'a'..=b'f'))
+        || !text
+            .bytes()
+            .all(|d| d.is_ascii_digit() || matches!(d, b'a'..=b'f'))
     {
-        return Err(invalid("code", "expected 1 to 32 hexadecimal digits ending nonzero"));
+        return Err(invalid(
+            "code",
+            "expected 1 to 32 hexadecimal digits ending nonzero",
+        ));
     }
     let mut digits = [0; 32];
     for (slot, digit) in digits.iter_mut().zip(text.bytes()) {
-        *slot = if digit <= b'9' { digit - b'0' } else { digit - b'a' + 10 };
+        *slot = if digit <= b'9' {
+            digit - b'0'
+        } else {
+            digit - b'a' + 10
+        };
     }
     fill_grundy(initial, digits.get(..text.len()).ok_or_else(overflow)?, out)
 }
