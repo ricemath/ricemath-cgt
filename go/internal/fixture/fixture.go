@@ -16,6 +16,7 @@ type Table struct {
 
 // Read reads a table, skipping comment lines beginning with #.
 func Read(path string) (*Table, error) {
+	//nolint:gosec // The caller deliberately selects a local fixture file to read.
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)

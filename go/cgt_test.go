@@ -111,6 +111,9 @@ func TestFixtureFloats(t *testing.T) {
 			t.Errorf("Float(%q) = %v, %v, %v", field, v, ok, err)
 		}
 	}
+}
+
+func TestFixtureFloatLists(t *testing.T) {
 	for _, sep := range []string{",", ";"} {
 		got, err := fixture.Floats("1"+sep+"2.5", sep)
 		if err != nil || !reflect.DeepEqual(got, []float64{1, 2.5}) {
