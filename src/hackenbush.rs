@@ -1,4 +1,4 @@
-//! Hackenbush: the value of a Blue-Red string and of a Green tree.
+//! Hackenbush: Blue-Red strings, Green trees and Green graphs.
 //!
 //! Status: implemented. Row `HACKENBUSH` writes this module and its test file
 //! `tests/hackenbush.rs`, and sets `status: implemented` in `spec/hackenbush.yaml`.

@@ -7,19 +7,20 @@ import platform
 from collections.abc import Iterator
 
 Edges = tuple[tuple[int, int], ...]
-def grounded(edges: Edges) -> Edges:
-    """Discard every edge outside the ground component."""
+def reachable(edges: Edges) -> set[int]:
+    """Find the vertices reachable from ground, including isolated ground."""
     seen = {0}
     while True:
         more = {v for u, v in edges if u in seen} | {u for u, v in edges if v in seen}
         if more <= seen:
-            return tuple((u, v) for u, v in edges if u in seen)
+            return seen
         seen |= more
 def fusion(edges: Edges) -> int:
     """Route O: classify bridges by deletion, fuse cycles, evaluate the class tree."""
-    edges = grounded(edges)
-    bridges = [len(grounded(edges[:i] + edges[i + 1:])) != len(edges) - 1
-               for i in range(len(edges))]
+    seen = reachable(edges)
+    edges = tuple(e for e in edges if e[0] in seen)
+    bridges = [not set(edge) <= reachable(edges[:i] + edges[i + 1:])
+               for i, edge in enumerate(edges)]
     parent = list(range(257))
     def root(v: int) -> int:
         while parent[v] != v:
