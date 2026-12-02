@@ -126,7 +126,7 @@ func TestDyadicOrder(t *testing.T) {
 			t.Fatalf("position %d: %v", i, v[i])
 		}
 	}
-	if DyadicFromInt(math.MaxInt64).Cmp(dy(t, "9223372036854775807/2")) != 1 || v[0].Cmp(v[0]) != 0 {
+	if DyadicFromInt(math.MaxInt64).Cmp(dy(t, "9223372036854775807/2")) != 1 || dy(t, "6/8").Cmp(dy(t, "3/4")) != 0 {
 		t.Fatal("Cmp")
 	}
 }
