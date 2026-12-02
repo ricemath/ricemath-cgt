@@ -127,21 +127,12 @@ mod tests {
         )
     }
     const D: RmCgtDyadic = RmCgtDyadic { num: 9, exp: 99 };
-    const PERIOD: RmCgtPeriod = RmCgtPeriod {
-        found: -7,
-        start: 13,
-        period: 17,
-    };
+    #[rustfmt::skip]
+    const PERIOD: RmCgtPeriod = RmCgtPeriod { found: -7, start: 13, period: 17 };
+    #[rustfmt::skip]
     const ZERO: RmCgtErrorDetail = RmCgtErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
+        code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
     };
     fn output<T: Copy + PartialEq + Debug + Numbers>(
         marker: T,
@@ -342,16 +333,10 @@ mod tests {
     }
     fn c_call(row: &Row) -> ResultRow {
         let a: Vec<_> = row[2].split(';').collect();
+        #[rustfmt::skip]
         let mut detail = RmCgtErrorDetail {
-            code: -7,
-            set: 31,
-            expected: 13,
-            found: 17,
-            index: 19,
-            expected_value: 23.0,
-            found_value: 29.0,
-            field: [7; 32],
-            reason: [9; 128],
+            code: -7, set: 31, expected: 13, found: 17, index: 19,
+            expected_value: 23.0, found_value: 29.0, field: [7; 32], reason: [9; 128],
         };
         let (code, n) = c_scalar(row[0], &a, &raw mut detail);
         (code, n, detail)
@@ -388,21 +373,12 @@ mod tests {
         let (rows, dropped) = rows();
         let mut counts = [(0, 0); 25];
         let mut codes = 0;
-        let mut failures = Vec::new();
         for row in &rows {
             let i = FUNCTIONS.iter().position(|(f, _, _)| *f == row[0]).unwrap();
             counts[i].0 += 1;
             counts[i].1 += usize::from(row[3] != "-");
-            match std::panic::catch_unwind(|| verify(row)) {
-                Ok(c) => codes += usize::from(c.0 != 0),
-                Err(_) => {
-                    if failures.len() < 20 {
-                        failures.push(format!("{} {}", row[0], row[1]));
-                    }
-                }
-            }
+            codes += usize::from(verify(row).0 != 0);
         }
-        assert!(failures.is_empty(), "failed rows: {failures:?}");
         for ((f, min, err), (n, e)) in FUNCTIONS.iter().zip(counts) {
             eprintln!("{f}: {n} rows, {e} error rows");
             assert!(n >= *min && e >= *err, "{f}: missing rows");
