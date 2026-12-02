@@ -695,4 +695,76 @@ mod tests {
             assert!(thread.join().is_ok());
         }
     }
+    #[test]
+    fn positions_games_values() {
+        let heaps = [1, 2, 4];
+        let mut mv = RmCgtNimMove { found: 9, heap: 9, size: 9 };
+        assert_eq!(rm_cgt_nim_winning_move(heaps.as_ptr(), 3, &raw mut mv, null_mut()), 0);
+        assert_eq!(Some((mv.heap, mv.size)), nimpos::nim_winning_move(&heaps));
+        let mut b = 9;
+        assert_eq!(rm_cgt_misere_nim_is_p_position(heaps.as_ptr(), 3, &raw mut b, null_mut()), 0);
+        assert_eq!(b, i32::from(nimpos::misere_nim_is_p_position(&heaps)));
+        assert_eq!(rm_cgt_moore_nim_is_p_position(heaps.as_ptr(), 3, 2, &raw mut b, null_mut()), 0);
+        assert_eq!(Ok(b != 0), nimpos::moore_nim_is_p_position(&heaps, 2));
+        let set = [1, 3];
+        let mut out = [99; 400];
+        let mut expected = [0; 400];
+        let mut period = RmCgtPeriod { found: 9, start: 9, period: 9 };
+        assert_eq!(rm_cgt_subtraction_grundy(set.as_ptr(), 2, out.as_mut_ptr(), 400, null_mut()), 0);
+        assert!(subtraction::subtraction_grundy(&set, &mut expected).is_ok());
+        assert_eq!(out, expected);
+        assert_eq!(rm_cgt_subtraction_period(set.as_ptr(), 2, &raw mut period, null_mut()), 0);
+        assert_eq!(Ok((period.start, period.period)), subtraction::subtraction_period(&set));
+        assert_eq!(period.found, 1);
+        assert_eq!(rm_cgt_octal_grundy(c"0.77".as_ptr(), out.as_mut_ptr(), 400, null_mut()), 0);
+        assert!(octal::octal_grundy("0.77", &mut expected).is_ok());
+        assert_eq!(out, expected);
+        assert_eq!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 400, &raw mut period, null_mut()), 0);
+        assert_eq!(Ok(Some((period.start, period.period))), octal::octal_period("0.77", &mut expected));
+        assert_eq!((period.found, period.start, period.period), (1, 71, 12));
+        assert_eq!(out, expected);
+        assert_eq!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 0, &raw mut period, null_mut()), 0);
+        assert_eq!((period.found, period.start, period.period), (0, 0, 0));
+        assert_eq!(rm_cgt_nim_winning_move(heaps.as_ptr(), 0, &raw mut mv, null_mut()), 0);
+        assert_eq!((mv.found, mv.heap, mv.size), (0, 0, 0));
+        let mut d = RmCgtDyadic { num: 99, exp: 0 };
+        assert_eq!(rm_cgt_blue_red_string_value([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()), 0);
+        assert_eq!(dyadic_of(d), hackenbush::blue_red_string_value(&[true, false, true]));
+        let mut tree = M;
+        assert_eq!(rm_cgt_green_tree_value([0, 1].as_ptr(), 2, &raw mut tree, null_mut()), 0);
+        assert_eq!(Ok(tree), hackenbush::green_tree_value(&[0, 1]));
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let core = dyadic_of(x).unwrap_or(Dyadic::ZERO);
+        let mut signs = [0; 8];
+        let mut want = [0; 8];
+        let mut len = 99;
+        assert_eq!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, &raw mut len, null_mut()), 0);
+        assert_eq!(Ok(len), surreal::sign_expansion(core, &mut want));
+        assert_eq!((len, signs), (8, want));
+        assert_eq!(rm_cgt_from_sign_expansion(signs.as_ptr(), 8, &raw mut d, null_mut()), 0);
+        assert_eq!(dyadic_of(d), surreal::from_sign_expansion(&signs));
+        let mut options = options_out((None, None));
+        assert_eq!(rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()), 0);
+        assert_eq!(options, options_out(surreal::canonical_options(core)));
+        for num in [-2, 0, 2] {
+            let x = RmCgtDyadic { num, exp: 0 };
+            assert_eq!(rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()), 0);
+            assert_eq!(options, options_out(surreal::canonical_options(Dyadic::from_int(num))));
+        }
+        let mut graph = RmCgtThermograph { mast: d, temperature: d, left_len: 99, right_len: 99, left: [[d; 2]; RM_CGT_MAX_POINTS], right: [[d; 2]; RM_CGT_MAX_POINTS] };
+        assert_eq!(rm_cgt_thermograph_of_number(&raw const x, &raw mut graph, null_mut()), 0);
+        if let Ok(expected) = thermograph::thermograph_of_number(core) {
+            assert_eq!(graph.mast, dyadic_out(expected.mast()));
+            assert_eq!(graph.temperature, dyadic_out(expected.temperature()));
+            for (wall, source, len) in [(&graph.left, expected.left_wall(), graph.left_len), (&graph.right, expected.right_wall(), graph.right_len)] {
+                assert_eq!(len, source.len());
+                for (point, want) in wall.iter().zip(source) { assert_eq!(*point, want.map(dyadic_out)); }
+                assert!(wall.iter().skip(len).all(|p| *p == [dyadic_out(Dyadic::ZERO); 2]));
+            }
+        }
+        let hi = RmCgtDyadic { num: 3, exp: 0 };
+        assert_eq!(rm_cgt_simplest_between(1, &raw const x, 1, &raw const hi, &raw mut d, null_mut()), 0);
+        assert_eq!(dyadic_of(d), surreal::simplest_between(Some(core), Some(Dyadic::from_int(3))));
+    }
+
 }
