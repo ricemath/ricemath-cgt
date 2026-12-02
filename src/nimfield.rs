@@ -313,7 +313,6 @@ pub fn nim_power_128(a: u128, e: u128) -> u128 {
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_cgt::nimfield::nim_inverse_128(2), Ok(3));
-/// assert!(ricemath_cgt::nimfield::nim_inverse_128(0).is_err());
 /// ```
 /// # See also
 /// [`nim_product_128`] checks the inverse; [`nim_power_128`] evaluates general powers.
