@@ -264,7 +264,7 @@ fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     params
         .iter()
         .position(|p| *p == name)
-        .and_then(|i| i32::try_from(i + 1).ok())
+        .and_then(|i| i32::try_from(i).ok())
         .map_or(kind, |n| kind + 256 * n)
 }
 
