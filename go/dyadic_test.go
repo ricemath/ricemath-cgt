@@ -63,6 +63,18 @@ func TestDyadicLowestTermsAndText(t *testing.T) {
 	}
 }
 
+func TestDyadicReductionLimits(t *testing.T) {
+	got, err := NewDyadic(0, math.MaxUint32)
+	wantDyadic(t, got, err, "0")
+	got, err = NewDyadic(math.MinInt64, 63)
+	wantDyadic(t, got, err, "-1")
+	got, err = ParseDyadic("-9223372036854775808/9223372036854775808")
+	wantDyadic(t, got, err, "-1")
+	if _, err = ParseDyadic("1/9223372036854775808"); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("unreducible exponent 63: %v", err)
+	}
+}
+
 func TestDyadicArithmeticIsExactOrNone(t *testing.T) {
 	r, ok := dy(t, "3/4").CheckedAdd(dy(t, "1/4"))
 	wantChecked(t, r, ok, "1")
