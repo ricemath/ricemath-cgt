@@ -860,12 +860,12 @@ mod tests {
         }
     }
 
-    fn same<T: core::fmt::Debug + PartialEq>(actual: T, expected: T) {
+    fn same<T: core::fmt::Debug + PartialEq>(actual: &T, expected: &T) {
         assert_eq!(actual, expected);
     }
     macro_rules! check {
         ($actual:expr => $expected:expr) => {
-            same($actual, $expected);
+            same(&$actual, &$expected);
         };
     }
     #[test]
@@ -1011,49 +1011,6 @@ mod tests {
         check! { rm_cgt_from_sign_expansion([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()) => 257 };
         let mut signs = [99; 8];
         check! { rm_cgt_sign_expansion(&raw const bad, signs.as_mut_ptr(), 8, &raw mut len, null_mut()) => 257 };
-        for with_detail in [true, false] {
-            let mut detail = dirty_detail();
-            let ptr = if with_detail {
-                &raw mut detail
-            } else {
-                null_mut()
-            };
-            macro_rules! detail_case {
-                ($call:expr, $code:expr, $field:expr, $reason:expr) => {
-                    check! { $call => $code };
-                    if with_detail {
-                        check! { detail.code => $code };
-                        text(&detail.field, $field);
-                        text(&detail.reason, $reason);
-                        no_numbers(&detail);
-                    }
-                };
-            }
-            detail_case!(
-                rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr),
-                1025,
-                "hi",
-                "must be above lo"
-            );
-            detail_case!(
-                rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr),
-                513,
-                "exp",
-                "the denominator in lowest terms is above 2^62"
-            );
-            detail_case!(
-                rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr),
-                769,
-                "has_hi",
-                "the flag is not 0 or 1"
-            );
-            detail_case!(
-                rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr),
-                513,
-                "out",
-                "shorter than the birthday of x"
-            );
-        }
         check! { rm_cgt_simplest_between(0, &raw const good, 1, &raw const bad, &raw mut d, null_mut()) => 1025 };
         check! { rm_cgt_simplest_between(2, &raw const good, 0, &raw const good, &raw mut d, null_mut()) => 257 };
         let max = RmCgtDyadic {
@@ -1078,6 +1035,41 @@ mod tests {
             check! { rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()) => 0 };
             check! { d => dyadic_out(Dyadic::ZERO) };
         }
+    }
+
+    #[test]
+    fn surreal_error_details() {
+        let good = RmCgtDyadic { num: 3, exp: 0 };
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let mut d = good;
+        let mut signs = [99; 8];
+        let mut len = 99;
+        for with_detail in [true, false] {
+            let mut detail = dirty_detail();
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                null_mut()
+            };
+            macro_rules! detail_case {
+                ($call:expr => $code:expr, $field:expr, $reason:expr) => {
+                    check! { $call => $code };
+                    if with_detail {
+                        check! { detail.code => $code };
+                        text(&detail.field, $field);
+                        text(&detail.reason, $reason);
+                        no_numbers(&detail);
+                    }
+                };
+            }
+            detail_case! { rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr) => 1025, "hi", "must be above lo" };
+            detail_case! { rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr) => 513, "exp", "the denominator in lowest terms is above 2^62" };
+            detail_case! { rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr) => 769, "has_hi", "the flag is not 0 or 1" };
+            detail_case! { rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr) => 513, "out", "shorter than the birthday of x" };
+        }
+        check! { d => good };
+        check! { (len, signs) => (99, [99; 8]) };
     }
 
     #[test]
