@@ -12,7 +12,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SPEC = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
 if SPEC is None or SPEC.loader is None:
-    raise SystemExit("cannot load formulas.py")
+    message = "cannot load formulas.py"
+    raise SystemExit(message)
 F = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(F)
 # Cache only arithmetic values; both oracle methods remain independent.
@@ -39,11 +40,13 @@ def prime_log(base: int, target: int, prime: int) -> int:
 
 
 def logarithm(base: int, target: int) -> int:
-    """Apply Pohlig–Hellman and integer CRT; verify subgroup membership."""
+    """Apply Pohlig-Hellman and integer CRT; verify subgroup membership."""
     if base == 0:
-        raise F.InvalidInputError("base")
+        name = "base"
+        raise F.InvalidInputError(name)
     if target == 0:
-        raise F.InvalidInputError("a")
+        name = "a"
+        raise F.InvalidInputError(name)
     order, exponent = F.nim_order_o(base), 0
     for prime in F.PRIMES64:
         if order % prime == 0:
@@ -76,10 +79,12 @@ def log_row(case: str, base: int, target: int) -> list[str]:
         output = str(exponent)
     except F.InvalidInputError as exc:
         error = f"InvalidInput:{exc.args[0]}"
-        assert (base == 0 and exc.args[0] == "base") or (base != 0 and target == 0)
     except F.NoValueError:
         error = "NoValue"
         assert F.nim_pow_s(target, F.nim_order_o(base)) != 1
+    if error.startswith("InvalidInput:"):
+        assert error == ("InvalidInput:base" if base == 0 else "InvalidInput:a")
+        assert base == 0 or target == 0
     if 0 < base < 256:
         expected = brute_powers(base).get(target)
         assert output == ("-" if expected is None else str(expected))
@@ -111,8 +116,8 @@ def main() -> None:
             assert F.nim_order_check_s(base, F.nim_order_o(base))
         output = str(primitive).lower()
         rows.append(["nim_is_primitive", f"primitive-{index}", str(base), "-", output, output])
-    header = [f"# generator: tools/oracle/gen_nim_log.py 1.0; python {platform.python_version()};"
-              f" mpmath {F.mp.__version__}; date {date}",
+    header = [(f"# generator: tools/oracle/gen_nim_log.py 1.0; python {platform.python_version()};"
+              f" mpmath {F.mp.__version__}; date {date}"),
               "# exact integers and booleans; args separated by ; ; errors have - outputs",
               "# O: Pohlig-Hellman; X: independent powers and subfield cycle tables",
               "# function\tcase\targs\terror\to\tx"]
