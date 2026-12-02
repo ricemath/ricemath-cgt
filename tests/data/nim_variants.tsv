@@ -1,8 +1,8 @@
 # generator: tools/oracle/gen_nim_variants.py 1.0; python 3.12.3; date 2026-12-01
 # file: staircase nim and Lasker's nim; 95 rows
 # args: the arguments ('empty': no value; lists with ','); same fields as exact.tsv
-# error: '-' (a value); o: the route O output ('none' for no move; staircase move is index;coins moved; booleans true or false)
-# route O check: o equals the route X result in every row where x is not '-' (101 checks; x is P or N for positions, the mex value for Grundy rows)
+# error: '-' (a value); o: the route O output ('none' for no move; a staircase move is index;coins moved; booleans true or false)
+# route O check: o equals the route X result in every row where x is not '-' (105 checks; x is P or N for positions, the mex value for Grundy rows)
 function	case	args	error	o	x
 staircase_nim_winning_move	empty	empty	-	none	P
 staircase_nim_winning_move	zero	0,0,0	-	none	P
@@ -18,19 +18,19 @@ staircase_nim_winning_move	big_p	18446744073709551615,0,18446744073709551615	-	n
 staircase_nim_winning_move	big_n	18446744073709551615,7,1	-	0;18446744073709551614	-
 staircase_nim_winning_move	big_odd	0,18446744073709551615,0	-	none	-
 staircase_nim_winning_move	big_mix	18446744073709551614,18446744073709551615,9223372036854775808,5	-	0;9223372036854775806	-
-staircase_nim_winning_move	small0	1,1	-	0;1	N
-staircase_nim_winning_move	small1	1,1	-	0;1	N
-staircase_nim_winning_move	small2	0	-	none	P
-staircase_nim_winning_move	small3	1,2	-	0;1	N
-staircase_nim_winning_move	small4	6	-	0;6	N
-staircase_nim_winning_move	small5	6,1,4,5	-	0;2	N
-staircase_nim_winning_move	small6	2	-	0;2	N
-staircase_nim_winning_move	small7	6,4	-	0;6	N
-staircase_nim_winning_move	rand0	10155477729467967667,636592448047431531,6284411272758058957,9016649747475447251,16036524878348689358	-	0;230783674102048944	-
-staircase_nim_winning_move	rand1	15936235880181751820,18126166707413496252	-	0;15936235880181751820	-
-staircase_nim_winning_move	rand2	6129248804192434697,13030816664487142372	-	0;6129248804192434697	-
-staircase_nim_winning_move	rand3	8177170106291407681,12722793031953643830,4671412607762266658,11507894717502222027,12115545216704393036	-	1;8609752499281791533	-
-staircase_nim_winning_move	rand4	12989048253532018543,8967847207758789387,16475958484401125424,16435813798143429859	-	1;3486910230869106881	-
+staircase_nim_winning_move	small0	0,4,6	-	2;6	N
+staircase_nim_winning_move	small1	2,5	-	0;2	N
+staircase_nim_winning_move	small2	3	-	0;3	N
+staircase_nim_winning_move	small3	3	-	0;3	N
+staircase_nim_winning_move	small4	2	-	0;2	N
+staircase_nim_winning_move	small5	1,0,1,2	-	none	P
+staircase_nim_winning_move	small6	5,1	-	0;5	N
+staircase_nim_winning_move	small7	1,3,2	-	1;1	N
+staircase_nim_winning_move	rand0	4206009228970026,7796785661649164,7677446268374059,8846674178359269,3040704090333055,8540307147746156	-	1;732008467417898	-
+staircase_nim_winning_move	rand1	7799138574936192,3119634896758854,5609461534413192	-	0;2189677040523000	-
+staircase_nim_winning_move	rand2	480244832098471,5597045508146496,8915906987404561,7456944968200471,1263136567572605	-	2;7288529635691575	-
+staircase_nim_winning_move	rand3	8077396663628222,6892407026277610,8372085749303664	-	1;294689085675442	-
+staircase_nim_winning_move	rand4	8134674019892689,6946016455465997,5495668662708915,5489344585028438,7088246738514578,5869143520067521	-	0;5134170698638768	-
 lasker_nim_is_p_position	empty	empty	-	true	P
 lasker_nim_is_p_position	zero	0,0	-	true	P
 lasker_nim_is_p_position	p1	1,1	-	true	P
@@ -42,16 +42,16 @@ lasker_nim_is_p_position	n3	7,8,1	-	false	N
 lasker_nim_is_p_position	big_p	18446744073709551615,18446744073709551615	-	true	-
 lasker_nim_is_p_position	big_n	18446744073709551615,1	-	false	-
 lasker_nim_is_p_position	big_mix	18446744073709551612,18446744073709551611,12	-	false	-
-lasker_nim_is_p_position	small0	12	-	false	N
-lasker_nim_is_p_position	small1	1	-	false	N
-lasker_nim_is_p_position	small2	1,8	-	false	N
-lasker_nim_is_p_position	small3	4,0	-	false	N
-lasker_nim_is_p_position	small4	12,11	-	false	N
-lasker_nim_is_p_position	small5	8,7,8	-	false	N
-lasker_nim_is_p_position	rand0	694155356646496550,7966922412284467804,14368555658039982460,6526345146330622059,4118838238089359236	-	false	-
-lasker_nim_is_p_position	rand1	13659430573106805263	-	false	-
-lasker_nim_is_p_position	rand2	2705129297007298101,12390070755159889516,15696830166881435027	-	false	-
-lasker_nim_is_p_position	rand3	14448848740265268485,9524115396368802898,17521232907932970092,1240267241441096518	-	false	-
+lasker_nim_is_p_position	small0	5,1	-	false	N
+lasker_nim_is_p_position	small1	5,11	-	false	N
+lasker_nim_is_p_position	small2	6,2,7	-	false	N
+lasker_nim_is_p_position	small3	3	-	false	N
+lasker_nim_is_p_position	small4	0	-	true	P
+lasker_nim_is_p_position	small5	11	-	false	N
+lasker_nim_is_p_position	rand0	2012954837498897	-	false	-
+lasker_nim_is_p_position	rand1	223505356767651,7211368772330196,905592037765333,2309649129412906,1492856919442579	-	false	-
+lasker_nim_is_p_position	rand2	5451987566750589,1303570809673276	-	false	-
+lasker_nim_is_p_position	rand3	2335335609569431,6226531166392069	-	false	-
 lasker_nim_grundy	n0	0	-	0	0
 lasker_nim_grundy	n1	1	-	1	1
 lasker_nim_grundy	n2	2	-	2	2
