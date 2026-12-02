@@ -1,4 +1,3 @@
-# Spec of nimber logarithms; checked by tools/check_specs.py.
 name: nim_log
 module: nimfield
 status: implemented

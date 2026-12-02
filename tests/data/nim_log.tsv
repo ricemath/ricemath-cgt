@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_nim_log.py 1.0; python 3.14.4; mpmath 1.4.1; date 2026-12-01
-# exact integers/booleans; args: semicolons; error outputs: -; O: PH; X: powers/cycles
+# exact int/bool; args: semicolons; errors: - outputs; O: PH; X: powers/cycles
 # function	case	args	error	o	x
 nim_discrete_log	power-0	1;1	-	0	0
 nim_discrete_log	power-1	2;2	-	1	1

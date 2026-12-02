@@ -52,12 +52,11 @@ fn logarithm_reduces_exponents() -> Result<(), Error> {
     for index in 0..200 {
         let base = [1, 2, 3, 16, 255][index % 5];
         state = state
-            .wrapping_mul(6_364_136_223_846_793_005_u64)
+            .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1);
-        let exponent = state;
         assert_eq!(
-            nim_discrete_log(base, nim_power(base, exponent))?,
-            exponent % nim_order(base)?
+            nim_discrete_log(base, nim_power(base, state))?,
+            state % nim_order(base)?
         );
     }
     Ok(())
