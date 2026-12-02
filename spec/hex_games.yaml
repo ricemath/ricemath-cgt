@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: hex_games
+module: octal
+status: implemented
+row: CGT-HEXADECIMAL-GAMES-GRUNDY
+functions: [hex_grundy]
+signatures: |
+  pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error>
+summary: "exact single-heap Grundy values of hexadecimal games, including splitting without taking"
+fixture: ../data/hex_games.tsv hex_grundy
+formula: "G(n) is the mex of reachable nim sums. Digit dj permits removal of j tokens leaving zero, one, two or three nonempty heaps for bits 1, 2, 4, 8 respectively. The initial digit permits two-way and three-way splits without removal. Enumerate triples 1 <= a <= b <= c with a+b+c=n-j."
+range_note: "d0 in {0,4,8,c}, point, 1 to 32 lowercase hex digits, ending nonzero except a single 0 with d0 != 0; invalid input names code. Empty output is valid. Stack mex set has 8192 bits; NoValue on capacity or arithmetic overflow. No allocation; O(n^3 t)."
+citations:
+  - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer mex DP; generated exact rows including invalid codes"
+    test: tests/hex_games.rs
+  - route: X
+    what: "Independent memoized game search on sorted heap tuples for n <= 14 for every code; no xor decomposition"
+    test: tests/hex_games.rs
+  - route: P
+    what: "octal compatibility through n=200, smallest split-only heaps, output prefix invariance, invalid input preserves output"
+    test: tests/hex_games.rs
+types: [u32, usize]
