@@ -533,6 +533,12 @@ mod tests {
         assert!(bytes.iter().skip(end).all(|b| *b == 0));
     }
 
+    fn no_numbers(d: &RmCgtErrorDetail) {
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+    }
+
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmCgtErrorDetail>(), 208);
@@ -607,17 +613,7 @@ mod tests {
             assert_eq!(detail.code, code);
             text(&detail.field, field);
             text(&detail.reason, reason);
-            assert_eq!(
-                (detail.set, detail.expected, detail.found, detail.index),
-                (0, 0, 0, 0)
-            );
-            assert_eq!(
-                (
-                    detail.expected_value.to_bits(),
-                    detail.found_value.to_bits()
-                ),
-                (0, 0)
-            );
+            no_numbers(&detail);
         }
         detail
     }
@@ -634,17 +630,7 @@ mod tests {
         assert_eq!(detail.code, 0);
         text(&detail.field, "");
         text(&detail.reason, "");
-        assert_eq!(
-            (detail.set, detail.expected, detail.found, detail.index),
-            (0, 0, 0, 0)
-        );
-        assert_eq!(
-            (
-                detail.expected_value.to_bits(),
-                detail.found_value.to_bits()
-            ),
-            (0, 0)
-        );
+        no_numbers(&detail);
     }
 
     #[test]
