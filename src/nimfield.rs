@@ -181,11 +181,10 @@ pub fn nim_discrete_log(base: u64, a: u64) -> Result<u64, Error> {
             .ok_or_else(|| no_value("the target is outside the base subgroup"))?;
         // Fermat inversion in the ordinary prime field, not nim arithmetic.
         let inverse = modular_power(cofactor % prime, prime - 2, prime);
-        exponent = (exponent + u128::from(residue) * u128::from(cofactor)
-            * u128::from(inverse)) % u128::from(order);
+        exponent = (exponent + u128::from(residue) * u128::from(cofactor) * u128::from(inverse))
+            % u128::from(order);
     }
-    let exponent = u64::try_from(exponent)
-        .map_err(|_| no_value("the logarithm exceeds u64"))?;
+    let exponent = u64::try_from(exponent).map_err(|_| no_value("the logarithm exceeds u64"))?;
     if nim_power(base, exponent) != a {
         return Err(no_value("the target is outside the base subgroup"));
     }
