@@ -9,7 +9,9 @@ int main(void)
     const uint32_t set[] = {1, 2};
     uint32_t values[400] = {0};
     const uint8_t blue[] = {1, 0, 1};
-    const rm_cgt_dyadic lo = {1, 2}, hi = {3, 2}, three = {3, 0};
+    const rm_cgt_dyadic lo = {1, 2};
+    const rm_cgt_dyadic hi = {3, 2};
+    const rm_cgt_dyadic three = {3, 0};
     rm_cgt_dyadic dyadic = {0, 0};
     rm_cgt_pair pair = {0, 0, 0};
     rm_cgt_period period = {0, 0, 0};

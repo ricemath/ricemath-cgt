@@ -112,7 +112,7 @@ static void invalid_calls(void)
 static void error_details(void)
 {
     rm_cgt_error_detail detail;
-    const rm_cgt_error_detail zero = {0};
+    const char zero[128] = {0};
     uint64_t out = 42;
     CHECK(sizeof(rm_cgt_error_detail) == 208);
     CHECK(offsetof(rm_cgt_error_detail, code) == 0);
@@ -129,7 +129,11 @@ static void error_details(void)
     CHECK(strcmp(detail.field, "a") == 0);
     CHECK(detail.reason[0] != '\0');
     CHECK(rm_cgt_nim_inverse(2, &out, &detail) == 0);
-    CHECK(memcmp(&detail, &zero, sizeof(detail)) == 0);
+    CHECK(detail.code == 0 && detail.set == 0);
+    CHECK(detail.expected == 0 && detail.found == 0 && detail.index == 0);
+    CHECK(detail.expected_value == 0.0 && detail.found_value == 0.0);
+    CHECK(memcmp(detail.field, zero, sizeof(detail.field)) == 0);
+    CHECK(memcmp(detail.reason, zero, sizeof(detail.reason)) == 0);
 }
 
 int main(void)
