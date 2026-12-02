@@ -1,4 +1,4 @@
-//! Tests of staircase nim and Lasker's nim: the replay of tests/data/nim_variants.tsv.
+//! Tests of staircase nim and Lasker's nim: the replay of `tests/data/nim_variants.tsv`.
 
 #[cfg(test)]
 mod common;
