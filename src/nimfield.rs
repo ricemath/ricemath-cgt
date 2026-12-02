@@ -242,7 +242,6 @@ pub fn nim_is_primitive(a: u64) -> bool {
     nim_order(a) == Ok(u64::MAX)
 }
 /// The nim product of any two `u128` nimbers, below `2^128`.
-///
 /// Uses the half split of [`crate::nim`] with `h = 64` and `F = 2^64`.
 /// # Usage
 /// Multiply dimensionless nimbers; nim addition is XOR.
