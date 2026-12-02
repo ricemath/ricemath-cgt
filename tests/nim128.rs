@@ -25,3 +25,36 @@ fn field_laws() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
+
+#[test]
+fn replay_nim128() -> Result<(), Box<dyn core::error::Error>> {
+    let mut counts = [0; 5];
+    for line in include_str!("data/nim128.tsv").lines().filter(|s| !s.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 6);
+        let args: Vec<u128> = f[2].split(';').map(str::parse).collect::<Result<_, _>>()?;
+        let (index, result) = match f[0] {
+            "nim_product_128" => (0, Ok(nim_product_128(args[0], args[1]))),
+            "nim_square_128" => (1, Ok(nim_square_128(args[0]))),
+            "nim_power_128" => (2, Ok(nim_power_128(args[0], args[1]))),
+            "nim_inverse_128" => (3, nim_inverse_128(args[0])),
+            name => return Err(format!("unknown function {name}").into()),
+        };
+        counts[index] += 1;
+        match result {
+            Ok(value) => {
+                assert_eq!(f[3], "-", "{line}");
+                assert_eq!(value.to_string(), f[4], "{line}");
+                if f[5] != "-" { assert_eq!(f[4], f[5], "{line}"); }
+            }
+            Err(Error::InvalidInput { name: "a", reason }) => {
+                counts[4] += 1;
+                assert_eq!((f[3], f[4], f[5]), ("InvalidInput:a", "-", "-"));
+                assert_eq!(reason, "the nimber 0 has no inverse");
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
+    assert_eq!(counts, [60, 22, 30, 24, 1]);
+    Ok(())
+}
