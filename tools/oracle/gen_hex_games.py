@@ -72,7 +72,7 @@ def search(code: str) -> list[int]:
             answer += 1
         return answer
 
-    return [grundy(()) if n == 0 else grundy((n,)) for n in range(15)]
+    return [grundy((n,)) for n in range(15)]
 
 
 def fmt(values: list[int]) -> str:
@@ -101,8 +101,8 @@ def main() -> None:
             sys.exit(f"unexpected valid code: {code}")
         rows.append(["hex_grundy", f"bad{i}", f"{code};5", "InvalidInput:code", "-", "-"])
     header = [
-        f"# generator: tools/oracle/gen_hex_games.py 1.0; python {platform.python_version()}; "
-        f"date {args.date}; mpmath not used",
+        (f"# generator: tools/oracle/gen_hex_games.py 1.0; python {platform.python_version()}; "
+         f"date {args.date}; mpmath not used"),
         f"# file: hexadecimal games; {len(rows)} rows; exact integer fields",
         "# args: code;out length; lists comma-separated ('empty' for no values)",
         "# error: '-' or InvalidInput:code; o: route O DP; x: independent position search",
