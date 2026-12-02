@@ -75,7 +75,7 @@ func TestFixtureRead(t *testing.T) {
 	if table.Col("absent") != -1 {
 		t.Fatal("missing column found")
 	}
-	for _, text := range []string{"# comment\na\tb\n1\n", "a\tb\n1\t2\t3\n", "# no header\n", "a\nb\n\n"} {
+	for _, text := range []string{"# comment\na\tb\n1\n", "a\tb\n1\t2\t3\n", "# no header\n", "a\tb\n1\t2\n\n"} {
 		if _, err := fixture.Read(writeTable(t, text)); err == nil {
 			t.Errorf("accepted malformed table %q", text)
 		}
