@@ -117,6 +117,12 @@ Route S uses separate methods such as brute force, independent recurrences and p
 Route X adds 29 mpmath Wythoff-pair checks; other functions use routes S and P instead. S and P counts are not recorded in the report.
 Thermographs validate the scaffold definition; no independent game engine checked the cooling definition. Speed and floating point accuracy are not measured.
 
+## C library
+
+The C library exposes 25 functions with the exact results of the Rust crate; `thermograph` is not included.
+`unsafe` is only at the C boundary, and the library is not published.
+See [the C API guide](docs/c-api.md) for build, link and call instructions.
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources as `read: none`, with locator `missing`:
