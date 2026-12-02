@@ -767,4 +767,87 @@ mod tests {
         assert_eq!(dyadic_of(d), surreal::simplest_between(Some(core), Some(Dyadic::from_int(3))));
     }
 
+    #[test]
+    fn positions_games_errors() {
+        let good = RmCgtDyadic { num: 3, exp: 0 };
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let x = RmCgtDyadic { num: -39, exp: 3 };
+        let marker = RmCgtDyadic { num: 99, exp: 7 };
+        let mut d = marker;
+        let mut out = [99; 8];
+        let mut len = 99;
+        let mut b = 99;
+        let mut tree = M;
+        let mut period = RmCgtPeriod { found: 9, start: 9, period: 9 };
+        let mut mv = RmCgtNimMove { found: 9, heap: 9, size: 9 };
+        macro_rules! code { ($call:expr, $want:expr) => { assert_eq!($call, $want); }; }
+        code!(rm_cgt_moore_nim_is_p_position([1, 1].as_ptr(), 2, 0, &raw mut b, null_mut()), 769);
+        for set in [&[3, 2][..], &[][..]] {
+            code!(rm_cgt_subtraction_grundy(set.as_ptr(), set.len(), out.as_mut_ptr(), 8, null_mut()), 257);
+            code!(rm_cgt_subtraction_period(set.as_ptr(), set.len(), &raw mut period, null_mut()), 257);
+        }
+        let invalid = [c_char::from_ne_bytes([255]), 0];
+        for code in [c"0.8".as_ptr(), c"1.07".as_ptr(), c"0.70".as_ptr(), invalid.as_ptr()] {
+            code!(rm_cgt_octal_grundy(code, out.as_mut_ptr(), 8, null_mut()), 257);
+            code!(rm_cgt_octal_period(code, out.as_mut_ptr(), 8, &raw mut period, null_mut()), 257);
+        }
+        code!(rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut d, null_mut()), 257);
+        code!(rm_cgt_green_tree_value([0, 2].as_ptr(), 2, &raw mut tree, null_mut()), 257);
+        code!(rm_cgt_from_sign_expansion([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()), 257);
+        let mut signs = [99; 8];
+        code!(rm_cgt_sign_expansion(&raw const bad, signs.as_mut_ptr(), 8, &raw mut len, null_mut()), 257);
+        for with_detail in [true, false] {
+            let mut detail = dirty_detail();
+            let ptr = if with_detail { &raw mut detail } else { null_mut() };
+            macro_rules! detail_case {
+                ($call:expr, $code:expr, $field:expr, $reason:expr) => {
+                    code!($call, $code);
+                    if with_detail {
+                        assert_eq!(detail.code, $code);
+                        text(&detail.field, $field);
+                        text(&detail.reason, $reason);
+                        no_numbers(&detail);
+                    }
+                };
+            }
+            detail_case!(rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr), 1025, "hi", "must be above lo");
+            detail_case!(rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr), 513, "exp", "the denominator in lowest terms is above 2^62");
+            detail_case!(rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr), 769, "has_hi", "the flag is not 0 or 1");
+            detail_case!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr), 513, "out", "shorter than the birthday of x");
+        }
+        code!(rm_cgt_simplest_between(0, &raw const good, 1, &raw const bad, &raw mut d, null_mut()), 1025);
+        code!(rm_cgt_simplest_between(2, &raw const good, 0, &raw const good, &raw mut d, null_mut()), 257);
+        code!(rm_cgt_simplest_between(1, &raw const RmCgtDyadic { num: i64::MAX, exp: 0 }, 0, &raw const good, &raw mut d, null_mut()), 2);
+        code!(rm_cgt_nim_winning_move(null(), 0, &raw mut mv, null_mut()), 259);
+        code!(rm_cgt_subtraction_grundy([1].as_ptr(), 1, null_mut(), 0, null_mut()), 771);
+        code!(rm_cgt_octal_grundy(null(), out.as_mut_ptr(), 8, null_mut()), 259);
+        code!(rm_cgt_octal_period(c"0.77".as_ptr(), null_mut(), 0, &raw mut period, null_mut()), 515);
+        code!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 8, null_mut(), null_mut()), 1027);
+        code!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, null_mut(), null_mut()), 1027);
+        code!(rm_cgt_simplest_between(0, null(), 0, &raw const good, &raw mut d, null_mut()), 515);
+        code!(rm_cgt_simplest_between(0, &raw const good, 0, null(), &raw mut d, null_mut()), 1027);
+        code!(rm_cgt_simplest_between(0, &raw const good, 0, &raw const good, null_mut(), null_mut()), 1283);
+        assert_eq!(d, marker);
+        assert_eq!((b, tree, len, signs), (99, M, 99, [99; 8]));
+        assert_eq!((mv.found, mv.heap, mv.size), (9, 9, 9));
+        assert_eq!((period.found, period.start, period.period), (9, 9, 9));
+        for x in [good, bad] {
+            code!(rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()), 0);
+            assert_eq!(d, dyadic_out(Dyadic::ZERO));
+        }
+    }
+
+    #[test]
+    fn positions_games_layouts() {
+        macro_rules! layout { ($t:ty, $size:literal, $($field:ident: $offset:literal),*) => {
+            assert_eq!(size_of::<$t>(), $size);
+            $(assert_eq!(offset_of!($t, $field), $offset);)*
+        }; }
+        layout!(RmCgtNimMove, 24, found: 0, heap: 8, size: 16);
+        layout!(RmCgtPeriod, 24, found: 0, start: 8, period: 16);
+        layout!(RmCgtOptions, 40, has_left: 0, has_right: 4, left: 8, right: 24);
+        layout!(RmCgtThermograph, 2096, mast: 0, temperature: 16, left_len: 32, right_len: 40, left: 48, right: 1072);
+        assert_eq!(RM_CGT_MAX_POINTS, thermograph::MAX_POINTS);
+    }
+
 }
