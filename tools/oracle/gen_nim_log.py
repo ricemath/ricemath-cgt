@@ -107,8 +107,7 @@ def main() -> None:
         output = str(primitive).lower()
         rows.append(["nim_is_primitive", f"primitive-{index}", str(base), "-", output, output])
     header = [(f"# generator: tools/oracle/gen_nim_log.py 1.0; python {platform.python_version()};"
-              f" mpmath {F.mp.__version__}; date {date}"),
-              "# exact int/bool; args: semicolons; errors: - outputs; O: PH; X: powers/cycles",
+              f" mpmath {F.mp.__version__}; date {date}; int/bool; args ;, errors -"),
               "# function\tcase\targs\terror\to\tx"]
     path = ROOT / "tests" / "data" / "nim_log.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
