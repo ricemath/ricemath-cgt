@@ -19,8 +19,10 @@ fn field_laws() -> Result<(), Box<dyn core::error::Error>> {
             assert_eq!(nim_product_128(a, nim_inverse_128(a)?), 1);
         }
         let low = u64::try_from(a & u128::from(u64::MAX))?;
-        assert_eq!(nim_product_128(u128::from(low), u128::from(low ^ 7)),
-            u128::from(ricemath_cgt::nim_product(low, low ^ 7)));
+        assert_eq!(
+            nim_product_128(u128::from(low), u128::from(low ^ 7)),
+            u128::from(ricemath_cgt::nim_product(low, low ^ 7))
+        );
         a = a.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
     }
     Ok(())
@@ -29,7 +31,10 @@ fn field_laws() -> Result<(), Box<dyn core::error::Error>> {
 #[test]
 fn replay_nim128() -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 5];
-    for line in include_str!("data/nim128.tsv").lines().filter(|s| !s.starts_with('#')) {
+    for line in include_str!("data/nim128.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+    {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 6);
         let args: Vec<u128> = f[2].split(';').map(str::parse).collect::<Result<_, _>>()?;
@@ -45,7 +50,9 @@ fn replay_nim128() -> Result<(), Box<dyn core::error::Error>> {
             Ok(value) => {
                 assert_eq!(f[3], "-", "{line}");
                 assert_eq!(value.to_string(), f[4], "{line}");
-                if f[5] != "-" { assert_eq!(f[4], f[5], "{line}"); }
+                if f[5] != "-" {
+                    assert_eq!(f[4], f[5], "{line}");
+                }
             }
             Err(Error::InvalidInput { name: "a", reason }) => {
                 counts[4] += 1;

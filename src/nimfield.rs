@@ -265,8 +265,10 @@ pub fn nim_product_128(a: u128, b: u128) -> u128 {
 
 fn halves(a: u128) -> (u64, u64) {
     // Both conversions fit: the mask and shift each leave exactly 64 bits.
-    (u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default(),
-        u64::try_from(a >> 64).unwrap_or_default())
+    (
+        u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default(),
+        u64::try_from(a >> 64).unwrap_or_default(),
+    )
 }
 
 /// The nim square `a (x) a` for any `u128` nimber.
