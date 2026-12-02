@@ -18,17 +18,19 @@ fn replay_nim_log() {
     let (mut logs, mut primitives, mut errors) = (0, 0, 0);
     for line in include_str!("data/nim_log.tsv")
         .lines()
-        .filter(|l| !l.starts_with("#"))
+        .filter(|l| !l.starts_with('#'))
     {
-        let fields: Vec<_> = line.split("\t").collect();
+        let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 6);
-        let args: Vec<_> = fields[2].split(";").collect();
+        let args: Vec<_> = fields[2].split(';').collect();
         if fields[0] == "nim_is_primitive" {
             primitives += 1;
+            assert_eq!(fields[3], "-");
             assert_eq!(
                 nim_is_primitive(common::int(args[0])).to_string(),
                 fields[4]
             );
+            assert_eq!(fields[4], fields[5]);
             continue;
         }
         assert_eq!(fields[0], "nim_discrete_log");
@@ -49,6 +51,7 @@ fn replay_nim_log() {
                 };
                 assert_eq!(text, fields[3], "{line}");
                 assert_eq!(fields[4], "-");
+                assert_eq!(fields[5], "-");
             }
         }
     }
@@ -80,7 +83,7 @@ fn logarithm_reduces_exponents() -> Result<(), Error> {
 #[test]
 fn primitive_logarithm_adds() -> Result<(), Error> {
     let primitive = include_str!("data/nim_log.tsv").lines().find_map(|line| {
-        let fields: Vec<_> = line.split("\t").collect();
+        let fields: Vec<_> = line.split('\t').collect();
         (fields.first() == Some(&"nim_is_primitive") && fields.get(4) == Some(&"true"))
             .then(|| common::int::<u64>(fields[2]))
     });
