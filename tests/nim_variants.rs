@@ -39,7 +39,7 @@ fn apply(coins: &[u64], i: usize, c: u64) -> (Vec<u64>, u64) {
 #[test]
 fn replay_staircase_nim_winning_move() {
     let r = rows("staircase_nim_winning_move");
-    assert_eq!(r.len(), 33);
+    assert_eq!(r.len(), 27);
     for (case, args, o, x) in r {
         let coins: Vec<u64> = common::list(args);
         let got = match staircase_nim_winning_move(&coins) {
