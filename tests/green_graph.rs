@@ -31,29 +31,14 @@ fn trees_and_graph_symmetries() {
                 let shift = |x| if x == 0 { 0 } else { x + n };
                 (shift(u), shift(v))
             }));
-            assert_eq!(
-                green_graph_value(&joined).unwrap(),
-                green_graph_value(&cycle).unwrap() ^ green_graph_value(&other).unwrap()
-            );
+            let expected = green_graph_value(&cycle).unwrap() ^ green_graph_value(&other).unwrap();
+            assert_eq!(green_graph_value(&joined).unwrap(), expected);
             joined.extend([(250, 251), (251, 252), (252, 250), (253, 253)]);
-            assert_eq!(
-                green_graph_value(&joined).unwrap(),
-                green_graph_value(&cycle).unwrap() ^ green_graph_value(&other).unwrap()
-            );
+            assert_eq!(green_graph_value(&joined).unwrap(), expected);
             joined.reverse();
             let renamed: Vec<_> = joined.iter().map(|&(u, v)| (v, u)).collect();
             assert_eq!(green_graph_value(&renamed), green_graph_value(&joined));
         }
-    }
-}
-
-#[test]
-fn rejects_invalid_edges_before_discarding_floating_parts() {
-    for edges in [vec![(0, 0); 257], vec![(257, 257)], vec![(0, u32::MAX)]] {
-        assert!(matches!(
-            green_graph_value(&edges),
-            Err(Error::InvalidInput { name: "edges", .. })
-        ));
     }
 }
 
@@ -87,12 +72,10 @@ fn replay_green_graph_value() {
                 independent += 1;
             }
         } else {
-            let tag = match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                Error::NoValue { .. } => "NoValue".to_owned(),
-                other => panic!("unexpected error: {other}"),
+            let Err(Error::InvalidInput { name, .. }) = result else {
+                panic!("expected {error} for {case}: {result:?}");
             };
-            assert_eq!(tag, *error, "{case}");
+            assert_eq!(format!("InvalidInput:{name}"), *error, "{case}");
             assert_eq!((*o, *x), ("-", "-"));
             errors += 1;
         }

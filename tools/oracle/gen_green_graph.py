@@ -25,12 +25,10 @@ def fusion(edges: Edges) -> int:
     bridges = [len(grounded(edges[:i] + edges[i + 1:])) != len(edges) - 1
                for i in range(len(edges))]
     parent = list(range(257))
-
     def root(v: int) -> int:
         while parent[v] != v:
             v = parent[v]
         return v
-
     for (u, v), bridge in zip(edges, bridges, strict=True):
         if not bridge:
             parent[root(u)] = root(v)
@@ -42,14 +40,12 @@ def fusion(edges: Edges) -> int:
             tree[b].append(a)
         else:
             loops[a] ^= 1
-
     def value(v: int, previous: int) -> int:
         result = loops[v]
         for child in tree[v]:
             if child != previous:
                 result ^= value(child, v) + 1
         return result
-
     return value(root(0), -1)
 
 
@@ -82,10 +78,8 @@ def cases() -> Iterator[tuple[str, list[tuple[int, int]]]]:
     for n in range(1, 4):
         yield f"theta{n}", [(0, 1)] + [(0, v) for v in range(2, n + 3)] + [
             (v, 1) for v in range(2, n + 3)]
-    for n in range(1, 7):
-        yield f"parallel{n}", [(0, 1)] * n
-    for n in range(1, 5):
-        yield f"loops{n}", [(0, 1)] + [(1, 1)] * n
+    yield from ((f"parallel{n}", [(0, 1)] * n) for n in range(1, 7))
+    yield from ((f"loops{n}", [(0, 1)] + [(1, 1)] * n) for n in range(1, 5))
     for n in range(1, 4):
         yield f"floating{n}", [(0, 1)] + [(v + 10, (v + 1) % n + 10) for v in range(n)]
     for n in range(1, 5):
