@@ -8,52 +8,39 @@ use ricemath_cgt::nim::{nim_power, nim_product};
 use ricemath_cgt::nimfield::{nim_discrete_log, nim_is_primitive, nim_order};
 
 #[test]
-fn logarithm_identity() {
-    assert_eq!(nim_discrete_log(1, 1), Ok(0));
-    assert!(!nim_is_primitive(0));
-}
-
-#[test]
 fn replay_nim_log() {
     let (mut logs, mut primitives, mut errors) = (0, 0, 0);
-    for line in include_str!("data/nim_log.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-    {
-        let fields: Vec<_> = line.split('\t').collect();
-        assert_eq!(fields.len(), 6);
-        let args: Vec<_> = fields[2].split(';').collect();
-        if fields[0] == "nim_is_primitive" {
-            primitives += 1;
-            assert_eq!(fields[3], "-");
-            assert_eq!(
-                nim_is_primitive(common::int(args[0])).to_string(),
-                fields[4]
-            );
-            assert_eq!(fields[4], fields[5]);
+    for line in include_str!("data/nim_log.tsv").lines() {
+        if line.starts_with('#') {
             continue;
         }
-        assert_eq!(fields[0], "nim_discrete_log");
-        logs += 1;
-        let result = nim_discrete_log(common::int(args[0]), common::int(args[1]));
-        match result {
-            Ok(exponent) => {
-                assert_eq!(fields[3], "-", "{line}");
-                assert_eq!(exponent.to_string(), fields[4], "{line}");
-                assert_eq!(fields[4], fields[5]);
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 6);
+        let args: Vec<_> = f[2].split(';').collect();
+        let (actual, error) = if f[0] == "nim_is_primitive" {
+            primitives += 1;
+            (
+                nim_is_primitive(common::int(args[0])).to_string(),
+                "-".to_owned(),
+            )
+        } else {
+            assert_eq!(f[0], "nim_discrete_log");
+            logs += 1;
+            match nim_discrete_log(common::int(args[0]), common::int(args[1])) {
+                Ok(e) => (e.to_string(), "-".to_owned()),
+                Err(error) => {
+                    errors += 1;
+                    let name = match error {
+                        Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                        Error::NoValue { .. } => "NoValue".to_owned(),
+                        _ => format!("{error:?}"),
+                    };
+                    ("-".to_owned(), name)
+                }
             }
-            Err(error) => {
-                errors += 1;
-                let text = match error {
-                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
-                    Error::NoValue { .. } => "NoValue".to_owned(),
-                    _ => format!("{error:?}"),
-                };
-                assert_eq!(text, fields[3], "{line}");
-                assert_eq!(fields[4], "-");
-                assert_eq!(fields[5], "-");
-            }
-        }
+        };
+        assert_eq!((error.as_str(), actual.as_str()), (f[3], f[4]), "{line}");
+        assert_eq!(f[4], f[5], "{line}");
     }
     assert_eq!((logs, primitives, errors), (39, 10, 7));
 }

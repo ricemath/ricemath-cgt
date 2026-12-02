@@ -6,7 +6,7 @@ import importlib.util
 import math
 import pathlib
 import platform
-import random
+from collections.abc import Iterator
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -91,18 +91,28 @@ def log_row(case: str, base: int, target: int) -> list[str]:
     return ["nim_discrete_log", case, f"{base};{target}", error, output, output]
 
 
+def seeded_values() -> Iterator[int]:
+    """Yield deterministic full-width xorshift inputs from a fixed seed."""
+    state = 20261201
+    while True:
+        state ^= (state << 13) & U64
+        state ^= state >> 7
+        state ^= (state << 17) & U64
+        yield state
+
+
 def main() -> None:
     """Write deterministic fixtures after all cross-checks pass."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    rng = random.Random(20261201)  # noqa: S311 -- deterministic test inputs, not secrets
+    values = iter(seeded_values())
     bases = [1, 2, 3, 16, 255, 256, 65535, 65536, (1 << 32) - 1]
     bases += [1 << (1 << k) for k in range(6)]
-    bases += [rng.getrandbits(64) or 1 for _ in range(7)]
+    bases += [next(values) or 1 for _ in range(7)]
     rows = []
     for index, base in enumerate(bases):
-        exponent = rng.getrandbits(64)
+        exponent = next(values)
         rows.append(log_row(f"power-{index}", base, F.nim_pow_s(base, exponent)))
     for index, base in enumerate([1, 2, 256, 1 << 32, bases[-1]]):
         rows.append(log_row(f"unit-{index}", base, 1))
