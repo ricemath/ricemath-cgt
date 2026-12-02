@@ -236,34 +236,27 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
     }
 }
 
-/// The nimber of a Green Hackenbush graph, by the fusion principle.
-///
-/// Vertex `0` is ground. Only its connected component contributes. An iterative
-/// low-link walk identifies bridges by edge index, so loops and parallel edges
-/// are never bridges. Fusing non-bridge endpoints gives a tree of classes with
-/// loops. Each class has value `(loops mod 2) xor XOR_children(value + 1)`.
-/// All work uses fixed stack arrays; no allocation is needed.
+/// The nimber of a Green Hackenbush graph by fusion, using fixed stack arrays.
+/// An iterative edge-indexed low-link walk finds bridges. Non-bridge endpoints
+/// fuse into classes with value `(loops mod 2) xor XOR_children(value + 1)`.
 ///
 /// # Usage
-///
-/// Pass at most `256` undirected edges with labels in `0..=256`. Loops and
-/// repeated edges are allowed; the empty graph is zero. Edge order is irrelevant.
+/// Pass at most `256` undirected edges with labels in `0..=256`; `0` is ground.
+/// Loops and parallel edges are allowed. Floating parts contribute nothing;
+/// the empty graph is zero. Edge order does not matter.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] (`edges`) for more than `256` edges or a label above
-/// `256`, including labels in floating components. [`Error::NoValue`] on overflow.
+/// [`Error::InvalidInput`] (`edges`) for more than `256` edges or any label above
+/// `256`, even in floating parts. [`Error::NoValue`] on overflow.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_cgt::hackenbush::green_graph_value;
 /// assert_eq!(green_graph_value(&[(0, 1), (1, 2), (2, 0)]).unwrap(), 1);
 /// ```
 ///
 /// # See also
-///
-/// [`green_tree_value`] evaluates rooted trees given by parent lists.
+/// [`green_tree_value`] accepts rooted trees as parent lists.
 pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
     if edges.len() > MAX_EDGES || edges.iter().any(|&(u, v)| u > 256 || v > 256) {
         return Err(invalid(
