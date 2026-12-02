@@ -1,5 +1,5 @@
-//! Field functions of the nimbers below `2^64`: the square root, the trace and the
-//! multiplicative order.
+//! Nimber field functions: square root, trace, order and logarithm below `2^64`,
+//! and product, square, power and inverse below `2^128`.
 //!
 //! Status: implemented. Row `NIM-FIELD-FUNCTIONS` supplies this module and its test file
 //! `tests/nimfield.rs`, with `status: implemented` in `spec/nimfield.yaml`.
@@ -240,4 +240,81 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
 #[must_use]
 pub fn nim_is_primitive(a: u64) -> bool {
     nim_order(a) == Ok(u64::MAX)
+}
+/// The nim product of any two `u128` nimbers, below `2^128`.
+/// Uses the half split of [`crate::nim`] with `h = 64` and `F = 2^64`.
+/// # Usage
+/// Multiply dimensionless nimbers; nim addition is XOR.
+/// # Examples
+/// ```
+/// use ricemath_cgt::nimfield::nim_product_128;
+/// assert_eq!(nim_product_128(1 << 64, 1 << 64), 3 << 63);
+/// ```
+/// # See also
+/// [`nim_square_128`] squares; [`nim_inverse_128`] inverts.
+#[must_use]
+pub fn nim_product_128(a: u128, b: u128) -> u128 {
+    // Masking and shifting each leave exactly 64 bits.
+    let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
+    let a1 = u64::try_from(a >> 64).unwrap_or_default();
+    let b0 = u64::try_from(b & u128::from(u64::MAX)).unwrap_or_default();
+    let b1 = u64::try_from(b >> 64).unwrap_or_default();
+    let lo = nim_product(a0, b0);
+    let hi = nim_product(a1, b1);
+    let mid = nim_product(a0 ^ a1, b0 ^ b1);
+    (u128::from(mid ^ lo) << 64) ^ u128::from(lo ^ nim_product(hi, 1 << 63))
+}
+/// The nim square `a (x) a` for any `u128` nimber.
+/// # Usage
+/// Square a dimensionless nimber by two half-size squares and a correction product.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_square_128(2), 3);
+/// ```
+/// # See also
+/// [`nim_product_128`] multiplies; [`nim_power_128`] evaluates powers.
+#[must_use]
+pub fn nim_square_128(a: u128) -> u128 {
+    let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
+    let a1 = u64::try_from(a >> 64).unwrap_or_default();
+    let hi = nim_square(a1);
+    (u128::from(hi) << 64) ^ u128::from(nim_square(a0) ^ nim_product(hi, 1 << 63))
+}
+/// The nim power `a^e`, using square and multiply over the bits of `e`.
+/// # Usage
+/// Raise any dimensionless `u128` nimber to an integer exponent; `0^0 = 1`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_power_128(0, 0), 1);
+/// ```
+/// # See also
+/// [`nim_square_128`] squares; [`nim_inverse_128`] inverts nonzero nimbers.
+#[must_use]
+pub fn nim_power_128(a: u128, e: u128) -> u128 {
+    let (mut base, mut exponent, mut value) = (a, e, 1);
+    while exponent != 0 {
+        if exponent & 1 != 0 {
+            value = nim_product_128(value, base);
+        }
+        base = nim_square_128(base);
+        exponent >>= 1;
+    }
+    value
+}
+/// The nim inverse `1 / a`, computed as `a^(2^128 - 2)`.
+/// # Usage
+/// Invert a nonzero dimensionless `u128` nimber for nim multiplication.
+/// # Errors
+/// [`Error::InvalidInput`] (`a`) when `a` is zero.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_cgt::nimfield::nim_inverse_128(2), Ok(3));
+/// ```
+/// # See also
+/// [`nim_product_128`] checks the inverse; [`nim_power_128`] evaluates general powers.
+pub fn nim_inverse_128(a: u128) -> Result<u128, Error> {
+    if a == 0 {
+        return Err(invalid("a", "the nimber 0 has no inverse"));
+    }
+    Ok(nim_power_128(a, u128::MAX - 1))
 }
