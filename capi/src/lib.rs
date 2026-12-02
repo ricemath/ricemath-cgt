@@ -11,7 +11,9 @@ extern crate std;
 
 use core::ffi::c_char;
 use ricemath_cgt::Error;
-use ricemath_cgt::{Dyadic, hackenbush, nim, nimfield, nimpos, octal, subtraction, surreal, thermograph, wythoff};
+use ricemath_cgt::{
+    Dyadic, hackenbush, nim, nimfield, nimpos, octal, subtraction, surreal, thermograph, wythoff,
+};
 
 /// No error.
 pub const RM_CGT_OK: i32 = 0;
@@ -199,27 +201,44 @@ pub struct RmCgtThermograph {
 
 fn move_out(value: Option<(usize, u64)>) -> RmCgtNimMove {
     let (heap, size) = value.unwrap_or((0, 0));
-    RmCgtNimMove { found: i32::from(value.is_some()), heap, size }
+    RmCgtNimMove {
+        found: i32::from(value.is_some()),
+        heap,
+        size,
+    }
 }
 fn period_out(value: Option<(usize, usize)>) -> RmCgtPeriod {
     let (start, period) = value.unwrap_or((0, 0));
-    RmCgtPeriod { found: i32::from(value.is_some()), start, period }
+    RmCgtPeriod {
+        found: i32::from(value.is_some()),
+        start,
+        period,
+    }
 }
 fn options_out((left, right): (Option<Dyadic>, Option<Dyadic>)) -> RmCgtOptions {
     RmCgtOptions {
-        has_left: i32::from(left.is_some()), has_right: i32::from(right.is_some()),
-        left: dyadic_out(left.unwrap_or(Dyadic::ZERO)), right: dyadic_out(right.unwrap_or(Dyadic::ZERO)),
+        has_left: i32::from(left.is_some()),
+        has_right: i32::from(right.is_some()),
+        left: dyadic_out(left.unwrap_or(Dyadic::ZERO)),
+        right: dyadic_out(right.unwrap_or(Dyadic::ZERO)),
     }
 }
 fn thermograph_out(value: &thermograph::Thermograph) -> RmCgtThermograph {
     let mut out = RmCgtThermograph {
-        mast: dyadic_out(value.mast()), temperature: dyadic_out(value.temperature()),
-        left_len: value.left_wall().len(), right_len: value.right_wall().len(),
+        mast: dyadic_out(value.mast()),
+        temperature: dyadic_out(value.temperature()),
+        left_len: value.left_wall().len(),
+        right_len: value.right_wall().len(),
         left: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
         right: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
     };
-    for (dest, source) in [(&mut out.left, value.left_wall()), (&mut out.right, value.right_wall())] {
-        for (point, value) in dest.iter_mut().zip(source) { *point = value.map(dyadic_out); }
+    for (dest, source) in [
+        (&mut out.left, value.left_wall()),
+        (&mut out.right, value.right_wall()),
+    ] {
+        for (point, value) in dest.iter_mut().zip(source) {
+            *point = value.map(dyadic_out);
+        }
     }
     out
 }
@@ -833,73 +852,181 @@ mod tests {
     #[test]
     fn positions_games_values() {
         let heaps = [1, 2, 4];
-        let mut mv = RmCgtNimMove { found: 9, heap: 9, size: 9 };
-        assert_eq!(rm_cgt_nim_winning_move(heaps.as_ptr(), 3, &raw mut mv, null_mut()), 0);
+        let mut mv = RmCgtNimMove {
+            found: 9,
+            heap: 9,
+            size: 9,
+        };
+        assert_eq!(
+            rm_cgt_nim_winning_move(heaps.as_ptr(), 3, &raw mut mv, null_mut()),
+            0
+        );
         assert_eq!(Some((mv.heap, mv.size)), nimpos::nim_winning_move(&heaps));
         let mut b = 9;
-        assert_eq!(rm_cgt_misere_nim_is_p_position(heaps.as_ptr(), 3, &raw mut b, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_misere_nim_is_p_position(heaps.as_ptr(), 3, &raw mut b, null_mut()),
+            0
+        );
         assert_eq!(b, i32::from(nimpos::misere_nim_is_p_position(&heaps)));
-        assert_eq!(rm_cgt_moore_nim_is_p_position(heaps.as_ptr(), 3, 2, &raw mut b, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_moore_nim_is_p_position(heaps.as_ptr(), 3, 2, &raw mut b, null_mut()),
+            0
+        );
         assert_eq!(Ok(b != 0), nimpos::moore_nim_is_p_position(&heaps, 2));
         let set = [1, 3];
         let mut out = [99; 400];
         let mut expected = [0; 400];
-        let mut period = RmCgtPeriod { found: 9, start: 9, period: 9 };
-        assert_eq!(rm_cgt_subtraction_grundy(set.as_ptr(), 2, out.as_mut_ptr(), 400, null_mut()), 0);
+        let mut period = RmCgtPeriod {
+            found: 9,
+            start: 9,
+            period: 9,
+        };
+        assert_eq!(
+            rm_cgt_subtraction_grundy(set.as_ptr(), 2, out.as_mut_ptr(), 400, null_mut()),
+            0
+        );
         assert!(subtraction::subtraction_grundy(&set, &mut expected).is_ok());
         assert_eq!(out, expected);
-        assert_eq!(rm_cgt_subtraction_period(set.as_ptr(), 2, &raw mut period, null_mut()), 0);
-        assert_eq!(Ok((period.start, period.period)), subtraction::subtraction_period(&set));
+        assert_eq!(
+            rm_cgt_subtraction_period(set.as_ptr(), 2, &raw mut period, null_mut()),
+            0
+        );
+        assert_eq!(
+            Ok((period.start, period.period)),
+            subtraction::subtraction_period(&set)
+        );
         assert_eq!(period.found, 1);
-        assert_eq!(rm_cgt_octal_grundy(c"0.77".as_ptr(), out.as_mut_ptr(), 400, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_octal_grundy(c"0.77".as_ptr(), out.as_mut_ptr(), 400, null_mut()),
+            0
+        );
         assert!(octal::octal_grundy("0.77", &mut expected).is_ok());
         assert_eq!(out, expected);
-        assert_eq!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 400, &raw mut period, null_mut()), 0);
-        assert_eq!(Ok(Some((period.start, period.period))), octal::octal_period("0.77", &mut expected));
+        assert_eq!(
+            rm_cgt_octal_period(
+                c"0.77".as_ptr(),
+                out.as_mut_ptr(),
+                400,
+                &raw mut period,
+                null_mut()
+            ),
+            0
+        );
+        assert_eq!(
+            Ok(Some((period.start, period.period))),
+            octal::octal_period("0.77", &mut expected)
+        );
         assert_eq!((period.found, period.start, period.period), (1, 71, 12));
         assert_eq!(out, expected);
-        assert_eq!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 0, &raw mut period, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_octal_period(
+                c"0.77".as_ptr(),
+                out.as_mut_ptr(),
+                0,
+                &raw mut period,
+                null_mut()
+            ),
+            0
+        );
         assert_eq!((period.found, period.start, period.period), (0, 0, 0));
-        assert_eq!(rm_cgt_nim_winning_move(heaps.as_ptr(), 0, &raw mut mv, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_nim_winning_move(heaps.as_ptr(), 0, &raw mut mv, null_mut()),
+            0
+        );
         assert_eq!((mv.found, mv.heap, mv.size), (0, 0, 0));
         let mut d = RmCgtDyadic { num: 99, exp: 0 };
-        assert_eq!(rm_cgt_blue_red_string_value([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()), 0);
-        assert_eq!(dyadic_of(d), hackenbush::blue_red_string_value(&[true, false, true]));
+        assert_eq!(
+            rm_cgt_blue_red_string_value([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()),
+            0
+        );
+        assert_eq!(
+            dyadic_of(d),
+            hackenbush::blue_red_string_value(&[true, false, true])
+        );
         let mut tree = M;
-        assert_eq!(rm_cgt_green_tree_value([0, 1].as_ptr(), 2, &raw mut tree, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_green_tree_value([0, 1].as_ptr(), 2, &raw mut tree, null_mut()),
+            0
+        );
         assert_eq!(Ok(tree), hackenbush::green_tree_value(&[0, 1]));
         let x = RmCgtDyadic { num: -39, exp: 3 };
         let core = dyadic_of(x).unwrap_or(Dyadic::ZERO);
         let mut signs = [0; 8];
         let mut want = [0; 8];
         let mut len = 99;
-        assert_eq!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, &raw mut len, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_sign_expansion(
+                &raw const x,
+                signs.as_mut_ptr(),
+                8,
+                &raw mut len,
+                null_mut()
+            ),
+            0
+        );
         assert_eq!(Ok(len), surreal::sign_expansion(core, &mut want));
         assert_eq!((len, signs), (8, want));
-        assert_eq!(rm_cgt_from_sign_expansion(signs.as_ptr(), 8, &raw mut d, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_from_sign_expansion(signs.as_ptr(), 8, &raw mut d, null_mut()),
+            0
+        );
         assert_eq!(dyadic_of(d), surreal::from_sign_expansion(&signs));
         let mut options = options_out((None, None));
-        assert_eq!(rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()), 0);
+        assert_eq!(
+            rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()),
+            0
+        );
         assert_eq!(options, options_out(surreal::canonical_options(core)));
         for num in [-2, 0, 2] {
             let x = RmCgtDyadic { num, exp: 0 };
-            assert_eq!(rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()), 0);
-            assert_eq!(options, options_out(surreal::canonical_options(Dyadic::from_int(num))));
+            assert_eq!(
+                rm_cgt_canonical_options(&raw const x, &raw mut options, null_mut()),
+                0
+            );
+            assert_eq!(
+                options,
+                options_out(surreal::canonical_options(Dyadic::from_int(num)))
+            );
         }
-        let mut graph = RmCgtThermograph { mast: d, temperature: d, left_len: 99, right_len: 99, left: [[d; 2]; RM_CGT_MAX_POINTS], right: [[d; 2]; RM_CGT_MAX_POINTS] };
-        assert_eq!(rm_cgt_thermograph_of_number(&raw const x, &raw mut graph, null_mut()), 0);
+        let mut graph = RmCgtThermograph {
+            mast: d,
+            temperature: d,
+            left_len: 99,
+            right_len: 99,
+            left: [[d; 2]; RM_CGT_MAX_POINTS],
+            right: [[d; 2]; RM_CGT_MAX_POINTS],
+        };
+        assert_eq!(
+            rm_cgt_thermograph_of_number(&raw const x, &raw mut graph, null_mut()),
+            0
+        );
         if let Ok(expected) = thermograph::thermograph_of_number(core) {
             assert_eq!(graph.mast, dyadic_out(expected.mast()));
             assert_eq!(graph.temperature, dyadic_out(expected.temperature()));
-            for (wall, source, len) in [(&graph.left, expected.left_wall(), graph.left_len), (&graph.right, expected.right_wall(), graph.right_len)] {
+            for (wall, source, len) in [
+                (&graph.left, expected.left_wall(), graph.left_len),
+                (&graph.right, expected.right_wall(), graph.right_len),
+            ] {
                 assert_eq!(len, source.len());
-                for (point, want) in wall.iter().zip(source) { assert_eq!(*point, want.map(dyadic_out)); }
-                assert!(wall.iter().skip(len).all(|p| *p == [dyadic_out(Dyadic::ZERO); 2]));
+                for (point, want) in wall.iter().zip(source) {
+                    assert_eq!(*point, want.map(dyadic_out));
+                }
+                assert!(
+                    wall.iter()
+                        .skip(len)
+                        .all(|p| *p == [dyadic_out(Dyadic::ZERO); 2])
+                );
             }
         }
         let hi = RmCgtDyadic { num: 3, exp: 0 };
-        assert_eq!(rm_cgt_simplest_between(1, &raw const x, 1, &raw const hi, &raw mut d, null_mut()), 0);
-        assert_eq!(dyadic_of(d), surreal::simplest_between(Some(core), Some(Dyadic::from_int(3))));
+        assert_eq!(
+            rm_cgt_simplest_between(1, &raw const x, 1, &raw const hi, &raw mut d, null_mut()),
+            0
+        );
+        assert_eq!(
+            dyadic_of(d),
+            surreal::simplest_between(Some(core), Some(Dyadic::from_int(3)))
+        );
     }
 
     #[test]
@@ -913,27 +1040,81 @@ mod tests {
         let mut len = 99;
         let mut b = 99;
         let mut tree = M;
-        let mut period = RmCgtPeriod { found: 9, start: 9, period: 9 };
-        let mut mv = RmCgtNimMove { found: 9, heap: 9, size: 9 };
-        macro_rules! code { ($call:expr, $want:expr) => { assert_eq!($call, $want); }; }
-        code!(rm_cgt_moore_nim_is_p_position([1, 1].as_ptr(), 2, 0, &raw mut b, null_mut()), 769);
+        let mut period = RmCgtPeriod {
+            found: 9,
+            start: 9,
+            period: 9,
+        };
+        let mut mv = RmCgtNimMove {
+            found: 9,
+            heap: 9,
+            size: 9,
+        };
+        macro_rules! code {
+            ($call:expr, $want:expr) => {
+                assert_eq!($call, $want);
+            };
+        }
+        code!(
+            rm_cgt_moore_nim_is_p_position([1, 1].as_ptr(), 2, 0, &raw mut b, null_mut()),
+            769
+        );
         for set in [&[3, 2][..], &[][..]] {
-            code!(rm_cgt_subtraction_grundy(set.as_ptr(), set.len(), out.as_mut_ptr(), 8, null_mut()), 257);
-            code!(rm_cgt_subtraction_period(set.as_ptr(), set.len(), &raw mut period, null_mut()), 257);
+            code!(
+                rm_cgt_subtraction_grundy(set.as_ptr(), set.len(), out.as_mut_ptr(), 8, null_mut()),
+                257
+            );
+            code!(
+                rm_cgt_subtraction_period(set.as_ptr(), set.len(), &raw mut period, null_mut()),
+                257
+            );
         }
         let invalid = [c_char::from_ne_bytes([255]), 0];
-        for code in [c"0.8".as_ptr(), c"1.07".as_ptr(), c"0.70".as_ptr(), invalid.as_ptr()] {
-            code!(rm_cgt_octal_grundy(code, out.as_mut_ptr(), 8, null_mut()), 257);
-            code!(rm_cgt_octal_period(code, out.as_mut_ptr(), 8, &raw mut period, null_mut()), 257);
+        for code in [
+            c"0.8".as_ptr(),
+            c"1.07".as_ptr(),
+            c"0.70".as_ptr(),
+            invalid.as_ptr(),
+        ] {
+            code!(
+                rm_cgt_octal_grundy(code, out.as_mut_ptr(), 8, null_mut()),
+                257
+            );
+            code!(
+                rm_cgt_octal_period(code, out.as_mut_ptr(), 8, &raw mut period, null_mut()),
+                257
+            );
         }
-        code!(rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut d, null_mut()), 257);
-        code!(rm_cgt_green_tree_value([0, 2].as_ptr(), 2, &raw mut tree, null_mut()), 257);
-        code!(rm_cgt_from_sign_expansion([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()), 257);
+        code!(
+            rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut d, null_mut()),
+            257
+        );
+        code!(
+            rm_cgt_green_tree_value([0, 2].as_ptr(), 2, &raw mut tree, null_mut()),
+            257
+        );
+        code!(
+            rm_cgt_from_sign_expansion([1, 0, 1].as_ptr(), 3, &raw mut d, null_mut()),
+            257
+        );
         let mut signs = [99; 8];
-        code!(rm_cgt_sign_expansion(&raw const bad, signs.as_mut_ptr(), 8, &raw mut len, null_mut()), 257);
+        code!(
+            rm_cgt_sign_expansion(
+                &raw const bad,
+                signs.as_mut_ptr(),
+                8,
+                &raw mut len,
+                null_mut()
+            ),
+            257
+        );
         for with_detail in [true, false] {
             let mut detail = dirty_detail();
-            let ptr = if with_detail { &raw mut detail } else { null_mut() };
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                null_mut()
+            };
             macro_rules! detail_case {
                 ($call:expr, $code:expr, $field:expr, $reason:expr) => {
                     code!($call, $code);
@@ -945,30 +1126,126 @@ mod tests {
                     }
                 };
             }
-            detail_case!(rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr), 1025, "hi", "must be above lo");
-            detail_case!(rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr), 513, "exp", "the denominator in lowest terms is above 2^62");
-            detail_case!(rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr), 769, "has_hi", "the flag is not 0 or 1");
-            detail_case!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr), 513, "out", "shorter than the birthday of x");
+            detail_case!(
+                rm_cgt_simplest_between(1, &raw const good, 1, &raw const good, &raw mut d, ptr),
+                1025,
+                "hi",
+                "must be above lo"
+            );
+            detail_case!(
+                rm_cgt_simplest_between(1, &raw const bad, 0, &raw const good, &raw mut d, ptr),
+                513,
+                "exp",
+                "the denominator in lowest terms is above 2^62"
+            );
+            detail_case!(
+                rm_cgt_simplest_between(0, &raw const good, 2, &raw const good, &raw mut d, ptr),
+                769,
+                "has_hi",
+                "the flag is not 0 or 1"
+            );
+            detail_case!(
+                rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 7, &raw mut len, ptr),
+                513,
+                "out",
+                "shorter than the birthday of x"
+            );
         }
-        code!(rm_cgt_simplest_between(0, &raw const good, 1, &raw const bad, &raw mut d, null_mut()), 1025);
-        code!(rm_cgt_simplest_between(2, &raw const good, 0, &raw const good, &raw mut d, null_mut()), 257);
-        let max = RmCgtDyadic { num: i64::MAX, exp: 0 };
-        code!(rm_cgt_simplest_between(1, &raw const max, 0, &raw const good, &raw mut d, null_mut()), 2);
-        code!(rm_cgt_nim_winning_move(null(), 0, &raw mut mv, null_mut()), 259);
-        code!(rm_cgt_subtraction_grundy([1].as_ptr(), 1, null_mut(), 0, null_mut()), 771);
-        code!(rm_cgt_octal_grundy(null(), out.as_mut_ptr(), 8, null_mut()), 259);
-        code!(rm_cgt_octal_period(c"0.77".as_ptr(), null_mut(), 0, &raw mut period, null_mut()), 515);
-        code!(rm_cgt_octal_period(c"0.77".as_ptr(), out.as_mut_ptr(), 8, null_mut(), null_mut()), 1027);
-        code!(rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, null_mut(), null_mut()), 1027);
-        code!(rm_cgt_simplest_between(0, null(), 0, &raw const good, &raw mut d, null_mut()), 515);
-        code!(rm_cgt_simplest_between(0, &raw const good, 0, null(), &raw mut d, null_mut()), 1027);
-        code!(rm_cgt_simplest_between(0, &raw const good, 0, &raw const good, null_mut(), null_mut()), 1283);
+        code!(
+            rm_cgt_simplest_between(
+                0,
+                &raw const good,
+                1,
+                &raw const bad,
+                &raw mut d,
+                null_mut()
+            ),
+            1025
+        );
+        code!(
+            rm_cgt_simplest_between(
+                2,
+                &raw const good,
+                0,
+                &raw const good,
+                &raw mut d,
+                null_mut()
+            ),
+            257
+        );
+        let max = RmCgtDyadic {
+            num: i64::MAX,
+            exp: 0,
+        };
+        code!(
+            rm_cgt_simplest_between(
+                1,
+                &raw const max,
+                0,
+                &raw const good,
+                &raw mut d,
+                null_mut()
+            ),
+            2
+        );
+        code!(
+            rm_cgt_nim_winning_move(null(), 0, &raw mut mv, null_mut()),
+            259
+        );
+        code!(
+            rm_cgt_subtraction_grundy([1].as_ptr(), 1, null_mut(), 0, null_mut()),
+            771
+        );
+        code!(
+            rm_cgt_octal_grundy(null(), out.as_mut_ptr(), 8, null_mut()),
+            259
+        );
+        code!(
+            rm_cgt_octal_period(c"0.77".as_ptr(), null_mut(), 0, &raw mut period, null_mut()),
+            515
+        );
+        code!(
+            rm_cgt_octal_period(
+                c"0.77".as_ptr(),
+                out.as_mut_ptr(),
+                8,
+                null_mut(),
+                null_mut()
+            ),
+            1027
+        );
+        code!(
+            rm_cgt_sign_expansion(&raw const x, signs.as_mut_ptr(), 8, null_mut(), null_mut()),
+            1027
+        );
+        code!(
+            rm_cgt_simplest_between(0, null(), 0, &raw const good, &raw mut d, null_mut()),
+            515
+        );
+        code!(
+            rm_cgt_simplest_between(0, &raw const good, 0, null(), &raw mut d, null_mut()),
+            1027
+        );
+        code!(
+            rm_cgt_simplest_between(
+                0,
+                &raw const good,
+                0,
+                &raw const good,
+                null_mut(),
+                null_mut()
+            ),
+            1283
+        );
         assert_eq!(d, marker);
         assert_eq!((b, tree, len, signs), (99, M, 99, [99; 8]));
         assert_eq!((mv.found, mv.heap, mv.size), (9, 9, 9));
         assert_eq!((period.found, period.start, period.period), (9, 9, 9));
         for x in [good, bad] {
-            code!(rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()), 0);
+            code!(
+                rm_cgt_simplest_between(0, &raw const x, 0, &raw const x, &raw mut d, null_mut()),
+                0
+            );
             assert_eq!(d, dyadic_out(Dyadic::ZERO));
         }
     }
@@ -985,5 +1262,4 @@ mod tests {
         layout!(RmCgtThermograph, 2096, mast: 0, temperature: 16, left_len: 32, right_len: 40, left: 48, right: 1072);
         assert_eq!(RM_CGT_MAX_POINTS, thermograph::MAX_POINTS);
     }
-
 }
