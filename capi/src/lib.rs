@@ -22,6 +22,96 @@ pub const RM_CGT_PANIC: i32 = 4;
 /// An error of a kind that this library does not know.
 pub const RM_CGT_UNKNOWN_ERROR: i32 = 5;
 
+/// The `expected` number is present.
+pub const RM_CGT_DETAIL_EXPECTED: u32 = 1;
+/// The `found` number is present.
+pub const RM_CGT_DETAIL_FOUND: u32 = 2;
+/// The `index` number is present.
+pub const RM_CGT_DETAIL_INDEX: u32 = 4;
+/// The `expected_value` number is present.
+pub const RM_CGT_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The `found_value` number is present.
+pub const RM_CGT_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error details; numbers are valid only when their `set` bit is present.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCgtErrorDetail {
+    /// The full status code.
+    pub code: i32,
+    /// The bits identifying valid numeric fields.
+    pub set: u32,
+    /// The expected integer, or 0.
+    pub expected: u64,
+    /// The found integer, or 0.
+    pub found: u64,
+    /// The index, or 0.
+    pub index: u64,
+    /// The expected value, or 0.
+    pub expected_value: f64,
+    /// The found value, or 0.
+    pub found_value: f64,
+    /// The core field name, as a terminated UTF-8 string.
+    pub field: [c_char; 32],
+    /// The reason, as a terminated UTF-8 string.
+    pub reason: [c_char; 128],
+}
+
+/// A small failure value for computations at the C boundary.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+impl Fault {
+    /// Builds a caller-owned detail with unused numbers and text bytes set to 0.
+    #[must_use]
+    pub fn detail(&self) -> RmCgtErrorDetail {
+        let mut detail = RmCgtErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+
+fn copy_text<const N: usize>(out: &mut [c_char; N], text: &str) {
+    out.fill(0);
+    let mut end = text.len().min(N.saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (dest, byte) in out.iter_mut().zip(text.bytes().take(end)) {
+        *dest = c_char::from_ne_bytes([byte]);
+    }
+}
+
+/// Preserves a core error's texts and maps its code to the C `inputs`.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
 /// A dyadic rational `num / 2^exp`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -47,7 +137,11 @@ pub struct RmCgtPair {
 /// A failure inside an export: a core error, or a bad value of a C argument.
 enum Fail {
     Core(Error),
-    Input(&'static str),
+    Input {
+        argument: &'static str,
+        field: &'static str,
+        reason: &'static str,
+    },
 }
 
 impl From<Error> for Fail {
@@ -75,19 +169,44 @@ pub fn error_code(e: &Error, params: &[&str]) -> i32 {
     }
 }
 
-/// Runs `f` (under `std`, catching a panic) and turns its result into a status code.
-fn finish<F: FnOnce() -> Result<(), Fail>>(params: &[&str], f: F) -> i32 {
+/// Runs `f` (under `std`, catching a panic) and preserves failure details.
+fn run<F: FnOnce() -> Result<(), Fail>>(params: &[&str], f: F) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(r) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_CGT_PANIC;
+        return Err(Fault {
+            code: RM_CGT_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let r = f();
-    match r {
-        Ok(()) => RM_CGT_OK,
-        Err(Fail::Core(e)) => error_code(&e, params),
-        Err(Fail::Input(name)) => at(RM_CGT_INVALID_INPUT, name, params),
+    r.map_err(|failure| match failure {
+        Fail::Core(e) => fault_of(&e, params),
+        Fail::Input {
+            argument,
+            field,
+            reason,
+        } => Fault {
+            code: at(RM_CGT_INVALID_INPUT, argument, params),
+            field,
+            reason,
+        },
+    })
+}
+
+/// Writes details once, after computation and panic handling, then returns the code.
+fn finish(result: Result<(), Fault>, detail: *mut RmCgtErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: RM_CGT_OK,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the C caller supplies an aligned writable struct disjoint from other arguments.
+        unsafe { detail.write(fault.detail()) };
     }
+    fault.code
 }
 
 /// Reads a C dyadic into the core type.
@@ -133,23 +252,37 @@ fn put<T>(p: *mut T, v: T) {
 
 macro_rules! load_one {
     (dyadic $x:ident) => {
-        let $x = dyadic_of(get($x)).map_err(|_| Fail::Input(stringify!($x)))?;
+        let $x = dyadic_of(get($x)).map_err(|e| {
+            let fault = fault_of(&e, &[]);
+            Fail::Input {
+                argument: stringify!($x),
+                field: fault.field,
+                reason: fault.reason,
+            }
+        })?;
     };
 }
 
 macro_rules! export {
     { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $lp:ident)),*), store($($o:ident),*), $e:expr } => {
         #[doc = $doc]
+        #[doc = "`detail` is null, or aligned and valid for writing one struct, with no overlap with another argument; overlap is not checked. Each call in progress uses its own struct."]
         #[unsafe(no_mangle)]
-        pub extern "C" fn $name($($p: $t),*) -> i32 {
+        pub extern "C" fn $name($($p: $t),*, detail: *mut RmCgtErrorDetail) -> i32 {
             const PARAMS: &[&str] = &[$(stringify!($p)),*];
-            $( if $np.is_null() { return at(RM_CGT_NULL_POINTER, stringify!($np), PARAMS); } )*
-            finish(PARAMS, || {
+            let result = (|| {
+                $( if $np.is_null() {
+                    return Err(Fault { code: at(RM_CGT_NULL_POINTER, stringify!($np), PARAMS),
+                        field: stringify!($np), reason: "the pointer is null" });
+                } )*
+                run(PARAMS, || {
                 $( load_one!($lk $lp); )*
                 let value = $e;
                 $( put($o, value); )*
-                Ok(())
-            })
+                    Ok(())
+                })
+            })();
+            finish(result, detail)
         }
     };
 }
@@ -209,9 +342,9 @@ mod tests {
 
     const M: u64 = 0xDEAD;
 
-    fn run1(f: extern "C" fn(u64, *mut u64) -> i32, a: u64) -> (i32, u64) {
+    fn run1(f: extern "C" fn(u64, *mut u64, *mut RmCgtErrorDetail) -> i32, a: u64) -> (i32, u64) {
         let mut o = M;
-        (f(a, &raw mut o), o)
+        (f(a, &raw mut o, core::ptr::null_mut()), o)
     }
     fn name(code: i32) -> &'static str {
         // SAFETY: the function returns a pointer to a static C string.
@@ -223,10 +356,13 @@ mod tests {
     #[test]
     fn nim_values_equal_core() {
         let mut o = M;
-        assert_eq!(rm_cgt_nim_product(2, 3, &raw mut o), 0);
+        assert_eq!(
+            rm_cgt_nim_product(2, 3, &raw mut o, core::ptr::null_mut()),
+            0
+        );
         assert_eq!((o, nim::nim_product(2, 3)), (1, 1));
         assert_eq!(run1(rm_cgt_nim_square, 3), (0, nim::nim_square(3)));
-        let r = rm_cgt_nim_power(0, 0, &raw mut o);
+        let r = rm_cgt_nim_power(0, 0, &raw mut o, core::ptr::null_mut());
         assert_eq!((r, o), (0, 1));
         assert_eq!(run1(rm_cgt_nim_inverse, 2), (0, 3));
         assert_eq!(run1(rm_cgt_nim_sqrt, 12345), (0, nimfield::nim_sqrt(12345)));
@@ -244,7 +380,7 @@ mod tests {
             a: 7,
             b: 7,
         };
-        assert_eq!(rm_cgt_wythoff_pair(1, &raw mut p), 0);
+        assert_eq!(rm_cgt_wythoff_pair(1, &raw mut p, core::ptr::null_mut()), 0);
         assert_eq!(
             p,
             RmCgtPair {
@@ -254,13 +390,25 @@ mod tests {
             }
         );
         let mut o = 9;
-        assert_eq!(rm_cgt_is_wythoff_p_position(1, 2, &raw mut o), 0);
+        assert_eq!(
+            rm_cgt_is_wythoff_p_position(1, 2, &raw mut o, core::ptr::null_mut()),
+            0
+        );
         assert_eq!(o, 1);
-        assert_eq!(rm_cgt_is_wythoff_p_position(1, 3, &raw mut o), 0);
+        assert_eq!(
+            rm_cgt_is_wythoff_p_position(1, 3, &raw mut o, core::ptr::null_mut()),
+            0
+        );
         assert_eq!(o, 0);
-        assert_eq!(rm_cgt_wythoff_winning_move(0, 0, &raw mut p), 0);
+        assert_eq!(
+            rm_cgt_wythoff_winning_move(0, 0, &raw mut p, core::ptr::null_mut()),
+            0
+        );
         assert_eq!(p.found, 0);
-        assert_eq!(rm_cgt_wythoff_winning_move(0, 4, &raw mut p), 0);
+        assert_eq!(
+            rm_cgt_wythoff_winning_move(0, 4, &raw mut p, core::ptr::null_mut()),
+            0
+        );
         assert_eq!(
             p,
             RmCgtPair {
@@ -275,7 +423,10 @@ mod tests {
     fn birthday_value() {
         let x = RmCgtDyadic { num: -39, exp: 3 };
         let mut o = M;
-        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o), 0);
+        assert_eq!(
+            rm_cgt_birthday(&raw const x, &raw mut o, core::ptr::null_mut()),
+            0
+        );
         assert_eq!(o, 8);
     }
 
@@ -288,7 +439,10 @@ mod tests {
             a: 5,
             b: 5,
         };
-        assert_eq!(rm_cgt_wythoff_pair(u64::MAX, &raw mut p), 2);
+        assert_eq!(
+            rm_cgt_wythoff_pair(u64::MAX, &raw mut p, core::ptr::null_mut()),
+            2
+        );
         assert_eq!(
             p,
             RmCgtPair {
@@ -299,16 +453,28 @@ mod tests {
         );
         let x = RmCgtDyadic { num: 1, exp: 63 };
         let mut o = M;
-        assert_eq!(rm_cgt_birthday(&raw const x, &raw mut o), 257);
+        assert_eq!(
+            rm_cgt_birthday(&raw const x, &raw mut o, core::ptr::null_mut()),
+            257
+        );
         assert_eq!(o, M);
     }
 
     #[test]
     fn null_pointers() {
         let mut o = 0;
-        assert_eq!(rm_cgt_birthday(core::ptr::null(), &raw mut o), 259);
-        assert_eq!(rm_cgt_nim_inverse(2, core::ptr::null_mut()), 515);
-        assert_eq!(rm_cgt_nim_product(2, 3, core::ptr::null_mut()), 771);
+        assert_eq!(
+            rm_cgt_birthday(core::ptr::null(), &raw mut o, core::ptr::null_mut()),
+            259
+        );
+        assert_eq!(
+            rm_cgt_nim_inverse(2, core::ptr::null_mut(), core::ptr::null_mut()),
+            515
+        );
+        assert_eq!(
+            rm_cgt_nim_product(2, 3, core::ptr::null_mut(), core::ptr::null_mut()),
+            771
+        );
     }
 
     #[test]
@@ -325,12 +491,19 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_gives_4() {
-        let r = finish(&[], || {
-            let c = core::hint::black_box(99);
-            let _ = char::from_digit(1, c);
-            Ok(())
-        });
+        let mut detail = dirty_detail();
+        let r = finish(
+            run(&[], || {
+                let c = core::hint::black_box(99);
+                let _ = char::from_digit(1, c);
+                Ok(())
+            }),
+            &raw mut detail,
+        );
         assert_eq!(r, RM_CGT_PANIC);
+        assert_eq!(detail.code, r);
+        text(&detail.field, "");
+        text(&detail.reason, "the library had an internal error");
     }
 
     #[test]
@@ -359,49 +532,121 @@ mod tests {
     }
 
     fn dirty_detail() -> RmCgtErrorDetail {
-        RmCgtErrorDetail { code: 99, set: 31, expected: 9, found: 9, index: 9,
-            expected_value: 9.0, found_value: 9.0, field: [1; 32], reason: [1; 128] }
+        RmCgtErrorDetail {
+            code: 99,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
     }
 
     fn text<const N: usize>(bytes: &[c_char; N], expected: &str) {
         let bytes = bytes.map(|b| *b.to_ne_bytes().first().unwrap_or(&0));
         let end = bytes.iter().position(|b| *b == 0).unwrap_or(N);
-        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap_or_default()), Ok(expected));
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).unwrap_or_default()),
+            Ok(expected)
+        );
         assert!(bytes.iter().skip(end).all(|b| *b == 0));
     }
 
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmCgtErrorDetail>(), 208);
-        assert_eq!([offset_of!(RmCgtErrorDetail, code), offset_of!(RmCgtErrorDetail, set),
-            offset_of!(RmCgtErrorDetail, expected), offset_of!(RmCgtErrorDetail, found),
-            offset_of!(RmCgtErrorDetail, index), offset_of!(RmCgtErrorDetail, expected_value),
-            offset_of!(RmCgtErrorDetail, found_value), offset_of!(RmCgtErrorDetail, field),
-            offset_of!(RmCgtErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
-        assert_eq!([RM_CGT_DETAIL_EXPECTED, RM_CGT_DETAIL_FOUND, RM_CGT_DETAIL_INDEX,
-            RM_CGT_DETAIL_EXPECTED_VALUE, RM_CGT_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        assert_eq!(
+            [
+                offset_of!(RmCgtErrorDetail, code),
+                offset_of!(RmCgtErrorDetail, set),
+                offset_of!(RmCgtErrorDetail, expected),
+                offset_of!(RmCgtErrorDetail, found),
+                offset_of!(RmCgtErrorDetail, index),
+                offset_of!(RmCgtErrorDetail, expected_value),
+                offset_of!(RmCgtErrorDetail, found_value),
+                offset_of!(RmCgtErrorDetail, field),
+                offset_of!(RmCgtErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_CGT_DETAIL_EXPECTED,
+                RM_CGT_DETAIL_FOUND,
+                RM_CGT_DETAIL_INDEX,
+                RM_CGT_DETAIL_EXPECTED_VALUE,
+                RM_CGT_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
     }
 
     fn failure_case(case: u8) -> RmCgtErrorDetail {
         let mut detail = dirty_detail();
         for with_detail in [true, false] {
-            let ptr = if with_detail { &raw mut detail } else { core::ptr::null_mut() };
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                core::ptr::null_mut()
+            };
             let mut out = M;
-            let mut pair = RmCgtPair { found: 7, a: M, b: M };
+            let mut pair = RmCgtPair {
+                found: 7,
+                a: M,
+                b: M,
+            };
             let x = RmCgtDyadic { num: 1, exp: 63 };
             let (code, field, reason) = match case {
-                0 => (rm_cgt_nim_inverse(0, &raw mut out, ptr), "a", "the nimber 0 has no inverse"),
-                1 => (rm_cgt_wythoff_pair(u64::MAX, &raw mut pair, ptr), "", "the result or an intermediate value does not fit its type"),
-                2 => (rm_cgt_birthday(&raw const x, &raw mut out, ptr), "exp", "the denominator in lowest terms is above 2^62"),
-                _ => (rm_cgt_nim_product(2, 3, core::ptr::null_mut(), ptr), "out", "the pointer is null"),
+                0 => (
+                    rm_cgt_nim_inverse(0, &raw mut out, ptr),
+                    "a",
+                    "the nimber 0 has no inverse",
+                ),
+                1 => (
+                    rm_cgt_wythoff_pair(u64::MAX, &raw mut pair, ptr),
+                    "",
+                    "the result or an intermediate value does not fit its type",
+                ),
+                2 => (
+                    rm_cgt_birthday(&raw const x, &raw mut out, ptr),
+                    "exp",
+                    "the denominator in lowest terms is above 2^62",
+                ),
+                _ => (
+                    rm_cgt_nim_product(2, 3, core::ptr::null_mut(), ptr),
+                    "out",
+                    "the pointer is null",
+                ),
             };
-            assert_eq!(code, match case { 1 => 2, 3 => 771, _ => 257 });
+            assert_eq!(
+                code,
+                match case {
+                    1 => 2,
+                    3 => 771,
+                    _ => 257,
+                }
+            );
             assert_eq!(out, M);
-            assert_eq!(pair, RmCgtPair { found: 7, a: M, b: M });
+            assert_eq!(
+                pair,
+                RmCgtPair {
+                    found: 7,
+                    a: M,
+                    b: M
+                }
+            );
             assert_eq!(detail.code, code);
             text(&detail.field, field);
             text(&detail.reason, reason);
-            let mut zero = Fault { code, field: "", reason: "" }.detail();
+            let mut zero = Fault {
+                code,
+                field: "",
+                reason: "",
+            }
+            .detail();
             zero.field = detail.field;
             zero.reason = detail.reason;
             assert_eq!(detail, zero);
@@ -411,17 +656,33 @@ mod tests {
 
     #[test]
     fn error_details_and_success_reset() {
-        for case in 0..4 { let _ = failure_case(case); }
+        for case in 0..4 {
+            let _ = failure_case(case);
+        }
         let mut detail = failure_case(0);
         let mut out = M;
         assert_eq!(rm_cgt_nim_product(2, 3, &raw mut out, &raw mut detail), 0);
         assert_eq!(out, 1);
-        assert_eq!(detail, Fault { code: 0, field: "", reason: "" }.detail());
+        assert_eq!(
+            detail,
+            Fault {
+                code: 0,
+                field: "",
+                reason: ""
+            }
+            .detail()
+        );
     }
 
     #[test]
     fn core_faults_and_utf8() {
-        let fault = fault_of(&Error::InvalidInput { name: "a", reason: "bad" }, &["a", "out"]);
+        let fault = fault_of(
+            &Error::InvalidInput {
+                name: "a",
+                reason: "bad",
+            },
+            &["a", "out"],
+        );
         assert_eq!(fault.code, 257);
         text(&fault.detail().field, "a");
         assert_eq!(fault.detail().set, 0);
@@ -431,20 +692,44 @@ mod tests {
         text(&detail.field, "");
         text(&detail.reason, "absent");
         for (input, expected) in [
-            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
-            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
-            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
-            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
         ] {
-            text(&Fault { code: 1, field: input, reason: input }.detail().field, expected);
+            text(
+                &Fault {
+                    code: 1,
+                    field: input,
+                    reason: input,
+                }
+                .detail()
+                .field,
+                expected,
+            );
         }
     }
 
     #[cfg(feature = "std")]
     #[test]
     fn details_are_owned_by_each_thread() {
-        let threads: std::vec::Vec<_> = (0..4).map(|case| std::thread::spawn(move || failure_case(case))).collect();
-        for thread in threads { assert!(thread.join().is_ok()); }
+        let threads: std::vec::Vec<_> = (0..4)
+            .map(|case| std::thread::spawn(move || failure_case(case)))
+            .collect();
+        for thread in threads {
+            assert!(thread.join().is_ok());
+        }
     }
-
 }
