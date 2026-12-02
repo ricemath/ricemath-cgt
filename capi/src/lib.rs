@@ -280,9 +280,9 @@ macro_rules! export {
                         field: stringify!($np), reason: "the pointer is null" });
                 } )*
                 run(PARAMS, || {
-                $( load_one!($lk $lp); )*
-                let value = $e;
-                $( put($o, value); )*
+                    $( load_one!($lk $lp); )*
+                    let value = $e;
+                    $( put($o, value); )*
                     Ok(())
                 })
             })();
@@ -635,6 +635,16 @@ mod tests {
 
     #[test]
     fn core_faults_and_utf8() {
+        const ASCII31: &str = "1234567890123456789012345678901";
+        const ASCII32: &str = "12345678901234567890123456789012";
+        const ASCII40: &str = "1234567890123456789012345678901234567890";
+        const UTF32: &str = "123456789012345678901234567890é";
+        const UTF30: &str = "123456789012345678901234567890";
+        const UTF128: &str = concat!(
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890123456é"
+        );
         let fault = fault_of(
             &Error::InvalidInput {
                 name: "a",
@@ -650,11 +660,6 @@ mod tests {
         assert_eq!(detail.set, 0);
         text(&detail.field, "");
         text(&detail.reason, "absent");
-        const ASCII31: &str = "1234567890123456789012345678901";
-        const ASCII32: &str = "12345678901234567890123456789012";
-        const ASCII40: &str = "1234567890123456789012345678901234567890";
-        const UTF32: &str = "123456789012345678901234567890é";
-        const UTF30: &str = "123456789012345678901234567890";
         for (input, expected) in [
             (ASCII31, ASCII31),
             (ASCII32, ASCII31),
@@ -676,11 +681,6 @@ mod tests {
         copy_text(&mut reason, ascii);
         text(&reason, ascii.get(..127).unwrap_or(""));
         reason.fill(1);
-        const UTF128: &str = concat!(
-            "1234567890123456789012345678901234567890",
-            "1234567890123456789012345678901234567890",
-            "1234567890123456789012345678901234567890123456é"
-        );
         copy_text(&mut reason, UTF128);
         text(&reason, UTF128.get(..126).unwrap_or(""));
     }
