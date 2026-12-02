@@ -225,7 +225,7 @@ pub fn lasker_nim_grundy(n: u64) -> u64 {
 /// # Examples
 /// ```
 /// use ricemath_cgt::nimpos::lasker_nim_is_p_position;
-/// assert!(lasker_nim_is_p_position(&[4, 3]));
+/// assert!(lasker_nim_is_p_position(&[5, 5]));
 /// ```
 ///
 /// # See also
