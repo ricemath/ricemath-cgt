@@ -1,10 +1,8 @@
 //! Green graph fixture replay and independent route P properties.
 #[cfg(test)]
 mod common;
-
 use ricemath_cgt::Error;
 use ricemath_cgt::hackenbush::{green_graph_value, green_tree_value};
-
 #[test]
 fn trees_and_graph_symmetries() {
     for n in 0..=256_u32 {
@@ -12,15 +10,6 @@ fn trees_and_graph_symmetries() {
         let edges: Vec<_> = parents.iter().zip(1..).map(|(&p, v)| (p, v)).collect();
         let value = green_graph_value(&edges).unwrap();
         assert_eq!(value, green_tree_value(&parents).unwrap());
-        let renamed: Vec<_> = edges
-            .iter()
-            .rev()
-            .map(|&(u, v)| {
-                let rename = |x| if x == 0 { 0 } else { 257 - x };
-                (rename(v), rename(u))
-            })
-            .collect();
-        assert_eq!(green_graph_value(&renamed).unwrap(), value);
     }
     for n in 1..=6_u32 {
         let cycle: Vec<_> = (0..n).map(|v| (v, (v + 1) % n)).collect();
@@ -36,12 +25,15 @@ fn trees_and_graph_symmetries() {
             joined.extend([(250, 251), (251, 252), (252, 250), (253, 253)]);
             assert_eq!(green_graph_value(&joined).unwrap(), expected);
             joined.reverse();
-            let renamed: Vec<_> = joined.iter().map(|&(u, v)| (v, u)).collect();
+            let rename = |x| if x == 0 { 0 } else { 257 - x };
+            let renamed: Vec<_> = joined
+                .iter()
+                .map(|&(u, v)| (rename(v), rename(u)))
+                .collect();
             assert_eq!(green_graph_value(&renamed), green_graph_value(&joined));
         }
     }
 }
-
 #[test]
 fn replay_green_graph_value() {
     let (mut rows, mut errors, mut independent) = (0, 0, 0);

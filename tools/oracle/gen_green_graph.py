@@ -7,8 +7,6 @@ import platform
 from collections.abc import Iterator
 
 Edges = tuple[tuple[int, int], ...]
-
-
 def grounded(edges: Edges) -> Edges:
     """Discard every edge outside the ground component."""
     seen = {0}
@@ -17,8 +15,6 @@ def grounded(edges: Edges) -> Edges:
         if more <= seen:
             return tuple((u, v) for u, v in edges if u in seen)
         seen |= more
-
-
 def fusion(edges: Edges) -> int:
     """Route O: classify bridges by deletion, fuse cycles, evaluate the class tree."""
     edges = grounded(edges)
@@ -47,8 +43,6 @@ def fusion(edges: Edges) -> int:
                 result ^= value(child, v) + 1
         return result
     return value(root(0), -1)
-
-
 @functools.cache
 def search(edges: Edges) -> int:
     """Route X: cut each edge, flood-fill from ground, then take mex of moves."""
@@ -65,8 +59,6 @@ def search(edges: Edges) -> int:
         return search(attached)
     options = {search(edges[:cut] + edges[cut + 1:]) for cut in range(len(edges))}
     return next(v for v in range(len(options) + 1) if v not in options)
-
-
 def cases() -> Iterator[tuple[str, list[tuple[int, int]]]]:
     """Cover cycles, multigraphs, floating components, trees and input bounds."""
     yield "empty", []
@@ -94,8 +86,6 @@ def cases() -> Iterator[tuple[str, list[tuple[int, int]]]]:
     yield "cycle256", [(v, (v + 1) % 256) for v in range(256)]
     yield "edges257", [(0, 0)] * 257
     yield "label257", [(257, 257)]
-
-
 def main() -> None:
     """Write only values computed here; abort on any route disagreement."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -119,7 +109,5 @@ def main() -> None:
     path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/green_graph.tsv"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()

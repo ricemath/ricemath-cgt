@@ -165,7 +165,6 @@ struct GraphVertex {
     incoming: usize,
     next: usize,
 }
-
 /// Find ground-reachable vertices and bridges, skipping only the incoming edge.
 fn graph_bridges(
     edges: &[(usize, usize)],
@@ -224,7 +223,6 @@ fn graph_bridges(
     }
     Ok((nodes, bridges))
 }
-
 /// Find the representative of a fused class without allocation.
 fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, Error> {
     loop {
@@ -235,7 +233,6 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
         vertex = parent;
     }
 }
-
 /// The nimber of a Green Hackenbush graph by fusion, using fixed stack arrays.
 /// An iterative edge-indexed low-link walk finds bridges. Non-bridge endpoints
 /// fuse into classes with value `(loops mod 2) xor XOR_children(value + 1)`.
