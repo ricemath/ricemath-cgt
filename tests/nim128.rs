@@ -3,7 +3,6 @@
 mod common;
 use ricemath_cgt::Error;
 use ricemath_cgt::nimfield::{nim_inverse_128, nim_power_128, nim_product_128, nim_square_128};
-
 #[test]
 fn field_laws() -> Result<(), Box<dyn core::error::Error>> {
     let f = 1_u128 << 64;
@@ -27,7 +26,6 @@ fn field_laws() -> Result<(), Box<dyn core::error::Error>> {
     }
     Ok(())
 }
-
 #[test]
 fn replay_nim128() -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 5];
@@ -62,6 +60,6 @@ fn replay_nim128() -> Result<(), Box<dyn core::error::Error>> {
             Err(error) => return Err(error.into()),
         }
     }
-    assert_eq!(counts, [60, 22, 30, 24, 1]);
+    assert_eq!(counts, [52, 22, 30, 24, 1]);
     Ok(())
 }

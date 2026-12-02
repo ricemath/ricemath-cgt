@@ -262,7 +262,6 @@ pub fn nim_product_128(a: u128, b: u128) -> u128 {
     let mid = nim_product(a0 ^ a1, b0 ^ b1);
     (u128::from(mid ^ lo) << 64) ^ u128::from(lo ^ nim_product(hi, 1 << 63))
 }
-
 fn halves(a: u128) -> (u64, u64) {
     // Both conversions fit: the mask and shift each leave exactly 64 bits.
     (
@@ -270,7 +269,6 @@ fn halves(a: u128) -> (u64, u64) {
         u64::try_from(a >> 64).unwrap_or_default(),
     )
 }
-
 /// The nim square `a (x) a` for any `u128` nimber.
 /// # Usage
 /// Square a dimensionless nimber by two half-size squares and a correction product.
@@ -286,7 +284,6 @@ pub fn nim_square_128(a: u128) -> u128 {
     let hi = nim_square(a1);
     (u128::from(hi) << 64) ^ u128::from(nim_square(a0) ^ nim_product(hi, 1 << 63))
 }
-
 /// The nim power `a^e`, using square and multiply over the bits of `e`.
 /// # Usage
 /// Raise any dimensionless `u128` nimber to an integer exponent; `0^0 = 1`.
@@ -308,7 +305,6 @@ pub fn nim_power_128(a: u128, e: u128) -> u128 {
     }
     value
 }
-
 /// The nim inverse `1 / a`, computed as `a^(2^128 - 2)`.
 /// # Usage
 /// Invert a nonzero dimensionless `u128` nimber for nim multiplication.
