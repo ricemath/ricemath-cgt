@@ -4,3 +4,4 @@ Verify independent error codes, output markers, and caller-owned error details.
 Run focused tests, two restored mutation probes, and the project gate; record counts and timings here.
 Read plan, provenance, parsers and C exports; starting with a failing coverage assertion before extending the harness.
 - 2026-12-02T11:11:32Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-edd257a9773c4b1582146eaaa0acc8b5.md.
+The original harness failed the raised coverage assertion at 1042 rows and 5 errors, as intended. Extended all 25 adapters, markers and detail checks; focused tests and clippy are now running.
