@@ -1,4 +1,4 @@
-//! Hackenbush: the value of a Blue-Red string and of a Green tree.
+//! Hackenbush: Blue-Red strings, Green trees and Green graphs.
 //!
 //! Status: implemented. Row `HACKENBUSH` writes this module and its test file
 //! `tests/hackenbush.rs`, and sets `status: implemented` in `spec/hackenbush.yaml`.
@@ -154,4 +154,154 @@ pub fn green_tree_value(parent: &[u32]) -> Result<u64, Error> {
     val.first()
         .copied()
         .ok_or_else(|| invalid("parent", BAD_INDEX))
+}
+
+/// One vertex of the iterative edge-indexed low-link walk.
+#[derive(Clone, Copy, Default)]
+struct GraphVertex {
+    time: usize,
+    low: usize,
+    parent: usize,
+    incoming: usize,
+    next: usize,
+}
+/// Find ground-reachable vertices and bridges, skipping only the incoming edge.
+fn graph_bridges(
+    edges: &[(usize, usize)],
+) -> Result<([GraphVertex; VERTICES], [bool; MAX_EDGES]), Error> {
+    let mut nodes = [GraphVertex::default(); VERTICES];
+    let mut bridges = [false; MAX_EDGES];
+    *nodes.first_mut().ok_or_else(overflow)? = GraphVertex {
+        time: 1,
+        low: 1,
+        incoming: MAX_EDGES,
+        ..GraphVertex::default()
+    };
+    let (mut current, mut clock) = (0, 1);
+    loop {
+        let node = *nodes.get(current).ok_or_else(overflow)?;
+        let next = edges
+            .iter()
+            .enumerate()
+            .skip(node.next)
+            .find_map(|(i, &(u, v))| {
+                if i == node.incoming {
+                    None
+                } else if u == current {
+                    Some((i, v))
+                } else if v == current {
+                    Some((i, u))
+                } else {
+                    None
+                }
+            });
+        if let Some((edge, other)) = next {
+            nodes.get_mut(current).ok_or_else(overflow)?.next = edge + 1;
+            let target = *nodes.get(other).ok_or_else(overflow)?;
+            if target.time == 0 {
+                clock += 1;
+                *nodes.get_mut(other).ok_or_else(overflow)? = GraphVertex {
+                    time: clock,
+                    low: clock,
+                    parent: current,
+                    incoming: edge,
+                    next: 0,
+                };
+                current = other;
+            } else {
+                nodes.get_mut(current).ok_or_else(overflow)?.low = node.low.min(target.time);
+            }
+        } else {
+            if current == 0 {
+                break;
+            }
+            let parent = nodes.get_mut(node.parent).ok_or_else(overflow)?;
+            *bridges.get_mut(node.incoming).ok_or_else(overflow)? = node.low > parent.time;
+            parent.low = parent.low.min(node.low);
+            current = node.parent;
+        }
+    }
+    Ok((nodes, bridges))
+}
+/// Find the representative of a fused class without allocation.
+fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, Error> {
+    loop {
+        let parent = *classes.get(vertex).ok_or_else(overflow)?;
+        if parent == vertex {
+            return Ok(vertex);
+        }
+        vertex = parent;
+    }
+}
+/// The nimber of a Green Hackenbush graph by fusion, using fixed stack arrays.
+/// An iterative edge-indexed low-link walk finds bridges. Non-bridge endpoints
+/// fuse into classes with value `(loops mod 2) xor XOR_children(value + 1)`.
+///
+/// # Usage
+/// Pass at most `256` undirected edges with labels in `0..=256`; `0` is ground.
+/// Loops and parallel edges are allowed. Floating parts contribute nothing;
+/// the empty graph is zero. Edge order does not matter.
+///
+/// # Errors
+/// [`Error::InvalidInput`] (`edges`) for more than `256` edges or any label above
+/// `256`, even in floating parts. [`Error::NoValue`] on overflow.
+///
+/// # Examples
+/// ```
+/// use ricemath_cgt::hackenbush::green_graph_value;
+/// assert_eq!(green_graph_value(&[(0, 1), (1, 2), (2, 0)]).unwrap(), 1);
+/// ```
+///
+/// # See also
+/// [`green_tree_value`] accepts rooted trees as parent lists.
+pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
+    if edges.len() > MAX_EDGES || edges.iter().any(|&(u, v)| u > 256 || v > 256) {
+        return Err(invalid(
+            "edges",
+            "at most 256 edges with vertex labels at most 256",
+        ));
+    }
+    let mut converted = [(0_usize, 0_usize); MAX_EDGES];
+    for (slot, &(u, v)) in converted.iter_mut().zip(edges) {
+        *slot = (
+            usize::try_from(u).map_err(|_| overflow())?,
+            usize::try_from(v).map_err(|_| overflow())?,
+        );
+    }
+    let edges = converted.get(..edges.len()).ok_or_else(overflow)?;
+    let (nodes, bridges) = graph_bridges(edges)?;
+    let mut classes = core::array::from_fn(|i| i);
+    for (&(u, v), &bridge) in edges.iter().zip(&bridges) {
+        if !bridge && nodes.get(u).ok_or_else(overflow)?.time != 0 {
+            let a = graph_class(&classes, u)?;
+            let b = graph_class(&classes, v)?;
+            *classes.get_mut(a).ok_or_else(overflow)? = b;
+        }
+    }
+    let mut values = [0_u64; VERTICES];
+    for (&(u, _), &bridge) in edges.iter().zip(&bridges) {
+        if !bridge && nodes.get(u).ok_or_else(overflow)?.time != 0 {
+            let class = graph_class(&classes, u)?;
+            *values.get_mut(class).ok_or_else(overflow)? ^= 1;
+        }
+    }
+    // Reverse discovery order evaluates every bridge child before its parent.
+    for time in (2..=VERTICES).rev() {
+        if let Some((vertex, node)) = nodes.iter().enumerate().find(|(_, n)| n.time == time) {
+            if *bridges.get(node.incoming).ok_or_else(overflow)? {
+                let child = graph_class(&classes, vertex)?;
+                let parent = graph_class(&classes, node.parent)?;
+                let value = values
+                    .get(child)
+                    .ok_or_else(overflow)?
+                    .checked_add(1)
+                    .ok_or_else(overflow)?;
+                *values.get_mut(parent).ok_or_else(overflow)? ^= value;
+            }
+        }
+    }
+    values
+        .get(graph_class(&classes, 0)?)
+        .copied()
+        .ok_or_else(overflow)
 }
