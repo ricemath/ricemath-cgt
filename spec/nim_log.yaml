@@ -1,0 +1,27 @@
+name: nim_log
+module: nimfield
+status: implemented
+row: NIMBER-DISCRETE-LOG
+functions: [nim_discrete_log, nim_is_primitive]
+signatures: |
+  pub fn nim_discrete_log(base: u64, a: u64) -> Result<u64, Error>
+  pub fn nim_is_primitive(a: u64) -> bool
+summary: "the least nimber discrete logarithm and the full multiplicative order test"
+fixture: ../data/nim_log.tsv nim_discrete_log
+formula: "n = order(base); solve prime residues by baby-step giant-step, combine by CRT modulo n, verify base^e = a; primitive(a) iff order(a) = 2^64 - 1"
+range_note: "nonzero base and a; zero base is InvalidInput base before zero a is InvalidInput a; outside the base subgroup is NoValue; primitive(0) is false"
+citations:
+  - source: "Conway, J. H., On Numbers and Games (book; source text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer Pohlig-Hellman with nim_mul_o and exact integer CRT"
+    test: tests/nim_log.rs
+  - route: X
+    what: "independent nim_pow_s checks the power; e < nim_order_o(base); brute force route S cycle tables for bases below 256; independent order certificates for primitive tests"
+    test: tests/nim_log.rs
+  - route: P
+    what: "200 seeded exponents: log(b,b^e) = e mod order(b); primitive logarithms turn nim products into sums modulo 2^64 - 1"
+    test: tests/nim_log.rs
+types: [u64]

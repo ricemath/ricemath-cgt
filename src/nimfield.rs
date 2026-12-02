@@ -31,8 +31,10 @@
 //!
 //! No allocation; the seven primes are a constant array.
 
-use crate::error::{Error, invalid};
-use crate::nim::{nim_power, nim_square};
+use crate::error::{Error, invalid, no_value};
+use crate::nim::{nim_power, nim_product, nim_square};
+
+const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
 
 /// The unique nimber `s` whose nim square is `a`.
 ///
@@ -122,7 +124,6 @@ pub fn nim_trace(a: u64) -> u64 {
 ///
 /// [`nim_power`] evaluates powers; [`crate::nim_inverse`] finds the multiplicative inverse.
 pub fn nim_order(a: u64) -> Result<u64, Error> {
-    const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no multiplicative order"));
     }
@@ -133,4 +134,110 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
         }
     }
     Ok(order)
+}
+
+/// The smallest exponent `e >= 0` with nim power `base^e = a`.
+///
+/// Pohlig–Hellman uses sorted stack BSGS tables (at most 2589 pairs), exact
+/// `u128` CRT, and a final power check for subgroup membership.
+///
+/// # Usage
+///
+/// Recover an exponent below [`nim_order`] of the nonzero `u64` base.
+///
+/// # Errors
+///
+/// Zero gives [`Error::InvalidInput`] (`"base"` before `"a"`).
+/// Targets outside the base subgroup give [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cgt::nimfield::nim_discrete_log;
+/// assert_eq!(nim_discrete_log(2, 3), Ok(2));
+/// ```
+///
+/// # See also
+///
+/// [`nim_power`] evaluates the result; [`nim_is_primitive`] tests full order.
+pub fn nim_discrete_log(base: u64, a: u64) -> Result<u64, Error> {
+    if base == 0 {
+        return Err(invalid("base", "the logarithm base must be nonzero"));
+    }
+    if a == 0 {
+        return Err(invalid("a", "the logarithm target must be nonzero"));
+    }
+    let order = nim_order(base)?;
+    let mut exponent = 0_u128;
+    for prime in PRIMES {
+        if order % prime != 0 {
+            continue;
+        }
+        let cofactor = order / prime;
+        let residue = prime_log(nim_power(base, cofactor), nim_power(a, cofactor), prime)
+            .ok_or_else(|| no_value("the target is outside the base subgroup"))?;
+        // Fermat inversion in the ordinary prime field, not nim arithmetic.
+        let inverse = modular_power(cofactor % prime, prime - 2, prime);
+        exponent = (exponent + u128::from(residue) * u128::from(cofactor) * u128::from(inverse))
+            % u128::from(order);
+    }
+    let exponent = u64::try_from(exponent).map_err(|_| no_value("the logarithm exceeds u64"))?;
+    if nim_power(base, exponent) != a {
+        return Err(no_value("the target is outside the base subgroup"));
+    }
+    Ok(exponent)
+}
+
+fn modular_power(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
+    let mut value = 1;
+    while exponent > 0 {
+        if exponent & 1 != 0 {
+            value = value * base % modulus;
+        }
+        base = base * base % modulus;
+        exponent >>= 1;
+    }
+    value
+}
+
+fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
+    let width = (1_u64..=2589).find(|width| width * width >= prime)?;
+    let mut storage: [(u64, u64); 2589] = core::array::from_fn(|_| (0, 0));
+    let babies = storage.get_mut(..usize::try_from(width).ok()?)?;
+    let mut value = 1;
+    for (exponent, entry) in (0..width).zip(babies.iter_mut()) {
+        *entry = (value, exponent);
+        value = nim_product(value, base);
+    }
+    babies.sort_unstable_by_key(|entry| entry.0);
+    let step = nim_power(base, prime - width % prime);
+    let mut giant = a;
+    for i in 0..width {
+        if let Ok(position) = babies.binary_search_by_key(&giant, |entry| entry.0) {
+            return Some((i * width + babies.get(position)?.1) % prime);
+        }
+        giant = nim_product(giant, step);
+    }
+    None
+}
+
+/// Whether `a` generates every nonzero nimber below `2^64`.
+///
+/// # Usage
+///
+/// Test a `u64` nimber for multiplicative order `2^64 - 1`. Zero returns false.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cgt::nimfield::nim_is_primitive;
+/// assert!(!nim_is_primitive(0));
+/// ```
+///
+/// # See also
+///
+/// [`nim_order`] gives the cycle length; [`nim_discrete_log`] recovers exponents.
+#[must_use]
+pub fn nim_is_primitive(a: u64) -> bool {
+    nim_order(a) == Ok(u64::MAX)
 }
