@@ -254,19 +254,15 @@ pub fn nim_is_primitive(a: u64) -> bool {
 /// [`nim_square_128`] squares; [`nim_inverse_128`] inverts.
 #[must_use]
 pub fn nim_product_128(a: u128, b: u128) -> u128 {
-    let (a0, a1) = halves(a);
-    let (b0, b1) = halves(b);
+    // Masking and shifting each leave exactly 64 bits.
+    let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
+    let a1 = u64::try_from(a >> 64).unwrap_or_default();
+    let b0 = u64::try_from(b & u128::from(u64::MAX)).unwrap_or_default();
+    let b1 = u64::try_from(b >> 64).unwrap_or_default();
     let lo = nim_product(a0, b0);
     let hi = nim_product(a1, b1);
     let mid = nim_product(a0 ^ a1, b0 ^ b1);
     (u128::from(mid ^ lo) << 64) ^ u128::from(lo ^ nim_product(hi, 1 << 63))
-}
-fn halves(a: u128) -> (u64, u64) {
-    // Both conversions fit: the mask and shift each leave exactly 64 bits.
-    (
-        u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default(),
-        u64::try_from(a >> 64).unwrap_or_default(),
-    )
 }
 /// The nim square `a (x) a` for any `u128` nimber.
 /// # Usage
@@ -279,7 +275,8 @@ fn halves(a: u128) -> (u64, u64) {
 /// [`nim_product_128`] multiplies; [`nim_power_128`] evaluates powers.
 #[must_use]
 pub fn nim_square_128(a: u128) -> u128 {
-    let (a0, a1) = halves(a);
+    let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
+    let a1 = u64::try_from(a >> 64).unwrap_or_default();
     let hi = nim_square(a1);
     (u128::from(hi) << 64) ^ u128::from(nim_square(a0) ^ nim_product(hi, 1 << 63))
 }
