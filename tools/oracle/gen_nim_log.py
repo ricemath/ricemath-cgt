@@ -32,9 +32,7 @@ def prime_log(base: int, target: int, prime: int) -> int:
     step = F.nim_pow_o(base, (-width) % prime)
     for giant in range(width):
         if target in babies:
-            exponent = giant * width + babies[target]
-            if exponent < prime:
-                return exponent
+            return (giant * width + babies[target]) % prime
         target = F.nim_mul_o(target, step)
     raise F.NoValueError
 
@@ -83,12 +81,10 @@ def log_row(case: str, base: int, target: int) -> list[str]:
 
 
 def seeded_values() -> Iterator[int]:
-    """Yield deterministic full-width xorshift inputs from a fixed seed."""
+    """Yield deterministic full-width pseudorandom inputs from a fixed seed."""
     state = 20261201
     while True:
-        state ^= (state << 13) & U64
-        state ^= state >> 7
-        state ^= (state << 17) & U64
+        state = (state * 6364136223846793005 + 1442695040888963407) & U64
         yield state
 
 
@@ -97,7 +93,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    values = iter(seeded_values())
+    values = seeded_values()
     bases = [1, 2, 3, 16, 255, 256, 65535, 65536, (1 << 32) - 1]
     bases += [1 << (1 << k) for k in range(6)]
     bases += [next(values) or 1 for _ in range(7)]

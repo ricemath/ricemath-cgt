@@ -147,8 +147,8 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `"base"` for zero base, then named
-/// `"a"` for zero target. Returns [`Error::NoValue`] outside the base subgroup.
+/// Zero gives [`Error::InvalidInput`] (`"base"` before `"a"`).
+/// Targets outside the base subgroup give [`Error::NoValue`].
 ///
 /// # Examples
 ///
@@ -201,10 +201,7 @@ fn modular_power(mut base: u64, mut exponent: u64, modulus: u64) -> u64 {
 }
 
 fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
-    let mut width = 1_u64;
-    while width * width < prime {
-        width += 1;
-    }
+    let width = (1_u64..=2589).find(|width| width * width >= prime)?;
     let mut storage: [(u64, u64); 2589] = core::array::from_fn(|_| (0, 0));
     let babies = storage.get_mut(..usize::try_from(width).ok()?)?;
     let mut value = 1;
@@ -217,10 +214,7 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
     let mut giant = a;
     for i in 0..width {
         if let Ok(position) = babies.binary_search_by_key(&giant, |entry| entry.0) {
-            let exponent = i * width + babies.get(position)?.1;
-            if exponent < prime {
-                return Some(exponent);
-            }
+            return Some((i * width + babies.get(position)?.1) % prime);
         }
         giant = nim_product(giant, step);
     }
