@@ -2,7 +2,6 @@ package cgt
 
 import (
 	"math/big"
-	"math/bits"
 	"strconv"
 	"strings"
 )
@@ -32,12 +31,11 @@ func reduceDyadic(num *big.Int, exp uint32) (Dyadic, bool) {
 	if num.Sign() == 0 {
 		return Dyadic{}, true
 	}
-	k := num.TrailingZeroBits()
-	if uint(exp) < k {
-		k = uint(exp)
+	reduced := new(big.Int).Set(num)
+	for exp > 0 && reduced.Bit(0) == 0 {
+		reduced.Rsh(reduced, 1)
+		exp--
 	}
-	reduced := new(big.Int).Rsh(num, k)
-	exp -= uint32(k) //nolint:gosec // k is at most exp, a uint32
 	if exp > MaxDyadicExp || !reduced.IsInt64() {
 		return Dyadic{}, false
 	}
@@ -191,5 +189,10 @@ func ParseDyadic(text string) (Dyadic, error) {
 	if err != nil || den == 0 || den&(den-1) != 0 {
 		return Dyadic{}, bad
 	}
-	return NewDyadic(num, uint32(bits.TrailingZeros64(den))) //nolint:gosec // at most 63
+	var exp uint32
+	for den > 1 {
+		den >>= 1
+		exp++
+	}
+	return NewDyadic(num, exp)
 }
