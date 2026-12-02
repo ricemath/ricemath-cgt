@@ -34,7 +34,7 @@ staircase_nim_winning_move	rand4	8134674019892689,6946016455465997,5495668662708
 lasker_nim_is_p_position	empty	empty	-	true	P
 lasker_nim_is_p_position	zero	0,0	-	true	P
 lasker_nim_is_p_position	p1	1,1	-	true	P
-lasker_nim_is_p_position	p2	4,3	-	false	N
+lasker_nim_is_p_position	n4	4,3	-	false	N
 lasker_nim_is_p_position	p3	5,5	-	true	P
 lasker_nim_is_p_position	n1	1	-	false	N
 lasker_nim_is_p_position	n2	3,4,5	-	false	N
