@@ -1064,6 +1064,78 @@ mod tests {
     }
 
     #[test]
+    fn c_input_details_and_validation_order() {
+        let bad = RmCgtDyadic { num: 1, exp: 63 };
+        let marker = RmCgtDyadic { num: 99, exp: 7 };
+        let mut out = marker;
+        let mut values = [99; 1];
+        let invalid = [c_char::from_ne_bytes([255]), 0];
+        for with_detail in [true, false] {
+            let mut detail = dirty_detail();
+            let ptr = if with_detail {
+                &raw mut detail
+            } else {
+                null_mut()
+            };
+            macro_rules! failure {
+                ($call:expr, $code:literal, $field:literal, $reason:literal) => {
+                    check! { $call => $code };
+                    if with_detail {
+                        check! { detail.code => $code };
+                        text(&detail.field, $field);
+                        text(&detail.reason, $reason);
+                        no_numbers(&detail);
+                    }
+                    check! { out => marker };
+                    check! { values => [99] };
+                };
+            }
+            failure!(
+                rm_cgt_blue_red_string_value([2].as_ptr(), 1, &raw mut out, ptr),
+                257,
+                "blue",
+                "each byte must be 0 or 1"
+            );
+            failure!(
+                rm_cgt_octal_grundy(invalid.as_ptr(), values.as_mut_ptr(), 1, ptr),
+                257,
+                "code",
+                "the text is not UTF-8"
+            );
+            failure!(
+                rm_cgt_simplest_between(2, &raw const bad, 2, &raw const bad, &raw mut out, ptr),
+                257,
+                "has_lo",
+                "the flag is not 0 or 1"
+            );
+            failure!(
+                rm_cgt_simplest_between(1, &raw const bad, 2, &raw const bad, &raw mut out, ptr),
+                513,
+                "exp",
+                "the denominator in lowest terms is above 2^62"
+            );
+            failure!(
+                rm_cgt_simplest_between(0, &raw const bad, 1, &raw const bad, &raw mut out, ptr),
+                1025,
+                "exp",
+                "the denominator in lowest terms is above 2^62"
+            );
+            failure!(
+                rm_cgt_simplest_between(2, &raw const bad, 2, null(), &raw mut out, ptr),
+                1027,
+                "hi",
+                "the pointer is null"
+            );
+            failure!(
+                rm_cgt_octal_grundy(invalid.as_ptr(), null_mut(), 0, ptr),
+                515,
+                "out",
+                "the pointer is null"
+            );
+        }
+    }
+
+    #[test]
     fn positions_games_layouts() {
         macro_rules! layout { ($t:ty, $size:literal, $($field:ident: $offset:literal),*) => {
             check! { size_of::<$t>() => $size };
