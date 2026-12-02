@@ -52,8 +52,8 @@ Adjustments to the plan row DISC-5 (2026-12-01):
 Later, not in 0.1: short games in general (canonical forms, comparison, sums, infinitesimals,
 atomic weights) with an `alloc` feature; loopy games; misere quotients; hexadecimal games and
 first digit 4; nimber fields above `2^64` and the discrete logarithm; Green Hackenbush on general
-graphs (the fusion principle); the Python package (its own repository), calculator pages, a C ABI and
-other languages, the platform matrix of the owner decision of 2026-11-28.
+graphs (the fusion principle); the Python package (its own repository), calculator pages,
+other languages, the platform matrix of the owner decision of 2026-11-28, `thermograph` in the C library (it needs a public constructor).
 
 ## Design points
 
@@ -129,6 +129,7 @@ method used. The owner then decides on a new generator run.
 | THERMOGRAPHS | `thermograph`: the type `Thermograph` and 2 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: 25 functions (not `thermograph`), error details, generated header, C smoke test, fixture replay, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 eight rows run in parallel with disjoint file sets. They call only the public API, the seed
