@@ -29,7 +29,7 @@ extern "C" {
  * other arguments. Only code 0 writes a scalar or struct output; arrays may
  * hold partial values after RM_CGT_NO_VALUE. Boolean results are 1 or 0;
  * lengths and indices count elements, dyadics are num / 2^exp, wall points
- * are [temperature, value], and heap sizes and Grundy values count tokens.
+ * are [temperature, value], heap sizes count tokens, and Grundy values are nimbers.
  * Calls from any thread are safe: the library keeps no state.
  * The caller may supply its own rm_cgt_error_detail; null is allowed and never
  * causes a null pointer error. On error it receives the code, core field name
@@ -97,19 +97,21 @@ def declarations(source: str, structs: dict[str, str]) -> list[tuple[int, str, s
         source, r'^        pub extern "C" fn \$name',
     )
     if not arms or any(not arm[1].endswith(", detail: *mut RmCgtErrorDetail") for arm in arms):
-        raise unread("export! arm must end with detail: *mut RmCgtErrorDetail")
+        message = "export! arm must end with detail: *mut RmCgtErrorDetail"
+        raise unread(message)
     detail = arms[0][1].rsplit(", ", 1)[1]
     exports = matches(
         r'^export! \{ "([^"\n]*)", (rm_cgt_\w+)\(([^\n]*?)\), '
         r'null\([^\n]*?\), load\([^\n]*?\), store\([^\n]*?\), [^\n]+ \}$',
-        source, r'^\w+!\s*[({\[]',
+        source, r"^\w+!\s*[({\[]",
     )
     plain = matches(
         r'^pub extern "C" fn (rm_cgt_\w+)\(([^\n]*)\) -> ([^\n]+?) \{',
         source, r'^pub (?:unsafe )?extern "C" fn ',
     )
     if source.count("#[unsafe(no_mangle)]") != len(arms) + len(plain):
-        raise unread("#[unsafe(no_mangle)] count differs from export arms and plain functions")
+        message = "#[unsafe(no_mangle)] count differs from export arms and plain functions"
+        raise unread(message)
     result = []
     for export in exports:
         doc, name, params = export.groups()
@@ -130,13 +132,13 @@ def declarations(source: str, structs: dict[str, str]) -> list[tuple[int, str, s
 def generate(source: str) -> str:
     """Generate a header in source order, checking every field and C name."""
     models = matches(
-        r'^#\[repr\(C\)\]\n(?:#\[[^\n]*\]\n)*pub struct (RmCgt\w+) \{([^}]*?)^\}',
-        source, r'^#\[repr\(C\)\]',
+        r"^#\[repr\(C\)\]\n(?:#\[[^\n]*\]\n)*pub struct (RmCgt\w+) \{([^}]*?)^\}",
+        source, r"^#\[repr\(C\)\]",
     )
     structs = {m[1]: re.sub(r"([A-Z])", r"_\1", m[1]).lower().lstrip("_") for m in models}
     items = []
     for constant in matches(
-        r'^pub const (RM_\w+): (\w+) = (\d+);$', source, r'^pub const\b',
+        r"^pub const (RM_\w+): (\w+) = (\d+);$", source, r"^pub const\b",
     ):
         name, kind, value = constant.groups()
         items.append((constant.start(), name, f"#define {name} (({c_type(kind, structs)}){value})"))
@@ -158,7 +160,7 @@ def generate(source: str) -> str:
     if len(names) != len(set(names)):
         raise unread("duplicate C name: " + ", ".join(names))
     return RULES + "\n".join(text for _, _, text in sorted(items)) + (
-        '\n#ifdef __cplusplus\n}\n#endif\n#endif /* RICEMATH_CGT_H */\n'
+        "\n#ifdef __cplusplus\n}\n#endif\n#endif /* RICEMATH_CGT_H */\n"
     )
 
 

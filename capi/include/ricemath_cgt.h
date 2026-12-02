@@ -15,7 +15,7 @@ extern "C" {
  * other arguments. Only code 0 writes a scalar or struct output; arrays may
  * hold partial values after RM_CGT_NO_VALUE. Boolean results are 1 or 0;
  * lengths and indices count elements, dyadics are num / 2^exp, wall points
- * are [temperature, value], and heap sizes and Grundy values count tokens.
+ * are [temperature, value], heap sizes count tokens, and Grundy values are nimbers.
  * Calls from any thread are safe: the library keeps no state.
  * The caller may supply its own rm_cgt_error_detail; null is allowed and never
  * causes a null pointer error. On error it receives the code, core field name
