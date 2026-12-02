@@ -173,31 +173,49 @@ fn graph_bridges(
     let mut nodes = [GraphVertex::default(); VERTICES];
     let mut bridges = [false; MAX_EDGES];
     *nodes.first_mut().ok_or_else(overflow)? = GraphVertex {
-        time: 1, low: 1, incoming: MAX_EDGES, ..GraphVertex::default()
+        time: 1,
+        low: 1,
+        incoming: MAX_EDGES,
+        ..GraphVertex::default()
     };
     let (mut current, mut clock) = (0, 1);
     loop {
         let node = *nodes.get(current).ok_or_else(overflow)?;
-        let next = edges.iter().enumerate().skip(node.next).find_map(|(i, &(u, v))| {
-            if i == node.incoming { None }
-            else if u == current { Some((i, v)) }
-            else if v == current { Some((i, u)) }
-            else { None }
-        });
+        let next = edges
+            .iter()
+            .enumerate()
+            .skip(node.next)
+            .find_map(|(i, &(u, v))| {
+                if i == node.incoming {
+                    None
+                } else if u == current {
+                    Some((i, v))
+                } else if v == current {
+                    Some((i, u))
+                } else {
+                    None
+                }
+            });
         if let Some((edge, other)) = next {
             nodes.get_mut(current).ok_or_else(overflow)?.next = edge + 1;
             let target = *nodes.get(other).ok_or_else(overflow)?;
             if target.time == 0 {
                 clock += 1;
                 *nodes.get_mut(other).ok_or_else(overflow)? = GraphVertex {
-                    time: clock, low: clock, parent: current, incoming: edge, next: 0
+                    time: clock,
+                    low: clock,
+                    parent: current,
+                    incoming: edge,
+                    next: 0,
                 };
                 current = other;
             } else {
                 nodes.get_mut(current).ok_or_else(overflow)?.low = node.low.min(target.time);
             }
         } else {
-            if current == 0 { break; }
+            if current == 0 {
+                break;
+            }
             let parent = nodes.get_mut(node.parent).ok_or_else(overflow)?;
             *bridges.get_mut(node.incoming).ok_or_else(overflow)? = node.low > parent.time;
             parent.low = parent.low.min(node.low);
@@ -211,7 +229,9 @@ fn graph_bridges(
 fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, Error> {
     loop {
         let parent = *classes.get(vertex).ok_or_else(overflow)?;
-        if parent == vertex { return Ok(vertex); }
+        if parent == vertex {
+            return Ok(vertex);
+        }
         vertex = parent;
     }
 }
@@ -246,17 +266,22 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
 /// [`green_tree_value`] evaluates rooted trees given by parent lists.
 pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
     if edges.len() > MAX_EDGES || edges.iter().any(|&(u, v)| u > 256 || v > 256) {
-        return Err(invalid("edges", "at most 256 edges with vertex labels at most 256"));
+        return Err(invalid(
+            "edges",
+            "at most 256 edges with vertex labels at most 256",
+        ));
     }
     let mut converted = [(0_usize, 0_usize); MAX_EDGES];
     for (slot, &(u, v)) in converted.iter_mut().zip(edges) {
-        *slot = (usize::try_from(u).map_err(|_| overflow())?,
-                 usize::try_from(v).map_err(|_| overflow())?);
+        *slot = (
+            usize::try_from(u).map_err(|_| overflow())?,
+            usize::try_from(v).map_err(|_| overflow())?,
+        );
     }
     let edges = converted.get(..edges.len()).ok_or_else(overflow)?;
     let (nodes, bridges) = graph_bridges(edges)?;
     let mut classes = core::array::from_fn(|i| i);
-    for ((&(u, v), &bridge), _) in edges.iter().zip(&bridges).zip(0..) {
+    for (&(u, v), &bridge) in edges.iter().zip(&bridges) {
         if !bridge && nodes.get(u).ok_or_else(overflow)?.time != 0 {
             let a = graph_class(&classes, u)?;
             let b = graph_class(&classes, v)?;
@@ -276,10 +301,17 @@ pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
             if *bridges.get(node.incoming).ok_or_else(overflow)? {
                 let child = graph_class(&classes, vertex)?;
                 let parent = graph_class(&classes, node.parent)?;
-                let value = values.get(child).ok_or_else(overflow)?.checked_add(1).ok_or_else(overflow)?;
+                let value = values
+                    .get(child)
+                    .ok_or_else(overflow)?
+                    .checked_add(1)
+                    .ok_or_else(overflow)?;
                 *values.get_mut(parent).ok_or_else(overflow)? ^= value;
             }
         }
     }
-    values.get(graph_class(&classes, 0)?).copied().ok_or_else(overflow)
+    values
+        .get(graph_class(&classes, 0)?)
+        .copied()
+        .ok_or_else(overflow)
 }
