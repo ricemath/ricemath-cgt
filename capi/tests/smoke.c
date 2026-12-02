@@ -109,6 +109,29 @@ static void invalid_calls(void)
     CHECK(rm_cgt_simplest_between(0, &three, 0, &three, NULL, NULL) == 1283);
 }
 
+static void error_details(void)
+{
+    rm_cgt_error_detail detail;
+    const rm_cgt_error_detail zero = {0};
+    uint64_t out = 42;
+    CHECK(sizeof(rm_cgt_error_detail) == 208);
+    CHECK(offsetof(rm_cgt_error_detail, code) == 0);
+    CHECK(offsetof(rm_cgt_error_detail, set) == 4);
+    CHECK(offsetof(rm_cgt_error_detail, expected) == 8);
+    CHECK(offsetof(rm_cgt_error_detail, found) == 16);
+    CHECK(offsetof(rm_cgt_error_detail, index) == 24);
+    CHECK(offsetof(rm_cgt_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_cgt_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_cgt_error_detail, field) == 48);
+    CHECK(offsetof(rm_cgt_error_detail, reason) == 80);
+    CHECK(rm_cgt_nim_inverse(0, &out, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0);
+    CHECK(strcmp(detail.field, "a") == 0);
+    CHECK(detail.reason[0] != '\0');
+    CHECK(rm_cgt_nim_inverse(2, &out, &detail) == 0);
+    CHECK(memcmp(&detail, &zero, sizeof(detail)) == 0);
+}
+
 int main(void)
 {
     if (sizeof(void *) == 8) {
@@ -118,6 +141,7 @@ int main(void)
     }
     if (failures == 0) { valid_calls(); }
     invalid_calls();
+    error_details();
     CHECK(rm_cgt_error_kind(769) == 1);
     CHECK(strcmp(rm_cgt_error_kind_name(0), "ok") == 0);
     CHECK(strcmp(rm_cgt_error_kind_name(769), "invalid_input") == 0);
