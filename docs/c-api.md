@@ -173,7 +173,7 @@ Numeric fields are valid only when their bit is present in `set`:
 `RM_CGT_DETAIL_EXPECTED` = 1, `RM_CGT_DETAIL_FOUND` = 2,
 `RM_CGT_DETAIL_INDEX` = 4, `RM_CGT_DETAIL_EXPECTED_VALUE` = 8,
 `RM_CGT_DETAIL_FOUND_VALUE` = 16. This library's errors hold no numbers:
-`set` and all numeric detail fields are always 0. The reserved `double` fields
+`set` and the five numeric payload fields are always 0. The reserved `double` fields
 do not change the exact arithmetic API.
 
 ## Example
