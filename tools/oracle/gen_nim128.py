@@ -25,16 +25,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mex = [[0] * 64 for _ in range(64)]
+    mex = formulas.mex_table(64)
     for a in range(64):
         for b in range(64):
-            options = {mex[x][b] ^ mex[a][y] ^ mex[x][y]
-                       for x in range(a) for y in range(b)}
-            value = 0
-            while value in options:
-                value += 1
-            mex[a][b] = value
-            assert value == product(a, b)
+            assert mex[a][b] == product(a, b)
     # Preserve the seeded sequence; 66 case draws plus 3 draws for each of 128 rows.
     state, samples = 20261201, []
     for _ in range(450):
