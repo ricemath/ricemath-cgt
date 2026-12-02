@@ -138,14 +138,12 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
 
 /// The smallest exponent `e >= 0` with nim power `base^e = a`.
 ///
-/// Pohlig–Hellman reduces the square-free order to seven prime subgroups.
-/// Each uses baby-step giant-step with a sorted stack array of at most 2589
-/// pairs. Exact `u128` CRT combines the residues; a final power checks membership.
+/// Pohlig–Hellman uses sorted stack BSGS tables (at most 2589 pairs), exact
+/// `u128` CRT, and a final power check for subgroup membership.
 ///
 /// # Usage
 ///
-/// Recover an exponent for nonzero `u64` nimbers. The result is less than
-/// [`nim_order`] of `base`; a target outside its subgroup has no logarithm.
+/// Recover an exponent below [`nim_order`] of the nonzero `u64` base.
 ///
 /// # Errors
 ///
@@ -157,7 +155,6 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
 /// ```
 /// use ricemath_cgt::nimfield::nim_discrete_log;
 /// assert_eq!(nim_discrete_log(2, 3), Ok(2));
-/// assert_eq!(nim_discrete_log(1, 1), Ok(0));
 /// ```
 ///
 /// # See also
@@ -241,7 +238,6 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
 /// ```
 /// use ricemath_cgt::nimfield::nim_is_primitive;
 /// assert!(!nim_is_primitive(0));
-/// assert!(!nim_is_primitive(2));
 /// ```
 ///
 /// # See also

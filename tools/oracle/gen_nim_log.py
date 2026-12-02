@@ -41,11 +41,8 @@ def prime_log(base: int, target: int, prime: int) -> int:
 
 def logarithm(base: int, target: int) -> int:
     """Apply Pohlig-Hellman and integer CRT; verify subgroup membership."""
-    if base == 0:
-        name = "base"
-        raise F.InvalidInputError(name)
-    if target == 0:
-        name = "a"
+    if base == 0 or target == 0:
+        name = "base" if base == 0 else "a"
         raise F.InvalidInputError(name)
     order, exponent = F.nim_order_o(base), 0
     for prime in F.PRIMES64:
@@ -58,15 +55,6 @@ def logarithm(base: int, target: int) -> int:
     if F.nim_pow_o(base, exponent) != target:
         raise F.NoValueError
     return exponent
-
-
-def brute_powers(base: int) -> dict[int, int]:
-    """Enumerate a subfield cycle using only the independent route S product."""
-    table, value = {}, 1
-    while value not in table:
-        table[value] = len(table)
-        value = F.nim_mul_s(value, base)
-    return table
 
 
 def log_row(case: str, base: int, target: int) -> list[str]:
@@ -82,11 +70,14 @@ def log_row(case: str, base: int, target: int) -> list[str]:
     except F.NoValueError:
         error = "NoValue"
         assert F.nim_pow_s(target, F.nim_order_o(base)) != 1
-    if error.startswith("InvalidInput:"):
+    if base == 0 or target == 0:
         assert error == ("InvalidInput:base" if base == 0 else "InvalidInput:a")
-        assert base == 0 or target == 0
     if 0 < base < 256:
-        expected = brute_powers(base).get(target)
+        table, value = {}, 1
+        while value not in table:
+            table[value] = len(table)
+            value = F.nim_mul_s(value, base)
+        expected = table.get(target)
         assert output == ("-" if expected is None else str(expected))
     return ["nim_discrete_log", case, f"{base};{target}", error, output, output]
 
