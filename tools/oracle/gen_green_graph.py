@@ -4,10 +4,12 @@ import functools
 import itertools
 import pathlib
 import platform
-import random
+from collections.abc import Iterator
+
+Edges = tuple[tuple[int, int], ...]
 
 
-def grounded(edges):
+def grounded(edges: Edges) -> Edges:
     """Discard every edge outside the ground component."""
     seen = {0}
     while True:
@@ -17,23 +19,23 @@ def grounded(edges):
         seen |= more
 
 
-def fusion(edges):
+def fusion(edges: Edges) -> int:
     """Route O: classify bridges by deletion, fuse cycles, evaluate the class tree."""
     edges = grounded(edges)
     bridges = [len(grounded(edges[:i] + edges[i + 1:])) != len(edges) - 1
                for i in range(len(edges))]
     parent = list(range(257))
 
-    def root(v):
+    def root(v: int) -> int:
         while parent[v] != v:
             v = parent[v]
         return v
 
-    for (u, v), bridge in zip(edges, bridges):
+    for (u, v), bridge in zip(edges, bridges, strict=True):
         if not bridge:
             parent[root(u)] = root(v)
     loops, tree = [0] * 257, [[] for _ in range(257)]
-    for (u, v), bridge in zip(edges, bridges):
+    for (u, v), bridge in zip(edges, bridges, strict=True):
         a, b = root(u), root(v)
         if bridge:
             tree[a].append(b)
@@ -41,7 +43,7 @@ def fusion(edges):
         else:
             loops[a] ^= 1
 
-    def value(v, previous):
+    def value(v: int, previous: int) -> int:
         result = loops[v]
         for child in tree[v]:
             if child != previous:
@@ -52,7 +54,7 @@ def fusion(edges):
 
 
 @functools.cache
-def search(edges):
+def search(edges: Edges) -> int:
     """Route X: cut each edge, flood-fill from ground, then take mex of moves."""
     reached, pending = {0}, [0]
     while pending:
@@ -69,7 +71,7 @@ def search(edges):
     return next(v for v in range(len(options) + 1) if v not in options)
 
 
-def cases():
+def cases() -> Iterator[tuple[str, list[tuple[int, int]]]]:
     """Cover cycles, multigraphs, floating components, trees and input bounds."""
     yield "empty", []
     for n in range(1, 7):
@@ -88,30 +90,35 @@ def cases():
         yield f"floating{n}", [(0, 1)] + [(v + 10, (v + 1) % n + 10) for v in range(n)]
     for n in range(1, 5):
         yield f"tree{n}", [(v // 2, v + 1) for v in range(n * 3)]
-    rng = random.Random(20261201)
+    seed = 20261201
+    def random_vertex() -> int:
+        nonlocal seed
+        seed = (1664525 * seed + 1013904223) % (1 << 32)
+        return (seed >> 16) % 6
     for n in range(8):
-        yield f"random{n}", [(rng.randrange(6), rng.randrange(6)) for _ in range(n + 4)]
+        yield f"random{n}", [(random_vertex(), random_vertex()) for _ in range(n + 4)]
     yield "cycle256", [(v, (v + 1) % 256) for v in range(256)]
     yield "edges257", [(0, 0)] * 257
     yield "label257", [(257, 257)]
 
 
-def main():
+def main() -> None:
     """Write only values computed here; abort on any route disagreement."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    lines = [f"# generator: tools/oracle/gen_green_graph.py 1.0; python {platform.python_version()}; "
-             f"mpmath: not used; date {args.date}",
+    lines = [("# generator: tools/oracle/gen_green_graph.py 1.0; "
+              f"python {platform.python_version()}; mpmath: not used; date {args.date}"),
              "# args: comma-separated u-v edges; empty for none; ground 0; labels 0..256",
-             "# error: - or InvalidInput:edges; o: fusion; x: independent mex for <=14 edges, else -",
+             "# error: - or InvalidInput:edges; o: fusion; x: mex for <=14 edges, else -",
              "function\tcase\targs\terror\to\tx"]
     for name, edges in cases():
         invalid = len(edges) > 256 or any(max(e) > 256 for e in edges)
         o = "-" if invalid else str(fusion(tuple(edges)))
         x = "-" if invalid or len(edges) > 14 else str(search(tuple(edges)))
-        if x != "-" and o != x:
-            raise ValueError(f"route disagreement: {name}: {o} != {x}")
+        if x not in ("-", o):
+            message = f"route disagreement: {name}: {o} != {x}"
+            raise ValueError(message)
         encoded = ",".join(f"{u}-{v}" for u, v in edges) or "empty"
         error = "InvalidInput:edges" if invalid else "-"
         lines.append(f"green_graph_value\t{name}\t{encoded}\t{error}\t{o}\t{x}")
