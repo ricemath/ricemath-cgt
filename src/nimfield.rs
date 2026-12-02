@@ -208,8 +208,7 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
     while width * width < prime {
         width += 1;
     }
-    const EMPTY_BABIES: [(u64, u64); 2589] = [(0, 0); 2589];
-    let mut storage = EMPTY_BABIES;
+    let mut storage: [(u64, u64); 2589] = core::array::from_fn(|_| (0, 0));
     let babies = storage.get_mut(..usize::try_from(width).ok()?)?;
     let mut value = 1;
     for (exponent, entry) in (0..width).zip(babies.iter_mut()) {
