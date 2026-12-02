@@ -66,8 +66,8 @@ def search(code: str) -> list[int]:
                 for count in range(4):
                     if not rules[taken] & (1 << count):
                         continue
-                    for parts in compositions(remaining, count):
-                        reachable.add(grundy(tuple(sorted(rest + parts))))
+                    reachable.update(grundy(tuple(sorted(rest + parts)))
+                                     for parts in compositions(remaining, count))
         answer = 0
         while answer in reachable:
             answer += 1
@@ -91,7 +91,7 @@ def main() -> None:
         independent = search(code)
         if table(code, 15) != independent:
             sys.exit(f"route O/X mismatch: {code}")
-        for length in [0, 15, 120]:
+        for length in (0, 15, 120):
             values = table(code, length)
             if values is None:
                 sys.exit(f"unexpected invalid code: {code}")
