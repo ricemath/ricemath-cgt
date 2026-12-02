@@ -1,4 +1,4 @@
-//! C library for `ricemath-cgt`, part 1: nimbers, Wythoff's game and the birthday.
+//! C library for `ricemath-cgt`, nimbers, positions, games and surreal numbers.
 //!
 //! Every computing function returns a status code: 0, or `kind + 256 * (position + 1)`, where
 //! `position` is the 0-based place of the argument in the C parameter list. Without an
@@ -11,7 +11,7 @@ extern crate std;
 
 use core::ffi::c_char;
 use ricemath_cgt::Error;
-use ricemath_cgt::{Dyadic, nim, nimfield, surreal, wythoff};
+use ricemath_cgt::{Dyadic, hackenbush, nim, nimfield, nimpos, octal, subtraction, surreal, thermograph, wythoff};
 
 /// No error.
 pub const RM_CGT_OK: i32 = 0;
@@ -138,6 +138,92 @@ pub struct RmCgtPair {
     pub b: u64,
 }
 
+/// Maximum number of points on each thermograph wall.
+pub const RM_CGT_MAX_POINTS: usize = 32;
+
+/// An optional winning move; absent fields are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtNimMove {
+    /// 1 for a move, otherwise 0.
+    pub found: i32,
+    /// The heap index.
+    pub heap: usize,
+    /// The remaining heap size.
+    pub size: u64,
+}
+
+/// An optional period certificate; absent fields are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtPeriod {
+    /// 1 for a period, otherwise 0.
+    pub found: i32,
+    /// The first periodic index.
+    pub start: usize,
+    /// The period length.
+    pub period: usize,
+}
+
+/// Canonical options, with zeros for absent values.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtOptions {
+    /// Whether the left option exists.
+    pub has_left: i32,
+    /// Whether the right option exists.
+    pub has_right: i32,
+    /// The left option.
+    pub left: RmCgtDyadic,
+    /// The right option.
+    pub right: RmCgtDyadic,
+}
+
+/// A thermograph with wall points `[t, v]`; unused points are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtThermograph {
+    /// The mean.
+    pub mast: RmCgtDyadic,
+    /// The temperature.
+    pub temperature: RmCgtDyadic,
+    /// The left wall length.
+    pub left_len: usize,
+    /// The right wall length.
+    pub right_len: usize,
+    /// The left wall.
+    pub left: [[RmCgtDyadic; 2]; RM_CGT_MAX_POINTS],
+    /// The right wall.
+    pub right: [[RmCgtDyadic; 2]; RM_CGT_MAX_POINTS],
+}
+
+fn move_out(value: Option<(usize, u64)>) -> RmCgtNimMove {
+    let (heap, size) = value.unwrap_or((0, 0));
+    RmCgtNimMove { found: i32::from(value.is_some()), heap, size }
+}
+fn period_out(value: Option<(usize, usize)>) -> RmCgtPeriod {
+    let (start, period) = value.unwrap_or((0, 0));
+    RmCgtPeriod { found: i32::from(value.is_some()), start, period }
+}
+fn options_out((left, right): (Option<Dyadic>, Option<Dyadic>)) -> RmCgtOptions {
+    RmCgtOptions {
+        has_left: i32::from(left.is_some()), has_right: i32::from(right.is_some()),
+        left: dyadic_out(left.unwrap_or(Dyadic::ZERO)), right: dyadic_out(right.unwrap_or(Dyadic::ZERO)),
+    }
+}
+fn thermograph_out(value: &thermograph::Thermograph) -> RmCgtThermograph {
+    let mut out = RmCgtThermograph {
+        mast: dyadic_out(value.mast()), temperature: dyadic_out(value.temperature()),
+        left_len: value.left_wall().len(), right_len: value.right_wall().len(),
+        left: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
+        right: [[dyadic_out(Dyadic::ZERO); 2]; RM_CGT_MAX_POINTS],
+    };
+    for (dest, source) in [(&mut out.left, value.left_wall()), (&mut out.right, value.right_wall())] {
+        for (point, value) in dest.iter_mut().zip(source) { *point = value.map(dyadic_out); }
+    }
+    out
+}
+
 /// A failure inside an export: a core error, or a bad value of a C argument.
 enum Fail {
     Core(Error),
@@ -255,6 +341,36 @@ fn put<T>(p: *mut T, v: T) {
 }
 
 macro_rules! load_one {
+    (slice $p:ident $n:ident) => {
+        // SAFETY: null was checked; the caller provides aligned memory valid for the length.
+        let $p = unsafe { core::slice::from_raw_parts($p, $n) };
+    };
+    (buffer $p:ident $n:ident) => {
+        // SAFETY: null was checked; the caller provides disjoint writable memory for the length.
+        let $p = unsafe { core::slice::from_raw_parts_mut($p, $n) };
+    };
+    (text $p:ident) => {
+        // SAFETY: null was checked; the caller provides a terminated C string.
+        let $p = unsafe { core::ffi::CStr::from_ptr($p) }.to_str().map_err(|_| Fail::Input {
+            argument: stringify!($p), field: stringify!($p), reason: "the text is not UTF-8",
+        })?;
+    };
+    (bound $has:ident $p:ident) => {
+        let $p = match $has {
+            0 => None,
+            1 => { load_one!(dyadic $p); Some($p) }
+            _ => return Err(Fail::Input { argument: stringify!($has), field: stringify!($has), reason: "the flag is not 0 or 1" }),
+        };
+    };
+    (blue $p:ident $n:ident) => {
+        load_one!(slice $p $n);
+        if $p.iter().any(|byte| *byte > 1) {
+            return Err(Fail::Input { argument: stringify!($p), field: stringify!($p), reason: "each byte must be 0 or 1" });
+        }
+        // SAFETY: every byte was checked to be a valid bool; bool has byte size and alignment.
+        let $p = unsafe { core::slice::from_raw_parts($p.as_ptr().cast::<bool>(), $n) };
+    };
+
     (dyadic $x:ident) => {
         let $x = dyadic_of(get($x)).map_err(|e| {
             let fault = fault_of(&e, &[]);
@@ -268,9 +384,13 @@ macro_rules! load_one {
 }
 
 macro_rules! export {
-    { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $lp:ident)),*), store($($o:ident),*), $e:expr } => {
+    { $doc:literal, $name:ident($($p:ident: $t:ty),*), null($($np:ident),*), load($(($lk:ident $($lp:ident)+)),*), store($($o:ident),*), $e:expr } => {
         #[doc = $doc]
         #[doc = "`detail` is null, or aligned and valid for writing one struct, with no overlap with another argument; overlap is not checked. Each call in progress uses its own struct."]
+        #[doc = "Scalar and struct outputs are written only on success. Output arrays may contain partial values after `NO_VALUE`.
+
+# Safety
+Pointers must be null or aligned and valid for their lengths (at most `isize::MAX` bytes). Text must end in a zero byte. An output must overlap no other argument."]
         #[unsafe(no_mangle)]
         pub extern "C" fn $name($($p: $t),*, detail: *mut RmCgtErrorDetail) -> i32 {
             const PARAMS: &[&str] = &[$(stringify!($p)),*];
@@ -280,9 +400,9 @@ macro_rules! export {
                         field: stringify!($np), reason: "the pointer is null" });
                 } )*
                 run(PARAMS, || {
-                    $( load_one!($lk $lp); )*
-                    let value = $e;
-                    $( put($o, value); )*
+                    $( load_one!($lk $($lp)+); )*
+                    let _value = $e;
+                    $( put($o, _value); )*
                     Ok(())
                 })
             })();
@@ -302,6 +422,21 @@ export! { "`wythoff::wythoff_pair`.", rm_cgt_wythoff_pair(k: u64, out: *mut RmCg
 export! { "`wythoff::is_wythoff_p_position`; 1 or 0.", rm_cgt_is_wythoff_p_position(a: u64, b: u64, out: *mut i32), null(out), load(), store(out), i32::from(wythoff::is_wythoff_p_position(a, b)) }
 export! { "`wythoff::wythoff_winning_move`.", rm_cgt_wythoff_winning_move(a: u64, b: u64, out: *mut RmCgtPair), null(out), load(), store(out), pair_out(wythoff::wythoff_winning_move(a, b)) }
 export! { "`surreal::birthday`.", rm_cgt_birthday(x: *const RmCgtDyadic, out: *mut u64), null(x, out), load((dyadic x)), store(out), surreal::birthday(x) }
+
+export! { "`nimpos::nim_winning_move`.", rm_cgt_nim_winning_move(heaps: *const u64, heaps_len: usize, out: *mut RmCgtNimMove), null(heaps, out), load((slice heaps heaps_len)), store(out), move_out(nimpos::nim_winning_move(heaps)) }
+export! { "`nimpos::misere_nim_is_p_position`.", rm_cgt_misere_nim_is_p_position(heaps: *const u64, heaps_len: usize, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::misere_nim_is_p_position(heaps)) }
+export! { "`nimpos::moore_nim_is_p_position`.", rm_cgt_moore_nim_is_p_position(heaps: *const u64, heaps_len: usize, k: u32, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::moore_nim_is_p_position(heaps, k)?) }
+export! { "`subtraction::subtraction_grundy`.", rm_cgt_subtraction_grundy(set: *const u32, set_len: usize, out: *mut u32, out_len: usize), null(set, out), load((slice set set_len), (buffer out out_len)), store(), subtraction::subtraction_grundy(set, out)? }
+export! { "`subtraction::subtraction_period`.", rm_cgt_subtraction_period(set: *const u32, set_len: usize, out: *mut RmCgtPeriod), null(set, out), load((slice set set_len)), store(out), period_out(Some(subtraction::subtraction_period(set)?)) }
+export! { "`octal::octal_grundy`.", rm_cgt_octal_grundy(code: *const c_char, out: *mut u32, out_len: usize), null(code, out), load((text code), (buffer out out_len)), store(), octal::octal_grundy(code, out)? }
+export! { "`octal::octal_period`.", rm_cgt_octal_period(code: *const c_char, out: *mut u32, out_len: usize, period: *mut RmCgtPeriod), null(code, out, period), load((text code), (buffer out out_len)), store(period), period_out(octal::octal_period(code, out)?) }
+export! { "`hackenbush::blue_red_string_value`.", rm_cgt_blue_red_string_value(blue: *const u8, blue_len: usize, out: *mut RmCgtDyadic), null(blue, out), load((blue blue blue_len)), store(out), dyadic_out(hackenbush::blue_red_string_value(blue)?) }
+export! { "`hackenbush::green_tree_value`.", rm_cgt_green_tree_value(parent: *const u32, parent_len: usize, out: *mut u64), null(parent, out), load((slice parent parent_len)), store(out), hackenbush::green_tree_value(parent)? }
+export! { "`surreal::simplest_between`.", rm_cgt_simplest_between(has_lo: i32, lo: *const RmCgtDyadic, has_hi: i32, hi: *const RmCgtDyadic, out: *mut RmCgtDyadic), null(lo, hi, out), load((bound has_lo lo), (bound has_hi hi)), store(out), dyadic_out(surreal::simplest_between(lo, hi)?) }
+export! { "`surreal::sign_expansion`.", rm_cgt_sign_expansion(x: *const RmCgtDyadic, out: *mut i8, out_len: usize, len: *mut usize), null(x, out, len), load((dyadic x), (buffer out out_len)), store(len), surreal::sign_expansion(x, out)? }
+export! { "`surreal::from_sign_expansion`.", rm_cgt_from_sign_expansion(signs: *const i8, signs_len: usize, out: *mut RmCgtDyadic), null(signs, out), load((slice signs signs_len)), store(out), dyadic_out(surreal::from_sign_expansion(signs)?) }
+export! { "`surreal::canonical_options`.", rm_cgt_canonical_options(x: *const RmCgtDyadic, out: *mut RmCgtOptions), null(x, out), load((dyadic x)), store(out), options_out(surreal::canonical_options(x)) }
+export! { "`thermograph::thermograph_of_number`.", rm_cgt_thermograph_of_number(x: *const RmCgtDyadic, out: *mut RmCgtThermograph), null(x, out), load((dyadic x)), store(out), thermograph_out(&thermograph::thermograph_of_number(x)?) }
 
 /// The kind of a status code (its low byte).
 #[unsafe(no_mangle)]
@@ -817,7 +952,8 @@ mod tests {
         }
         code!(rm_cgt_simplest_between(0, &raw const good, 1, &raw const bad, &raw mut d, null_mut()), 1025);
         code!(rm_cgt_simplest_between(2, &raw const good, 0, &raw const good, &raw mut d, null_mut()), 257);
-        code!(rm_cgt_simplest_between(1, &raw const RmCgtDyadic { num: i64::MAX, exp: 0 }, 0, &raw const good, &raw mut d, null_mut()), 2);
+        let max = RmCgtDyadic { num: i64::MAX, exp: 0 };
+        code!(rm_cgt_simplest_between(1, &raw const max, 0, &raw const good, &raw mut d, null_mut()), 2);
         code!(rm_cgt_nim_winning_move(null(), 0, &raw mut mv, null_mut()), 259);
         code!(rm_cgt_subtraction_grundy([1].as_ptr(), 1, null_mut(), 0, null_mut()), 771);
         code!(rm_cgt_octal_grundy(null(), out.as_mut_ptr(), 8, null_mut()), 259);
