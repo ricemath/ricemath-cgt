@@ -172,7 +172,7 @@ def main() -> int:
     try:
         generated = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
         if args.check:
-            if not HEADER.exists() or HEADER.read_text(encoding="utf-8") != generated:
+            if not HEADER.exists() or HEADER.read_bytes() != generated.encode("utf-8"):
                 print("not current: capi/include/ricemath_cgt.h", file=sys.stderr)
                 return 1
         else:
