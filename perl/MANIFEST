@@ -12,10 +12,13 @@ lib/Math/RiceMath/Cgt/Nimpos.pm
 lib/Math/RiceMath/Cgt/Octal.pm
 lib/Math/RiceMath/Cgt/Subtraction.pm
 lib/Math/RiceMath/Cgt/Surreal.pm
+lib/Math/RiceMath/Cgt/Thermograph.pm
+lib/Math/RiceMath/Cgt/Wythoff.pm
 t/00-dist.t
 t/12-dyadic.t
 t/13-hackenbush.t
 t/14-nim.t
 t/15-nimpos.t
 t/16-subtraction.t
+t/17-thermograph.t
 t/lib/Fixture.pm
