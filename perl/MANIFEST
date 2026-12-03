@@ -2,6 +2,7 @@
 .perltidyrc
 Makefile.PL
 MANIFEST
+examples/example.pl
 lib/Math/RiceMath/Cgt.pm
 lib/Math/RiceMath/Cgt/Dyadic.pm
 lib/Math/RiceMath/Cgt/Error.pm
@@ -21,4 +22,6 @@ t/14-nim.t
 t/15-nimpos.t
 t/16-subtraction.t
 t/17-thermograph.t
+t/20-docs.t
+t/21-dist.t
 t/lib/Fixture.pm
