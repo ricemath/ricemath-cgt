@@ -380,8 +380,8 @@ func TestEightGoroutinesEachGetTheirOwnResult(t *testing.T) {
 					}
 					if v, err := GreenTreeValue([]uint32{0, 0, 1}); err != nil {
 						t.Errorf("goroutine %d: green_tree_value: %v", g, err)
-					} else if want, _ := cgt.GreenTreeValue([]uint32{0, 0, 1}); v != want {
-						t.Errorf("goroutine %d: green_tree_value %d, want %d", g, v, want)
+					} else if want, werr := cgt.GreenTreeValue([]uint32{0, 0, 1}); werr != nil || v != want {
+						t.Errorf("goroutine %d: green_tree_value %d, want %d (error %v)", g, v, want, werr)
 					}
 				default: // valid blue-red string of changing length
 					blue := make([]bool, 0, 8)
@@ -421,10 +421,14 @@ func benchThermograph(b *testing.B, c bool) {
 	x := dy(firstGood(b, "thermograph_of_number")[0])
 	b.ResetTimer()
 	for range b.N {
+		var err error
 		if c {
-			_, _ = ThermographOfNumber(x)
+			_, err = ThermographOfNumber(x)
 		} else {
-			_, _ = cgt.ThermographOfNumber(x)
+			_, err = cgt.ThermographOfNumber(x)
+		}
+		if err != nil {
+			b.Fatal(err)
 		}
 	}
 }
@@ -433,10 +437,14 @@ func benchBlueRed(b *testing.B, c bool) {
 	blue := colors(firstGood(b, "blue_red_string_value")[0])
 	b.ResetTimer()
 	for range b.N {
+		var err error
 		if c {
-			_, _ = BlueRedStringValue(blue)
+			_, err = BlueRedStringValue(blue)
 		} else {
-			_, _ = cgt.BlueRedStringValue(blue)
+			_, err = cgt.BlueRedStringValue(blue)
+		}
+		if err != nil {
+			b.Fatal(err)
 		}
 	}
 }
