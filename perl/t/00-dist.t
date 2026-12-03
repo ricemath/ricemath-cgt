@@ -63,7 +63,9 @@ is( \@Math::RiceMath::Cgt::EXPORT_OK,
             moore_nim_is_p_position staircase_nim_winning_move lasker_nim_grundy
             lasker_nim_is_p_position octal_grundy octal_period hex_grundy
             subtraction_grundy subtraction_period birthday simplest_between
-            sign_expansion from_sign_expansion canonical_options)
+            sign_expansion from_sign_expansion canonical_options
+            thermograph_of_number thermograph wythoff_pair is_wythoff_p_position
+            wythoff_winning_move)
     ],
     q{EXPORT_OK names the loaded modules}
 );
