@@ -21,3 +21,4 @@ Go race-test stage is still active without failure output; all requested code an
 Go race tests and benchmarks passed; gate is cross-building the Go package for its declared platforms before Perl/WebAssembly/Python checks.
 Gate passed Go cross-builds, then Perl file enumeration failed with a tool-output truncation marker used as a filename. Investigating command wrappers without changing protected gate or Perl paths.
 Confirmed find resolves to the launcher shim; Perl paths are valid. Rerunning the unchanged gate with an exported find function calling /usr/bin/find and the same writable caches.
+Third gate run uses /usr/bin/find and writable caches; workspace tests passed again, and validation/no_std checks are next. No task source changes since focused tests passed.
