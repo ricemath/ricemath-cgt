@@ -4,3 +4,4 @@ I will change only the four assigned Go files plus this required worker record.
 I will run focused Go tests and the declared repository gate, with no git writes or publishing.
 - 2026-12-03T05:05:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b6fe0f654dfc4d7fbf6fdbae7d0a859e.md.
 Read both Rust modules, their tests, fixture headers and Go replay conventions; added all replay and property tests before implementation.
+- 2026-12-03T05:07:23Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b6fe0f654dfc4d7fbf6fdbae7d0a859e.md, go/thermograph_test.go, go/wythoff_test.go.
