@@ -16,3 +16,4 @@ Gate retry passed Go checks but the launcher's find shim truncated the NUL-separ
 Final gate retry is progressing through the Rust checks with both environment workarounds in effect; no repository configuration changes were made.
 Repeated standard Rust, C, and WebAssembly tests passed; no_std Rust checks are in progress in the final gate retry.
 Final gate retry passed Rust/no_std, C checks, and Go linters; Go race tests are running again as required by the unmodified gate.
+Waiting for the final gate's Go race phase to finish; no new code changes or failures.
