@@ -141,8 +141,8 @@ sub thermograph_of_number {
 
 # The sorted times: -1, the option points and the crossings.
 sub _times {
-    my ( $left, $right ) = @_;
-    my @sides = ( [ $left, 1 ], [ $right, 0 ] );
+    my ( $left_options, $right_options ) = @_;
+    my @sides = ( [ $left_options, 1 ], [ $right_options, 0 ] );
     my @ts    = ( $D->from_int(-1) );
     for my $s (@sides) {
         for my $g ( @{ $s->[0] } ) {
@@ -163,13 +163,13 @@ sub _times {
 
 # The first time where the scaffolds meet.
 sub _temperature {
-    my ( $left, $right, $times ) = @_;
+    my ( $left_options, $right_options, $times ) = @_;
     my $minus_one = $times->[0];
     my $diff      = sub {
-        return _scaffold( $left, 1, $_[0] )->try_sub( _scaffold( $right, 0, $_[0] ) );
+        return _scaffold( $left_options, 1, $_[0] )->try_sub( _scaffold( $right_options, 0, $_[0] ) );
     };
     _no_value('the form hides a number')
-        if _scaffold( $left, 1, $minus_one ) < _scaffold( $right, 0, $minus_one );
+        if _scaffold( $left_options, 1, $minus_one ) < _scaffold( $right_options, 0, $minus_one );
     my @prev = ( $minus_one, $diff->($minus_one) );
     my $temp = $prev[1] <= $D->zero ? $minus_one : undef;
     for my $t ( @{$times}[ 1 .. $#{$times} ] ) {
@@ -184,18 +184,18 @@ sub _temperature {
 }
 
 sub thermograph {
-    my ( $left, $right ) = @_;
-    for my $o ( [ $left, 'left' ], [ $right, 'right' ] ) {
+    my ( $left_options, $right_options ) = @_;
+    for my $o ( [ $left_options, 'left' ], [ $right_options, 'right' ] ) {
         Math::RiceMath::Cgt::Error::InvalidInput->throw( name => $o->[1], reason => 'no option' )
             if !@{ $o->[0] };
     }
-    my $times = _times( $left, $right );
-    my $temp  = _temperature( $left, $right, $times );
-    my $mast  = _scaffold( $left, 1, $temp );
+    my $times = _times( $left_options, $right_options );
+    my $temp  = _temperature( $left_options, $right_options, $times );
+    my $mast  = _scaffold( $left_options, 1, $temp );
     my ( @lwall, @rwall );
     for my $t ( grep { $_ < $temp } @{$times} ) {
-        _push_point( \@lwall, $t, _scaffold( $left,  1, $t ) );
-        _push_point( \@rwall, $t, _scaffold( $right, 0, $t ) );
+        _push_point( \@lwall, $t, _scaffold( $left_options,  1, $t ) );
+        _push_point( \@rwall, $t, _scaffold( $right_options, 0, $t ) );
     }
     _push_point( \@lwall, $temp, $mast );
     _push_point( \@rwall, $temp, $mast );
@@ -230,7 +230,7 @@ L<Math::RiceMath::Cgt::Dyadic> values, C<t> from -1 up.
 The thermograph of the dyadic C<$x>. Throws C<NoValue> when a coordinate or a
 buffer limit is exceeded.
 
-=head2 thermograph( $left, $right )
+=head2 thermograph( $left_options, $right_options )
 
 The thermograph of C<{ left | right }> from array references of option
 thermographs. Throws C<InvalidInput> (C<left>, then C<right>) for an empty
