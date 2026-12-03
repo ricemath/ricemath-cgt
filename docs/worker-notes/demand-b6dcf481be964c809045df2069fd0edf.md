@@ -13,3 +13,4 @@ Gate rerun with a writable cache continues passing Rust tests; the C lint, Pytho
 Rerun passed workspace and no_std tests, generated-header parity, digit-bearing export parity, C smoke and documented examples; now at Go lint with writable cache.
 Go staticcheck and golangci-lint passed with zero issues; the gate is running Go race tests and benchmarks.
 Go race tests and benchmarks passed; gate proceeds through cross builds and the remaining language checks.
+- 2026-12-03T14:44:03Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/tests/test_part1.py, tools/gate.sh.
