@@ -25,3 +25,5 @@ The gate rerun is using the system find and writable caches. Previously passed c
 System-find gate rerun continues without repository edits; native replay passed and no_std validation is progressing.
 Recorded the optional-lint/public-API conflict in NEEDS_OWNER.json with two interpretations, recommending the configured v1 checks. Compatible code and tests are complete; the full gate is still running.
 Waiting for the gate race and language-port stages; no code changes since the successful focused tests. Owner question concerns only the remaining optional lint requirements.
+The system-find workaround resolved the Perl filename failure. Go race/cross-build checks and Perl syntax/lint passed; final port tests and WebAssembly/Python validation are in progress.
+Final validation: tools/gate.sh ended GATE GREEN with writable temporary caches and system find; Rust/C/Go/Perl/Node/Python checks passed, including 2331 equal-bit WebAssembly fixture rows. Fixtures, public API types and baselines remain unchanged. Stopping with compatible fixes complete and NEEDS_OWNER.json recording ten optional receiver/import findings that conflict with the packet constraints.
