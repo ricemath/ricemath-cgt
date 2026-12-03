@@ -147,6 +147,14 @@ int32_t rm_cgt_nim_square_128(uint64_t a_lo, uint64_t a_hi, rm_cgt_u128 *out, rm
 int32_t rm_cgt_nim_power_128(uint64_t a_lo, uint64_t a_hi, uint64_t e_lo, uint64_t e_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
 /* nimfield::nim_inverse_128. */
 int32_t rm_cgt_nim_inverse_128(uint64_t a_lo, uint64_t a_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
+/* nimpos::staircase_nim_winning_move; size is coins moved. */
+int32_t rm_cgt_staircase_nim_winning_move(const uint64_t *coins, size_t coins_len, rm_cgt_nim_move *out, rm_cgt_error_detail *detail);
+/* nimpos::lasker_nim_grundy. */
+int32_t rm_cgt_lasker_nim_grundy(uint64_t n, uint64_t *out, rm_cgt_error_detail *detail);
+/* nimpos::lasker_nim_is_p_position. */
+int32_t rm_cgt_lasker_nim_is_p_position(const uint64_t *heaps, size_t heaps_len, int32_t *out, rm_cgt_error_detail *detail);
+/* octal::hex_grundy. */
+int32_t rm_cgt_hex_grundy(const char *code, uint32_t *out, size_t out_len, rm_cgt_error_detail *detail);
 int32_t rm_cgt_error_kind(int32_t code);
 const char * rm_cgt_error_kind_name(int32_t code);
 const char * rm_cgt_version(void);
