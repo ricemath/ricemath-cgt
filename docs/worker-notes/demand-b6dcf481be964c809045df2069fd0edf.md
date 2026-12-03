@@ -16,3 +16,4 @@ Go race tests and benchmarks passed; gate proceeds through cross builds and the 
 - 2026-12-03T14:44:03Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/tests/test_part1.py, tools/gate.sh.
 Cross builds are still running with the fresh writable cache; no new gate failure has appeared.
 Go cross builds passed. The gate then failed because a command-output shim truncated find filenames; rerun removes only shim directories from PATH and retains the writable cache.
+The gate rerun without output shims is passing lint and workspace tests; no additional source fix is needed so far.
