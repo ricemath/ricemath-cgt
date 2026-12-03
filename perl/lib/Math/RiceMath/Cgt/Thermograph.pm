@@ -166,7 +166,8 @@ sub _temperature {
     my ( $left_options, $right_options, $times ) = @_;
     my $minus_one = $times->[0];
     my $diff      = sub {
-        return _scaffold( $left_options, 1, $_[0] )->try_sub( _scaffold( $right_options, 0, $_[0] ) );
+        return _scaffold( $left_options, 1, $_[0] )
+            ->try_sub( _scaffold( $right_options, 0, $_[0] ) );
     };
     _no_value('the form hides a number')
         if _scaffold( $left_options, 1, $minus_one ) < _scaffold( $right_options, 0, $minus_one );
