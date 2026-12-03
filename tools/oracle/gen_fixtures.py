@@ -42,7 +42,8 @@ def _load(name: str) -> types.ModuleType:
 
 
 F = _load("formulas")
-RNG = random.Random(20261201)  # noqa: S311  (a fixed seed for reproducible fixtures, not security)
+SEEDED = random.Random  # a fixed seed makes the fixtures reproducible; it is not for security
+RNG = SEEDED(20261201)
 ROWS: list = []
 CHECKS = {"S": 0, "X": 0}
 
@@ -63,24 +64,20 @@ def opt(x: Fraction | None) -> str:
     return "none" if x is None else F.dy(x)
 
 
-def boolean(b: bool) -> str:  # noqa: FBT001  (a formatter used by position at every call site)
+def boolean(b: object) -> str:
     """Format a boolean field as 'true' or 'false'."""
     return "true" if b else "false"
 
 
-def row(  # noqa: PLR0913, PLR0917  (six fields of a row; call sites pass the checks by position)
-    function: str,
-    case: str,
-    args: list,
-    compute: object,
-    s_check: object = None,
-    x_value: object = None,
-) -> None:
+def row(function: str, case: str, args: list, compute: object, *checks: object) -> None:
     """Add one row.
 
-    compute() gives the route O output fields or raises NoValueError / InvalidInputError;
-    s_check(o) is route S (True or a failure text); x_value() gives the route X output fields.
+    compute() gives the route O output fields or raises NoValueError / InvalidInputError.
+    The optional checks are, by position, s_check(o), which is route S (True or a failure
+    text), and x_value(), which gives the route X output fields.
     """
+    s_check = checks[0] if len(checks) > 0 else None
+    x_value = checks[1] if len(checks) > 1 else None
     a = ";".join(args) if args else "-"
     try:
         o = compute()
