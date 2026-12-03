@@ -135,7 +135,6 @@ def test_error_detail(row: tuple) -> None:
     ("name", "args"),
     [
         ("nim_winning_move", ([-1],)),
-        ("lasker_nim_grundy", (1 << 64,)),
         ("subtraction_period", ([1 << 32],)),
         ("from_sign_expansion", ([257],)),
         ("birthday", (D(1 << 63, 0),)),

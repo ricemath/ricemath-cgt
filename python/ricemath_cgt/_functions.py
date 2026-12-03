@@ -71,14 +71,12 @@ def _scalar(value: int, kind: str) -> list[int]:
 
 def _array(values: Sequence[int], kind: str) -> list[object]:
     """Return the C arguments of an array: a pointer and a length."""
-    if kind in {"heaps", "u32s", "signs"}:
+    if kind == "signs" and any(not isinstance(v, int) or not -128 <= v <= 127 for v in values):
+        message = "expected signed bytes"
+        raise ValueError(message)
+    if kind in {"heaps", "u32s"}:
         for value in values:
-            if kind == "signs":
-                if not isinstance(value, int) or not -128 <= value <= 127:
-                    message = "expected signed bytes"
-                    raise ValueError(message)
-            else:
-                _scalar(value, "u64" if kind == "heaps" else "u32")
+            _scalar(value, "u64" if kind == "heaps" else "u32")
     return [(_ARRAYS[kind] * len(values))(*values), len(values)]
 
 
