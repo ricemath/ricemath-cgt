@@ -9,11 +9,20 @@ use Math::RiceMath::Cgt::Error;
 use Math::RiceMath::Cgt::Dyadic;
 use Math::RiceMath::Cgt::Hackenbush qw(blue_red_string_value green_tree_value green_graph_value);
 
+use Math::RiceMath::Cgt::Nim qw(nim_product nim_square nim_power nim_inverse);
+use Math::RiceMath::Cgt::Nimfield qw(
+    nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
+    nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
+);
+
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     Math::RiceMath::Cgt::Error
     Math::RiceMath::Cgt::Dyadic
     blue_red_string_value green_tree_value green_graph_value
+    nim_product nim_square nim_power nim_inverse
+    nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
+    nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
 );
 
 1;
