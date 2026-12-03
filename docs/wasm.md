@@ -242,6 +242,20 @@ The type check compares source exports, runtime exports, declaration value expor
 
 Run the checks through `nice -n 10 tools/gate.sh`. Success prints `types check:` and
 `wasm replay: 2331 fixture rows with equal bits`; the gate's last line is `GATE GREEN`.
-The native stream currently exposes an ABI mismatch for `from_sign_expansion/badsign`:
-the fixture requires `InvalidInput:signs`, but the dispatcher rejects zero as `BadCall`.
-The fixture and dispatcher remain unchanged pending permission to expand this task's scope.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) prints exact results for nimber multiplication,
+a Blue-Red string, a surreal birthday, a subtraction game and a Wythoff pair, followed by an
+invalid-input error. All printed numbers and error fields come from the module.
+The gate runs this script and compares its output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+nimProduct: 1
+blueRedStringValue: numerator=1 exponent=1
+birthday: 3
+subtractionGrundy: 0,1,2,3,0,1,2,3
+wythoffPair: 16,26
+error: status=257 code=invalid_input input=a reason=the nimber 0 has no inverse
+```
