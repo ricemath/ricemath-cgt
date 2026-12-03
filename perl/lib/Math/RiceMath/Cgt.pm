@@ -64,6 +64,18 @@ Nimber of a green undirected graph given pairs of vertex labels; 0 is ground.
 These functions accept array references and may be imported individually. See
 L<Math::RiceMath::Cgt::Hackenbush> for limits and error classes.
 
+=head2 nim_product( $a, $b ), nim_square( $a ), nim_power( $a, $e ), nim_inverse( $a )
+
+Nimber arithmetic below 2**64. See L<Math::RiceMath::Cgt::Nim>.
+
+=head2 nim_sqrt( $a ), nim_trace( $a ), nim_order( $a ), nim_discrete_log( $base, $a ), nim_is_primitive( $a )
+
+Nimber field functions below 2**64. See L<Math::RiceMath::Cgt::Nimfield>.
+
+=head2 nim_product_128( $a, $b ), nim_square_128( $a ), nim_power_128( $a, $e ), nim_inverse_128( $a )
+
+Nimber arithmetic below 2**128. See L<Math::RiceMath::Cgt::Nimfield>.
+
 =head1 LICENSE
 
 Copyright Kevin J. Rice.
