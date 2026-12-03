@@ -8,3 +8,4 @@ Refurb also passes its supported github report format. Gate has passed Clippy, l
 Workspace tests and WebAssembly export-count check pass. Full gate continues through no_std tests; existing implementation still meets the retained findings.
 Full gate passed retained failures (Clippy and C symbol/header equality), then stopped at staticcheck cache writes to the read-only home cache. Rerunning with XDG_CACHE_HOME and Go lint cache under target/.
 No source edits: focused Python checks pass and both original review failures are resolved in the merged implementation. Waiting for full gate with sandbox-compatible caches.
+Second gate run passes workspace tests again and is progressing through no_std validation with writable cache settings.
