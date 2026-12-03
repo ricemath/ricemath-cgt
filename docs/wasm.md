@@ -49,7 +49,7 @@ use its `f64` member for the named calls listed below. Catch `CgtError` to read
 - `f64` names the ABI slots, not approximate arithmetic. There is no `f32` API or f32 rounding
   in the module. Applying `Math.fround` in JavaScript can lose integer bits; keep exact results
   as `BigInt` or dyadic objects instead.
-- The argument and result lists are limited to 16777216 slots each. Integers must fit their
+- The argument list is limited to 16777216 slots. Integers must fit their
   declared types (`u64`, `i64` or `u128`); use `BigInt` beyond JavaScript's safe integer limit.
   A dyadic has an `i64` numerator and an exponent at most 62. Core function limits still apply.
 - A panic traps as a `WebAssembly.RuntimeError`. Ordinary validation failures throw `CgtError`.
