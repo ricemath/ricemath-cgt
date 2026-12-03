@@ -66,7 +66,8 @@ sub signs_text {
 
 sub signs_of {
     my ($text) = @_;
-    return [ $text eq 'empty' ? () : map { $_ eq q{+} ? 1 : $_ eq q{-} ? -1 : 0 } split //xms, $text ];
+    return [ $text eq 'empty' ? () : map { $_ eq q{+} ? 1 : $_ eq q{-} ? -1 : 0 } split //xms,
+        $text ];
 }
 
 # Each runner takes the argument fields and returns the text of the result.
@@ -118,13 +119,13 @@ ok( $errors{simplest_between}, 'error rows replayed' );
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
 my @out = (0) x 6;
 subtraction_grundy( [ 1, 2 ], \@out );
-is( \@out, [ 0, 1, 2, 0, 1, 2 ], 'subtraction_grundy of 1,2' );
-is( subtraction_period( [ 1, 2 ] ), [ 0, 3 ], 'period of 1,2' );
-is( birthday( $D->from_string('-39/8') ), 8, 'birthday of -39/8' );
+is( \@out,                                [ 0, 1, 2, 0, 1, 2 ], 'subtraction_grundy of 1,2' );
+is( subtraction_period( [ 1, 2 ] ),       [ 0, 3 ],             'period of 1,2' );
+is( birthday( $D->from_string('-39/8') ), 8,                    'birthday of -39/8' );
 is( text_of( simplest_between( $D->from_string('1/2'), $D->from_string('2') ) ), '1', 'between' );
 my @signs = (0) x 3;
-is( sign_expansion( $D->from_string('1/2'), \@signs ), 2, 'length of sign expansion of 1/2' );
-is( from_sign_expansion( [ 1, -1 ] ) . q{}, '1/2', 'from_sign_expansion of +-' );
+is( sign_expansion( $D->from_string('1/2'), \@signs ), 2,     'length of sign expansion of 1/2' );
+is( from_sign_expansion( [ 1, -1 ] ) . q{},            '1/2', 'from_sign_expansion of +-' );
 is( [ map { text_of($_) } canonical_options( $D->from_string('1/2') ) ], [ '0', '1' ], 'options' );
 my $e = eval { subtraction_period( [ 3, 2 ] ); 1 } ? undef : $@;
 isa_ok( $e, ['Math::RiceMath::Cgt::Error::InvalidInput'], 'unordered set' );
