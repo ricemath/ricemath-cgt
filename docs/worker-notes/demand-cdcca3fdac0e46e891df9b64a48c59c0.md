@@ -2,3 +2,4 @@ I will inspect the repository rules and the listed Go lint sites.
 I will remove the listed findings with behavior and public signatures unchanged.
 I will check the focused Go tests, lint baselines, and the declared project gate.
 The base has no Go lint exceptions in baseline.txt; I am measuring live findings before changing code.
+The configured Go lint run reports zero issues on the base; explicit discarded arithmetic errors in thermograph tests are now checked. Focused Go tests are running with a writable temporary cache.
