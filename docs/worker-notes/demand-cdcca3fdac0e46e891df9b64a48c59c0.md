@@ -13,3 +13,4 @@ Rust workspace tests, C fixture replay and doc tests passed; the gate is progres
 The no_std gate tests are passing; optional receiver/import findings remain intentionally unresolved to preserve the public API and baseline guardrails.
 The gate stopped at staticcheck because its default cache is read-only. Rust/no_std/C checks passed. I am rerunning unchanged checks with XDG_CACHE_HOME under /tmp, alongside the existing temporary Go and golangci caches.
 The gate rerun uses writable temporary caches; waiting for completion. No implementation or public API change followed the test pass.
+The unchanged gate rerun passed clippy and the baseline checks again and is finishing native/no_std replay before the Go stages. No new findings in modified code.
