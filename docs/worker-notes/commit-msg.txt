@@ -1,8 +1,0 @@
-CGT-GO-9: fix lint and format of the cgo tests, SubtractionPeriod result order
-
-The cgo SubtractionPeriod returned (period, start); package cgt returns
-(start, period). The agreement test found it. The test file now passes
-gofumpt, goimports, prealloc and gosec without nolint.
-Rows with equal bits: all value rows agree (1787 compared on the last run).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
