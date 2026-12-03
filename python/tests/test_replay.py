@@ -66,18 +66,16 @@ class Row:
     field: str
 
 
-def slots(text: str) -> tuple[int, ...]:
-    """Decode only well-formed, fixed-width hexadecimal slots."""
-    assert re.fullmatch(r"-|[0-9a-f]{16}(?:,[0-9a-f]{16})*", text), text
-    return () if text == "-" else tuple(int(s, 16) for s in text.split(","))
-
-
 def decode_line(line: str) -> Row:
     """Decode the eight fields of an R line for replay and subsequent thread tests."""
     kind, number, name, case, args, result, status, field = line.split("\t")
     assert kind == "R", line
     assert re.fullmatch(r"0|[1-9][0-9]*", number), number
-    return Row(int(number), name, case, slots(args), slots(result), int(status), field)
+    decoded = []
+    for text in (args, result):
+        assert re.fullmatch(r"-|[0-9a-f]{16}(?:,[0-9a-f]{16})*", text), text
+        decoded.append(() if text == "-" else tuple(int(slot, 16) for slot in text.split(",")))
+    return Row(int(number), name, case, *decoded, int(status), field)
 
 
 def read_rows() -> tuple[list[Row], int]:
@@ -153,14 +151,19 @@ def adapted_arguments(name: str, values: list[int]) -> tuple:
 def result_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
     """Serialize all successful output fields using the native ABI layout."""
     if layout == "integer":
+        assert isinstance(result, int)
         return (result & MASK,)
     if layout == "number":
+        assert isinstance(result, int)
         return (numeric_bits(int(result)),)
     if layout == "wide":
+        assert isinstance(result, int)
         return result & MASK, result >> 64
     if layout == "dyadic":
+        assert isinstance(result, cgt.Dyadic)
         return result.num & MASK, numeric_bits(result.exp)
     if layout in {"move", "optional_pair"}:
+        assert result is None or isinstance(result, tuple)
         a, b = result or (0, 0)
         return numeric_bits(int(result is not None)), numeric_bits(a) if layout == "move" else a, b
     return structured_slots(layout, result, args)
@@ -169,17 +172,21 @@ def result_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
 def structured_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
     """Encode optional outputs, buffers, and thermograph walls."""
     if layout == "pair":
+        assert isinstance(result, tuple)
         return tuple(result)
     if layout in {"period", "period_buffer"}:
+        assert result is None or isinstance(result, tuple)
         start, period = result or (0, 0)
         prefix = (numeric_bits(start), numeric_bits(period))
         if layout == "period":
             return prefix
         return (numeric_bits(int(result is not None)), *prefix, *map(numeric_bits, args[-1]))
     if layout in {"buffer", "signs"}:
+        assert isinstance(result, int) or result is None
         values = args[-1][:result] if layout == "signs" else args[-1]
         return tuple(map(numeric_bits, values))
     if layout == "options":
+        assert isinstance(result, tuple)
         left, right = result
         return (
             numeric_bits(int(left is not None)),
@@ -188,6 +195,7 @@ def structured_slots(layout: str, result: object, args: tuple) -> tuple[int, ...
             *result_slots("dyadic", right or cgt.Dyadic(0, 0), ()),
         )
     assert layout == "graph", layout
+    assert isinstance(result, tuple)
     mast, temperature, left, right = result
     return (
         *result_slots("dyadic", mast, ()),
@@ -230,8 +238,19 @@ def test_fixture_rows_replay() -> None:
     differences = [difference for row in rows if (difference := compare_call(row))]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 
+    success = next(
+        row for row in rows if row.status == 0 and row.result and callable(TABLE[row.name][0])
+    )
+    failure = next(row for row in rows if row.status != 0 and callable(TABLE[row.name][0]))
+    changed = (success.result[0] ^ 1, *success.result[1:])
+    assert compare_call(success) is None
+    assert compare_call(failure) is None
+    assert compare_call(replace(success, result=changed)) is not None
+    assert compare_call(replace(failure, status=0)) is not None
+    assert compare_call(replace(failure, field=failure.field + "_changed")) is not None
 
-def test_every_function_covered() -> None:
+
+def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given the stream, when decoded, then every function is mapped and END counts R rows."""
     rows, count = read_rows()
     assert len(rows) == count
@@ -243,24 +262,6 @@ def test_every_function_covered() -> None:
     assert set(numbers) == set(range(len(names)))
     assert all(numbers[row.number] == row.name for row in rows)
 
-
-def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given an unset variable, when reading rows, then failure names the variable."""
     monkeypatch.delenv("RICEMATH_CGT_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_CGT_RESULTS"):
         read_rows()
-
-
-def test_comparison_rejects_changed_outputs_and_details() -> None:
-    """Given altered native expectations, when compared, then each mismatch is reported."""
-    rows, _ = read_rows()
-    success = next(
-        row for row in rows if row.status == 0 and row.result and callable(TABLE[row.name][0])
-    )
-    failure = next(row for row in rows if row.status != 0 and callable(TABLE[row.name][0]))
-    changed = (success.result[0] ^ 1, *success.result[1:])
-    assert compare_call(success) is None
-    assert compare_call(failure) is None
-    assert compare_call(replace(success, result=changed)) is not None
-    assert compare_call(replace(failure, status=0)) is not None
-    assert compare_call(replace(failure, field=failure.field + "_changed")) is not None
