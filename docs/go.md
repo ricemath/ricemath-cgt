@@ -16,7 +16,7 @@ booleans and dyadic rationals. It needs neither a Rust library nor cgo.
 | 6 | Surreal numbers and Hackenbush | Done |
 | 7 | Thermographs and Wythoff's game | Done |
 | 8 | User document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
