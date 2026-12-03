@@ -80,7 +80,9 @@ func showList[T any](v []T) string {
 	return strings.Join(s, ",")
 }
 
-func one(v any) []string { return []string{fmt.Sprint(v)} }
+func one(v any) []string {
+	return []string{fmt.Sprint(v)}
+}
 
 func signs(s string) []int8 {
 	if s == "empty" {
@@ -436,7 +438,18 @@ func benchBlueRed(b *testing.B, c bool) {
 	}
 }
 
-func BenchmarkThermographOfNumberGo(b *testing.B)  { benchThermograph(b, false) }
-func BenchmarkThermographOfNumberCgo(b *testing.B) { benchThermograph(b, true) }
-func BenchmarkBlueRedStringValueGo(b *testing.B)   { benchBlueRed(b, false) }
-func BenchmarkBlueRedStringValueCgo(b *testing.B)  { benchBlueRed(b, true) }
+func BenchmarkThermographOfNumberGo(b *testing.B) {
+	benchThermograph(b, false)
+}
+
+func BenchmarkThermographOfNumberCgo(b *testing.B) {
+	benchThermograph(b, true)
+}
+
+func BenchmarkBlueRedStringValueGo(b *testing.B) {
+	benchBlueRed(b, false)
+}
+
+func BenchmarkBlueRedStringValueCgo(b *testing.B) {
+	benchBlueRed(b, true)
+}
