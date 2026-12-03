@@ -505,6 +505,10 @@ export! { "`nimfield::nim_product_128`; each 128-bit value is a low and a high 6
 export! { "`nimfield::nim_square_128`.", rm_cgt_nim_square_128(a_lo: u64, a_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_square_128(u128_of(a_lo, a_hi))) }
 export! { "`nimfield::nim_power_128`.", rm_cgt_nim_power_128(a_lo: u64, a_hi: u64, e_lo: u64, e_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_power_128(u128_of(a_lo, a_hi), u128_of(e_lo, e_hi))) }
 export! { "`nimfield::nim_inverse_128`.", rm_cgt_nim_inverse_128(a_lo: u64, a_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_inverse_128(u128_of(a_lo, a_hi))?) }
+export! { "`nimpos::staircase_nim_winning_move`; size is coins moved.", rm_cgt_staircase_nim_winning_move(coins: *const u64, coins_len: usize, out: *mut RmCgtNimMove), null(coins, out), load((slice coins coins_len)), store(out), move_out(nimpos::staircase_nim_winning_move(coins)) }
+export! { "`nimpos::lasker_nim_grundy`.", rm_cgt_lasker_nim_grundy(n: u64, out: *mut u64), null(out), load(), store(out), nimpos::lasker_nim_grundy(n) }
+export! { "`nimpos::lasker_nim_is_p_position`.", rm_cgt_lasker_nim_is_p_position(heaps: *const u64, heaps_len: usize, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::lasker_nim_is_p_position(heaps)) }
+export! { "`octal::hex_grundy`.", rm_cgt_hex_grundy(code: *const c_char, out: *mut u32, out_len: usize), null(code, out), load((text code), (buffer out out_len)), store(), octal::hex_grundy(code, out)? }
 
 /// Join two 64-bit halves into a 128-bit value.
 fn u128_of(lo: u64, hi: u64) -> u128 {

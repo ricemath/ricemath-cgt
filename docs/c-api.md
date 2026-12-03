@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin C99 layer over 26 Rust functions, with the same exact results.
+`capi/` is a thin C99 layer over 36 Rust functions, with the same exact results.
 It builds static and shared libraries, allocates nothing, and is not published.
 There are no `_f32` functions: computation uses integers, nimbers and dyadic
 rationals. `unsafe` is confined to the C boundary; the core forbids it.
@@ -97,6 +97,10 @@ Results and temperatures are dimensionless unless another unit is shown.
 | `canonical_options` | `const D *x, Options *out` | Optional left and right dyadics |
 | `thermograph_of_number` | `const D *x, Graph *out` | Mast, temperature and walls |
 | `green_graph_value` | `const uint32_t *edges, size_t edges_len, uint64_t *out` | Graph nimber; flat endpoint pairs |
+| `staircase_nim_winning_move` | `const uint64_t *coins, size_t coins_len, Move *out` | Optional step index and coins moved |
+| `lasker_nim_grundy` | `uint64_t n, uint64_t *out` | Heap Grundy nimber; saturates at `UINT64_MAX` |
+| `lasker_nim_is_p_position` | `const uint64_t *heaps, size_t heaps_len, int32_t *out` | Exact P-position flag |
+| `hex_grundy` | `const char *code, uint32_t *out, size_t out_len` | Hexadecimal-game Grundy prefix |
 
 Lengths and indices count elements and are zero-based where they identify an
 entry. Graph `edges_len` counts endpoints, must be even and at most 512;

@@ -87,6 +87,10 @@ PROTOTYPES: dict[str, tuple[object, ...]] = {
     "rm_cgt_nim_square_128": (U64, U64, P_U128, P_DETAIL),
     "rm_cgt_nim_power_128": (U64, U64, U64, U64, P_U128, P_DETAIL),
     "rm_cgt_nim_inverse_128": (U64, U64, P_U128, P_DETAIL),
+    "rm_cgt_staircase_nim_winning_move": (P_U64, USIZE, c.c_void_p, P_DETAIL),
+    "rm_cgt_lasker_nim_grundy": (U64, P_U64, P_DETAIL),
+    "rm_cgt_lasker_nim_is_p_position": (P_U64, USIZE, P_I32, P_DETAIL),
+    "rm_cgt_hex_grundy": (P_TEXT, P_U32, USIZE, P_DETAIL),
 }
 # The fixed functions: result type and arguments.
 FIXED: dict[str, tuple[object, tuple[object, ...]]] = {
