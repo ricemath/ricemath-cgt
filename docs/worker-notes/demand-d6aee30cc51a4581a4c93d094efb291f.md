@@ -15,3 +15,4 @@ The active find is an environment shim; its output corrupts the NUL-delimited Pe
 Third gate run uses the system find and a writable cache; repeated workspace checks pass and C replay is in progress. No implementation change is justified by the report error.
 Third gate run passed no_std tests as well; waiting for the remaining binding checks using corrected tool environment.
 - 2026-12-03T16:33:08Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: capi/include/ricemath_cgt.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d6aee30cc51a4581a4c93d094efb291f.md, python/ricemath_cgt/__init__.py, python/ricemath_cgt/__init__.pyi, python/ricemath_cgt/_functions.py, python/ricemath_cgt/_native.py, python/tests/test_part2.py.
+System-find gate run is at Go race tests after passing lint again; waiting for Perl file-list validation and final Python replay.
