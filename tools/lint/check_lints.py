@@ -292,6 +292,9 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    conditional = '#[cfg_attr(test, expect(dead_code, reason = "x"), allow(unused))]'
+    if attributes(conditional) != [("expect", 'dead_code, reason = "x"'), ("allow", "unused")]:
+        out.append("self-test: multiple lint attributes inside cfg_attr are not found")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
