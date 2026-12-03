@@ -186,3 +186,28 @@ pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error> {
     }
     Ok((mu, lambda))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::advance;
+    use crate::Error;
+
+    #[test]
+    fn transition_budget_accepts_limit_and_rejects_later_steps() {
+        // Given a width-one game, the last allowed transition still updates its state.
+        let mut window = [0_u8; 64];
+        let mut steps = (1 << 24) - 1;
+        assert_eq!(advance(&[1], &mut window, 1, &mut steps), Ok(()));
+        assert_eq!(steps, 1 << 24);
+        assert_eq!(window.first(), Some(&1));
+        // When the budget is exceeded, then no state is changed, including on retry.
+        for expected in [(1 << 24) + 1, (1 << 24) + 2] {
+            assert!(matches!(
+                advance(&[1], &mut window, 1, &mut steps),
+                Err(Error::NoValue { .. })
+            ));
+            assert_eq!(steps, expected);
+            assert_eq!(window.first(), Some(&1));
+        }
+    }
+}
