@@ -22,3 +22,4 @@ Strengthened boolean coverage with direct Rust captures of the single-unit miser
 Final source review: 20 bindings, four appended C exports, generated declarations, C documentation and smoke assertions are present; no core/fixture/dependency changes. Waiting for the full gate's no_std and remaining language checks.
 The no_std tests, all 57 doctests and warning-free documentation passed. The gate has reached the microcontroller build and subsequent ABI/language checks; no additional source changes are needed so far.
 The gate stopped at Go staticcheck because its inherited cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp; all prior Rust/C checks passed.
+The cache-adjusted gate rerun passed initial lint checks and is replaying the cached Rust tests; Python remains at 100 passing tests. No source edits during this rerun.
