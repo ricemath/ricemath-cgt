@@ -17,3 +17,4 @@ Confirmed find resolves to an output-compressing launcher shim. Final full gate 
 Final gate rerun continues successfully through no_std tests. Refurb finding remains a reporting-format limitation; supported text and github checks both exit 0.
 Final gate has passed C and Go lint checks again; awaiting Go race tests and remaining Perl, WebAssembly, and Python steps.
 Go race tests remain active with no failure output; keeping the existing implementation intact while the full gate completes.
+Perl: 2232 tests pass. WebAssembly: 2331 fixture rows match bits. Python Ruff check and format pass; final package-test fixture generation is running.
