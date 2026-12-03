@@ -22,3 +22,4 @@ Go cross-builds passed. The gate then failed in Perl with an impossible filename
 The environment resolves find through a worker shim. I am rerunning the declared gate with an exported shell function that calls /usr/bin/find directly, keeping the gate and repository settings unchanged.
 - 2026-12-03T17:46:00Z launcher: no commit for 60 s; 847 s elapsed. Files changed so far: docs/worker-notes/demand-cdcca3fdac0e46e891df9b64a48c59c0.md, go/cgo/cgtcgo.go, go/cgo/cgtcgo_test.go, go/hackenbush.go, go/nimpos.go, go/octal.go, go/subtraction.go, go/thermograph_test.go, go/wythoff.go.
 The gate rerun is using the system find and writable caches. Previously passed checks are rerunning unchanged to obtain the required final gate result.
+System-find gate rerun continues without repository edits; native replay passed and no_std validation is progressing.
