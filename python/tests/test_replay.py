@@ -238,9 +238,7 @@ def test_fixture_rows_replay() -> None:
     """Given the native stream, when replayed, then all statuses, fields and bits agree."""
     rows, _ = read_rows()
     differences = [
-        difference
-        for row in rows
-        if row.name not in UNBOUND and (difference := compare_call(row))
+        difference for row in rows if row.name not in UNBOUND and (difference := compare_call(row))
     ]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 

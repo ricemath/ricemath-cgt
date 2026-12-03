@@ -273,7 +273,8 @@ impl From<Error> for Fail {
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     params
         .iter()
-        .position(|p| *p == name)
+        // A split 128-bit core input is identified by its first C half.
+        .position(|p| *p == name || p.strip_suffix("_lo") == Some(name))
         .and_then(|i| i32::try_from(i + 1).ok())
         .map_or(kind, |n| kind + 256 * n)
 }
