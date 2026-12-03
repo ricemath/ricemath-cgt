@@ -143,8 +143,8 @@ sub nim_square_128 {
 sub nim_power_128 {
     my ( $a, $e ) = @_;
     my @base = _split( $a, 'a' );
-    my @exp  = reverse split //xms, substr Math::BigInt->new("$e")->as_bin, 2;
     _split( $e, 'e' );
+    my @exp = reverse split //xms, substr Math::BigInt->new("$e")->as_bin, 2;
     my @r = ( 0, 1 );
     for my $bit (@exp) {
         @r    = _product_pair( @r,    @base ) if $bit;
