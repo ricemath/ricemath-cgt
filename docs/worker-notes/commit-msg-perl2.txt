@@ -1,5 +1,0 @@
-CGT-PERL-2-ERRORS-DYADIC: 00-dist.t expects the new EXPORT_OK names
-
-Replayed 2329 fixture rows in perl/t/12-dyadic.t. GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
