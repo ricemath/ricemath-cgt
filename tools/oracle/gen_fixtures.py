@@ -41,7 +41,7 @@ def _load(name: str) -> types.ModuleType:
 
 
 F = _load("formulas")
-RNG = random.Random(20261201)
+RNG = random.Random(20261201)  # noqa: S311  (a fixed seed for reproducible fixtures, not security)
 ROWS: list = []
 CHECKS = {"S": 0, "X": 0}
 
@@ -53,25 +53,33 @@ def fail(msg: str) -> None:
 
 
 def lst(values: list) -> str:
-    """A list field: values with ',' between them, 'empty' for none."""
+    """Format a list field: values with ',' between them, 'empty' for none."""
     return ",".join(str(v) for v in values) if values else "empty"
 
 
 def opt(x: Fraction | None) -> str:
-    """A dyadic field or 'none'."""
+    """Format a dyadic field or 'none'."""
     return "none" if x is None else F.dy(x)
 
 
-def boolean(b: bool) -> str:
-    """'true' or 'false'."""
+def boolean(*, b: bool) -> str:
+    """Format a boolean field as 'true' or 'false'."""
     return "true" if b else "false"
 
 
-def row(function: str, case: str, args: list, compute: object, s_check: object = None,
-        x_value: object = None) -> None:
-    """Add one row. compute() gives the route O output fields or raises NoValueError /
-    InvalidInputError; s_check(o) is route S (True or a failure text); x_value() gives the
-    route X output fields.
+def row(  # noqa: PLR0913  (the row shape has six fields; every call site names them)
+    function: str,
+    case: str,
+    args: list,
+    compute: object,
+    *,
+    s_check: object = None,
+    x_value: object = None,
+) -> None:
+    """Add one row.
+
+    compute() gives the route O output fields or raises NoValueError / InvalidInputError;
+    s_check(o) is route S (True or a failure text); x_value() gives the route X output fields.
     """
     a = ";".join(args) if args else "-"
     try:
