@@ -7,6 +7,14 @@ import (
 	"testing"
 )
 
+// thermographDyadic makes every arithmetic failure fail the test immediately.
+func thermographDyadic(v Dyadic, err error) Dyadic {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 func buildThermograph(g GameTree) (Thermograph, error) {
 	if g.Number != nil {
 		return ThermographOfNumber(*g.Number)
@@ -64,8 +72,8 @@ func TestThermographReplay(t *testing.T) {
 func TestThermographNumberOptions(t *testing.T) {
 	for a := int64(-8); a <= 8; a++ {
 		for b := int64(-8); b < a; b++ {
-			x, _ := NewDyadic(a, 1)
-			y, _ := NewDyadic(b, 1)
+			x := thermographDyadic(NewDyadic(a, 1))
+			y := thermographDyadic(NewDyadic(b, 1))
 			l, err := ThermographOfNumber(x)
 			if err != nil {
 				t.Fatal(err)
@@ -75,10 +83,10 @@ func TestThermographNumberOptions(t *testing.T) {
 				t.Fatal(err)
 			}
 			g, err := NewThermograph([]Thermograph{l}, []Thermograph{r})
-			sum, _ := x.TryAdd(y)
-			mean, _ := sum.TryHalf()
-			diff, _ := x.TrySub(y)
-			temp, _ := diff.TryHalf()
+			sum := thermographDyadic(x.TryAdd(y))
+			mean := thermographDyadic(sum.TryHalf())
+			diff := thermographDyadic(x.TrySub(y))
+			temp := thermographDyadic(diff.TryHalf())
 			if err != nil || g.Mast() != mean || g.Temperature() != temp {
 				t.Fatal(x, y, g, err)
 			}
@@ -89,9 +97,9 @@ func TestThermographNumberOptions(t *testing.T) {
 func TestThermographOfNumberProperties(t *testing.T) {
 	for m := int64(-40); m <= 40; m++ {
 		for k := uint32(1); k <= 4; k++ {
-			x, _ := NewDyadic(m, k)
+			x := thermographDyadic(NewDyadic(m, k))
 			g, err := ThermographOfNumber(x)
-			temp, _ := NewDyadic(-1, x.Exponent())
+			temp := thermographDyadic(NewDyadic(-1, x.Exponent()))
 			if err != nil || g.Mast() != x || g.Temperature() != temp {
 				t.Fatal(x, g, err)
 			}
@@ -104,7 +112,7 @@ func TestThermographOfNumberProperties(t *testing.T) {
 
 func negateThermographGame(g GameTree) GameTree {
 	if g.Number != nil {
-		n, _ := g.Number.TryNeg()
+		n := thermographDyadic(g.Number.TryNeg())
 		return GameTree{Number: &n}
 	}
 	n := GameTree{}
@@ -124,13 +132,13 @@ func thermographTestAt(w [][2]Dyadic, t Dyadic) Dyadic {
 				return p[1]
 			}
 			q := w[i-1]
-			d, _ := t.TrySub(q[0])
+			d := thermographDyadic(t.TrySub(q[0]))
 			switch p[1].Cmp(q[1]) {
 			case 1:
-				v, _ := q[1].TryAdd(d)
+				v := thermographDyadic(q[1].TryAdd(d))
 				return v
 			case -1:
-				v, _ := q[1].TrySub(d)
+				v := thermographDyadic(q[1].TrySub(d))
 				return v
 			default:
 				return q[1]
@@ -151,7 +159,7 @@ func TestThermographWallsAndNegativeGameMirrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		neg, _ := g.Mast().TryNeg()
+		neg := thermographDyadic(g.Mast().TryNeg())
 		if n.Mast() != neg || n.Temperature() != g.Temperature() {
 			t.Fatal(text, g, n)
 		}
@@ -161,7 +169,7 @@ func TestThermographWallsAndNegativeGameMirrors(t *testing.T) {
 				if thermographTestAt(g.LeftWall(), p[0]).Cmp(thermographTestAt(g.RightWall(), p[0])) < 0 {
 					t.Fatal(text, p)
 				}
-				want[i][1], _ = p[1].TryNeg()
+				want[i][1] = thermographDyadic(p[1].TryNeg())
 			}
 			if !slices.Equal(want, side[1]) {
 				t.Fatal(text, want, side[1])
