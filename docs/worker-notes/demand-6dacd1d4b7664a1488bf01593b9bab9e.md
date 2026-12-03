@@ -6,3 +6,4 @@ CodeGraph status verified this checkout, but the index contains zero files; dire
 - 2026-12-03T03:49:34Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-6dacd1d4b7664a1488bf01593b9bab9e.md, go/hackenbush_test.go.
 Wrote all Hackenbush replay and property tests first. The initial focused build is running against absent APIs; replay helpers now preserve exact output fields and aggregate diagnostics.
 Confirmed tests-first failure on missing Go functions. Implemented all three APIs, iterative edge-indexed bridge discovery, fusion, and fixed-array tree evaluation. Focused race tests are running.
+Focused Go race tests pass: 45 Blue-Red rows, 33 tree rows, 45 graph rows (42 independent values), plus all Rust property-test ports. The slowest new test took 0.65 seconds with race detection.
