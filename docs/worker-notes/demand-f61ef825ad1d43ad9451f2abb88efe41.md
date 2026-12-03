@@ -12,3 +12,4 @@ Focused race tests passed: 302 exact rows, 95 nim-variant rows, 53 hex rows, all
 Reviewed the final diff: only the four authorized Go files and the launcher-required worker notes are added; total remains below 800 lines. Full gate has passed Rust module tests and is continuing C replay.
 Full gate passed C replay, Rust doctests, no_std tests, and documentation; target builds and Go gate stages remain.
 Gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable /tmp.
+Gate rerun continues with writable tool caches; no source changes were needed for the environment failure.
