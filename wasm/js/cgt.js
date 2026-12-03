@@ -30,14 +30,34 @@ export class CgtError extends Error {
   }
 }
 
-const SLOT = 8;
 const DETAIL_FIELD = 48;
 const DETAIL_REASON = 80;
+
+/** @typedef {import('./cgt.d.ts').DyadicInput} DyadicInput */
+/** @typedef {import('./cgt.d.ts').GameTree} GameTree */
+/** @typedef {{ f: number } | { b: bigint }} Slot */
+/** @typedef {{ f: Float64Array, u: BigUint64Array }} ResultViews */
+/**
+ * The exports provided by the WebAssembly module's slot protocol.
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_cgt_wasm_function_count: () => number,
+ *   rm_cgt_wasm_function_name: (index: number) => number,
+ *   rm_cgt_wasm_version: () => number,
+ *   rm_cgt_wasm_error_ptr: () => number,
+ *   rm_cgt_wasm_status_name: (status: number) => number,
+ *   rm_cgt_wasm_args: (length: number) => number,
+ *   rm_cgt_wasm_call: (index: number) => number,
+ *   rm_cgt_wasm_result_len: () => number,
+ *   rm_cgt_wasm_result_ptr: () => number
+ * }} SlotExports
+ */
 
 /**
  * One row per function: member name, function name, argument names with kinds, result kind.
  * Argument kinds: u64, u128, n (number), flag, d (dyadic), a trailing [] is the rest of the list,
  * text is a string, game is a game tree, edges is a list of [u, v], bound is a dyadic or null.
+ * @type {[string, string, string[], keyof typeof DECODERS][]}
  */
 const TABLE = [
   ['blueRedStringValue', 'blue_red_string_value', ['blue:flag[]'], 'd'],
@@ -79,18 +99,22 @@ const TABLE = [
   ['wythoffWinningMove', 'wythoff_winning_move', ['a:u64', 'b:u64'], 'pairMove'],
 ];
 
+/** @param {string} reason */
 const bad = (reason) => new CgtError(STATUS.BAD_CALL, 'bad_call', '', reason);
 
 /** Writes values into the slots of the argument list; a u64 goes in as its bit pattern. */
 class Writer {
   constructor() {
+    /** @type {Slot[]} */
     this.slots = [];
   }
+  /** @param {unknown} x */
   num(x) {
     if (typeof x === 'boolean') x = x ? 1 : 0;
     if (typeof x !== 'number') throw bad('a number is needed');
     this.slots.push({ f: x });
   }
+  /** @param {unknown} x */
   u64(x) {
     if (typeof x === 'number') {
       if (!Number.isSafeInteger(x) || x < 0) throw bad('a u64 is a BigInt or a safe integer');
@@ -99,19 +123,25 @@ class Writer {
     if (typeof x !== 'bigint' || x < 0n || x >= 1n << 64n) throw bad('a u64 is needed');
     this.slots.push({ b: x });
   }
+  /** @param {unknown} x */
   u128(x) {
     if (typeof x === 'number') x = BigInt(x);
     if (typeof x !== 'bigint' || x < 0n || x >= 1n << 128n) throw bad('a u128 is needed');
     this.u64(x & 0xffffffffffffffffn);
     this.u64(x >> 64n);
   }
+  /** @param {unknown} d */
   dyadic(d) {
     if (d === null || typeof d !== 'object') throw bad('a dyadic is { numerator, exponent }');
-    const n = BigInt(d.numerator);
+    const n = BigInt(/** @type {DyadicInput} */ (d).numerator);
     if (n < -(1n << 63n) || n >= 1n << 63n) throw bad('the numerator does not fit in i64');
     this.u64(BigInt.asUintN(64, n));
-    this.num(d.exponent);
+    this.num(/** @type {DyadicInput} */ (d).exponent);
   }
+  /**
+   * @param {GameTree | null | undefined} g
+   * @param {number} depth
+   */
   game(g, depth) {
     if (depth > 64) throw bad('the game tree is too deep');
     if (g !== null && typeof g === 'object' && 'number' in g) {
@@ -127,6 +157,10 @@ class Writer {
     for (const o of left) this.game(o, depth + 1);
     for (const o of right) this.game(o, depth + 1);
   }
+  /**
+   * @param {string} kind
+   * @param {unknown} value
+   */
   one(kind, value) {
     switch (kind) {
       case 'u64': return this.u64(value);
@@ -136,9 +170,9 @@ class Writer {
       case 'text':
         for (const ch of String(value)) this.num(ch.codePointAt(0));
         return undefined;
-      case 'game': return this.game(value, 0);
+      case 'game': return this.game(/** @type {GameTree | null | undefined} */ (value), 0);
       case 'edges':
-        for (const [u, v] of value) { this.num(u); this.num(v); }
+        for (const [u, v] of /** @type {Iterable<[number, number]>} */ (value)) { this.num(u); this.num(v); }
         return undefined;
       case 'bound':
         this.num(value === null ? 0 : 1);
@@ -148,18 +182,31 @@ class Writer {
   }
 }
 
+/**
+ * @template T
+ * @param {T} o
+ * @returns {Readonly<T>}
+ */
 const frozen = (o) => Object.freeze(o);
 
-/** Reads the result list. `r` has `f` (Float64Array) and `u` (BigUint64Array) views. */
+/**
+ * Reads the result list. `r` has `f` (Float64Array) and `u` (BigUint64Array) views.
+ * @param {ResultViews} r
+ * @param {number} i
+ */
 const dyadicAt = (r, i) => frozen({ numerator: BigInt.asIntN(64, r.u[i]), exponent: r.f[i + 1] });
+/** @param {ResultViews} r @param {number} i */
 const flagAt = (r, i) => r.f[i] === 1;
+/** @param {ResultViews} r @param {number} i */
 const slice = (r, i) => Array.from(r.f.subarray(i));
+/** @param {ResultViews} r @param {number} i @param {number} n */
 const wall = (r, i, n) => {
   const out = [];
   for (let k = 0; k < n; k += 1) out.push(frozen([dyadicAt(r, i + 4 * k), dyadicAt(r, i + 4 * k + 2)]));
   return frozen(out);
 };
 
+/** @satisfies {Record<string, (r: ResultViews) => unknown>} */
 const DECODERS = {
   d: (r) => dyadicAt(r, 0),
   u64: (r) => r.u[0],
@@ -188,6 +235,7 @@ const DECODERS = {
   pairMove: (r) => frozen({ found: flagAt(r, 0), a: r.u[1], b: r.u[2] }),
 };
 
+/** @param {WebAssembly.Memory} memory @param {number} address */
 function cString(memory, address) {
   const bytes = new Uint8Array(memory.buffer, address);
   let end = 0;
@@ -201,18 +249,21 @@ function cString(memory, address) {
  * @returns {Promise<{ version: string, exports: WebAssembly.Exports, functionNames: string[], f64: object }>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
-  const x = instance.exports;
+  const x = /** @type {SlotExports} */ (instance.exports);
   const memory = x.memory;
   const count = x.rm_cgt_wasm_function_count();
+  /** @type {string[]} */
   const functionNames = [];
   for (let i = 0; i < count; i += 1) functionNames.push(cString(memory, x.rm_cgt_wasm_function_name(i)));
   const version = cString(memory, x.rm_cgt_wasm_version());
 
+  /** @param {number} status */
   const fail = (status) => {
     const base = x.rm_cgt_wasm_error_ptr();
     const bytes = new Uint8Array(memory.buffer);
+    /** @param {number} at @param {number} len */
     const text = (at, len) => {
       let end = at;
       while (end < at + len && bytes[end] !== 0) end += 1;
@@ -226,6 +277,7 @@ export async function load(source) {
     );
   };
 
+  /** @param {string} name @param {Slot[]} args */
   const call = (name, args = []) => {
     const number = functionNames.indexOf(name);
     if (number < 0) throw bad(`unknown function name: ${name}`);
@@ -246,7 +298,9 @@ export async function load(source) {
     return { f: new Float64Array(memory.buffer, at, len), u: new BigUint64Array(memory.buffer, at, len) };
   };
 
+  /** @type {import('./cgt.d.ts').Precision & Record<string, (...values: never[]) => unknown>} */
   const f64 = {
+    /** @param {string} name @param {(number | bigint)[]} args */
     call(name, args = []) {
       const w = new Writer();
       for (const v of args) (typeof v === 'bigint' ? w.u64(v) : w.num(v));
@@ -256,6 +310,7 @@ export async function load(source) {
 
   for (const [member, name, params, result] of TABLE) {
     const kinds = params.map((p) => p.split(':')[1]);
+    /** @param {unknown[]} values */
     f64[member] = (...values) => {
       if (!functionNames.includes(name)) throw bad(`unknown function name: ${name}`);
       const w = new Writer();
