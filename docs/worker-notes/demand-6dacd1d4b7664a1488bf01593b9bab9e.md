@@ -14,3 +14,4 @@ Final focused race run passes after restoration, including perturbation and erro
 Scope review: exactly the three requested Go files were added (188 + 242 + 432 lines); no existing Go file changed. Worker notes are the launcher-required extra file. Full gate continues through the existing Rust suites without failures so far.
 Gate progress: standard Rust tests and C API unit tests pass; waiting for the remaining C replay, no_std, documentation, and Go gate stages. No code changes remain.
 Gate progress: Rust standard-mode suites, C API fixture replay (including threaded replay), and documentation tests pass. The no_std suite is running; no failure has appeared.
+First full gate passed Rust, no_std, docs, microcontroller builds, C smoke/examples, Go build/vet and formatting. Staticcheck stopped because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE under /tmp.
