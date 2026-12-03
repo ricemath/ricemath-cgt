@@ -100,8 +100,9 @@ was interrupted after 17 caught mutants; a restart exhausted temporary
 storage during baseline compilation. Relocating scratch builds allowed
 the full baseline to pass (105 seconds build, 97 seconds tests), but the
 358-mutant sweep could not finish within the session budget. No complete
-unrestricted sweep is claimed. The final targeted counts and full gate
-result follow after completion.
+unrestricted sweep is claimed. The final targeted run completed in 65 seconds: **5 caught, 9 MISSED,
+0 TIMEOUT, 0 unviable**. All nine MISSED entries are in the equivalence
+table above; its exit status 2 denotes those expected survivors.
 
 The gate runs normally with `XDG_CACHE_HOME`, `GOCACHE`,
 `GOLANGCI_LINT_CACHE` and `TMPDIR` redirected under `target/` so external
