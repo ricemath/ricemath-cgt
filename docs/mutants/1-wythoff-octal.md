@@ -107,3 +107,12 @@ table above; its exit status 2 denotes those expected survivors.
 The gate runs normally with `XDG_CACHE_HOME`, `GOCACHE`,
 `GOLANGCI_LINT_CACHE` and `TMPDIR` redirected under `target/` so external
 default cache directories need no writes; no gate configuration changes.
+
+The final `tools/gate.sh` run exited **0** and ended with **GATE GREEN**.
+It passed fixture integrity, specs, formatting, Clippy, lint checks, all
+workspace tests and doctests, the validation report, host `no_std` tests,
+microcontroller builds, C checks, Go lint/race/cross-build checks, and Perl
+checks. The final integration binary completed in 0.04 seconds in both
+Rust feature modes. An exact diff audit confirms only the appended test
+modules changed in `src/` (25 lines in subtraction and 21 in thermograph);
+the other four named source modules are unchanged.
