@@ -132,6 +132,11 @@ A pure-Perl port of every function is in `perl/` (dist `Math::RiceMath::Cgt`, no
 The WebAssembly module exposes the exact Rust results through an ES module wrapper for Node and browsers.
 The package is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
 
+## Python
+
+The local `ricemath_cgt` package uses ctypes over the C library and is not published.
+See [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources as `read: none`, with locator `missing`:
