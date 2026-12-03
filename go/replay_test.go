@@ -3,6 +3,7 @@ package cgt
 import (
 	"errors"
 	"fmt"
+	"math"
 	"reflect"
 	"strconv"
 	"strings"
@@ -82,9 +83,10 @@ func signs(field string) []int8 {
 	var v []int8
 	for _, c := range field {
 		x := int8(0)
-		if c == '+' {
+		switch c {
+		case '+':
 			x = 1
-		} else if c == '-' {
+		case '-':
 			x = -1
 		}
 		v = append(v, x)
@@ -245,24 +247,7 @@ func replayFile(t replayReporter, path, function string, f func([]string) ([]str
 			}
 			continue
 		}
-		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: expected a value, got %v", at, err))
-			r.WorstError = max(r.WorstError, 1)
-			continue
-		}
-		for i, route := range []string{"O", "X"} {
-			want := row[cols[4+i]]
-			if i == 1 {
-				if want == "-" {
-					continue
-				}
-				r.XRows++
-			}
-			if n := unequalFields(got, fields(want)); n > 0 {
-				failures = append(failures, fmt.Sprintf("%s: route %s: got %v, oracle %s", at, route, got, want))
-				r.WorstError = max(r.WorstError, n)
-			}
-		}
+		failures = append(failures, replayValues(&r, at, got, err, [2]string{row[cols[4]], row[cols[5]]})...)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, fmt.Sprintf("%s: no rows of %s", path, function))
@@ -271,6 +256,29 @@ func replayFile(t replayReporter, path, function string, f func([]string) ([]str
 	finish(t, failures)
 	t.Logf("%s %s: %+v", path, function, r)
 	return r
+}
+
+func replayValues(r *Report, at string, got []string, err error, oracles [2]string) []string {
+	if err != nil {
+		r.WorstError = max(r.WorstError, 1)
+		return []string{fmt.Sprintf("%s: expected a value, got %v", at, err)}
+	}
+	var failures []string
+	for i, want := range oracles {
+		route := "O"
+		if i == 1 {
+			if want == "-" {
+				continue
+			}
+			route = "X"
+			r.XRows++
+		}
+		if n := unequalFields(got, fields(want)); n > 0 {
+			failures = append(failures, fmt.Sprintf("%s: route %s: got %v, oracle %s", at, route, got, want))
+			r.WorstError = max(r.WorstError, n)
+		}
+	}
+	return failures
 }
 
 func unequalFields(got, want []string) int {
@@ -333,7 +341,8 @@ func TestReplayGuards(t *testing.T) {
 				switch mode {
 				case "changed":
 					if err == nil {
-						return one(v.String() + "000001"), nil
+						changed := math.Ldexp(float64(v.Numerator()), -int(v.Exponent())) * (1 + 1e-6)
+						return one(strconv.FormatFloat(changed, 'g', -1, 64)), nil
 					}
 				case "wrong-kind":
 					if err != nil {
@@ -373,6 +382,9 @@ func TestReplayParsersAndFormatters(t *testing.T) {
 	if !reflect.DeepEqual(signs("+-x"), []int8{1, -1, 0}) || len(signs("empty"))+len(colors("empty")) != 0 || !reflect.DeepEqual(colors("BRx"), []bool{true, false, false}) {
 		t.Fatal("signs or colors")
 	}
+}
+
+func TestReplayGameAndFormatters(t *testing.T) {
 	g := game("{1/2,{0|0}|}")
 	if len(g.Left) != 2 || len(g.Right) != 0 || *g.Left[0].Number != dyadic("1/2") || *g.Left[1].Left[0].Number != (Dyadic{}) || *g.Left[1].Right[0].Number != (Dyadic{}) {
 		t.Fatal("game")
@@ -381,6 +393,9 @@ func TestReplayParsersAndFormatters(t *testing.T) {
 		t.Fatal("formatters")
 	}
 	finish(t, nil)
+}
+
+func TestReplayMalformedInputs(t *testing.T) {
 	for _, f := range []func(){func() { integer[uint8]("256") }, func() { integer[int8]("128") }, func() { integer[uint32]("-1") }, func() { dyadic("1/3") }, func() { game("{0|0") }, func() { game("0x") }, func() { game("0;1") }, func() { graphEdges("1") }} {
 		func() {
 			defer func() {
@@ -390,5 +405,28 @@ func TestReplayParsersAndFormatters(t *testing.T) {
 			}()
 			f()
 		}()
+	}
+}
+
+func TestReplayBinaryAndErrorNames(t *testing.T) {
+	c := &captureReplay{T: t}
+	calls := 0
+	r := replayBinary(c, "nim_product", integer[uint64], integer[uint64], func(a, b uint64) (uint64, error) {
+		calls++
+		return a ^ b, nil
+	})
+	if calls != r.Rows || calls == 0 || len(c.messages) != 1 {
+		t.Fatal("binary adapter did not check every row")
+	}
+	c.messages = nil
+	r = replayUnary(c, "green_tree_value", list[uint32], func(p []uint32) (uint64, error) {
+		v, err := GreenTreeValue(p)
+		if err != nil {
+			err = &InvalidInputError{Name: "edges", Reason: "test"}
+		}
+		return v, err
+	})
+	if r.Rows != 33 || r.ErrorRows != 3 || r.WorstError != 1 || len(c.messages) != 1 || !strings.Contains(c.messages[0], "expected InvalidInput:parent") {
+		t.Fatal("wrong input name accepted")
 	}
 }

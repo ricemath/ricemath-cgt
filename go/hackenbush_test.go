@@ -169,7 +169,7 @@ func TestGreenTreeValueGreenBadParentIsInvalidInput(t *testing.T) {
 	}
 }
 
-func TestGreenGraphValueTreesAndGraphSymmetries(t *testing.T) {
+func TestGreenGraphValueTrees(t *testing.T) {
 	for n := 0; n <= 256; n++ {
 		parents := make([]uint32, n)
 		edges := make([][2]uint32, n)
@@ -183,6 +183,9 @@ func TestGreenGraphValueTreesAndGraphSymmetries(t *testing.T) {
 			t.Fatalf("tree %d: %d != %d: %v %v", n, v, want, err, treeErr)
 		}
 	}
+}
+
+func TestGreenGraphValueTreesAndGraphSymmetries(t *testing.T) {
 	cycle := func(n uint32) [][2]uint32 {
 		e := make([][2]uint32, n)
 		for i := range e {
