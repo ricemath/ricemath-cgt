@@ -15,3 +15,4 @@ Gate stopped at staticcheck because its default cache is read-only; rerunning th
 Gate rerun continues with writable tool caches; no source changes were needed for the environment failure.
 Gate rerun passed the Rust and no_std test stages again; waiting for final Go lint, race tests, and cross builds.
 Go build, vet, formatters, staticcheck, and golangci-lint passed in the gate; full race tests and cross builds are the final checks.
+Completed: all nine Go functions and all requested replay/property ports are written; focused race tests pass all 450 rows, the full gate exited 0 with GATE GREEN, and diff whitespace checks pass. No ports omitted; launcher handles commits.
