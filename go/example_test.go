@@ -3,8 +3,6 @@ package cgt_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-cgt-rust/go"
 )
 
 func ExampleBlueRedStringValue() {
