@@ -252,7 +252,7 @@ func SubtractionGrundy(set []uint32, out []uint32) error {
 	})
 }
 
-// SubtractionPeriod returns the period and the preperiod of the game.
+// SubtractionPeriod returns the start and the period, as package cgt does.
 func SubtractionPeriod(set []uint32) (int, int, error) {
 	m, p, ok, err := period([]string{"set", "set", "period"}, func(o *C.rm_cgt_period, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_subtraction_period(u32(set), C.size_t(len(set)), o, d)
@@ -260,7 +260,7 @@ func SubtractionPeriod(set []uint32) (int, int, error) {
 	if err == nil && !ok {
 		err = &cgt.NoValueError{Reason: "no period found"}
 	}
-	return p, m, err
+	return m, p, err
 }
 
 // withCode runs f with the zero-terminated octal code; a NUL is invalid input.
