@@ -6,19 +6,31 @@ mod common;
 use ricemath_cgt::{Dyadic, Error, thermograph, thermograph_of_number};
 
 #[test]
-fn meeting_between_nonzero_breakpoints_uses_elapsed_time() -> Result<(), Error> {
-    // Given H={4|0}, its left wall is 4-t until t=2.
-    // For {5|H}, LS=5-t and RS=4 meet at t=1 with value 4.
+fn scaffold_switch_inside_an_option_interval_is_a_wall_corner() -> Result<(), Error> {
+    // H={2|-2} has RW=t-2 until t=2. Thus the left scaffold from
+    // [H,-1] switches from -1-t to -2 at t=1, then to -t at t=2.
+    // Against the right number -5 it meets RS=-5+t at t=5/2.
     let number = |n| thermograph_of_number(Dyadic::from_int(n));
-    let hot = thermograph(&[number(4)?], &[number(0)?])?;
-    let game = thermograph(&[number(5)?], &[hot])?;
-    assert_eq!(game.temperature(), Dyadic::ONE);
-    assert_eq!(game.mast(), Dyadic::from_int(4));
+    let hot = thermograph(&[number(2)?], &[number(-2)?])?;
+    let game = thermograph(&[hot, number(-1)?], &[number(-5)?])?;
+    let meeting = Dyadic::new(5, 1)?;
+    let mast = Dyadic::new(-5, 1)?;
+    assert_eq!(game.temperature(), meeting);
+    assert_eq!(game.mast(), mast);
     assert_eq!(
         game.left_wall(),
         &[
-            [Dyadic::from_int(-1), Dyadic::from_int(6)],
-            [Dyadic::ONE, Dyadic::from_int(4)],
+            [Dyadic::from_int(-1), Dyadic::ZERO],
+            [Dyadic::ONE, Dyadic::from_int(-2)],
+            [Dyadic::from_int(2), Dyadic::from_int(-2)],
+            [meeting, mast],
+        ]
+    );
+    assert_eq!(
+        game.right_wall(),
+        &[
+            [Dyadic::from_int(-1), Dyadic::from_int(-6)],
+            [meeting, mast]
         ]
     );
     Ok(())
