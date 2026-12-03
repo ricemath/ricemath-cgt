@@ -129,6 +129,8 @@ int32_t rm_cgt_from_sign_expansion(const int8_t *signs, size_t signs_len, rm_cgt
 int32_t rm_cgt_canonical_options(const rm_cgt_dyadic *x, rm_cgt_options *out, rm_cgt_error_detail *detail);
 /* thermograph::thermograph_of_number. */
 int32_t rm_cgt_thermograph_of_number(const rm_cgt_dyadic *x, rm_cgt_thermograph *out, rm_cgt_error_detail *detail);
+/* hackenbush::green_graph_value; flat endpoint pairs, edges_len counts endpoints. */
+int32_t rm_cgt_green_graph_value(const uint32_t *edges, size_t edges_len, uint64_t *out, rm_cgt_error_detail *detail);
 int32_t rm_cgt_error_kind(int32_t code);
 const char * rm_cgt_error_kind_name(int32_t code);
 const char * rm_cgt_version(void);
