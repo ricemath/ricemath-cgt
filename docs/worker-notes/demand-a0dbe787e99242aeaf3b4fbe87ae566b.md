@@ -9,3 +9,4 @@ The gate stopped at Go Staticcheck because its default cache is read-only. Rerun
 The gate rerun is progressing with a writable temporary cache; default Rust tests have passed again and C replay is running. The example output remains verified unchanged.
 - 2026-12-03T19:35:50Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-a0dbe787e99242aeaf3b4fbe87ae566b.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
 The temporary cache resolved the Staticcheck failure; Go lint reports zero issues. The gate is now running Go race tests and its remaining language checks.
+Go race tests passed. Continuing to wait for the complete gate; no additional implementation changes are needed.
