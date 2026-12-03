@@ -14,3 +14,4 @@ Full gate passed C replay, Rust doctests, no_std tests, and documentation; targe
 Gate stopped at staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in writable /tmp.
 Gate rerun continues with writable tool caches; no source changes were needed for the environment failure.
 Gate rerun passed the Rust and no_std test stages again; waiting for final Go lint, race tests, and cross builds.
+Go build, vet, formatters, staticcheck, and golangci-lint passed in the gate; full race tests and cross builds are the final checks.
