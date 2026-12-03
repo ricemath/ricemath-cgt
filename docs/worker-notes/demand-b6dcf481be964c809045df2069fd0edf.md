@@ -10,3 +10,4 @@ Full gate passed retained failures (Clippy and C symbol/header equality), then s
 No source edits: focused Python checks pass and both original review failures are resolved in the merged implementation. Waiting for full gate with sandbox-compatible caches.
 Second gate run passes workspace tests again and is progressing through no_std validation with writable cache settings.
 Writable caches resolved the sandbox failure: staticcheck and golangci-lint pass with 0 issues. C smoke reports 113 checks; gate proceeds through remaining language checks.
+Gate remains active in the Go race-detector tests; no new failures reported. Source remains unchanged.
