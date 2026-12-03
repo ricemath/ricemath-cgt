@@ -53,18 +53,8 @@ class _Graph(c.Structure):
     )
 
 
-_Output = (
-    CDyadic
-    | CU128
-    | CPair
-    | _Move
-    | _Period
-    | _Options
-    | _Graph
-    | c.c_uint64
-    | c.c_int32
-    | c.c_size_t
-)
+_Output = c.Structure | c.c_uint64 | c.c_int32 | c.c_size_t
+
 
 _MASK = (1 << 64) - 1
 _LIMITS = {"u64": 64, "u32": 32, "u128": 128}
@@ -150,28 +140,18 @@ TABLE: tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...] = (
     ("blue_red_string_value", (("blue", "bits"),), "dyadic", "The value of a Blue-Red string."),
     ("green_tree_value", (("parent", "u32s"),), "u64", "The nimber of a Green Hackenbush tree."),
     ("green_graph_value", (("edges", "u32s"),), "u64", "The nimber of a Green graph (flat pairs)."),
-    ("nim_winning_move", (("heaps", "heaps"),), "move", "First winning heap and remaining size."),
-    ("misere_nim_is_p_position", (("heaps", "heaps"),), "bool", "Whether misere nim loses."),
-    (
-        "moore_nim_is_p_position",
-        (("heaps", "heaps"), ("k", "u32")),
-        "bool",
-        "Whether Moore nim loses.",
-    ),
-    (
-        "staircase_nim_winning_move",
-        (("coins", "heaps"),),
-        "move",
-        "First winning step and coins moved.",
-    ),
-    ("lasker_nim_grundy", (("n", "u64"),), "u64", "Lasker heap value, saturated at the u64 limit."),
-    ("lasker_nim_is_p_position", (("heaps", "heaps"),), "bool", "Whether Lasker nim loses."),
+    ("nim_winning_move", (("heaps", "heaps"),), "move", "Winning heap and size."),
+    ("misere_nim_is_p_position", (("heaps", "heaps"),), "bool", "Misere P-position."),
+    ("moore_nim_is_p_position", (("heaps", "heaps"), ("k", "u32")), "bool", "Moore P-position."),
+    ("staircase_nim_winning_move", (("coins", "heaps"),), "move", "Step and coins moved."),
+    ("lasker_nim_grundy", (("n", "u64"),), "u64", "Saturating heap Grundy value."),
+    ("lasker_nim_is_p_position", (("heaps", "heaps"),), "bool", "Lasker P-position."),
     ("octal_grundy", (("code", "text"), ("out", "out32")), "none", "Fill the octal Grundy prefix."),
     (
         "octal_period",
         (("code", "text"), ("out", "out32")),
         "period",
-        "Fill the prefix and return a certified period, or None.",
+        "Fill prefix; optional period.",
     ),
     (
         "hex_grundy",
@@ -179,57 +159,17 @@ TABLE: tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...] = (
         "none",
         "Fill the hexadecimal Grundy prefix.",
     ),
-    (
-        "subtraction_grundy",
-        (("set_", "u32s"), ("out", "out32")),
-        "none",
-        "Fill the subtraction Grundy prefix.",
-    ),
-    (
-        "subtraction_period",
-        (("set_", "u32s"),),
-        "period",
-        "Return the subtraction preperiod and period.",
-    ),
+    ("subtraction_grundy", (("set_", "u32s"), ("out", "out32")), "none", "Fill Grundy prefix."),
+    ("subtraction_period", (("set_", "u32s"),), "period", "Preperiod and period."),
     ("birthday", (("x", "dyadic"),), "u64", "Birthday of a finite surreal."),
-    (
-        "simplest_between",
-        (("lo", "bound"), ("hi", "bound")),
-        "dyadic",
-        "Simplest dyadic strictly between optional bounds.",
-    ),
-    (
-        "sign_expansion",
-        (("x", "dyadic"), ("out", "out8")),
-        "length",
-        "Fill the signs and return the written length.",
-    ),
-    ("from_sign_expansion", (("signs", "signs"),), "dyadic", "Dyadic value of a sign expansion."),
-    (
-        "canonical_options",
-        (("x", "dyadic"),),
-        "options",
-        "Optional left and right canonical options.",
-    ),
-    (
-        "thermograph_of_number",
-        (("x", "dyadic"),),
-        "graph",
-        "Return mast, temperature, left wall and right wall.",
-    ),
+    ("simplest_between", (("lo", "bound"), ("hi", "bound")), "dyadic", "Simplest between bounds."),
+    ("sign_expansion", (("x", "dyadic"), ("out", "out8")), "length", "Fill signs; return length."),
+    ("from_sign_expansion", (("signs", "signs"),), "dyadic", "Value of signs."),
+    ("canonical_options", (("x", "dyadic"),), "options", "Canonical options."),
+    ("thermograph_of_number", (("x", "dyadic"),), "graph", "Mast, temperature, walls."),
     ("wythoff_pair", (("k", "u64"),), "pair", "Wythoff P-position at index k."),
-    (
-        "is_wythoff_p_position",
-        (("a", "u64"), ("b", "u64")),
-        "bool",
-        "Whether the Wythoff position loses.",
-    ),
-    (
-        "wythoff_winning_move",
-        (("a", "u64"), ("b", "u64")),
-        "pair",
-        "Winning Wythoff destination, or None.",
-    ),
+    ("is_wythoff_p_position", (("a", "u64"), ("b", "u64")), "bool", "Wythoff P-position."),
+    ("wythoff_winning_move", (("a", "u64"), ("b", "u64")), "pair", "Winning destination."),
 )
 
 

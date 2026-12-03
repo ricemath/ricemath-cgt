@@ -3,7 +3,6 @@
 import pytest
 import ricemath_cgt as cgt
 
-
 D = cgt.Dyadic
 # Expected hex integers come from one direct run of the Rust core functions.
 # There are no float outputs here; f32 outputs would use struct.pack("<f", v).
@@ -56,34 +55,26 @@ VALUES = [
     (
         "thermograph_of_number",
         (D(0, 0),),
-        (
-            D(0x0, 0x0),
-            D(0xFFFFFFFFFFFFFFFF, 0x0),
-            [(D(0xFFFFFFFFFFFFFFFF, 0x0), D(0x0, 0x0))],
-            [(D(0xFFFFFFFFFFFFFFFF, 0x0), D(0x0, 0x0))],
-        ),
+        (D(0x0, 0x0), D(-0x1, 0x0), [(D(-0x1, 0x0), D(0x0, 0x0))], [(D(-0x1, 0x0), D(0x0, 0x0))]),
     ),
     ("birthday", (D(-39, 3),), 0x8),
-    ("canonical_options", (D(-39, 3),), (D(0xFFFFFFFFFFFFFFFB, 0x0), D(0xFFFFFFFFFFFFFFED, 0x2))),
+    ("canonical_options", (D(-39, 3),), (D(-0x5, 0x0), D(-0x13, 0x2))),
     (
         "sign_expansion",
         (D(-39, 3), [0] * 8),
-        (0x8, [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x1, 0xFF, 0xFF]),
+        (0x8, [-0x1, -0x1, -0x1, -0x1, -0x1, 0x1, -0x1, -0x1]),
     ),
     (
         "thermograph_of_number",
         (D(-39, 3),),
         (
-            D(0xFFFFFFFFFFFFFFD9, 0x3),
-            D(0xFFFFFFFFFFFFFFFF, 0x3),
+            D(-0x27, 0x3),
+            D(-0x1, 0x3),
+            [(D(-0x1, 0x0), D(-0x4, 0x0)), (D(-0x1, 0x3), D(-0x27, 0x3))],
             [
-                (D(0xFFFFFFFFFFFFFFFF, 0x0), D(0xFFFFFFFFFFFFFFFC, 0x0)),
-                (D(0xFFFFFFFFFFFFFFFF, 0x3), D(0xFFFFFFFFFFFFFFD9, 0x3)),
-            ],
-            [
-                (D(0xFFFFFFFFFFFFFFFF, 0x0), D(0xFFFFFFFFFFFFFFFB, 0x0)),
-                (D(0xFFFFFFFFFFFFFFFF, 0x2), D(0xFFFFFFFFFFFFFFFB, 0x0)),
-                (D(0xFFFFFFFFFFFFFFFF, 0x3), D(0xFFFFFFFFFFFFFFD9, 0x3)),
+                (D(-0x1, 0x0), D(-0x5, 0x0)),
+                (D(-0x1, 0x2), D(-0x5, 0x0)),
+                (D(-0x1, 0x3), D(-0x27, 0x3)),
             ],
         ),
     ),
@@ -123,7 +114,7 @@ def test_value_equals_core_bits(name: str, args: tuple, expected: object) -> Non
 
 
 @pytest.mark.parametrize(
-    ("name", "args", "status", "field", "reason", "position"),
+    "row",
     [
         ("moore_nim_is_p_position", ([], 0), 769, "k", "k must be at least 1", 2),
         ("octal_grundy", ("bad", []), 257, "code", "expected prefix 0.", 0),
@@ -149,10 +140,9 @@ def test_value_equals_core_bits(name: str, args: tuple, expected: object) -> Non
         ("sign_expansion", (D(2, 0), []), 513, "out", "shorter than the birthday of x", 1),
     ],
 )
-def test_error_detail(
-    name: str, args: tuple, status: int, field: str, reason: str, position: int | None
-) -> None:
+def test_error_detail(row: tuple) -> None:
     """Given invalid input, when called, then the exception retains this call's C detail."""
+    name, args, status, field, reason, position = row
     cls = cgt.NoValueError if status == 2 else cgt.InvalidInputError
     with pytest.raises(cls) as caught:
         getattr(cgt, name)(*args)
@@ -179,5 +169,5 @@ def test_error_detail(
 )
 def test_input_does_not_wrap(name: str, args: tuple) -> None:
     """Given values outside C types, when converted, then they fail before truncation."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="expected"):
         getattr(cgt, name)(*args)
