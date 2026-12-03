@@ -54,5 +54,9 @@ ok( defined $version, q{Cargo.toml declares a version} );
 
 require Math::RiceMath::Cgt;
 is( $Math::RiceMath::Cgt::VERSION,    $version, q{Perl and Cargo versions agree} );
-is( \@Math::RiceMath::Cgt::EXPORT_OK, [],       q{Scaffold exports no functions} );
+is(
+    \@Math::RiceMath::Cgt::EXPORT_OK,
+    [qw(Math::RiceMath::Cgt::Error Math::RiceMath::Cgt::Dyadic)],
+    q{EXPORT_OK names the loaded modules}
+);
 done_testing();
