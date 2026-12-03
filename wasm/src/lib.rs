@@ -205,6 +205,9 @@ fn sign(x: f64) -> R<i8> {
         Ok(1)
     } else if x.total_cmp(&-1.0).is_eq() {
         Ok(-1)
+    } else if x == 0.0 {
+        // Zero is a well-formed slot: the core rejects it as `InvalidInput:signs`.
+        Ok(0)
     } else {
         bad("a sign must be 1 or -1")
     }
