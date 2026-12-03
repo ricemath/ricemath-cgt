@@ -4,3 +4,5 @@ Run focused Python checks and the declared full gate; preserve acceptance criter
 Initial inspection: Python lint passes; retained allow attribute is absent. Checking header generation, refurb, and the full gate.
 Focused checks pass: 46 Python tests in 0.49s, Ruff check/format, refurb, and generated-header validation. Full gate is running; no source correction needed so far.
 Refurb exits 0 in its supported text format; --format json fails because this installed version supports only text/github. The structured-report finding does not reproduce as a code lint error.
+Refurb also passes its supported github report format. Gate has passed Clippy, lint baselines, core workspace tests, and C API unit tests so far.
+Workspace tests and WebAssembly export-count check pass. Full gate continues through no_std tests; existing implementation still meets the retained findings.
