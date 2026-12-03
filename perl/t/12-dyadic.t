@@ -29,6 +29,15 @@ sub fails_with {
     return ref($got) && $got->isa($class);
 }
 
+is( $D->new( 0, 1000 )->exponent, 0, 'zero reduces at a large exponent' );
+my $invalid = $IM->new( name => 'exp', reason => 'too large' );
+is( [ $invalid->kind, $invalid->name, $invalid->reason, $invalid->message ],
+    [ 'InvalidInput', 'exp', 'too large', 'invalid input exp: too large' ], 'error fields' );
+my $infinity = 'inf' + 0;
+ok( !close_rel( $infinity, 1, 0.1 ), 'relative tolerance rejects infinite result' );
+ok( !close_rel( 1, $infinity, 0.1 ), 'relative tolerance rejects infinite reference' );
+ok( !close_rel( -$infinity, $infinity, 0.1 ), 'relative tolerance rejects opposite infinities' );
+
 # Edge inputs of the Rust unit tests, one test per function.
 is( $D->new( 12, 3 ) . q{}, '3/2', 'new: lowest terms' );
 ok( fails_with( $IM, sub { $D->new( 1, 63 ) } ), 'new: exp above 62 is InvalidInput' );
