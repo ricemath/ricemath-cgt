@@ -6,7 +6,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from ._errors import check
-from ._native import LIB, CDyadic, CU128, ErrorDetail
+from ._native import CU128, LIB, CDyadic, ErrorDetail
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ _ARRAYS = {"bits": c.c_uint8, "u32s": c.c_uint32}
 
 
 def _scalar(value: int, kind: str) -> list[int]:
-    """The C arguments of an unsigned integer; a 128-bit value becomes two halves."""
+    """Return the C arguments of an unsigned integer; a 128-bit value gives two halves."""
     if not isinstance(value, int) or not 0 <= value < 1 << _LIMITS[kind]:
         message = f"expected an integer of {_LIMITS[kind]} bits without sign, got {value!r}"
         raise ValueError(message)
@@ -31,12 +31,12 @@ def _scalar(value: int, kind: str) -> list[int]:
 
 
 def _array(values: Sequence[int], kind: str) -> list[object]:
-    """The C arguments of an array: a pointer and a length."""
+    """Return the C arguments of an array: a pointer and a length."""
     return [(_ARRAYS[kind] * len(values))(*values), len(values)]
 
 
 def _out(kind: str) -> object:
-    """A new output place for the kind of result."""
+    """Make a new output place for the kind of result."""
     return {"u64": c.c_uint64, "bool": c.c_int32, "dyadic": CDyadic, "u128": CU128}[kind]()
 
 
@@ -68,7 +68,7 @@ TABLE: tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...] = (
     ("nim_inverse_128", (("a", "u128"),), "u128", "The 128-bit nim inverse."),
     ("blue_red_string_value", (("blue", "bits"),), "dyadic", "The value of a Blue-Red string."),
     ("green_tree_value", (("parent", "u32s"),), "u64", "The nimber of a Green Hackenbush tree."),
-    ("green_graph_value", (("edges", "u32s"),), "u64", "The nimber of a Green graph, as flat pairs."),
+    ("green_graph_value", (("edges", "u32s"),), "u64", "The nimber of a Green graph (flat pairs)."),
 )
 
 

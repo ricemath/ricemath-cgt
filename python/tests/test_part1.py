@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_cgt as cgt
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,11 +78,10 @@ def test_inverse_128_halves_round_trip(a: int) -> None:
     assert cgt.nim_product_128(a, cgt.nim_inverse_128(a)) == 1
 
 
-@pytest.mark.parametrize(("name", "args", "cls", "status", "field", "position", "reason"), ERRORS)
-def test_error_carries_c_detail(
-    name: str, args: tuple, cls: type, status: int, field: str, position: int | None, reason: str,
-) -> None:
+@pytest.mark.parametrize("row", ERRORS)
+def test_error_carries_c_detail(row: tuple) -> None:
     """An error input raises the class with the status, name, reason and position of the C call."""
+    name, args, cls, status, field, position, reason = row
     with pytest.raises(cls) as caught:
         getattr(cgt, name)(*args)
     error = caught.value
