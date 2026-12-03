@@ -169,6 +169,10 @@ impl Rd<'_> {
         let exp = self.u32()?;
         ck(Dyadic::new(num, exp), &["exp"])
     }
+    /// The rest of the list as bit patterns.
+    fn bits(&mut self) -> Vec<u64> {
+        core::mem::take(&mut self.0).iter().map(|x| x.to_bits()).collect()
+    }
     fn end(&self) -> R<()> {
         if self.0.is_empty() {
             Ok(())
@@ -185,9 +189,6 @@ impl Rd<'_> {
 
 fn word(x: f64) -> R<u32> {
     to_u32(x).map_or_else(|| bad("not an integer"), Ok)
-}
-fn heap(x: f64) -> R<u64> {
-    Ok(x.to_bits())
 }
 fn flag(x: f64) -> R<bool> {
     match to_u32(x) {
@@ -269,24 +270,24 @@ fn from_nim(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
 
 fn from_nimpos(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
     match function {
-        16 => put_move(out, nimpos::nim_winning_move(&r.rest(heap)?)),
-        17 => put_flag(out, nimpos::misere_nim_is_p_position(&r.rest(heap)?)),
+        16 => put_move(out, nimpos::nim_winning_move(&r.bits())),
+        17 => put_flag(out, nimpos::misere_nim_is_p_position(&r.bits())),
         18 => {
             let k = r.u32()?;
             put_flag(
                 out,
                 ck(
-                    nimpos::moore_nim_is_p_position(&r.rest(heap)?, k),
+                    nimpos::moore_nim_is_p_position(&r.bits(), k),
                     &["heaps", "heaps_len", "k"],
                 )?,
             );
         }
-        19 => put_move(out, nimpos::staircase_nim_winning_move(&r.rest(heap)?)),
+        19 => put_move(out, nimpos::staircase_nim_winning_move(&r.bits())),
         20 => {
             put_u64(out, nimpos::lasker_nim_grundy(r.u64()?));
             r.end()?;
         }
-        _ => put_flag(out, nimpos::lasker_nim_is_p_position(&r.rest(heap)?)),
+        _ => put_flag(out, nimpos::lasker_nim_is_p_position(&r.bits())),
     }
     Ok(())
 }
@@ -755,7 +756,7 @@ mod tests {
         put_thermograph(&mut want, &t);
         same(32, &xd, &want);
         let (one, minus) = (Dyadic::ONE, Dyadic::from_int(-1));
-        let tree = [&[n(1), n(1), n(1), n(0)][..], &dy(one), &[n(0)], &dy(minus)].concat();
+        let game_args = [&[n(1), n(1), n(1), n(0)][..], &dy(one), &[n(0)], &dy(minus)].concat();
         let g = thermograph(
             &[thermograph_of_number(one).unwrap_or(t)],
             &[thermograph_of_number(minus).unwrap_or(t)],
@@ -810,7 +811,7 @@ mod tests {
 
     #[test]
     fn exports_keep_state() {
-        let addr = rm_cgt_wasm_args(2);
+        let _ = rm_cgt_wasm_args(2);
         assert_eq!(rm_cgt_wasm_call(3), 0);
         assert_eq!(rm_cgt_wasm_result_len(), 1);
         assert_eq!(rm_cgt_wasm_args(1), rm_cgt_wasm_args(1));
