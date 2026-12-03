@@ -4,6 +4,7 @@ import ctypes as c
 import inspect
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from ._errors import check
 from ._native import CU128, LIB, CDyadic, CPair, ErrorDetail
@@ -171,10 +172,10 @@ TABLE: tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...] = (
 )
 
 
-def _input(value: object, kind: str) -> list[object]:
+def _input(value: object, kind: str) -> Sequence[object]:
     """Convert one input without losing integer bits or introducing null pointers."""
     if kind in _ARRAYS:
-        return _array(value, kind)
+        return _array(cast("Sequence[int]", value), kind)
     if kind in {"dyadic", "bound"}:
         if value is None and kind == "bound":
             return [0, c.byref(CDyadic())]
@@ -191,8 +192,9 @@ def _input(value: object, kind: str) -> list[object]:
         return [value.encode("utf-8")]
     if kind in {"out32", "out8"}:
         element = c.c_uint32 if kind == "out32" else c.c_int8
-        return [(element * len(value))(*value), len(value)]
-    return _scalar(value, kind)
+        values = cast("Sequence[int]", value)
+        return [(element * len(values))(*values), len(values)]
+    return _scalar(cast("int", value), kind)
 
 
 def _make(row: tuple[str, tuple[tuple[str, str], ...], str, str]) -> Callable[..., object]:
