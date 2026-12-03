@@ -1,0 +1,15 @@
+{
+  "name": "@ricemath/cgt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "cgt.js",
+  "types": "cgt.d.ts",
+  "exports": {
+    ".": {
+      "types": "./cgt.d.ts",
+      "default": "./cgt.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
