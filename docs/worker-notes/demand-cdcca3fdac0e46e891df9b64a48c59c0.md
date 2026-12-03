@@ -18,3 +18,5 @@ The unchanged gate rerun passed clippy and the baseline checks again and is fini
 The gate reached Go lint with writable caches after native/no_std/C stages passed. I am keeping the remaining public receiver and cgo import sites intact pending an owner interpretation of the conflicting requirements.
 Configured Go lint reports zero issues. The gate is running Go race tests/benchmarks; all assigned code fixes remain formatted and behavior-preserving.
 Go race tests and all four cgo/Go benchmarks passed. The gate is cross-building five platforms before its Perl, WebAssembly and Python package checks.
+Go cross-builds passed. The gate then failed in Perl with an impossible filename containing a KIT truncation marker, absent from the filesystem. I am checking command resolution; no Perl source was changed.
+The environment resolves find through a worker shim. I am rerunning the declared gate with an exported shell function that calls /usr/bin/find directly, keeping the gate and repository settings unchanged.
