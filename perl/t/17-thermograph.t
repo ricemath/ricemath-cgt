@@ -82,7 +82,7 @@ for my $row ( @{ read_rows($file) } ) {
     my $label = "$f $row->{case}";
     my $got   = eval { $run{$f}->( split /;/xms, $row->{args} ) };
     my $err   = $@;
-    if ( $row->{error} ne q{} && defined $row->{error} ) {
+    if ( defined $row->{error} ) {
         my ( $kind, $name ) = split /:/xms, $row->{error};
         isa_ok( $err, ["Math::RiceMath::Cgt::Error::$kind"], $label );
         is( $err->name, $name, "$label argument" ) if defined $name && ref $err;
