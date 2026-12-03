@@ -19,3 +19,5 @@ Gate rerun passed Rust/no_std/C stages again and reached Go with writable caches
 Writable caches resolved the environment failure: Staticcheck and golangci-lint passed with zero issues. Gate is running Go race tests and benchmarks next.
 Go race-test stage is still active without failure output; all requested code and documentation are written and focused checks passed. Waiting for gate completion.
 Go race tests and benchmarks passed; gate is cross-building the Go package for its declared platforms before Perl/WebAssembly/Python checks.
+Gate passed Go cross-builds, then Perl file enumeration failed with a tool-output truncation marker used as a filename. Investigating command wrappers without changing protected gate or Perl paths.
+Confirmed find resolves to the launcher shim; Perl paths are valid. Rerunning the unchanged gate with an exported find function calling /usr/bin/find and the same writable caches.
