@@ -70,7 +70,23 @@ for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_log.tsv' ], [ 'data',
         is( "$got", $row->{x}, "$label independent route" ) if $row->{x} ne q{-};
     }
 }
-ok( $counts{$_}, "$_ has fixture rows" ) for @NAMES;
+is( \%counts,
+    {   nim_product      => 248,
+        nim_square       => 49,
+        nim_power        => 90,
+        nim_inverse      => 49,
+        nim_sqrt         => 54,
+        nim_trace        => 54,
+        nim_order        => 54,
+        nim_discrete_log => 39,
+        nim_is_primitive => 10,
+        nim_product_128  => 52,
+        nim_square_128   => 22,
+        nim_power_128    => 30,
+        nim_inverse_128  => 24,
+    },
+    'all 775 fixture rows replayed'
+);
 is( $errors{nim_discrete_log}, 7, 'discrete log error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
