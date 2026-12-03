@@ -1,4 +1,4 @@
-package Math::RiceMath::Cgt::Error;    ## no critic (Modules::ProhibitMultiplePackages)
+package Math::RiceMath::Cgt::Error;
 
 use strict;
 use warnings;
@@ -17,23 +17,23 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);    ## no critic (ErrorHandling::RequireCarping)
+    die $class->new(%arg);    ## no critic (ErrorHandling::RequireCarping) -- Preserve the typed exception object.
 }
 
-sub kind    { return $_[0]->{kind} }
-sub message { return $_[0]->{message} }
-sub to_string { return $_[0]->{message} }
+sub kind      { my ($self) = @_; return $self->{kind} }
+sub message   { my ($self) = @_; return $self->{message} }
+sub to_string { my ($self) = @_; return $self->{message} }
 
-package Math::RiceMath::Cgt::Error::InvalidInput;
+package Math::RiceMath::Cgt::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep both variants in the authorized error module.
 
 use strict;
 use warnings;
 
-our @ISA = ('Math::RiceMath::Cgt::Error');    ## no critic (ProhibitExplicitISA)
+use parent -norequire, 'Math::RiceMath::Cgt::Error';
 
 sub new {
-    my ( $class, %arg ) = @_;
-    my ( $name, $reason ) = @arg{qw(name reason)};
+    my ( $class, %arg )    = @_;
+    my ( $name,  $reason ) = @arg{qw(name reason)};
     return bless {
         kind    => 'InvalidInput',
         name    => $name,
@@ -42,15 +42,15 @@ sub new {
     }, $class;
 }
 
-sub name   { return $_[0]->{name} }
-sub reason { return $_[0]->{reason} }
+sub name   { my ($self) = @_; return $self->{name} }
+sub reason { my ($self) = @_; return $self->{reason} }
 
-package Math::RiceMath::Cgt::Error::NoValue;
+package Math::RiceMath::Cgt::Error::NoValue;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep both variants in the authorized error module.
 
 use strict;
 use warnings;
 
-our @ISA = ('Math::RiceMath::Cgt::Error');    ## no critic (ProhibitExplicitISA)
+use parent -norequire, 'Math::RiceMath::Cgt::Error';
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -61,7 +61,7 @@ sub new {
     }, $class;
 }
 
-sub reason { return $_[0]->{reason} }
+sub reason { my ($self) = @_; return $self->{reason} }
 
 1;
 

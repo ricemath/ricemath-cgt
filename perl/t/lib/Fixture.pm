@@ -3,9 +3,10 @@ package Fixture;
 use strict;
 use warnings;
 
-use Carp qw(croak);
-use English qw(-no_match_vars);
+use Carp     qw(croak);
+use English  qw(-no_match_vars);
 use Exporter qw(import);
+use POSIX    qw(isfinite);
 
 our @EXPORT_OK = qw(read_rows close_abs close_rel);
 
@@ -13,8 +14,10 @@ our @EXPORT_OK = qw(read_rows close_abs close_rel);
 sub read_rows {
     my ($path) = @_;
     open my $fh, q{<}, $path or croak "Cannot open $path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ m{\A \#}xms;
         my @field = split /\t/xms, $line, -1;
@@ -27,15 +30,15 @@ sub read_rows {
         @row{@columns} = map { _value($_) } @field;
         push @rows, \%row;
     }
-    close $fh or croak "Cannot close $path: $OS_ERROR";
+    croak "$path: no column line" if !@columns;
     return \@rows;
 }
 
 sub _value {
     my ($text) = @_;
-    return if $text eq q{-};
-    return 9**9**9      if $text =~ m{\A \+? inf \z}xmsi;
-    return -( 9**9**9 ) if $text =~ m{\A - inf \z}xmsi;
+    return                   if $text eq q{-};
+    return 9**9**9           if $text =~ m{\A \+? inf \z}xmsi;
+    return -( 9**9**9 )      if $text =~ m{\A - inf \z}xmsi;
     return 9**9**9 - 9**9**9 if $text =~ m{\A nan \z}xmsi;
     return $text;
 }
@@ -52,6 +55,7 @@ sub close_rel {
     my ( $got, $want, $eps ) = @_;
     return 1 if $got != $got && $want != $want;
     return 1 if $got == $want;
+    return 0 if !isfinite($got) || !isfinite($want);
     my $scale = abs $want;
     return abs( $got - $want ) <= $eps * ( $scale > 1 ? $scale : 1 ) ? 1 : 0;
 }
