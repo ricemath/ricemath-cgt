@@ -81,7 +81,7 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 if command -v nm >/dev/null 2>&1; then
-  sed -n 's/^[^#]* \(rm_cgt_[a-z_]*\)(.*/\1/p' capi/include/ricemath_cgt.h | LC_ALL=C sort > target/capi/header-names.txt
+  sed -n 's/^[^#]* \(rm_cgt_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_cgt.h | LC_ALL=C sort > target/capi/header-names.txt
   nm -D --defined-only target/release/libricemath_cgt_capi.so | awk '$3 ~ /^rm_cgt_/ { print $3 }' | LC_ALL=C sort > target/capi/exported-names.txt
   diff -u target/capi/header-names.txt target/capi/exported-names.txt
 else
@@ -242,6 +242,23 @@ else
        block { print }' docs/wasm.md > target/wasm/example.expected
   test -s target/wasm/example.expected
   diff -u target/wasm/example.expected target/wasm/example.actual
+fi
+
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+else
+  echo "SKIPPED: ruff is not installed; Python lint"
+fi
+
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed"
 fi
 
 printf '\nGATE GREEN\n'
