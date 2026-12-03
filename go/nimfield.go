@@ -69,7 +69,11 @@ func NimDiscreteLog(base, a uint64) (uint64, error) {
 		}
 		inverse := nimModularPower(cofactor%prime, prime-2, prime)
 		// Exact 128-bit CRT term and sum, reduced by the 64-bit order.
-		hi, lo := bits.Mul64(residue*inverse, cofactor)
+		// Each prime is at most 6700417, so the term fits 128 bits;
+		// its high limb is below order, as required by bits.Div64.
+		hi, lo := bits.Mul64(residue, cofactor)
+		carryHi, lo := bits.Mul64(lo, inverse)
+		hi = uint64(hi*inverse) + carryHi
 		lo, carry := bits.Add64(lo, exponent, 0)
 		hi += carry
 		_, exponent = bits.Div64(hi, lo, order)

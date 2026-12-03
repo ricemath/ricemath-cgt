@@ -202,7 +202,7 @@ func TestNimDiscreteLogReducesExponents(t *testing.T) {
 	state := uint64(0xD1B54A32D192ED03)
 	for i := 0; i < 200; i++ {
 		base := []uint64{1, 2, 3, 16, 255}[i%5]
-		state = state*6364136223846793005 + 1
+		state = uint64(state*6364136223846793005) + 1
 		order, err := NimOrder(base)
 		if err != nil {
 			t.Fatal(err)
@@ -265,6 +265,6 @@ func TestNimInverse128Laws(t *testing.T) {
 		}
 		hi, lo := bits.Mul64(a.Lo, 6364136223846793005)
 		lo, carry := bits.Add64(lo, 1, 0)
-		a = Uint128{Hi: a.Hi*6364136223846793005 + hi + carry, Lo: lo}
+		a = Uint128{Hi: uint64(a.Hi*6364136223846793005) + hi + carry, Lo: lo}
 	}
 }
