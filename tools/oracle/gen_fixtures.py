@@ -62,17 +62,16 @@ def opt(x: Fraction | None) -> str:
     return "none" if x is None else F.dy(x)
 
 
-def boolean(*, b: bool) -> str:
+def boolean(b: bool) -> str:  # noqa: FBT001  (a formatter used by position at every call site)
     """Format a boolean field as 'true' or 'false'."""
     return "true" if b else "false"
 
 
-def row(  # noqa: PLR0913  (the row shape has six fields; every call site names them)
+def row(  # noqa: PLR0913, PLR0917  (six fields of a row; call sites pass the checks by position)
     function: str,
     case: str,
     args: list,
     compute: object,
-    *,
     s_check: object = None,
     x_value: object = None,
 ) -> None:
@@ -109,7 +108,7 @@ def row(  # noqa: PLR0913  (the row shape has six fields; every call site names 
 
 
 def same(want: object) -> object:
-    """A route S check: the output fields equal `want` (a list), or the row is an error."""
+    """Build a route S check: the output fields equal `want` (a list), or the row is an error."""
     def check(o: list | None) -> object:
         if o is None:
             return True if want is None else f"error, route S gives {want}"
@@ -188,7 +187,7 @@ def nimpos_rows() -> None:
         def move(h: list = h) -> list:
             m = F.nim_winning_move_o(h)
             return ["none"] if m is None else [m[0], m[1]]
-        def move_s(o: list, h: list = h, tiny: bool = tiny) -> object:
+        def move_s(o: list, h: list = h, *, tiny: bool = tiny) -> object:
             if not tiny:
                 return True
             p = F.p_position_s(tuple(sorted(h)), 1, misere=False)
@@ -238,7 +237,8 @@ def subtraction_rows() -> None:
                     ("big", [1, 65])]:
         def bad(s: list = s) -> list:
             del s
-            raise F.InvalidInputError("set")
+            name = "set"
+            raise F.InvalidInputError(name)
         row("subtraction_grundy", case, [lst(s), "10"], bad)
         row("subtraction_period", case, [lst(s)], bad)
 
@@ -312,15 +312,13 @@ def surreal_rows() -> None:
                 same([F.dy(x)]))
     for i, se in enumerate(["+" * 63, "-" * 63, "+" * 64, "+" + "-" * 62, "+" + "-" * 63,
                             "-" + "+" * 63]):
-        row("from_sign_expansion", f"long{i}", [se], lambda se=se: [F.dy(F.from_sign_expansion_o(se))])
+        row("from_sign_expansion", f"long{i}", [se],
+            lambda se=se: [F.dy(F.from_sign_expansion_o(se))])
     row("from_sign_expansion", "badsign", ["+0+"], bad_input("signs"))
     bounds = [(None, None), (Fraction(0), None), (None, Fraction(0)), (Fraction(1, 3), None)]
     pts = [Fraction(v) for v in ["-7/2", "-1", "-3/8", "0", "1/8", "1/4", "5/16", "1/2",
                                  "3/4", "1", "17/8", "3", "33/4"]]
-    for a in pts:
-        for b in pts:
-            if a < b:
-                bounds.append((a, b))
+    bounds.extend((a, b) for a in pts for b in pts if a < b)
     bounds += [(None, Fraction(-5)), (Fraction(5), None), (Fraction(1, 2**62), Fraction(1, 2**61)),
                (Fraction(2**63 - 1), None), (None, Fraction(-(2**63))), (Fraction(3), Fraction(3)),
                (Fraction(4), Fraction(1, 2))]
@@ -333,8 +331,9 @@ def surreal_rows() -> None:
 
 
 def canonical_s(x: Fraction, lo: Fraction | None, hi: Fraction | None) -> object:
-    """Route S of the canonical options: {lo | hi} has the value x by the simplicity rule,
-    and lo, hi are born before x.
+    """Build route S of the canonical options.
+
+    {lo | hi} has the value x by the simplicity rule, and lo, hi are born before x.
     """
     def check(o: list) -> object:
         del o
@@ -365,7 +364,7 @@ def simplest_s(lo: Fraction | None, hi: Fraction | None, table: dict) -> object:
 
 
 def bad_input(name: str) -> object:
-    """A compute function that gives InvalidInput:name."""
+    """Build a compute function that gives InvalidInput:name."""
     def compute() -> list:
         raise F.InvalidInputError(name)
     return compute
@@ -389,8 +388,7 @@ def hackenbush_rows() -> None:
     for _ in range(14):
         m = RNG.randrange(3, 15)
         trees.append([RNG.randrange(i) for i in range(1, m + 1)])
-    for _ in range(4):
-        trees.append([RNG.randrange(i) for i in range(1, 257)])
+    trees.extend([RNG.randrange(i) for i in range(1, 257)] for _ in range(4))
     trees.append([max(0, i - 1) for i in range(1, 257)])  # a stalk of 256 edges
     for i, t in enumerate(trees):
         row("green_tree_value", f"t{i}", [lst(t)], lambda t=t: [F.green_tree_o(t)],
@@ -400,7 +398,7 @@ def hackenbush_rows() -> None:
 
 
 def is_ok(c: str) -> bool:
-    """True when the value of a Blue-Red string fits the dyadic type."""
+    """Return True when the value of a Blue-Red string fits the dyadic type."""
     try:
         F.dy(F.blue_red_o(c))
     except F.NoValueError:

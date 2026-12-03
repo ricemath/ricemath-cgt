@@ -249,7 +249,9 @@ def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | 
         return set()
     cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
            *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    # The command is a fixed ruff call over repository paths, with no shell.
+    done = subprocess.run(  # noqa: S603
+        cmd, cwd=root, capture_output=True, text=True, check=False)
     try:
         found = json.loads(done.stdout or "[]")
     except ValueError:
