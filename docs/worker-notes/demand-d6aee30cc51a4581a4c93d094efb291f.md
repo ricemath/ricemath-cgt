@@ -18,3 +18,4 @@ All 100 Python tests now pass in under one second, including two direct-core inp
 Reduced the positive octal-period case to a directly captured short prefix with a certificate, preserving present/absent coverage and keeping additions below 400 lines. Focused tests and configured Ruff checks remain green.
 The gate's core test suite is progressing. Added a hexadecimal-specific digit case captured from Rust so hex cannot accidentally delegate to octal; resolved Ruff's dynamic __all__ check without exceptions or settings changes.
 Workspace core/C replay tests and WebAssembly position/surreal checks pass. The only follow-up is using Ruff's supported += list(FUNCTIONS) spelling for dynamic public exports; no lint exceptions were added.
+Strengthened boolean coverage with direct Rust captures of the single-unit misere loss and a non-P Lasker position. All default-feature Rust workspace tests passed; the gate is now checking no_std mode.
