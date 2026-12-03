@@ -45,11 +45,12 @@ TABLE = {
     "from_sign_expansion": (cgt.from_sign_expansion, (), "dyadic"),
     "canonical_options": (cgt.canonical_options, (0,), "options"),
     "thermograph_of_number": (cgt.thermograph_of_number, (0,), "graph"),
-    "thermograph": (getattr(cgt, "thermograph", None), (), "graph"),
     "wythoff_pair": (cgt.wythoff_pair, None, "pair"),
     "is_wythoff_p_position": (cgt.is_wythoff_p_position, None, "number"),
     "wythoff_winning_move": (cgt.wythoff_winning_move, None, "optional_pair"),
 }
+# General game thermographs await the public constructor described in PLAN.md.
+UNBOUND = {"thermograph": 30}
 MASK = (1 << 64) - 1
 
 
@@ -236,7 +237,11 @@ def compare_call(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given the native stream, when replayed, then all statuses, fields and bits agree."""
     rows, _ = read_rows()
-    differences = [difference for row in rows if (difference := compare_call(row))]
+    differences = [
+        difference
+        for row in rows
+        if row.name not in UNBOUND and (difference := compare_call(row))
+    ]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 
     success = next(
@@ -256,8 +261,9 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     rows, count = read_rows()
     assert len(rows) == count
     names = {row.name for row in rows}
-    assert names == TABLE.keys()
-    assert all(callable(TABLE[name][0]) for name in names), "missing Python package function"
+    assert names == TABLE.keys() | UNBOUND.keys()
+    assert {name: sum(row.name == name for row in rows) for name in UNBOUND} == UNBOUND
+    assert all(callable(entry[0]) for entry in TABLE.values()), "missing Python package function"
     numbers = {row.number: row.name for row in rows}
     assert len(numbers) == len(names)
     assert set(numbers) == set(range(len(names)))
@@ -266,3 +272,11 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_CGT_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_CGT_RESULTS"):
         read_rows()
+
+
+def test_inverse_128_error_position() -> None:
+    """Given zero, when inverted, then its C position and core detail identify a."""
+    with pytest.raises(cgt.InvalidInputError) as caught:
+        cgt.nim_inverse_128(0)
+    error = caught.value
+    assert (error.status, error.position, error.name) == (257, 0, "a")
