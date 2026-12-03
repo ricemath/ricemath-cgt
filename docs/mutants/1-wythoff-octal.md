@@ -11,7 +11,7 @@ Only test modules in production files change. No fixture or production algorithm
 | `src/subtraction.rs:108` (96), `advance` | `>` to `==` | `transition_budget_accepts_limit_and_rejects_later_steps` in the module tests requires success at transition `2^24` and rejection beyond it. |
 | `src/subtraction.rs:108` (96), `advance` | `>` to `>=` | The same boundary test requires the transition exactly at the limit to succeed and update the window. |
 | `src/thermograph.rs:219` (137), `crossing` | `<` to `<=` | `crossing_excludes_the_existing_right_endpoint` in the module tests requires `None` for a crossing at the interval endpoint and `Some(1)` when it is interior. |
-| `src/thermograph.rs:363` (256), `thermograph` | `-` to `+` in `ts.get(i - 1)` | `scaffold_switch_inside_an_option_interval_is_a_wall_corner` in `tests/mutants_1_wythoff_octal.rs` requires the interior corner at `t=1`, which skipping the first interval loses. |
+| `src/thermograph.rs:363` (256), `thermograph` | `-` to `+` in `ts.get(i - 1)` | `scaffold_switch_inside_an_option_interval_is_a_wall_corner` in `tests/mutants_1_wythoff_octal.rs` requires the interior corner at `t=-1/2`, which skipping the first interval loses. |
 
 ## Equivalent survivors
 
@@ -51,7 +51,7 @@ cancel in XOR. This proves the expected values through the word boundary
 without consulting the implementation or generating a fixture by hand.
 
 For `H={2|-2}`, `RW(H)=t-2` up to `t=2` and then zero. With left options
-`[H,-1]` and right option `-5`, the left scaffold is `-1-t` up to `t=1`,
+`[H,-5/2]` and right option `-5`, the left scaffold is `-5/2-t` up to `t=-1/2`,
 then `-2` up to `t=2`, then `-t`. The right scaffold is `-5+t`; they first
 meet at `t=5/2`, with mast `-5/2`. Both walls, including the interior
 corner, are asserted exactly. These values follow the repository's
