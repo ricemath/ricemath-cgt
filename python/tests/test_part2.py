@@ -122,18 +122,13 @@ def test_value_equals_core_bits(name: str, args: tuple, expected: object) -> Non
 )
 def test_error_detail(row: tuple) -> None:
     """Given invalid input, when called, then the exception retains this call's C detail."""
-    name, args, status, field, reason, position = row
-    cls = cgt.NoValueError if status == 2 else cgt.InvalidInputError
+    name, args, *expected = row
+    cls = cgt.NoValueError if expected[0] == 2 else cgt.InvalidInputError
     with pytest.raises(cls) as caught:
         getattr(cgt, name)(*args)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        status,
-        field,
-        reason,
-        position,
-    )
-    assert error.kind == status & 255
+    assert (error.status, error.name, error.reason, error.position) == tuple(expected)
+    assert error.kind == expected[0] & 255
 
 
 @pytest.mark.parametrize(
