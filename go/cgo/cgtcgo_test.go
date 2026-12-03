@@ -143,7 +143,8 @@ type thermo interface {
 }
 
 func thermoFields(g thermo) []string {
-	out := []string{g.Mast().String(), g.Temperature().String()}
+	out := make([]string, 0, 4)
+	out = append(out, g.Mast().String(), g.Temperature().String())
 	for _, wall := range [][][2]cgt.Dyadic{g.LeftWall(), g.RightWall()} {
 		var parts []string
 		for _, p := range wall {
@@ -359,7 +360,7 @@ func TestEightGoroutinesEachGetTheirOwnResult(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for i := range 300 {
-				x := uint64(g*1000 + i)
+				x := uint64(g*1000 + i) //nolint:gosec // g and i are small non-negative loop counters
 				switch g % 4 {
 				case 0: // invalid input of nim_inverse
 					_, err := NimInverse(0)
