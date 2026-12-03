@@ -26,8 +26,8 @@ sub _root {
 # The pair (a_k, b_k) as Math::BigInt values; NoValue when b_k is above u64::MAX.
 sub _pair {
     my ($k) = @_;
-    my $a = $k->copy->badd( _root($k) )->brsft(1);
-    my $b = $a->copy->badd($k);
+    my $a   = $k->copy->badd( _root($k) )->brsft(1);
+    my $b   = $a->copy->badd($k);
     if ( $b > $U64_MAX ) {
         Math::RiceMath::Cgt::Error::NoValue->throw(
             reason => 'the result or an intermediate value does not fit its type' );
@@ -64,7 +64,10 @@ sub _consider {
     return if $x > $a || $y > $b || ( $x == $a && $y == $b );
     return if $x != $a && $y != $b && $a - $x != $b - $y;
     my $sum = $x + $y;
-    if ( !@{$best} || $sum > $best->[0] + $best->[1] || $sum == $best->[0] + $best->[1] && $x > $best->[0] ) {
+    if (   !@{$best}
+        || $sum > $best->[0] + $best->[1]
+        || $sum == $best->[0] + $best->[1] && $x > $best->[0] )
+    {
         @{$best} = ( $x, $y );
     }
     return;
@@ -74,7 +77,7 @@ sub _consider_pair {
     my ( $from, $k, $best ) = @_;
     my ( $x, $y ) = eval { _pair($k) };
     return if !defined $x;
-    _consider( $from, $x,  $y, $best );
+    _consider( $from, $x, $y, $best );
     _consider( $from, $y, $x, $best );
     return;
 }
@@ -91,7 +94,7 @@ sub wythoff_winning_move {
         my $upper = $v->copy->bmul(3)->bsub($root)->brsft(1);
         for my $j ( $lower, $upper ) {
             my $first = $j > 3 ? $j - 3 : _big(0);
-            for ( my $k = $first->copy ; $k <= $j + 3 ; $k->binc ) {
+            for ( my $k = $first->copy; $k <= $j + 3; $k->binc ) {
                 _consider_pair( $from, $k->copy, \@best );
             }
         }
