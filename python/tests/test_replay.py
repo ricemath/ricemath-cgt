@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_cgt as cgt
+from test_part2 import test_error_detail as check_error_detail
 
 # Function, raw integer argument positions (None means every position), output layout.
 # All remaining arguments travel as numeric f64 slots in the native replay stream.
@@ -253,6 +254,9 @@ def test_fixture_rows_replay() -> None:
     assert compare_call(replace(failure, status=0)) is not None
     assert compare_call(replace(failure, field=failure.field + "_changed")) is not None
 
+    # The split C arguments must retain the core field and its first argument position.
+    check_error_detail(("nim_inverse_128", (0,), 257, "a", "the nimber 0 has no inverse", 0))
+
 
 def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given the stream, when decoded, then every function is mapped and END counts R rows."""
@@ -270,11 +274,3 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_CGT_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_CGT_RESULTS"):
         read_rows()
-
-
-def test_inverse_128_error_position() -> None:
-    """Given zero, when inverted, then its C position and core detail identify a."""
-    with pytest.raises(cgt.InvalidInputError) as caught:
-        cgt.nim_inverse_128(0)
-    error = caught.value
-    assert (error.status, error.position, error.name) == (257, 0, "a")
