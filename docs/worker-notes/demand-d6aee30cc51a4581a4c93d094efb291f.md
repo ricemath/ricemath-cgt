@@ -4,3 +4,4 @@ Run focused Python checks and the declared gate; record results and any blockers
 Refurb completed successfully on python/ with no findings; ruff check and format also pass. The reported structured-report ValueError has not reproduced as a source lint failure.
 Focused part 2 tests passed: 53 in 0.13s. Full gate is running.
 An explicit refurb invocation listing both __init__.py and __init__.pyi fails in mypy with duplicate module names; directory invocation succeeds. Checking the stub separately next.
+Refurb also passes on __init__.pyi alone. No source lint defect found; preserve the existing implementation and document the duplicate-module invocation limitation.
