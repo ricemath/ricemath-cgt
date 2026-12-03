@@ -8,3 +8,4 @@ Gate passed Rust, no_std, C smoke, and Go build/vet, then Staticcheck failed wri
 Gate retry is progressing with writable caches; repeated Rust checks remain green. Waiting for the remaining language checks and final Python gate step.
 Gate retry has completed both Rust test modes and is advancing to the remaining language checks; no failures reported on retry so far.
 Writable caches resolved the environment failure: Staticcheck and golangci-lint pass with zero issues. Gate is running Go race tests before its remaining bindings checks.
+Go race-test phase is still running without new failure output; continuing to wait for the full gate completion.
