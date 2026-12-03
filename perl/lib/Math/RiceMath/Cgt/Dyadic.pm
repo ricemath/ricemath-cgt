@@ -13,7 +13,7 @@ use overload
 
 our $VERSION = '0.1.0';
 
-use constant MAX_EXP => 62;
+sub MAX_EXP { return 62 }
 
 my $I64_MIN = Math::BigInt->new('-9223372036854775808');
 my $I64_MAX = Math::BigInt->new('9223372036854775807');
@@ -32,6 +32,7 @@ sub _overflow {
 # Lowest terms of $num / 2^$exp ($num a Math::BigInt), or undef when it does not fit.
 sub _reduce {
     my ( $class, $num, $exp ) = @_;
+    return $class->from_int(0) if $num->is_zero;
     $num = $num->copy;
     while ( $exp > 0 && $num->is_even ) {
         $num = $num->bdiv(2);
@@ -61,25 +62,26 @@ sub from_int {
     return bless { num => $num, exp => 0 }, $class;
 }
 
-sub zero { return $_[0]->from_int(0) }
-sub one  { return $_[0]->from_int(1) }
+sub zero { my ($class) = @_; return $class->from_int(0) }
+sub one  { my ($class) = @_; return $class->from_int(1) }
 
 sub from_string {
     my ( $class, $text ) = @_;
     my $reason = 'must be n or n/d, d a power of two';
-    if ( $text !~ m{\A ([+-]?[0-9]+) (?: / \+?([0-9]+) )? \z}xms ) {
-        return _bad( 'text', $reason );
+    my ( $n, $d );
+    if ( $text =~ m{\A ([+-]?[0-9]+) (?: / \+?([0-9]+) )? \z}xms ) {
+        ( $n, $d ) = ( Math::BigInt->new($1), Math::BigInt->new( defined $2 ? $2 : 1 ) );
     }
-    my ( $n, $d ) = ( Math::BigInt->new($1), Math::BigInt->new( defined $2 ? $2 : 1 ) );
+    else { return _bad( 'text', $reason ) }
     return _bad( 'text', $reason ) if $d > $U64_MAX || $n < $I64_MIN || $n > $I64_MAX;
     return _bad( 'text', $reason ) if $d->is_zero || !( $d->copy->band( $d->copy->bdec ) )->is_zero;
     return $class->new( 0 + $n->bstr, length( $d->as_bin ) - 3 );
 }
 
-sub numerator { return $_[0]->{num} }
-sub exponent  { return $_[0]->{exp} }
+sub numerator { my ($self) = @_; return $self->{num} }
+sub exponent  { my ($self) = @_; return $self->{exp} }
 
-sub is_integer { return $_[0]->{exp} == 0 }
+sub is_integer { my ($self) = @_; return $self->{exp} == 0 }
 
 sub floor {
     my ($self) = @_;
@@ -89,7 +91,7 @@ sub floor {
 
 sub compare {
     my ( $self, $other ) = @_;
-    my ( $a, $b ) = $self->_aligned($other);
+    my ( $a,    $b )     = $self->_aligned($other);
     return $a <=> $b;
 }
 
@@ -115,10 +117,10 @@ sub checked_half {
     return ref($self)->_reduce( Math::BigInt->new( $self->{num} ), $self->{exp} + 1 );
 }
 
-sub try_add  { return $_[0]->checked_add( $_[1] ) // _overflow() }
-sub try_sub  { return $_[0]->checked_sub( $_[1] ) // _overflow() }
-sub try_neg  { return $_[0]->checked_neg() // _overflow() }
-sub try_half { return $_[0]->checked_half() // _overflow() }
+sub try_add  { my ( $self, $other ) = @_; return $self->checked_add($other) // _overflow() }
+sub try_sub  { my ( $self, $other ) = @_; return $self->checked_sub($other) // _overflow() }
+sub try_neg  { my ($self) = @_; return $self->checked_neg()  // _overflow() }
+sub try_half { my ($self) = @_; return $self->checked_half() // _overflow() }
 
 sub to_string {
     my ($self) = @_;
