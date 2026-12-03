@@ -81,7 +81,7 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 if command -v nm >/dev/null 2>&1; then
-  sed -n 's/^[^#]* \(rm_cgt_[a-z_]*\)(.*/\1/p' capi/include/ricemath_cgt.h | LC_ALL=C sort > target/capi/header-names.txt
+  sed -n 's/^[^#]* \(rm_cgt_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_cgt.h | LC_ALL=C sort > target/capi/header-names.txt
   nm -D --defined-only target/release/libricemath_cgt_capi.so | awk '$3 ~ /^rm_cgt_/ { print $3 }' | LC_ALL=C sort > target/capi/exported-names.txt
   diff -u target/capi/header-names.txt target/capi/exported-names.txt
 else
