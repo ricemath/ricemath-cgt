@@ -13,7 +13,7 @@ func edgeSign(blue bool) int64 {
 }
 
 // BlueRedStringValue returns the exact value of a ground-up Blue-Red string.
-// Formula: s*r + sum(s_i / 2^(i+1-r)), where r is the first colour run's
+// Formula: s*r + sum(s_i / 2^(i+1-r)), where r is the first color run's
 // length, s and s_i are +1 for blue and -1 for red, and i starts at zero.
 // Unit: a dyadic game value; an empty string is zero.
 // Errors: *NoValueError if an intermediate result or value does not fit Dyadic
