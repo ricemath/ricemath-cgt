@@ -12,3 +12,4 @@ Gate passed no_std, C symbol parity, C smoke and C examples, then staticcheck fa
 Gate rerun with a writable cache continues passing Rust tests; the C lint, Python tooling lint, and shell checks passed again.
 Rerun passed workspace and no_std tests, generated-header parity, digit-bearing export parity, C smoke and documented examples; now at Go lint with writable cache.
 Go staticcheck and golangci-lint passed with zero issues; the gate is running Go race tests and benchmarks.
+Go race tests and benchmarks passed; gate proceeds through cross builds and the remaining language checks.
