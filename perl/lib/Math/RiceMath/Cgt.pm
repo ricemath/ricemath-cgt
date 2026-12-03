@@ -19,6 +19,10 @@ use Math::RiceMath::Cgt::Nimpos qw(
     staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
 );
 use Math::RiceMath::Cgt::Octal qw(octal_grundy octal_period hex_grundy);
+use Math::RiceMath::Cgt::Subtraction qw(subtraction_grundy subtraction_period);
+use Math::RiceMath::Cgt::Surreal qw(
+    birthday simplest_between sign_expansion from_sign_expansion canonical_options
+);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -31,6 +35,8 @@ our @EXPORT_OK = qw(
     nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
     staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
     octal_grundy octal_period hex_grundy
+    subtraction_grundy subtraction_period
+    birthday simplest_between sign_expansion from_sign_expansion canonical_options
 );
 
 1;
@@ -95,6 +101,18 @@ Staircase nim and Lasker's nim. See L<Math::RiceMath::Cgt::Nimpos>.
 =head2 octal_grundy( $code, $out ), octal_period( $code, $out ), hex_grundy( $code, $out )
 
 Grundy values and periods of octal and hexadecimal games. See L<Math::RiceMath::Cgt::Octal>.
+
+=head2 subtraction_grundy( \$set, \$out ), subtraction_period( \$set )
+
+Grundy values and period of subtraction games. See L<Math::RiceMath::Cgt::Subtraction>.
+
+=head2 birthday( \$x ), simplest_between( \$lo, \$hi ), sign_expansion( \$x, \$out )
+
+Surreal numbers with a finite birthday. See L<Math::RiceMath::Cgt::Surreal>.
+
+=head2 from_sign_expansion( \$signs ), canonical_options( \$x )
+
+Surreal numbers from signs, and canonical options. See L<Math::RiceMath::Cgt::Surreal>.
 
 =head1 LICENSE
 
