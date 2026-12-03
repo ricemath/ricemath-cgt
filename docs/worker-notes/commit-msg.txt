@@ -1,0 +1,6 @@
+CGT-PERL-5-NIMPOS-OCTAL: Perl port of nimpos and octal (9 functions)
+
+Replays 450 fixture rows (exact.tsv, nim_variants.tsv, hex_games.tsv) in
+perl/t/15-nimpos.t. Updates the EXPORT_OK assertion in perl/t/00-dist.t.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
