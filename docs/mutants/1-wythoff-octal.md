@@ -67,8 +67,8 @@ made in this tests-only row.
 | --- | --- | --- |
 | `src/nim.rs:119` (89), `nim_power` | `>` to `==` | No terminating iteration budget: exponent zero stays zero after shifting and the loop repeats forever. |
 | `src/nim.rs:119` (89), `nim_power` | `>` to `>=` | No terminating iteration budget: every unsigned exponent satisfies the guard and eventually stays zero forever. |
-| `src/subtraction.rs:171` (144), first cycle loop | `!=` to `==` | Bounded: every transition calls `advance`, which rejects transition `2^24+1`. |
-| `src/subtraction.rs:186` (159), second cycle loop | `!=` to `==` | Bounded by the same shared `advance` counter, even if equality keeps the walkers looping. |
+| `src/subtraction.rs:167` (144), first cycle loop | `!=` to `==` | Bounded: every transition calls `advance`, which rejects transition `2^24+1`. |
+| `src/subtraction.rs:182` (159), second cycle loop | `!=` to `==` | Bounded by the same shared `advance` counter, even if equality keeps the walkers looping. |
 | `src/wythoff.rs:43` (43), `quotient` | `/` to `*` | No iteration budget in the calling Newton/correction loops; checked multiplication may return `None`, but does not provide a practical step limit. |
 | `src/wythoff.rs:45` (45), `quotient` | `%` to `+` | No iteration budget in the callers; the unchecked addition may panic in checked builds and is not an iteration limit. |
 | `src/wythoff.rs:45` (45), `quotient` | `/` to `*` | No iteration budget in the calling correction loops, although the surrounding checked arithmetic can return `None`. |
