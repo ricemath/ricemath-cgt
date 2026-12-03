@@ -11,3 +11,4 @@ No source edits: focused Python checks pass and both original review failures ar
 Second gate run passes workspace tests again and is progressing through no_std validation with writable cache settings.
 Writable caches resolved the sandbox failure: staticcheck and golangci-lint pass with 0 issues. C smoke reports 113 checks; gate proceeds through remaining language checks.
 Gate remains active in the Go race-detector tests; no new failures reported. Source remains unchanged.
+Go checks pass. Gate hit injected KIT NOTE text in the Perl file list; checking command wrappers and rerunning with system utilities first on PATH.
