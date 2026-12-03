@@ -14,6 +14,11 @@ use Math::RiceMath::Cgt::Nimfield qw(
     nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
     nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
 );
+use Math::RiceMath::Cgt::Nimpos qw(
+    nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
+    staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
+);
+use Math::RiceMath::Cgt::Octal qw(octal_grundy octal_period hex_grundy);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
