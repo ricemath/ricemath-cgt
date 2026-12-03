@@ -21,6 +21,7 @@ import (
 
 // Input names of the Rust functions by zero-based C argument position.
 var (
+	namesX    = []string{"x", "out"}
 	namesA    = []string{"a", "out"}
 	namesAB   = []string{"a", "b", "out"}
 	namesHeap = []string{"heaps", "heaps", "out"}
@@ -196,7 +197,7 @@ func WythoffWinningMove(a, b uint64) (uint64, uint64, bool) {
 
 // Birthday returns the birthday of x.
 func Birthday(x cgt.Dyadic) uint64 {
-	v, err := ofDyadic(namesA, x, func(p *C.rm_cgt_dyadic, o *C.uint64_t, d *C.rm_cgt_error_detail) C.int32_t {
+	v, err := ofDyadic(namesX, x, func(p *C.rm_cgt_dyadic, o *C.uint64_t, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_birthday(p, o, d)
 	})
 	must(err)
@@ -356,7 +357,7 @@ func FromSignExpansion(signs []int8) (cgt.Dyadic, error) {
 
 // CanonicalOptions returns the canonical Left and Right options of x.
 func CanonicalOptions(x cgt.Dyadic) (*cgt.Dyadic, *cgt.Dyadic) {
-	o, err := ofDyadic(namesA, x, func(p *C.rm_cgt_dyadic, o *C.rm_cgt_options, d *C.rm_cgt_error_detail) C.int32_t {
+	o, err := ofDyadic(namesX, x, func(p *C.rm_cgt_dyadic, o *C.rm_cgt_options, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_canonical_options(p, o, d)
 	})
 	must(err)
@@ -400,7 +401,7 @@ func wall(points *[32][2]C.rm_cgt_dyadic, n C.size_t) ([][2]cgt.Dyadic, error) {
 
 // ThermographOfNumber returns the thermograph of the number x.
 func ThermographOfNumber(x cgt.Dyadic) (Thermograph, error) {
-	t, err := ofDyadic(namesA, x, func(p *C.rm_cgt_dyadic, o *C.rm_cgt_thermograph, d *C.rm_cgt_error_detail) C.int32_t {
+	t, err := ofDyadic(namesX, x, func(p *C.rm_cgt_dyadic, o *C.rm_cgt_thermograph, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_thermograph_of_number(p, o, d)
 	})
 	if err != nil {
