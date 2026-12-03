@@ -265,3 +265,17 @@ pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     }
     fill_grundy(initial, digits.get(..text.len()).ok_or_else(overflow)?, out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::fill_grundy;
+    use crate::Error;
+
+    #[test]
+    fn mex_can_cross_a_bitset_word() -> Result<(), Error> {
+        let mut out = [0_u32; 130];
+        fill_grundy(4, &[3; 32], &mut out)?;
+        assert!(out.iter().any(|&g| g >= 64), "{out:?}");
+        Ok(())
+    }
+}
