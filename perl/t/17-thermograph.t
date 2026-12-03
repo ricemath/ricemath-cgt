@@ -3,7 +3,7 @@
 use strict;
 use warnings;
 
-use Cwd     qw(abs_path);
+use Cwd qw(abs_path);
 use File::Spec;
 use FindBin qw($Bin);
 use Carp    qw(croak);
@@ -75,7 +75,7 @@ sub game {
 
 sub wall_text {
     my ($wall) = @_;
-    return join q{,}, map { "$_->[0]:$_->[1]" } @{$wall};
+    return join q{,}, map {"$_->[0]:$_->[1]"} @{$wall};
 }
 
 sub fields {
@@ -118,16 +118,18 @@ my $total = 0;
 $total += $_ for values %counts;
 is( [ sort keys %counts ], [ sort @NAMES ], 'every function has fixture rows' );
 is( $total,                490,             'all fixture rows replayed' );
-is( \%errors, { thermograph => 5, wythoff_pair => 3 }, 'error rows replayed' );
+is( \%errors,              { thermograph => 5, wythoff_pair => 3 }, 'error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
 is( fields( thermograph_of_number( $D->from_string('1/2') ) ),
-    '1/2;-1/2;-1:1,-1/2:1/2;-1:0,-1/2:1/2', 'thermograph_of_number of 1/2' );
+    '1/2;-1/2;-1:1,-1/2:1/2;-1:0,-1/2:1/2',
+    'thermograph_of_number of 1/2'
+);
 is( fields( game('{1|-1}') ), '0;1;-1:2,1:0;-1:-2,1:0', 'thermograph of {1|-1}' );
 my $zero = thermograph_of_number( $D->zero );
-my $e = eval { thermograph( [], [$zero] ); 1 } ? undef : $@;
+my $e    = eval { thermograph( [], [$zero] ); 1 } ? undef : $@;
 isa_ok( $e, ['Math::RiceMath::Cgt::Error::InvalidInput'], 'empty left list' );
-is( [ wythoff_pair(2) ],                 [ 3, 5 ],  'wythoff_pair of 2' );
-is( is_wythoff_p_position( 5, 3 ),       1,         'P-position 5,3' );
-is( [ wythoff_winning_move( 2, 2 ) ],    [ 2, 1 ],  'winning move from 2,2' );
+is( [ wythoff_pair(2) ],              [ 3, 5 ], 'wythoff_pair of 2' );
+is( is_wythoff_p_position( 5, 3 ),    1,        'P-position 5,3' );
+is( [ wythoff_winning_move( 2, 2 ) ], [ 2, 1 ], 'winning move from 2,2' );
 done_testing();
