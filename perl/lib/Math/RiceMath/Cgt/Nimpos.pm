@@ -39,14 +39,16 @@ sub _heaps {
 }
 
 sub _xor_all {
-    my $s = 0;
-    $s ^= $_ for @_;
+    my @heaps = @_;
+    my $s     = 0;
+    $s ^= $_ for @heaps;
     return $s;
 }
 
 sub nim_winning_move {
-    my @h = _heaps( $_[0] );
-    my $s = _xor_all(@h);
+    my ($heaps) = @_;
+    my @h       = _heaps($heaps);
+    my $s       = _xor_all(@h);
     for my $i ( 0 .. $#h ) {
         return [ $i, $h[$i] ^ $s ] if ( $h[$i] ^ $s ) < $h[$i];
     }
@@ -54,8 +56,9 @@ sub nim_winning_move {
 }
 
 sub misere_nim_is_p_position {
-    my @h = _heaps( $_[0] );
-    my $s = _xor_all(@h);
+    my ($heaps) = @_;
+    my @h       = _heaps($heaps);
+    my $s       = _xor_all(@h);
     return ( grep { $_ > 1 } @h ) ? ( $s == 0 ? 1 : 0 ) : ( $s == 1 ? 1 : 0 );
 }
 
@@ -84,8 +87,9 @@ sub _stair_move {
 }
 
 sub staircase_nim_winning_move {
-    my @c = _heaps( $_[0] );
-    my $s = _xor_all( map { $c[$_] } grep { $_ % 2 == 0 } 0 .. $#c );
+    my ($coins) = @_;
+    my @c       = _heaps($coins);
+    my $s       = _xor_all( map { $c[$_] } grep { $_ % 2 == 0 } 0 .. $#c );
     return if $s == 0;
     for my $i ( 0 .. $#c ) {
         my $m = _stair_move( \@c, $i, $s );
@@ -101,17 +105,19 @@ sub _lasker {
     my $r = $n % 4;
     return ( $n + 1, 0 ) if $r == 3;
     return ( $n - 1, 0 ) if $r == 0 && $n > 0;
-    return ( $n, 0 );
+    return ( $n,     0 );
 }
 
 sub lasker_nim_grundy {
-    my $n = _u64( $_[0], 'n' );
+    my ($n) = @_;
+    $n = _u64( $n, 'n' );
     return $n == $MAX ? $MAX : ( _lasker($n) )[0];
 }
 
 sub lasker_nim_is_p_position {
+    my ($heaps) = @_;
     my ( $low, $wide ) = ( 0, 0 );
-    for my $n ( _heaps( $_[0] ) ) {
+    for my $n ( _heaps($heaps) ) {
         my ( $l, $w ) = _lasker($n);
         $low  ^= $l;
         $wide ^= $w;
