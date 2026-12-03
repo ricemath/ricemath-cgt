@@ -5,6 +5,8 @@ MANIFEST
 lib/Math/RiceMath/Cgt.pm
 lib/Math/RiceMath/Cgt/Dyadic.pm
 lib/Math/RiceMath/Cgt/Error.pm
+lib/Math/RiceMath/Cgt/Hackenbush.pm
 t/00-dist.t
 t/12-dyadic.t
+t/13-hackenbush.t
 t/lib/Fixture.pm
