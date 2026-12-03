@@ -2,6 +2,7 @@ package cgt
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -10,7 +11,7 @@ import (
 	"testing"
 )
 
-func TestWythoffReplay(t *testing.T) {
+func TestWythoffPairReplay(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		rows, errs int
@@ -126,7 +127,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)\(`)
 	for _, module := range []string{"hackenbush", "nim", "nimfield", "nimpos", "octal", "subtraction", "surreal", "thermograph", "wythoff"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}

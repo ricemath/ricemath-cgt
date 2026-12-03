@@ -26,7 +26,7 @@ func buildThermograph(g GameTree) (Thermograph, error) {
 
 func thermographFields(g Thermograph) []string {
 	wall := func(w [][2]Dyadic) string {
-		var out []string
+		out := make([]string, 0, len(w))
 		for _, p := range w {
 			out = append(out, p[0].String()+":"+p[1].String())
 		}
