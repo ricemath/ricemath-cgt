@@ -1,5 +1,0 @@
-CGT-PERL-7-THERMOGRAPH-WYTHOFF: pure-Perl thermograph and wythoff (WIP)
-
-Replays 490 fixture rows of 5 functions in perl/t/17-thermograph.t.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
