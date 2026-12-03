@@ -13,3 +13,4 @@ Deliberate source mutation was rejected: changing BlueRedStringValue by +1 produ
 Final focused race run passes after restoration, including perturbation and error-name guards. Full gate has passed fixture integrity, specs, Rust lint, and C lint and is building the Rust tests. The AGENTS.md difference from dependency f246ae4 predates this session; it was not edited.
 Scope review: exactly the three requested Go files were added (188 + 242 + 432 lines); no existing Go file changed. Worker notes are the launcher-required extra file. Full gate continues through the existing Rust suites without failures so far.
 Gate progress: standard Rust tests and C API unit tests pass; waiting for the remaining C replay, no_std, documentation, and Go gate stages. No code changes remain.
+Gate progress: Rust standard-mode suites, C API fixture replay (including threaded replay), and documentation tests pass. The no_std suite is running; no failure has appeared.
