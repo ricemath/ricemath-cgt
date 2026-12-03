@@ -194,9 +194,12 @@ func TestNewThermographErrorsAndWallOwnership(t *testing.T) {
 			t.Fatal(text, err)
 		}
 	}
-	// The canonical construction overflows at x-1/2 before visiting x+1/2.
-	x, _ := NewDyadic(-9223372036854775807, 1)
-	_, err = ThermographOfNumber(x)
+	// LS(-1) = MaxInt64 + 1 overflows before the right scaffold is evaluated.
+	large, err := ThermographOfNumber(DyadicFromInt(9223372036854775807))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = NewThermograph([]Thermograph{large}, []Thermograph{g})
 	var noValue *NoValueError
 	if !errors.As(err, &noValue) {
 		t.Fatal(err)
