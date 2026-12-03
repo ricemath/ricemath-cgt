@@ -2,7 +2,34 @@ import enum
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-__all__: list[str]
+__all__ = [
+    "CgtError",
+    "Dyadic",
+    "ErrorKind",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+    "__version__",
+    "blue_red_string_value",
+    "green_graph_value",
+    "green_tree_value",
+    "nim_discrete_log",
+    "nim_inverse",
+    "nim_inverse_128",
+    "nim_is_primitive",
+    "nim_order",
+    "nim_power",
+    "nim_power_128",
+    "nim_product",
+    "nim_product_128",
+    "nim_sqrt",
+    "nim_square",
+    "nim_square_128",
+    "nim_trace",
+]
 __version__: str
 
 class LibraryNotFoundError(OSError): ...

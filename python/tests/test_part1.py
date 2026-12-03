@@ -8,10 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from ricemath_cgt import _errors, _native
-
 import pytest
 import ricemath_cgt as cgt
+from ricemath_cgt import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 BIG = 0x0123456789ABCDEF
@@ -160,7 +159,7 @@ def test_version_equals_cargo_toml() -> None:
 
 def test_missing_library_fails_import() -> None:
     """A `RICEMATH_CGT_LIB` file that does not exist makes the import fail."""
-    env = {**os.environ, "RICEMATH_CGT_LIB": str(ROOT / "target/python/absent.so")}
+    env = os.environ | {"RICEMATH_CGT_LIB": str(ROOT / "target/python/absent.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
         [sys.executable, "-c", "import ricemath_cgt"],
@@ -190,5 +189,5 @@ def test_success_and_unknown_error_kinds() -> None:
     detail = _native.ErrorDetail()
     _errors.check(cgt.ErrorKind.OK, detail)
     with pytest.raises(cgt.UnknownError) as caught:
-        _errors.check(255, detail)
+        _errors.check(cgt.ErrorKind.UNKNOWN_ERROR, detail)
     assert caught.value.kind == cgt.ErrorKind.UNKNOWN_ERROR
