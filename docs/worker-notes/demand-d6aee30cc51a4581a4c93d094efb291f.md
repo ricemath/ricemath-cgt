@@ -10,3 +10,5 @@ Gate stopped at Go staticcheck because its default cache is read-only. Re-runnin
 The cache-adjusted gate rerun remains green through workspace checks and is completing C replay; no new lint or test failures so far.
 The cache redirect resolved staticcheck: Go lint reports 0 issues. Remaining gate steps are Go tests and Perl/WebAssembly/Python checks.
 Go race tests are still running without errors; waiting for the declared gate to finish rather than changing validation or source.
+Gate rerun passed Go race tests and cross builds but stopped at Perl syntax checks: the perl file-list command supplies an invalid path. Inspecting only the failing gate step.
+The active find is an environment shim; its output corrupts the NUL-delimited Perl file list. Re-running with an exported function delegating find to /usr/bin/find, plus the writable cache, without changing repository code.
