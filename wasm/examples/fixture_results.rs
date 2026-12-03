@@ -213,15 +213,21 @@ fn run() -> R<()> {
     ];
     let mut stdout = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
+    let mut failures = Vec::new();
     for table in tables {
         for line in table
             .lines()
             .filter(|s| !s.starts_with('#') && !s.starts_with("function\t") && !s.is_empty())
         {
             let fields: Vec<_> = line.split('\t').collect();
-            row(&fields, &mut stdout)?;
+            if let Err(error) = row(&fields, &mut stdout) {
+                failures.push(error.to_string());
+            }
             count += 1;
         }
+    }
+    if !failures.is_empty() {
+        return Err(failures.join("\n").into());
     }
     writeln!(stdout, "END {count}")?;
     stdout.flush()?;
