@@ -28,18 +28,20 @@ my ( %counts, %errors );
 sub fixture_rows {
     my ($path) = @_;
     open my $fh, q{<}, $path or croak "Cannot open $path: $OS_ERROR";
-    my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    my @columns = qw(function case args error o x);
+    my @rows;
+    for my $line (@lines) {
         next if $line =~ m{\A \#}xms;
         chomp $line;
         my @fields = split /\t/xms, $line, -1;
-        if ( !@columns ) { @columns = @fields; next }
+        next                             if $fields[0] eq 'function';
         croak "Bad fixture row in $path" if @fields != @columns;
         my %row;
         @row{@columns} = @fields;
         push @rows, \%row;
     }
-    close $fh or croak "Cannot close $path: $OS_ERROR";
     return \@rows;
 }
 
@@ -54,6 +56,7 @@ for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_log.tsv' ], [ 'data',
         my $call  = Math::RiceMath::Cgt->can($f);
         my $got   = eval { $call->(@args) };
         my $err   = $@;
+
         if ( $row->{error} ne q{-} ) {
             my ( $kind, $name ) = split /:/xms, $row->{error};
             isa_ok( $err, ["Math::RiceMath::Cgt::Error::$kind"], $label );
@@ -62,8 +65,9 @@ for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_log.tsv' ], [ 'data',
             next;
         }
         $got = $got ? 'true' : 'false' if $f eq 'nim_is_primitive';
-        is( $err,   q{},        "$label succeeds" );
+        is( $err,   q{},       "$label succeeds" );
         is( "$got", $row->{o}, "$label route O" );
+        is( "$got", $row->{x}, "$label independent route" ) if $row->{x} ne q{-};
     }
 }
 ok( $counts{$_}, "$_ has fixture rows" ) for @NAMES;
@@ -71,10 +75,10 @@ is( $errors{nim_discrete_log}, 7, 'discrete log error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
 my $max = '18446744073709551615';
-is( nim_product( 1, $max ),     $max, 'product with one' );
-is( nim_square(3),              2,    'square of 3' );
-is( nim_power( 0, 0 ),          1,    'zero to the power zero' );
-is( nim_power( 12_345, $max ),  1,    'power of the group order' );
+is( nim_product( 1, $max ),    $max, 'product with one' );
+is( nim_square(3),             2,    'square of 3' );
+is( nim_power( 0, 0 ),         1,    'zero to the power zero' );
+is( nim_power( 12_345, $max ), 1,    'power of the group order' );
 my $err = eval { nim_inverse(0); 1 } ? undef : $@;
 isa_ok( $err, ['Math::RiceMath::Cgt::Error::InvalidInput'], 'inverse of zero' );
 is( nim_square( nim_sqrt(12_345) ), 12_345, 'sqrt squares back' );
@@ -82,9 +86,9 @@ is( nim_trace(1),                   0,      'trace of one' );
 is( nim_order(2),                   3,      'order of two' );
 is( nim_discrete_log( 2, 2 ),       1,      'log of the base' );
 is( nim_is_primitive(2),            0,      'two is not primitive' );
-is( nim_product_128( 0, 1 ) . q{}, '0', '128-bit product with zero' );
-is( nim_square_128(3) . q{},       '2', '128-bit square of 3' );
-is( nim_power_128( 0, 0 ) . q{},   '1', '128-bit zero power' );
+is( nim_product_128( 0, 1 ) . q{},  '0',    '128-bit product with zero' );
+is( nim_square_128(3) . q{},        '2',    '128-bit square of 3' );
+is( nim_power_128( 0, 0 ) . q{},    '1',    '128-bit zero power' );
 $err = eval { nim_inverse_128(0); 1 } ? undef : $@;
 isa_ok( $err, ['Math::RiceMath::Cgt::Error::InvalidInput'], '128-bit inverse of zero' );
 done_testing();
