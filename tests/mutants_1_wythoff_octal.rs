@@ -23,3 +23,15 @@ fn meeting_between_nonzero_breakpoints_uses_elapsed_time() -> Result<(), Error> 
     );
     Ok(())
 }
+
+#[test]
+fn hexadecimal_mex_crosses_a_bitset_word() -> Result<(), Error> {
+    // Given removal of 1..=32 tokens with up to three remaining heaps, every
+    // smaller nimber is reachable up to heap size 64 (see the audit proof).
+    let mut out = [0_u32; 65];
+    ricemath_cgt::octal::hex_grundy("0.ffffffffffffffffffffffffffffffff", &mut out)?;
+    for (heap, &value) in out.iter().enumerate() {
+        assert_eq!(usize::try_from(value), Ok(heap));
+    }
+    Ok(())
+}
