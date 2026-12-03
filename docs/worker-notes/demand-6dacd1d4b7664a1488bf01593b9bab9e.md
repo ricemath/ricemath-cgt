@@ -7,3 +7,5 @@ CodeGraph status verified this checkout, but the index contains zero files; dire
 Wrote all Hackenbush replay and property tests first. The initial focused build is running against absent APIs; replay helpers now preserve exact output fields and aggregate diagnostics.
 Confirmed tests-first failure on missing Go functions. Implemented all three APIs, iterative edge-indexed bridge discovery, fusion, and fixed-array tree evaluation. Focused race tests are running.
 Focused Go race tests pass: 45 Blue-Red rows, 33 tree rows, 45 graph rows (42 independent values), plus all Rust property-test ports. The slowest new test took 0.65 seconds with race detection.
+Mutation check: temporarily changed BlueRedStringValue to return value + 1; TestReplayBlueRedStringValue failed with failed rows, as required. Restored the original implementation immediately.
+All Go lint checks now pass with zero issues. Split helpers to keep function length and complexity within limits; strengthened guards with a 1e-6 relative perturbation and wrong InvalidInput argument names.

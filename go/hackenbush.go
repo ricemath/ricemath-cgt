@@ -29,7 +29,7 @@ func BlueRedStringValue(blue []bool) (Dyadic, error) {
 	value := DyadicFromInt(edgeSign(blue[0]) * int64(run))
 	for i := run; i < len(blue); i++ {
 		exp := i + 1 - run
-		if exp > MaxDyadicExp {
+		if exp < 1 || exp > MaxDyadicExp {
 			return Dyadic{}, dyadicOverflow()
 		}
 		term, err := NewDyadic(edgeSign(blue[i]), uint32(exp))
