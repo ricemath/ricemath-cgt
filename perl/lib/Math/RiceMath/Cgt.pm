@@ -9,11 +9,20 @@ use Math::RiceMath::Cgt::Error;
 use Math::RiceMath::Cgt::Dyadic;
 use Math::RiceMath::Cgt::Hackenbush qw(blue_red_string_value green_tree_value green_graph_value);
 
+use Math::RiceMath::Cgt::Nim      qw(nim_product nim_square nim_power nim_inverse);
+use Math::RiceMath::Cgt::Nimfield qw(
+    nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
+    nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
+);
+
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     Math::RiceMath::Cgt::Error
     Math::RiceMath::Cgt::Dyadic
     blue_red_string_value green_tree_value green_graph_value
+    nim_product nim_square nim_power nim_inverse
+    nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
+    nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
 );
 
 1;
@@ -54,6 +63,18 @@ Nimber of a green undirected graph given pairs of vertex labels; 0 is ground.
 
 These functions accept array references and may be imported individually. See
 L<Math::RiceMath::Cgt::Hackenbush> for limits and error classes.
+
+=head2 nim_product( $a, $b ), nim_square( $a ), nim_power( $a, $e ), nim_inverse( $a )
+
+Nimber arithmetic below 2**64. See L<Math::RiceMath::Cgt::Nim>.
+
+=head2 nim_sqrt( $a ), nim_trace( $a ), nim_order( $a ), nim_discrete_log( $base, $a ), nim_is_primitive( $a )
+
+Nimber field functions below 2**64. See L<Math::RiceMath::Cgt::Nimfield>.
+
+=head2 nim_product_128( $a, $b ), nim_square_128( $a ), nim_power_128( $a, $e ), nim_inverse_128( $a )
+
+Nimber arithmetic below 2**128. See L<Math::RiceMath::Cgt::Nimfield>.
 
 =head1 LICENSE
 

@@ -56,7 +56,10 @@ require Math::RiceMath::Cgt;
 is( $Math::RiceMath::Cgt::VERSION, $version, q{Perl and Cargo versions agree} );
 is( \@Math::RiceMath::Cgt::EXPORT_OK,
     [   qw(Math::RiceMath::Cgt::Error Math::RiceMath::Cgt::Dyadic
-            blue_red_string_value green_tree_value green_graph_value)
+            blue_red_string_value green_tree_value green_graph_value
+            nim_product nim_square nim_power nim_inverse nim_sqrt nim_trace nim_order
+            nim_discrete_log nim_is_primitive nim_product_128 nim_square_128 nim_power_128
+            nim_inverse_128)
     ],
     q{EXPORT_OK names the loaded modules}
 );
