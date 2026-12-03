@@ -146,7 +146,7 @@ func thermoFields(g thermo) []string {
 	out := make([]string, 0, 4)
 	out = append(out, g.Mast().String(), g.Temperature().String())
 	for _, wall := range [][][2]cgt.Dyadic{g.LeftWall(), g.RightWall()} {
-		var parts []string
+		parts := make([]string, 0, len(wall))
 		for _, p := range wall {
 			parts = append(parts, p[0].String()+":"+p[1].String())
 		}
