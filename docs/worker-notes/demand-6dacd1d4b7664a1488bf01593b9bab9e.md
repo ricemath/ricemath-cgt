@@ -15,3 +15,5 @@ Scope review: exactly the three requested Go files were added (188 + 242 + 432 l
 Gate progress: standard Rust tests and C API unit tests pass; waiting for the remaining C replay, no_std, documentation, and Go gate stages. No code changes remain.
 Gate progress: Rust standard-mode suites, C API fixture replay (including threaded replay), and documentation tests pass. The no_std suite is running; no failure has appeared.
 First full gate passed Rust, no_std, docs, microcontroller builds, C smoke/examples, Go build/vet and formatting. Staticcheck stopped because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE under /tmp.
+Second gate run uses writable tool caches under /tmp. The previously verified code is unchanged; monitoring the full gate to its final status.
+Writable-cache gate rerun continues without test failures. All task code and tests are complete, and the deliberate mutation has been undone.
