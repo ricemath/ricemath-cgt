@@ -17,3 +17,4 @@ Gate progress: Rust standard-mode suites, C API fixture replay (including thread
 First full gate passed Rust, no_std, docs, microcontroller builds, C smoke/examples, Go build/vet and formatting. Staticcheck stopped because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE under /tmp.
 Second gate run uses writable tool caches under /tmp. The previously verified code is unchanged; monitoring the full gate to its final status.
 Writable-cache gate rerun continues without test failures. All task code and tests are complete, and the deliberate mutation has been undone.
+- 2026-12-03T03:57:39Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/worker-notes/demand-6dacd1d4b7664a1488bf01593b9bab9e.md, go/hackenbush.go, go/hackenbush_test.go, go/replay_test.go.
