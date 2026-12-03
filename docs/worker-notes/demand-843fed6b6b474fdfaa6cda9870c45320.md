@@ -12,3 +12,4 @@ Both failure probes pass: missing Functions member rejected; in-memory wasm-wrap
 Final scope: five named task files plus required note and owner question; fixtures, Cargo files, and dispatcher unchanged. Owner decision remains required before a complete gate can pass.
 - 2026-12-03T10:58:39Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-843fed6b6b474fdfaa6cda9870c45320.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
 - 2026-12-03T10:59:40Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-843fed6b6b474fdfaa6cda9870c45320.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
+Gate retry continues with writable cache; all 2330 valid native records replay identically. Dispatcher scope question is the remaining functional blocker.
