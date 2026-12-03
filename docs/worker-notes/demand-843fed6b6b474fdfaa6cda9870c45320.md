@@ -2,3 +2,4 @@ Plan: add the native fixture stream, strict JavaScript type/export checks, and N
 Keep the five task paths plus this required worker note; no fixture or dependency changes.
 Verify failure probes, missing-tool skips, focused checks, then the configured gate.
 Read ABI, wrapper, declarations, fixture formats, and gate. Index is empty; direct reads used.
+Added Node checks after a missing-script failure; native stream and gate step now written. Next: formatting and focused execution.
