@@ -64,7 +64,6 @@ ok( fails_with( $NV, sub { d('1/4611686018427387904')->try_half } ), 'try_half: 
 is( [ map {"$_"} sort { $a <=> $b } map { d($_) } qw(1/2 -3 5/8 0 -1/4611686018427387904) ],
     [qw(-3 -1/4611686018427387904 0 1/2 5/8)], 'order' );
 ok( $D->from_int(9223372036854775807) > d('9223372036854775807/2'), 'order: i64 maximum' );
-is( "$@", q{}, 'no stray error' ) if 0;
 is( $NV->new( reason => 'r' ) . q{}, 'no value: r', 'error text: NoValue' );
 is( $IM->new( name => 'a', reason => 'x' ) . q{}, 'invalid input a: x', 'error text: InvalidInput' );
 
@@ -108,4 +107,4 @@ ok( $texts > 200, "dyadic texts replayed: $texts" );
 ok( close_abs( 1, 1, 0 ) && close_rel( 'inf' + 0, 'inf' + 0, 0 ), 'tolerance subs' );
 diag("rows read: $replayed");
 
-done_testing;
+done_testing();
