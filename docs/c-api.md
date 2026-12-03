@@ -97,7 +97,6 @@ Results and temperatures are dimensionless unless another unit is shown.
 | `canonical_options` | `const D *x, Options *out` | Optional left and right dyadics |
 | `thermograph_of_number` | `const D *x, Graph *out` | Mast, temperature and walls |
 | `green_graph_value` | `const uint32_t *edges, size_t edges_len, uint64_t *out` | Graph nimber; flat endpoint pairs |
-
 | `staircase_nim_winning_move` | `const uint64_t *coins, size_t coins_len, Move *out` | Optional step index and coins moved |
 | `lasker_nim_grundy` | `uint64_t n, uint64_t *out` | Heap Grundy nimber; saturates at `UINT64_MAX` |
 | `lasker_nim_is_p_position` | `const uint64_t *heaps, size_t heaps_len, int32_t *out` | Exact P-position flag |
