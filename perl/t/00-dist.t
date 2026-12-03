@@ -59,7 +59,9 @@ is( \@Math::RiceMath::Cgt::EXPORT_OK,
             blue_red_string_value green_tree_value green_graph_value
             nim_product nim_square nim_power nim_inverse nim_sqrt nim_trace nim_order
             nim_discrete_log nim_is_primitive nim_product_128 nim_square_128 nim_power_128
-            nim_inverse_128)
+            nim_inverse_128 nim_winning_move misere_nim_is_p_position
+            moore_nim_is_p_position staircase_nim_winning_move lasker_nim_grundy
+            lasker_nim_is_p_position octal_grundy octal_period hex_grundy)
     ],
     q{EXPORT_OK names the loaded modules}
 );
