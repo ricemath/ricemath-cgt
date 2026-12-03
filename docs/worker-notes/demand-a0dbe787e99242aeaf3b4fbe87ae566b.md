@@ -14,3 +14,4 @@ Go benchmarks passed; cross builds are in progress using the fresh temporary cac
 The gate reached Perl but the launcher find shim replaced its NUL-delimited file list with truncated text. Rerunning with /usr/bin first on PATH to use native find, while preserving the writable cache and leaving the gate unchanged.
 The native-find gate run has passed the default Rust suites and reached C replay again. Waiting for completion with both environment workarounds in place.
 The gate passed no-default-features tests, doctests, microcontroller builds, C smoke/example checks, and Go lint. Go race tests are running again before the remaining language checks.
+The gate is still in Go race tests with no failure output; waiting for the remaining checks.
