@@ -3,7 +3,7 @@
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -249,3 +249,18 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_CGT_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_CGT_RESULTS"):
         read_rows()
+
+
+def test_comparison_rejects_changed_outputs_and_details() -> None:
+    """Given altered native expectations, when compared, then each mismatch is reported."""
+    rows, _ = read_rows()
+    success = next(
+        row for row in rows if row.status == 0 and row.result and callable(TABLE[row.name][0])
+    )
+    failure = next(row for row in rows if row.status != 0 and callable(TABLE[row.name][0]))
+    changed = (success.result[0] ^ 1, *success.result[1:])
+    assert compare_call(success) is None
+    assert compare_call(failure) is None
+    assert compare_call(replace(success, result=changed)) is not None
+    assert compare_call(replace(failure, status=0)) is not None
+    assert compare_call(replace(failure, field=failure.field + "_changed")) is not None
