@@ -467,7 +467,7 @@ export! { "`surreal::from_sign_expansion`.", rm_cgt_from_sign_expansion(signs: *
 export! { "`surreal::canonical_options`.", rm_cgt_canonical_options(x: *const RmCgtDyadic, out: *mut RmCgtOptions), null(x, out), load((dyadic x)), store(out), options_out(surreal::canonical_options(x)) }
 export! { "`thermograph::thermograph_of_number`.", rm_cgt_thermograph_of_number(x: *const RmCgtDyadic, out: *mut RmCgtThermograph), null(x, out), load((dyadic x)), store(out), thermograph_out(&thermograph::thermograph_of_number(x)?) }
 
-export! { "`hackenbush::green_graph_value`; flat endpoint pairs, edges_len counts endpoints.", rm_cgt_green_graph_value(edges: *const u32, edges_len: usize, out: *mut u64), null(edges, out), load((slice edges edges_len)), store(out), green_graph_from_flat(edges)? }
+export! { "`hackenbush::green_graph_value`; flat endpoint pairs, `edges_len` counts endpoints.", rm_cgt_green_graph_value(edges: *const u32, edges_len: usize, out: *mut u64), null(edges, out), load((slice edges edges_len)), store(out), green_graph_from_flat(edges)? }
 
 /// Convert a flat endpoint array into the core graph's bounded edge pairs.
 fn green_graph_from_flat(edges: &[u32]) -> Result<u64, Error> {
