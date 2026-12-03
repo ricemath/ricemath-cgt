@@ -3,12 +3,12 @@
 use strict;
 use warnings;
 
+use Carp    qw(croak);
 use Cwd     qw(abs_path);
+use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
 use lib File::Spec->catdir( $Bin, 'lib' );
-
-use Fixture qw(read_rows);
 
 require Test2::V0;
 Test2::V0->import;
@@ -24,9 +24,28 @@ my $repo = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my %want = map { $_ => 1 } @NAMES;
 my ( %counts, %errors );
 
+# Preserve absent fields: the shared reader drops undef values in list context.
+sub fixture_rows {
+    my ($path) = @_;
+    open my $fh, q{<}, $path or croak "Cannot open $path: $OS_ERROR";
+    my ( @columns, @rows );
+    while ( my $line = <$fh> ) {
+        next if $line =~ m{\A \#}xms;
+        chomp $line;
+        my @fields = split /\t/xms, $line, -1;
+        if ( !@columns ) { @columns = @fields; next }
+        croak "Bad fixture row in $path" if @fields != @columns;
+        my %row;
+        @row{@columns} = @fields;
+        push @rows, \%row;
+    }
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    return \@rows;
+}
+
 # Given the generated rows, when replayed, then each result is exact or the typed error agrees.
 for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_log.tsv' ], [ 'data', 'nim128.tsv' ] ) {
-    for my $row ( @{ read_rows( File::Spec->catfile( $repo, 'tests', @{$file} ) ) } ) {
+    for my $row ( @{ fixture_rows( File::Spec->catfile( $repo, 'tests', @{$file} ) ) } ) {
         my $f = $row->{function};
         next if !$want{$f};
         $counts{$f}++;
@@ -35,7 +54,7 @@ for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_log.tsv' ], [ 'data',
         my $call  = Math::RiceMath::Cgt->can($f);
         my $got   = eval { $call->(@args) };
         my $err   = $@;
-        if ( defined $row->{error} ) {
+        if ( $row->{error} ne q{-} ) {
             my ( $kind, $name ) = split /:/xms, $row->{error};
             isa_ok( $err, ["Math::RiceMath::Cgt::Error::$kind"], $label );
             is( $err->name, $name, "$label argument" ) if defined $name && ref $err;
