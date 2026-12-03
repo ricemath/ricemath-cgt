@@ -19,3 +19,4 @@ Go cross builds passed. The gate then failed because a command-output shim trunc
 The gate rerun without output shims is passing lint and workspace tests; no additional source fix is needed so far.
 Workspace tests passed again; no_std verification is completing before the cached Go checks and remaining Perl, wasm and Python steps.
 C export comparison and Go lint passed on the shim-free rerun; waiting for race tests before the final language checks.
+Complete: full tools/gate.sh exited 0 and ended GATE GREEN with writable XDG cache and output shims excluded from PATH. Python: 44 passed in 0.71s; Ruff check and format passed; Perl and wasm checks passed. Changes fix numeric export matching, __all__ lint compatibility, and the C error-kind assertion.
