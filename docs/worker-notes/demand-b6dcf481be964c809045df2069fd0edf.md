@@ -18,3 +18,4 @@ Final gate rerun continues successfully through no_std tests. Refurb finding rem
 Final gate has passed C and Go lint checks again; awaiting Go race tests and remaining Perl, WebAssembly, and Python steps.
 Go race tests remain active with no failure output; keeping the existing implementation intact while the full gate completes.
 Perl: 2232 tests pass. WebAssembly: 2331 fixture rows match bits. Python Ruff check and format pass; final package-test fixture generation is running.
+Complete: tools/gate.sh exits 0 and ends GATE GREEN with system find and writable caches; Python reports 46 passed in 0.67s. Both retained gate criteria pass. No source changes were necessary; only required worker notes were added.
