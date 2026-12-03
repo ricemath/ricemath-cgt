@@ -512,11 +512,11 @@ fn u128_of(lo: u64, hi: u64) -> u128 {
 }
 
 /// Split a 128-bit value into the C halves.
-#[allow(clippy::cast_possible_truncation)]
 fn u128_out(v: u128) -> RmCgtU128 {
+    let [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p] = v.to_le_bytes();
     RmCgtU128 {
-        lo: v as u64,
-        hi: (v >> 64) as u64,
+        lo: u64::from_le_bytes([a, b, c, d, e, f, g, h]),
+        hi: u64::from_le_bytes([i, j, k, l, m, n, o, p]),
     }
 }
 
