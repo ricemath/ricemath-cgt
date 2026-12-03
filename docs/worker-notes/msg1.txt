@@ -1,5 +1,0 @@
-CGT-PERL-2-ERRORS-DYADIC: fix done_testing under strict in 12-dyadic.t
-
-Replays 2059+ fixture rows (exact 1961, green_graph 45, hex_games 53, others read).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
