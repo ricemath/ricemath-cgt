@@ -6,3 +6,4 @@ Explicit __all__ also required explicit bindings for static analysis; added assi
 Verified all 36 factory functions remain exported as identical callable objects, with no missing or extra public names. Gate continues through Rust and C replay checks without failures; no further code changes are needed.
 Gate passed Rust, no_std, C smoke, and Go build/vet, then Staticcheck failed writing its external read-only cache. Rerunning the unchanged gate with tool caches directed into target/.
 Gate retry is progressing with writable caches; repeated Rust checks remain green. Waiting for the remaining language checks and final Python gate step.
+Gate retry has completed both Rust test modes and is advancing to the remaining language checks; no failures reported on retry so far.
