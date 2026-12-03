@@ -123,6 +123,8 @@ The C library exposes 25 functions with the exact results of the Rust crate; `th
 `unsafe` is only at the C boundary, and the library is not published.
 See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
+A pure Go port of every function is in `go/` (package `cgt`, standard library only); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources as `read: none`, with locator `missing`:
