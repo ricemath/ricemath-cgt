@@ -17,6 +17,8 @@ class Dyadic:
     exp: int
 
 
+_Output = CDyadic | CU128 | c.c_uint64 | c.c_int32
+
 _MASK = (1 << 64) - 1
 _LIMITS = {"u64": 64, "u32": 32, "u128": 128}
 _ARRAYS = {"bits": c.c_uint8, "u32s": c.c_uint32}
@@ -35,18 +37,18 @@ def _array(values: Sequence[int], kind: str) -> list[object]:
     return [(_ARRAYS[kind] * len(values))(*values), len(values)]
 
 
-def _out(kind: str) -> object:
+def _out(kind: str) -> _Output:
     """Make a new output place for the kind of result."""
     return {"u64": c.c_uint64, "bool": c.c_int32, "dyadic": CDyadic, "u128": CU128}[kind]()
 
 
-def _result(kind: str, out: object) -> object:
+def _result(out: _Output) -> Dyadic | int | bool:
     """Convert the filled output place to a Python value."""
-    if kind == "dyadic":
+    if isinstance(out, CDyadic):
         return Dyadic(out.num, out.exp)
-    if kind == "u128":
+    if isinstance(out, CU128):
         return out.lo | out.hi << 64
-    if kind == "bool":
+    if isinstance(out, c.c_int32):
         return bool(out.value)
     return out.value
 
@@ -88,7 +90,7 @@ def _make(row: tuple[str, tuple[tuple[str, str], ...], str, str]) -> Callable[..
             cargs += _array(value, pkind) if pkind in _ARRAYS else _scalar(value, pkind)
         out, detail = _out(result), ErrorDetail()
         check(cfunction(*cargs, c.byref(out), c.byref(detail)), detail)
-        return _result(result, out)
+        return _result(out)
 
     function.__name__ = function.__qualname__ = name
     function.__doc__ = doc

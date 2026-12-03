@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ricemath_cgt import _errors, _native
+
 import pytest
 import ricemath_cgt as cgt
 
@@ -134,12 +136,18 @@ def test_stub_names_and_parameters_match() -> None:
     }
     declared = {n.name for n in tree.body if isinstance(n, ast.ClassDef | ast.FunctionDef)}
     declared |= {
-        n.target.id for n in tree.body if isinstance(n, ast.AnnAssign) and hasattr(n.target, "id")
+        n.target.id
+        for n in tree.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
     }
     for name in cgt.__all__:
         assert name in declared, name
         if inspect.isfunction(getattr(cgt, name)):
-            assert list(inspect.signature(getattr(cgt, name)).parameters) == stubs[name], name
+            function = getattr(cgt, name)
+            assert function.__name__ == function.__qualname__ == name
+            assert function.__doc__
+            assert inspect.signature(function) == function.__signature__
+            assert list(inspect.signature(function).parameters) == stubs[name], name
 
 
 def test_version_equals_cargo_toml() -> None:
@@ -163,3 +171,24 @@ def test_missing_library_fails_import() -> None:
     )
     assert done.returncode != 0
     assert "LibraryNotFoundError" in done.stderr
+
+
+def test_native_prototypes_match_table() -> None:
+    """The loaded C functions use the declared argument and result types."""
+    for name, args in _native.PROTOTYPES.items():
+        function = getattr(_native.LIB, name)
+        assert function.argtypes == list(args)
+        assert function.restype is _native.I32
+    for name, (result, args) in _native.FIXED.items():
+        function = getattr(_native.LIB, name)
+        assert function.argtypes == list(args)
+        assert function.restype is result
+
+
+def test_success_and_unknown_error_kinds() -> None:
+    """Success returns normally; an unknown status keeps its kind and call detail."""
+    detail = _native.ErrorDetail()
+    _errors.check(cgt.ErrorKind.OK, detail)
+    with pytest.raises(cgt.UnknownError) as caught:
+        _errors.check(255, detail)
+    assert caught.value.kind == cgt.ErrorKind.UNKNOWN_ERROR
