@@ -14,3 +14,4 @@ Workspace tests and Rust doctests passed; gate is testing no_std mode. No code o
 Gate passed no_std tests, microcontroller builds, C smoke tests and both C examples; now running Go lint checks. The authored Python tests and docs remain unchanged.
 Full gate stopped at Staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint/build caches redirected under /tmp.
 - 2026-12-03T19:20:35Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-a0dbe787e99242aeaf3b4fbe87ae566b.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
+Gate rerun with writable caches passed Rust lint and workspace tests so far; waiting for the remaining stages. No repository fix was required for the cache failure.
