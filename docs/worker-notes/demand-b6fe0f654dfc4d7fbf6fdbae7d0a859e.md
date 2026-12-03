@@ -7,3 +7,5 @@ Read both Rust modules, their tests, fixture headers and Go replay conventions; 
 - 2026-12-03T05:07:23Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b6fe0f654dfc4d7fbf6fdbae7d0a859e.md, go/thermograph_test.go, go/wythoff_test.go.
 The tests failed on missing functions before implementation. Initial ports now pass all 490 fixture rows and all Rust property ports; one additional overflow probe was representable and needs correction.
 Focused race tests pass; lint found two test-only issues (preallocation and source-file opening), now corrected without exceptions. The full repository gate is running.
+Go lint now reports zero issues. All requested Rust property tests are ported, and the 37-function coverage guard passes; waiting for the gate's remaining stages.
+The gate passed Rust, no_std and C checks, then staticcheck could not write its default cache. Rerunning unchanged gate with temporary writable cache paths.
