@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"math/bits"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -46,7 +47,7 @@ func showNim128(v Uint128) []string {
 
 func nimDataReplay(t *testing.T, path, name string, f func([]string) ([]string, error)) Report {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,15 +249,15 @@ func TestNimDiscreteLogPrimitiveAdds(t *testing.T) {
 
 func TestNimInverse128Laws(t *testing.T) {
 	one := Uint128{Lo: 1}
-	max := Uint128{Hi: ^uint64(0), Lo: ^uint64(0)}
+	full := Uint128{Hi: ^uint64(0), Lo: ^uint64(0)}
 	if NimProduct128(Uint128{Hi: 1}, Uint128{Hi: 1}) != (Uint128{Hi: 1, Lo: 1 << 63}) || NimPower128(Uint128{}, Uint128{}) != one {
 		t.Fatal("128 edges")
 	}
-	a := max
+	a := full
 	for i := 0; i < 16; i++ {
 		b := Uint128{Hi: a.Hi<<37 | a.Lo>>27, Lo: a.Lo<<37 | a.Hi>>27}
 		inv, err := NimInverse128(a)
-		if err != nil || NimProduct128(a, b) != NimProduct128(b, a) || NimSquare128(a) != NimProduct128(a, a) || NimPower128(a, max) != one || NimProduct128(a, inv) != one {
+		if err != nil || NimProduct128(a, b) != NimProduct128(b, a) || NimSquare128(a) != NimProduct128(a, a) || NimPower128(a, full) != one || NimProduct128(a, inv) != one {
 			t.Fatal("128 field laws")
 		}
 		if NimProduct128(Uint128{Lo: a.Lo}, Uint128{Lo: a.Lo ^ 7}) != (Uint128{Lo: NimProduct(a.Lo, a.Lo^7)}) {
