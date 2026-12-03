@@ -1,0 +1,7 @@
+CGT-GO-9: optional cgo package go/cgo over the C library, agreement test and benchmarks
+
+Adds go/cgo/doc.go, cgtcgo.go and cgtcgo_test.go, and the cgo section of docs/go.md.
+Not compiled or run: the writing host has no Go toolchain and no cargo.
+Rows with equal bits: not counted (test not run). Benchmark numbers: not measured.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
