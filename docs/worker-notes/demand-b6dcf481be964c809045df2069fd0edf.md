@@ -10,3 +10,4 @@ Gate workspace tests continue passing, including documentation, Hackenbush, 128-
 Full workspace tests passed, including C error details, threaded replay, and wasm tests. Gate is now checking no_std.
 Gate passed no_std, C symbol parity, C smoke and C examples, then staticcheck failed writing its read-only external cache. Rerun uses an XDG cache under target without changing the gate.
 Gate rerun with a writable cache continues passing Rust tests; the C lint, Python tooling lint, and shell checks passed again.
+Rerun passed workspace and no_std tests, generated-header parity, digit-bearing export parity, C smoke and documented examples; now at Go lint with writable cache.
