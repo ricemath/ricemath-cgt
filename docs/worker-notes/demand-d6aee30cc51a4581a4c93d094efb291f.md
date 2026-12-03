@@ -13,3 +13,4 @@ Go race tests are still running without errors; waiting for the declared gate to
 Gate rerun passed Go race tests and cross builds but stopped at Perl syntax checks: the perl file-list command supplies an invalid path. Inspecting only the failing gate step.
 The active find is an environment shim; its output corrupts the NUL-delimited Perl file list. Re-running with an exported function delegating find to /usr/bin/find, plus the writable cache, without changing repository code.
 Third gate run uses the system find and a writable cache; repeated workspace checks pass and C replay is in progress. No implementation change is justified by the report error.
+Third gate run passed no_std tests as well; waiting for the remaining binding checks using corrected tool environment.
