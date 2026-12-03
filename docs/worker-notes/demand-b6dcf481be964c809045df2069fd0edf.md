@@ -16,3 +16,4 @@ Go checks pass. Gate hit injected KIT NOTE text in the Perl file list; checking 
 Confirmed find resolves to an output-compressing launcher shim. Final full gate uses /usr/bin/find via an exported function to preserve NUL-delimited filenames; no gate source change.
 Final gate rerun continues successfully through no_std tests. Refurb finding remains a reporting-format limitation; supported text and github checks both exit 0.
 Final gate has passed C and Go lint checks again; awaiting Go race tests and remaining Perl, WebAssembly, and Python steps.
+Go race tests remain active with no failure output; keeping the existing implementation intact while the full gate completes.
