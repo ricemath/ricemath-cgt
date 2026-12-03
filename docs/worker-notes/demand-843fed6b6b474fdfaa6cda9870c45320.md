@@ -1,0 +1,3 @@
+Plan: add the native fixture stream, strict JavaScript type/export checks, and Node bit replay.
+Keep the five task paths plus this required worker note; no fixture or dependency changes.
+Verify failure probes, missing-tool skips, focused checks, then the configured gate.
