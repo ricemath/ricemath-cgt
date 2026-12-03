@@ -27,4 +27,4 @@ __all__ = [
     "UnknownError",
     "__version__",
 ]
-__all__ += FUNCTIONS
+__all__.extend(FUNCTIONS)
