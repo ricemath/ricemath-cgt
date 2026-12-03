@@ -14,6 +14,11 @@ use Math::RiceMath::Cgt::Nimfield qw(
     nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
     nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
 );
+use Math::RiceMath::Cgt::Nimpos qw(
+    nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
+    staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
+);
+use Math::RiceMath::Cgt::Octal qw(octal_grundy octal_period hex_grundy);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -23,6 +28,9 @@ our @EXPORT_OK = qw(
     nim_product nim_square nim_power nim_inverse
     nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
     nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
+    nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
+    staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
+    octal_grundy octal_period hex_grundy
 );
 
 1;
@@ -75,6 +83,18 @@ Nimber field functions below 2**64. See L<Math::RiceMath::Cgt::Nimfield>.
 =head2 nim_product_128( $a, $b ), nim_square_128( $a ), nim_power_128( $a, $e ), nim_inverse_128( $a )
 
 Nimber arithmetic below 2**128. See L<Math::RiceMath::Cgt::Nimfield>.
+
+=head2 nim_winning_move( $heaps ), misere_nim_is_p_position( $heaps ), moore_nim_is_p_position( $heaps, $k )
+
+Positions of nim, misere nim and Moore's Nim_k. See L<Math::RiceMath::Cgt::Nimpos>.
+
+=head2 staircase_nim_winning_move( $coins ), lasker_nim_grundy( $n ), lasker_nim_is_p_position( $heaps )
+
+Staircase nim and Lasker's nim. See L<Math::RiceMath::Cgt::Nimpos>.
+
+=head2 octal_grundy( $code, $out ), octal_period( $code, $out ), hex_grundy( $code, $out )
+
+Grundy values and periods of octal and hexadecimal games. See L<Math::RiceMath::Cgt::Octal>.
 
 =head1 LICENSE
 
