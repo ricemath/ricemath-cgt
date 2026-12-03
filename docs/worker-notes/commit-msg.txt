@@ -1,0 +1,8 @@
+CGT-PERL-8-PERL-DOCUMENT-EXAMPLE-AND-README: Perl document, checked example and dist test
+
+Add docs/perl.md, perl/examples/example.pl, perl/t/20-docs.t (example output
+and script equal the document; every @EXPORT_OK name is documented) and
+perl/t/21-dist.t (Makefile.PL, make distcheck and make dist in a temporary
+copy). Add the files to perl/MANIFEST and one Perl line to README.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
