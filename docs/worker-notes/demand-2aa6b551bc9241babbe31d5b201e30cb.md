@@ -13,3 +13,4 @@ Writable cache overrides resolved the environment failure: staticcheck and golan
 Go race tests and all four one-iteration benchmarks passed. The gate is completing cross builds and the remaining language checks.
 Go cross builds passed, but the gate stopped when the Perl file list contained a KIT truncation marker instead of a filename. Investigating command resolution; repository source remains unchanged.
 Final gate rerun uses system find to preserve NUL-delimited filenames; completed checks continue to pass, and no additional source edit is required.
+Final gate rerun uses system find to preserve NUL-delimited filenames; completed checks continue to pass, and no additional source edit is required.
