@@ -2,7 +2,6 @@ package cgt
 
 import (
 	"math"
-	"math/bits"
 	"strings"
 )
 
@@ -59,7 +58,7 @@ func parseOctalCode(code string) ([]uint8, error) {
 
 func parseGameDigits(text string, limit uint8, zero bool, reason string) ([]uint8, error) {
 	invalid := &InvalidInputError{Name: "code", Reason: reason}
-	if len(text) == 0 || len(text) > 32 || (strings.HasSuffix(text, "0") && !(text == "0" && zero)) {
+	if len(text) == 0 || len(text) > 32 || (strings.HasSuffix(text, "0") && (text != "0" || !zero)) {
 		return nil, invalid
 	}
 	var digits [32]uint8
@@ -140,7 +139,11 @@ func fillGameGrundy(initial uint8, digits []uint8, out []uint32) error {
 		value := uint32(8192)
 		for w, v := range seen {
 			if v != math.MaxUint64 {
-				value = uint32(w)*64 + uint32(bits.TrailingZeros64(^v))
+				value = uint32(w) * 64
+				for v&1 != 0 {
+					value++
+					v >>= 1
+				}
 				break
 			}
 		}

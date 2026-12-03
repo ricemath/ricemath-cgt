@@ -22,7 +22,10 @@ func TestOctalPeriodReplay(t *testing.T) {
 	r := replay(t, "octal_period", func(a []string) ([]string, error) {
 		out := make([]uint32, integer[int](a[1]))
 		n, p, ok, e := OctalPeriod(a[0], out)
-		return showNimMove(n, uint64(p), ok), e
+		if !ok {
+			return one("none"), e
+		}
+		return []string{one(n)[0], one(p)[0]}, e
 	})
 	if r.Rows != 31 || r.ErrorRows != 6 {
 		t.Fatal(r)
