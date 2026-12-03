@@ -1,3 +1,0 @@
-Update MANIFEST sha256 of gen_fixtures.py after the lint refactor
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
