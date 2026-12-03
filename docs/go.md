@@ -229,3 +229,40 @@ invalid input: true
 argument: a; reason: the nimber 0 has no inverse
 error: invalid input a: the nimber 0 has no inverse
 ```
+
+## cgo package
+
+The optional package `cgtcgo` calls the Rust code itself through the C library
+of `capi/`. Its import path is `github.com/ricemath/ricemath-cgt-rust/go/cgo`.
+It needs cgo and a C compiler, and the static library must exist first:
+
+```sh
+cargo build --release -p ricemath-cgt-capi
+```
+
+The package gives the Rust results through the C library, with the names and
+signatures of package `cgt`, for the 25 functions that the C header declares.
+The other Rust functions stay in package `cgt`; the package comment of
+`go/cgo/doc.go` lists them. Errors are the types of package `cgt`
+(`InvalidInputError` with the input name, `NoValueError`). Each call has its
+own error record, so calls from many goroutines do not share state. With
+`CGO_ENABLED=0` only the package comment is built. The test
+`go/cgo/cgtcgo_test.go` checks that both packages give the same value or the
+same error on every row of `tests/fixtures/exact.tsv`.
+
+The benchmarks `BenchmarkThermographOfNumberGo`, `BenchmarkThermographOfNumberCgo`,
+`BenchmarkBlueRedStringValueGo` and `BenchmarkBlueRedStringValueCgo` compare the
+two packages on the first good fixture row of each function. Run them with
+`cd go && go test -run '^$' -bench . ./cgo/`.
+
+| Benchmark | ns/op |
+|---|---|
+| ThermographOfNumber, pure Go | not measured: no Go toolchain on the writing host |
+| ThermographOfNumber, cgo | not measured: no Go toolchain on the writing host |
+| BlueRedStringValue, pure Go | not measured: no Go toolchain on the writing host |
+| BlueRedStringValue, cgo | not measured: no Go toolchain on the writing host |
+
+Which package to choose: use the pure Go package `cgt` by default; it needs no
+Rust build, cross-compiles and gives the same results. Use `cgtcgo` only when
+you need the results of the Rust code itself and can build the static library.
+Each cgo call has a fixed call cost, so measure your own calls first.
