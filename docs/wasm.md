@@ -6,8 +6,54 @@
 | ---- | ------- | ----- |
 | 1 | The crate `wasm/` (`ricemath-cgt-wasm`): the C ABI and the calls of 37 functions; this document | done |
 | 2 | The JavaScript wrapper | done |
-| 3 | The gate step: the types check and the fixture replay | not started |
-| 4 | The document and the example | not started |
+| 3 | The gate step: the types check and the fixture replay | done |
+| 4 | The document and the example | done |
+
+## Build
+
+Run from the repository root. Installing the target is an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the module with the installed target:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_cgt_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. From the repository root, run:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm
+```
+
+The example reads the path from `process.argv[2]`, passes the file bytes to `load`,
+and calls five members from different modules. Import `load` and `CgtError` from
+`./wasm/js/cgt.js` in a script at the repository root. `load` returns a promise;
+use its `f64` member for the named calls listed below. Catch `CgtError` to read
+`status`, `code`, `input` and `reason`.
+
+## Rules
+
+- Use one instance per thread. Each instance owns mutable argument, result and error storage;
+  finish a call and copy its results before starting another call on that instance.
+- The module import list is empty: `WebAssembly.Module.imports(module)` returns `[]`.
+  The wrapper instantiates it with `{}`; no WASI or other host imports are needed.
+- `f64` names the ABI slots, not approximate arithmetic. There is no `f32` API or f32 rounding
+  in the module. Applying `Math.fround` in JavaScript can lose integer bits; keep exact results
+  as `BigInt` or dyadic objects instead.
+- The argument and result lists are limited to 16777216 slots each. Integers must fit their
+  declared types (`u64`, `i64` or `u128`); use `BigInt` beyond JavaScript's safe integer limit.
+  A dyadic has an `i64` numerator and an exponent at most 62. Core function limits still apply.
+- A panic traps as a `WebAssembly.RuntimeError`. Ordinary validation failures throw `CgtError`.
+- The package `@ricemath/cgt` is private and not published. Use the local wrapper files.
 
 ## Module ABI
 
