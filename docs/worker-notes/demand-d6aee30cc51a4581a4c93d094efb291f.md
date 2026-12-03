@@ -15,3 +15,4 @@ Cross-platform Go builds continue without failure output; retaining the complete
 Gate retry passed Go checks but the launcher's find shim truncated the NUL-separated Perl file list into an invalid filename. Confirmed via subprocess output; rerunning unchanged gate with find delegated to /usr/bin/find and writable caches retained.
 Final gate retry is progressing through the Rust checks with both environment workarounds in effect; no repository configuration changes were made.
 Repeated standard Rust, C, and WebAssembly tests passed; no_std Rust checks are in progress in the final gate retry.
+Final gate retry passed Rust/no_std, C checks, and Go linters; Go race tests are running again as required by the unmodified gate.
