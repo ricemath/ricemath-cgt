@@ -35,6 +35,11 @@ static void valid_calls(void)
     rm_cgt_period period = {0, 0, 0};
     rm_cgt_options options = {0, 0, {0, 0}, {0, 0}};
     rm_cgt_thermograph graph = {0};
+    CHECK(rm_cgt_staircase_nim_winning_move(heaps, 2, &move, NULL) == 0);
+    CHECK(move.found == 1 && move.heap == 0 && move.size == 1);
+    CHECK(rm_cgt_lasker_nim_grundy(3, &scalar, NULL) == 0); CHECK(scalar == 4);
+    CHECK(rm_cgt_lasker_nim_is_p_position(heaps, 0, &boolean, NULL) == 0); CHECK(boolean == 1);
+    CHECK(rm_cgt_hex_grundy("0.1", values, 2, NULL) == 0); CHECK(values[1] == 1);
     CHECK(rm_cgt_nim_product(2, 3, &scalar, NULL) == 0); CHECK(scalar == 1);
     CHECK(rm_cgt_nim_square(2, &scalar, NULL) == 0); CHECK(scalar == 3);
     CHECK(rm_cgt_nim_power(2, 3, &scalar, NULL) == 0); CHECK(scalar == 1);
