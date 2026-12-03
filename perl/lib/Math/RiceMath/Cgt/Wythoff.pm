@@ -83,7 +83,8 @@ sub _consider_pair {
 }
 
 sub wythoff_winning_move {
-    my ( $a, $b ) = ( _big( $_[0] ), _big( $_[1] ) );
+    my ( $heap_a, $heap_b ) = @_;
+    my ( $a, $b ) = ( _big($heap_a), _big($heap_b) );
     return if _is_p( $a, $b );
     my @best;
     my $from = [ $a, $b ];
