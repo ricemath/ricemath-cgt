@@ -6,3 +6,4 @@ Run focused Go tests and the declared project gate; leave git writes to the laun
 
 Wrote table-driven fixture and property tests first; next verify they fail for absent functions, then implement the ports.
 Implemented all nine functions, preserving wide Lasker parity and code validation before output; next format and run focused checks.
+Confirmed tests fail on the base because exported functions are absent; formatted implementation and tests total 722 lines. Focused race tests and Go lint are running.
