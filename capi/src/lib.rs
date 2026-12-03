@@ -510,7 +510,6 @@ export! { "`nimpos::lasker_nim_grundy`.", rm_cgt_lasker_nim_grundy(n: u64, out: 
 export! { "`nimpos::lasker_nim_is_p_position`.", rm_cgt_lasker_nim_is_p_position(heaps: *const u64, heaps_len: usize, out: *mut i32), null(heaps, out), load((slice heaps heaps_len)), store(out), i32::from(nimpos::lasker_nim_is_p_position(heaps)) }
 export! { "`octal::hex_grundy`.", rm_cgt_hex_grundy(code: *const c_char, out: *mut u32, out_len: usize), null(code, out), load((text code), (buffer out out_len)), store(), octal::hex_grundy(code, out)? }
 
-
 /// Join two 64-bit halves into a 128-bit value.
 fn u128_of(lo: u64, hi: u64) -> u128 {
     (u128::from(hi) << 64) | u128::from(lo)
