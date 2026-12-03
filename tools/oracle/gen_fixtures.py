@@ -183,24 +183,24 @@ def nimpos_rows() -> None:
         def move_s(o: list, h: list = h, tiny: bool = tiny) -> object:
             if not tiny:
                 return True
-            p = F.p_position_s(tuple(sorted(h)), 1, False)
+            p = F.p_position_s(tuple(sorted(h)), 1, misere=False)
             if o == ["none"]:
                 return True if p else "brute force: an N-position"
             nxt = list(h)
             nxt[int(o[0])] = int(o[1])
-            ok = not p and F.p_position_s(tuple(sorted(nxt)), 1, False)
+            ok = not p and F.p_position_s(tuple(sorted(nxt)), 1, misere=False)
             return True if ok else "brute force: not a winning move"
         row("nim_winning_move", f"h{i}", [lst(h)], move, move_s)
         row("misere_nim_is_p_position", f"h{i}", [lst(h)],
             lambda h=h: [boolean(F.misere_p_o(h))],
-            same([boolean(F.p_position_s(tuple(sorted(h)), 1, True))]) if tiny else None)
+            same([boolean(F.p_position_s(tuple(sorted(h)), 1, misere=True))]) if tiny else None)
         for k in (0, 1, 2, 3):
             if k == 0 and i % 4:
                 continue
             row("moore_nim_is_p_position", f"h{i}k{k}", [lst(h), str(k)],
                 lambda h=h, k=k: [boolean(F.moore_p_o(h, k))],
                 (same(None) if k == 0 else same([boolean(F.p_position_s(tuple(sorted(h)), k,
-                                                                         False))]))
+                                                                         misere=False))]))
                 if tiny and len(h) <= 4 else None)
 
 
