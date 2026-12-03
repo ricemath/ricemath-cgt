@@ -5,3 +5,4 @@ Read ABI, wrapper, declarations, fixture formats, and gate. Index is empty; dire
 Added Node checks after a missing-script failure; native stream and gate step now written. Next: formatting and focused execution.
 Focused checks: native example correctly fails on existing from_sign_expansion/badsign ABI mismatch; wasm build and 3-export/37-member type check pass; clippy passes. Protected dispatcher needs owner scope decision.
 Type-member removal probe fails as required and declaration restored; isolated actual gate block passes node-missing and target-missing skip probes. Full gate is running.
+The type-member probe and both missing-tool branches pass. Collecting every native fixture error before the owner question; no protected source changed.
