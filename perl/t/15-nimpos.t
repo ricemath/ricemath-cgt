@@ -44,21 +44,34 @@ sub fixture_rows {
     return \@rows;
 }
 
-sub list_of { return [ $_[0] eq 'empty' ? () : split /,/xms, $_[0] ] }
-sub move_text { return @_ ? join q{;}, @{ $_[0] } : 'none' }
-sub bool_text { return $_[0] ? 'true' : 'false' }
+sub list_of {
+    my ($text) = @_;
+    return [ $text eq 'empty' ? () : split /,/xms, $text ];
+}
+
+sub move_text {
+    my ($move) = @_;
+    return defined $move ? join q{;}, @{$move} : 'none';
+}
+
+sub bool_text {
+    my ($value) = @_;
+    return $value ? 'true' : 'false';
+}
 
 # Each runner takes the argument fields and returns the text of the result.
 my %run = (
     nim_winning_move           => sub { move_text( nim_winning_move( list_of( $_[0] ) ) ) },
-    staircase_nim_winning_move => sub { move_text( staircase_nim_winning_move( list_of( $_[0] ) ) ) },
-    misere_nim_is_p_position   => sub { bool_text( misere_nim_is_p_position( list_of( $_[0] ) ) ) },
-    lasker_nim_is_p_position   => sub { bool_text( lasker_nim_is_p_position( list_of( $_[0] ) ) ) },
-    moore_nim_is_p_position    => sub { bool_text( moore_nim_is_p_position( list_of( $_[0] ), $_[1] ) ) },
-    lasker_nim_grundy          => sub { lasker_nim_grundy( $_[0] ) . q{} },
-    octal_grundy               => sub { fill( \&octal_grundy, @_ ) },
-    hex_grundy                 => sub { fill( \&hex_grundy, @_ ) },
-    octal_period               => sub {
+    staircase_nim_winning_move =>
+        sub { move_text( staircase_nim_winning_move( list_of( $_[0] ) ) ) },
+    misere_nim_is_p_position => sub { bool_text( misere_nim_is_p_position( list_of( $_[0] ) ) ) },
+    lasker_nim_is_p_position => sub { bool_text( lasker_nim_is_p_position( list_of( $_[0] ) ) ) },
+    moore_nim_is_p_position  =>
+        sub { bool_text( moore_nim_is_p_position( list_of( $_[0] ), $_[1] ) ) },
+    lasker_nim_grundy => sub { lasker_nim_grundy( $_[0] ) . q{} },
+    octal_grundy      => sub { fill( \&octal_grundy, @_ ) },
+    hex_grundy        => sub { fill( \&hex_grundy,   @_ ) },
+    octal_period      => sub {
         my @out = (0) x $_[1];
         my ($p) = octal_period( $_[0], \@out );
         return $p ? join q{;}, @{$p} : 'none';
@@ -73,7 +86,8 @@ sub fill {
 }
 
 # Given the generated rows, when replayed, then each result is exact or the typed error agrees.
-my @files = ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_variants.tsv' ], [ 'data', 'hex_games.tsv' ] );
+my @files
+    = ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_variants.tsv' ], [ 'data', 'hex_games.tsv' ] );
 for my $file (@files) {
     for my $row ( @{ fixture_rows( File::Spec->catfile( $repo, 'tests', @{$file} ) ) } ) {
         my $f = $row->{function};
@@ -96,18 +110,18 @@ for my $file (@files) {
 my $total = 0;
 $total += $_ for values %counts;
 is( [ sort keys %counts ], [ sort @NAMES ], 'every function has fixture rows' );
-is( $total, 450,'all fixture rows replayed' );
+is( $total,                450,             'all fixture rows replayed' );
 ok( $errors{moore_nim_is_p_position}, 'error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
 my $max = '18446744073709551615';
 is( nim_winning_move( [ 3, 4, 5 ] ), [ 0, 1 ], 'winning move of 3 4 5' );
-ok( misere_nim_is_p_position( [ 1, 1, 1 ] ), 'misere three singletons' );
+ok( misere_nim_is_p_position( [ 1, 1, 1 ] ),   'misere three singletons' );
 ok( moore_nim_is_p_position( [ 1, 1, 1 ], 2 ), 'Moore k 2 with three singletons' );
 is( staircase_nim_winning_move( [ 2, 0, 1 ] ), [ 0, 1 ], 'staircase move' );
-is( lasker_nim_grundy(3),      4,     'Lasker grundy of 3' );
-is( lasker_nim_grundy($max),   $max,  'Lasker grundy saturates' );
-ok( !lasker_nim_is_p_position( [$max] ), 'Lasker exact at the largest heap' );
+is( lasker_nim_grundy(3),                      4,        'Lasker grundy of 3' );
+is( lasker_nim_grundy($max),                   $max,     'Lasker grundy saturates' );
+ok( !lasker_nim_is_p_position( [$max] ),        'Lasker exact at the largest heap' );
 ok( lasker_nim_is_p_position( [ $max, $max ] ), 'Lasker pair of largest heaps' );
 my @out = (0) x 4;
 octal_grundy( '0.3', \@out );
