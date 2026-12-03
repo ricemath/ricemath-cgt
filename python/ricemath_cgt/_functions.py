@@ -85,7 +85,8 @@ def _array(values: Sequence[int], kind: str) -> list[object]:
         for value in values:
             if kind == "signs":
                 if not isinstance(value, int) or not -128 <= value <= 127:
-                    raise ValueError("expected signed bytes")
+                    message = "expected signed bytes"
+                    raise ValueError(message)
             else:
                 _scalar(value, "u64" if kind == "heaps" else "u32")
     return [(_ARRAYS[kind] * len(values))(*values), len(values)]
@@ -128,9 +129,7 @@ def _result(out: _Output) -> object:
         return Dyadic(out.num, out.exp)
     if isinstance(out, CU128):
         return out.lo | out.hi << 64
-    if isinstance(out, c.c_int32):
-        return bool(out.value)
-    return out.value
+    return bool(out.value) if isinstance(out, c.c_int32) else out.value
 
 
 # name, parameter names in C order with their kinds, result kind, one line of documentation.
@@ -182,13 +181,13 @@ TABLE: tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...] = (
     ),
     (
         "subtraction_grundy",
-        (("set", "u32s"), ("out", "out32")),
+        (("set_", "u32s"), ("out", "out32")),
         "none",
         "Fill the subtraction Grundy prefix.",
     ),
     (
         "subtraction_period",
-        (("set", "u32s"),),
+        (("set_", "u32s"),),
         "period",
         "Return the subtraction preperiod and period.",
     ),
@@ -242,13 +241,15 @@ def _input(value: object, kind: str) -> list[object]:
         if value is None and kind == "bound":
             return [0, c.byref(CDyadic())]
         if not isinstance(value, Dyadic) or not -(1 << 63) <= value.num < 1 << 63:
-            raise ValueError("expected a Dyadic with a signed 64-bit numerator")
+            message = "expected a Dyadic with a signed 64-bit numerator"
+            raise ValueError(message)
         _scalar(value.exp, "u32")
         args = [c.byref(CDyadic(value.num, value.exp))]
         return [1, *args] if kind == "bound" else args
     if kind == "text":
         if not isinstance(value, str) or "\0" in value:
-            raise ValueError("expected text without a NUL character")
+            message = "expected text without a NUL character"
+            raise ValueError(message)
         return [value.encode("utf-8")]
     if kind in {"out32", "out8"}:
         element = c.c_uint32 if kind == "out32" else c.c_int8
