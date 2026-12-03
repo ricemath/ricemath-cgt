@@ -1,7 +1,9 @@
 package cgt
 
-const hackenbushMaxEdges = 256
-const hackenbushVertices = hackenbushMaxEdges + 1
+const (
+	hackenbushMaxEdges = 256
+	hackenbushVertices = hackenbushMaxEdges + 1
+)
 
 func edgeSign(blue bool) int64 {
 	if blue {
