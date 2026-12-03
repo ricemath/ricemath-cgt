@@ -12,7 +12,7 @@ use File::Find qw(find);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
