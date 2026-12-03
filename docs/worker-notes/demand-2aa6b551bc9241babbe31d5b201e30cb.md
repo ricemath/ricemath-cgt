@@ -7,3 +7,4 @@ All Go package tests passed, including every-fixture pure-Go/cgo agreement (20.5
 Reviewed inherited Go changes against the dependency head: result naming, scoped errors, pointer iteration, and checked test errors preserve arithmetic order. Public Rust exports, the C header, TypeScript declarations, and fixtures have no diff against that head; the gate continues.
 Rust fixture and property suites passed through thermograph and subtraction, and C unit tests passed. No further source changes are needed; waiting for the remaining gate checks.
 The first gate passed Rust/no_std/C checks but stopped at staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with temporary writable staticcheck and lint cache directories.
+The gate rerun again passes clippy, lint checks and Rust tests; writable cache overrides apply only to the test process. Waiting for Go checks and final cross-language replay.
