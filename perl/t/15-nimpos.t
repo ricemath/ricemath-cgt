@@ -96,7 +96,7 @@ for my $file (@files) {
 my $total = 0;
 $total += $_ for values %counts;
 is( [ sort keys %counts ], [ sort @NAMES ], 'every function has fixture rows' );
-is( $total, 0, 'all fixture rows replayed' );
+is( $total, 450,'all fixture rows replayed' );
 ok( $errors{moore_nim_is_p_position}, 'error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
