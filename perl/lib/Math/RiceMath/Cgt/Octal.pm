@@ -20,25 +20,38 @@ sub _bad_code {
 # Returns the move digits of an octal code, or throws before any output changes.
 sub _parse_octal {
     my ($code) = @_;
-    defined $code && $code =~ m{\A 0 [.] (.*) \z}xms or _bad_code('expected prefix 0.');
-    my $text = $1;
-    $text =~ m{\A [0-7]{0,31} [1-7] \z}xms or _bad_code('expected 1 to 32 octal digits ending nonzero');
+    my $text;
+    if ( defined $code && $code =~ m{\A 0 [.] (.*) \z}xms ) {
+        $text = $1;
+    }
+    else {
+        _bad_code('expected prefix 0.');
+    }
+    $text =~ m{\A [0-7]{0,31} [1-7] \z}xms
+        or _bad_code('expected 1 to 32 octal digits ending nonzero');
     return [ split m{}xms, $text ];
 }
 
 sub _parse_hex {
     my ($code) = @_;
-    defined $code && $code =~ m{\A ([^.]*) [.] (.*) \z}xms or _bad_code('expected hexadecimal code d0.digits');
-    my ( $head, $text ) = ( $1, $2 );
+    my ( $head, $text );
+    if ( defined $code && $code =~ m{\A ([^.]*) [.] (.*) \z}xms ) {
+        ( $head, $text ) = ( $1, $2 );
+    }
+    else {
+        _bad_code('expected hexadecimal code d0.digits');
+    }
     my %initial = ( 0 => 0, 4 => 4, 8 => 8, c => 12 );
     exists $initial{$head} or _bad_code('expected initial digit 0, 4, 8 or c');
-    my $ok = $text =~ m{\A [0-9a-f]{1,32} \z}xms && ( $text !~ m{0 \z}xms || ( $text eq '0' && $head ne '0' ) );
+    my $ok = $text =~ m{\A [0-9a-f]{1,32} \z}xms
+        && ( $text !~ m{0 \z}xms || ( $text eq '0' && $head ne '0' ) );
     $ok or _bad_code('expected 1 to 32 hexadecimal digits ending nonzero');
-    return ( $initial{$head}, [ map { hex } split m{}xms, $text ] );
+    return ( $initial{$head}, [ map {hex} split m{}xms, $text ] );
 }
 
 sub _no_value {
-    return Math::RiceMath::Cgt::Error::NoValue->throw( reason => 'the Grundy value is at least 8192' );
+    return Math::RiceMath::Cgt::Error::NoValue->throw(
+        reason => 'the Grundy value is at least 8192' );
 }
 
 # Marks the moves that leave two or three nonempty heaps, each smaller than the source.
@@ -49,7 +62,8 @@ sub _mark_splits {
     }
     if ( $digit & 8 ) {
         for my $a ( 1 .. int( $n / 3 ) ) {
-            $seen->{ $out->[$a] ^ $out->[$_] ^ $out->[ $n - $a - $_ ] } = 1 for $a .. int( ( $n - $a ) / 2 );
+            $seen->{ $out->[$a] ^ $out->[$_] ^ $out->[ $n - $a - $_ ] } = 1
+                for $a .. int( ( $n - $a ) / 2 );
         }
     }
     return;
@@ -63,7 +77,7 @@ sub _fill {
         _mark_splits( $out, $n, $initial, \%seen );
         for my $index ( 0 .. ( $n < @{$digits} ? $n : scalar @{$digits} ) - 1 ) {
             my ( $digit, $rest ) = ( $digits->[$index], $n - ( $index + 1 ) );
-            $seen{0}             = 1 if ( $digit & 1 ) && $rest == 0;
+            $seen{0}               = 1 if ( $digit & 1 ) && $rest == 0;
             $seen{ $out->[$rest] } = 1 if ( $digit & 2 ) && $rest >= 1;
             _mark_splits( $out, $rest, $digit, \%seen );
         }
@@ -77,7 +91,11 @@ sub _fill {
 
 sub _out {
     my ($out) = @_;
-    ref $out eq 'ARRAY' or Math::RiceMath::Cgt::Error::InvalidInput->throw( name => 'out', reason => 'not an array reference' );
+    ref $out eq 'ARRAY'
+        or Math::RiceMath::Cgt::Error::InvalidInput->throw(
+        name   => 'out',
+        reason => 'not an array reference'
+        );
     return $out;
 }
 
@@ -89,7 +107,7 @@ sub octal_grundy {
 }
 
 sub hex_grundy {
-    my ( $code, $out ) = @_;
+    my ( $code,    $out )    = @_;
     my ( $initial, $digits ) = _parse_hex($code);
     _fill( $initial, $digits, _out($out) );
     return;
