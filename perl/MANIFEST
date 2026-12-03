@@ -6,7 +6,10 @@ lib/Math/RiceMath/Cgt.pm
 lib/Math/RiceMath/Cgt/Dyadic.pm
 lib/Math/RiceMath/Cgt/Error.pm
 lib/Math/RiceMath/Cgt/Hackenbush.pm
+lib/Math/RiceMath/Cgt/Nim.pm
+lib/Math/RiceMath/Cgt/Nimfield.pm
 t/00-dist.t
 t/12-dyadic.t
 t/13-hackenbush.t
+t/14-nim.t
 t/lib/Fixture.pm
