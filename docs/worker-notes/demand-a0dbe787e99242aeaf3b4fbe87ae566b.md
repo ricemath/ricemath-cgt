@@ -8,3 +8,4 @@ Built the shared library; initial collection preceded the build, so reran the re
 Guide tests failed as expected on the absent docs/python.md. Added the full guide, output copied from a Python example run, and only the requested README/changelog/row additions.
 Concurrent replay passed in 11.30 seconds; fixed Ruff by giving subprocess a literal repository-relative script path. Running all Python tests before the full gate.
 Ruff check and format check passed; all 104 Python tests passed in 17.01 seconds (threads 12.56 seconds). The full gate has passed fixture/spec/doc and Rust lint checks and is running the remaining checks.
+The full gate passed all 17 tests/doc_examples.rs checks, including README ordering and links; no documentation compatibility fix was needed. Rust workspace tests continue.
