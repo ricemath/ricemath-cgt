@@ -102,15 +102,15 @@ Staircase nim and Lasker's nim. See L<Math::RiceMath::Cgt::Nimpos>.
 
 Grundy values and periods of octal and hexadecimal games. See L<Math::RiceMath::Cgt::Octal>.
 
-=head2 subtraction_grundy( \$set, \$out ), subtraction_period( \$set )
+=head2 subtraction_grundy( $set, $out ), subtraction_period( $set )
 
 Grundy values and period of subtraction games. See L<Math::RiceMath::Cgt::Subtraction>.
 
-=head2 birthday( \$x ), simplest_between( \$lo, \$hi ), sign_expansion( \$x, \$out )
+=head2 birthday( $x ), simplest_between( $lo, $hi ), sign_expansion( $x, $out )
 
 Surreal numbers with a finite birthday. See L<Math::RiceMath::Cgt::Surreal>.
 
-=head2 from_sign_expansion( \$signs ), canonical_options( \$x )
+=head2 from_sign_expansion( $signs ), canonical_options( $x )
 
 Surreal numbers from signs, and canonical options. See L<Math::RiceMath::Cgt::Surreal>.
 
