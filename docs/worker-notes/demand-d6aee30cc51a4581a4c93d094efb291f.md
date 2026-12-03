@@ -10,3 +10,4 @@ Gate retry has completed both Rust test modes and is advancing to the remaining 
 Writable caches resolved the environment failure: Staticcheck and golangci-lint pass with zero issues. Gate is running Go race tests before its remaining bindings checks.
 Go race-test phase is still running without new failure output; continuing to wait for the full gate completion.
 Continued waiting on the unchanged full gate; Python lint, type checks, tests, and export parity have already passed independently.
+Go race tests and benchmark smoke runs passed; gate is checking cross-platform Go builds next.
