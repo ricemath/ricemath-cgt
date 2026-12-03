@@ -23,6 +23,8 @@ use Math::RiceMath::Cgt::Subtraction qw(subtraction_grundy subtraction_period);
 use Math::RiceMath::Cgt::Surreal     qw(
     birthday simplest_between sign_expansion from_sign_expansion canonical_options
 );
+use Math::RiceMath::Cgt::Thermograph qw(thermograph_of_number thermograph);
+use Math::RiceMath::Cgt::Wythoff     qw(wythoff_pair is_wythoff_p_position wythoff_winning_move);
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -37,6 +39,8 @@ our @EXPORT_OK = qw(
     octal_grundy octal_period hex_grundy
     subtraction_grundy subtraction_period
     birthday simplest_between sign_expansion from_sign_expansion canonical_options
+    thermograph_of_number thermograph
+    wythoff_pair is_wythoff_p_position wythoff_winning_move
 );
 
 1;
@@ -113,6 +117,14 @@ Surreal numbers with a finite birthday. See L<Math::RiceMath::Cgt::Surreal>.
 =head2 from_sign_expansion( $signs ), canonical_options( $x )
 
 Surreal numbers from signs, and canonical options. See L<Math::RiceMath::Cgt::Surreal>.
+
+=head2 thermograph_of_number( $x ), thermograph( $left, $right )
+
+Thermographs of numbers and of games. See L<Math::RiceMath::Cgt::Thermograph>.
+
+=head2 wythoff_pair( $k ), is_wythoff_p_position( $a, $b ), wythoff_winning_move( $a, $b )
+
+P-positions and winning moves of Wythoff's game. See L<Math::RiceMath::Cgt::Wythoff>.
 
 =head1 LICENSE
 
