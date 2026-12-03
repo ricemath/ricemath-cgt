@@ -6,3 +6,4 @@ Workspace Clippy passes. Python Ruff exposed PYI056 in __all__.extend; changed i
 Focused tests found five assertions using a spaced error kind name; the C API returns invalid_input. Corrected the binding test expectation without changing error propagation.
 All 44 focused Python tests pass; Python Ruff and format checks pass. Full gate has passed Clippy and lint checks and is running workspace tests.
 Gate workspace tests continue passing, including documentation, Hackenbush, 128-bit nim and discrete logarithms; waiting for remaining checks.
+- 2026-12-03T14:38:01Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/tests/test_part1.py, tools/gate.sh.
