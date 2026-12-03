@@ -66,7 +66,7 @@ ERRORS = [
         0,
         "the logarithm base must be nonzero",
     ),
-    ("nim_inverse_128", (0,), cgt.InvalidInputError, 1, "a", None, "the nimber 0 has no inverse"),
+    ("nim_inverse_128", (0,), cgt.InvalidInputError, 257, "a", 0, "the nimber 0 has no inverse"),
     (
         "blue_red_string_value",
         ([2],),
