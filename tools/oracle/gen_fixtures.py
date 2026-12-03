@@ -76,7 +76,7 @@ def row(function: str, case: str, args: list, compute: object, *checks: object) 
     The optional checks are, by position, s_check(o), which is route S (True or a failure
     text), and x_value(), which gives the route X output fields.
     """
-    s_check = checks[0] if len(checks) > 0 else None
+    s_check = checks[0] if checks else None
     x_value = checks[1] if len(checks) > 1 else None
     a = ";".join(args) if args else "-"
     try:
