@@ -18,9 +18,9 @@ use Math::RiceMath::Cgt::Nimpos qw(
     nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
     staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
 );
-use Math::RiceMath::Cgt::Octal qw(octal_grundy octal_period hex_grundy);
+use Math::RiceMath::Cgt::Octal       qw(octal_grundy octal_period hex_grundy);
 use Math::RiceMath::Cgt::Subtraction qw(subtraction_grundy subtraction_period);
-use Math::RiceMath::Cgt::Surreal qw(
+use Math::RiceMath::Cgt::Surreal     qw(
     birthday simplest_between sign_expansion from_sign_expansion canonical_options
 );
 

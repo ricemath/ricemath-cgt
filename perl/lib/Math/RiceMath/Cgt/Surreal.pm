@@ -47,9 +47,9 @@ sub _from_big {
 }
 
 sub birthday {
-    my ($x)     = @_;
-    my $m       = _magnitude( _dyadic( $x, 'x' ) );
-    my $k       = $x->exponent;
+    my ($x) = @_;
+    my $m   = _magnitude( _dyadic( $x, 'x' ) );
+    my $k   = $x->exponent;
     return $m if $k == 0;
     return ( $m >> $k ) + 1 + $k;
 }
@@ -92,7 +92,8 @@ sub simplest_between {
     _overflow() if !defined $guess;
     my $integer = _from_big($guess);
     return $integer if $ok->($integer);
-    _overflow() if !defined $lo || !defined $hi;
+    _overflow()     if !defined $lo || !defined $hi;
+
     for my $k ( 1 .. $D->MAX_EXP ) {
         my $x = _step_above( $lo, $hi, $k );
         return $x if defined $x;
@@ -103,7 +104,7 @@ sub simplest_between {
 sub sign_expansion {
     my ( $x, $out ) = @_;
     my $len = birthday($x);
-    _invalid( 'out', 'must be an array reference' ) if ref $out ne 'ARRAY';
+    _invalid( 'out', 'must be an array reference' )     if ref $out ne 'ARRAY';
     _invalid( 'out', 'shorter than the birthday of x' ) if @{$out} < $len;
     my $sign = $x->numerator < 0 ? -1 : 1;
     my $k    = $x->exponent;
@@ -113,7 +114,7 @@ sub sign_expansion {
     }
     my $m    = _magnitude($x);
     my $head = $len - $k;
-    $out->[$_] = $sign for 0 .. $head - 1;
+    $out->[$_]    = $sign for 0 .. $head - 1;
     $out->[$head] = -$sign;
     for my $bit ( reverse 1 .. $k - 1 ) {
         $out->[ $len - $bit ] = ( ( $m >> $bit ) & 1 ) ? $sign : -$sign;
