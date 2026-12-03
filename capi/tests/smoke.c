@@ -23,6 +23,7 @@ static void valid_calls(void)
     const uint32_t set[] = {1};
     const uint32_t parent[] = {0};
     const uint8_t blue[] = {1, 0};
+    const uint32_t edges[] = {0, 1, 1, 2, 2, 0};
     uint32_t values[400] = {0};
     int8_t signs[8] = {0};
     size_t len = 0;
@@ -57,6 +58,9 @@ static void valid_calls(void)
     CHECK(period.found == 1 && period.start == 71 && period.period == 12);
     CHECK(rm_cgt_blue_red_string_value(blue, 2, &dyadic, NULL) == 0);
     CHECK(rm_cgt_green_tree_value(parent, 1, &scalar, NULL) == 0);
+    CHECK(rm_cgt_green_graph_value(edges, 6, &scalar, NULL) == 0); CHECK(scalar == 1);
+    CHECK(rm_cgt_green_graph_value(edges, 5, &scalar, NULL) == 257); CHECK(scalar == 1);
+    CHECK(rm_cgt_green_graph_value(NULL, 0, &scalar, NULL) == 259);
     CHECK(rm_cgt_simplest_between(0, &zero, 0, &zero, &dyadic, NULL) == 0);
     CHECK(dyadic.num == 0 && dyadic.exp == 0);
     CHECK(rm_cgt_sign_expansion(&number, signs, 8, &len, NULL) == 0);
