@@ -24,3 +24,4 @@ The environment resolves find through a worker shim. I am rerunning the declared
 The gate rerun is using the system find and writable caches. Previously passed checks are rerunning unchanged to obtain the required final gate result.
 System-find gate rerun continues without repository edits; native replay passed and no_std validation is progressing.
 Recorded the optional-lint/public-API conflict in NEEDS_OWNER.json with two interpretations, recommending the configured v1 checks. Compatible code and tests are complete; the full gate is still running.
+Waiting for the gate race and language-port stages; no code changes since the successful focused tests. Owner question concerns only the remaining optional lint requirements.
