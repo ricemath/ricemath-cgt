@@ -10,3 +10,4 @@ Gate stopped at Go staticcheck: its default cache is outside the writable checko
 Static analysis is clean: pyright reports 0 errors and 0 warnings; Vulture and Refurb report no findings. Full gate retry is in progress with writable tool caches.
 - 2026-12-03T14:54:18Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/ricemath_cgt/__init__.pyi, python/ricemath_cgt/_functions.py, python/tests/test_part1.py, tools/gate.sh.
 Gate retry continues through the complete Rust and no_std checks; no additional source changes are needed so far.
+Writable cache paths resolve the environment failure: Go static analysis reports zero issues. Gate is running the remaining language checks.
