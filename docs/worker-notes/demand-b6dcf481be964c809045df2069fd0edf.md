@@ -12,3 +12,4 @@ Second gate run passes workspace tests again and is progressing through no_std v
 Writable caches resolved the sandbox failure: staticcheck and golangci-lint pass with 0 issues. C smoke reports 113 checks; gate proceeds through remaining language checks.
 Gate remains active in the Go race-detector tests; no new failures reported. Source remains unchanged.
 Go checks pass. Gate hit injected KIT NOTE text in the Perl file list; checking command wrappers and rerunning with system utilities first on PATH.
+- 2026-12-03T15:05:28Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/ricemath_cgt/__init__.pyi, python/ricemath_cgt/_functions.py, python/tests/test_part1.py, tools/gate.sh.
