@@ -355,12 +355,12 @@ func TestInvalidInputsHaveTheTypeAndNameOfPackageCgt(t *testing.T) {
 
 func TestEightGoroutinesEachGetTheirOwnResult(t *testing.T) {
 	var wg sync.WaitGroup
-	for g := range 8 {
+	for g := range uint64(8) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for i := range 300 {
-				x := uint64(g*1000 + i) //nolint:gosec // g and i are small non-negative loop counters
+			for i := range uint64(300) {
+				x := g*1000 + i
 				switch g % 4 {
 				case 0: // invalid input of nim_inverse
 					_, err := NimInverse(0)
@@ -384,9 +384,9 @@ func TestEightGoroutinesEachGetTheirOwnResult(t *testing.T) {
 						t.Errorf("goroutine %d: green_tree_value %d, want %d", g, v, want)
 					}
 				default: // valid blue-red string of changing length
-					blue := make([]bool, i%9)
-					for j := range blue {
-						blue[j] = (j+g)%2 == 0
+					blue := make([]bool, 0, 8)
+					for j := range i % 9 {
+						blue = append(blue, (j+g)%2 == 0)
 					}
 					got, err := BlueRedStringValue(blue)
 					want, werr := cgt.BlueRedStringValue(blue)
