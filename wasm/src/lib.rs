@@ -167,7 +167,7 @@ impl Rd<'_> {
     fn dyadic(&mut self) -> R<Dyadic> {
         let num = i64::from_ne_bytes(self.u64()?.to_ne_bytes());
         let exp = self.u32()?;
-        ck(Dyadic::new(num, exp), &[])
+        ck(Dyadic::new(num, exp), &["exp"])
     }
     fn end(&self) -> R<()> {
         if self.0.is_empty() {
@@ -304,7 +304,10 @@ fn from_games(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
             octal::octal_grundy(&text(r)?, &mut values),
             &["code", "out", "out_len"],
         )?,
-        24 => ck(octal::hex_grundy(&text(r)?, &mut values), &["code", "out", "out_len"])?,
+        24 => ck(
+            octal::hex_grundy(&text(r)?, &mut values),
+            &["code", "out", "out_len"],
+        )?,
         25 => ck(
             subtraction::subtraction_grundy(&r.rest(word)?, &mut values),
             &["set", "set_len", "out", "out_len"],
@@ -358,12 +361,18 @@ fn from_surreal(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> R<()> {
     match function {
         27 => put_u64(out, surreal::birthday(r.dyadic()?)),
         28 => {
-            let mut bound = |r: &mut Rd<'_>| -> R<Option<Dyadic>> {
+            let bound = |r: &mut Rd<'_>| -> R<Option<Dyadic>> {
                 let (has, d) = (flag(r.raw()?)?, r.dyadic()?);
                 Ok(has.then_some(d))
             };
             let (lo, hi) = (bound(r)?, bound(r)?);
-            put_dyadic(out, ck(surreal::simplest_between(lo, hi), &["has_lo", "lo", "has_hi", "hi"])?);
+            put_dyadic(
+                out,
+                ck(
+                    surreal::simplest_between(lo, hi),
+                    &["has_lo", "lo", "has_hi", "hi"],
+                )?,
+            );
         }
         29 => {
             let x = r.dyadic()?;
@@ -640,10 +649,7 @@ mod tests {
         same(
             14,
             &[a0, a1, lo_hi(5)[0], lo_hi(5)[1]],
-            &lo_hi(nimfield::nim_power_128(
-                a,
-                5,
-            )),
+            &lo_hi(nimfield::nim_power_128(a, 5)),
         );
         same(
             15,
