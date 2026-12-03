@@ -18,3 +18,6 @@ First full gate passed Rust, no_std, docs, microcontroller builds, C smoke/examp
 Second gate run uses writable tool caches under /tmp. The previously verified code is unchanged; monitoring the full gate to its final status.
 Writable-cache gate rerun continues without test failures. All task code and tests are complete, and the deliberate mutation has been undone.
 - 2026-12-03T03:57:39Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/worker-notes/demand-6dacd1d4b7664a1488bf01593b9bab9e.md, go/hackenbush.go, go/hackenbush_test.go, go/replay_test.go.
+Monitoring remaining gate stages with writable staticcheck and golangci-lint caches; source remains unchanged and focused race tests remain green.
+Gate rerun now passes Go build/vet, formatting, staticcheck, golangci-lint (0 issues), and the full race suite (2.413 seconds). Only the final cross-build stage remains.
+Complete: tools/gate.sh exited 0 and its final line was GATE GREEN, using writable /tmp caches. All requested Go code and test ports are written; 123 fixture rows pass, the 1e-6 perturbation guard passes, and the deliberate +1 mutation was rejected and restored. No git write, push, or publish was performed.
