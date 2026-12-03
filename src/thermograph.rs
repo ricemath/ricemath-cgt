@@ -405,3 +405,24 @@ pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermo
     push_point(&mut out.right, &mut out.nr, temp, out.mast)?;
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{crossing, thermograph, thermograph_of_number};
+    use crate::{Dyadic, Error};
+
+    #[test]
+    fn crossing_excludes_the_existing_right_endpoint() -> Result<(), Error> {
+        // The right scaffold of {2|-2}, minus t, is flat at -2 until t=2.
+        // The number -1, minus t, meets it exactly at the right endpoint t=1.
+        let number = |n| thermograph_of_number(Dyadic::from_int(n));
+        let hot = thermograph(&[number(2)?], &[number(-2)?])?;
+        let opts = [hot, number(-1)?];
+        assert_eq!(crossing(&opts, true, Dyadic::ZERO, Dyadic::ONE)?, None);
+        assert_eq!(
+            crossing(&opts, true, Dyadic::ZERO, Dyadic::from_int(2))?,
+            Some(Dyadic::ONE)
+        );
+        Ok(())
+    }
+}
