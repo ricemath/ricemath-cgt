@@ -3,6 +3,8 @@ package cgt_test
 import (
 	"errors"
 	"fmt"
+
+	cgt "github.com/ricemath/ricemath-cgt-rust/go"
 )
 
 func ExampleBlueRedStringValue() {
@@ -14,6 +16,7 @@ func ExampleBlueRedStringValue() {
 	}
 	fmt.Printf("blue_red_string_value(empty): %s\n", value)
 	// docs:end
+
 	// Output:
 	// blue_red_string_value(empty): 0
 }
@@ -52,6 +55,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: a; reason: the nimber 0 has no inverse
