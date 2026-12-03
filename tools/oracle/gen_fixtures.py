@@ -12,6 +12,7 @@ differs from route O in a row.
 import argparse
 import hashlib
 import importlib.util
+import itertools
 import pathlib
 import platform
 import random
@@ -41,7 +42,8 @@ def _load(name: str) -> types.ModuleType:
 
 
 F = _load("formulas")
-RNG = random.Random(20261201)
+SEEDED = random.Random  # a fixed seed makes the fixtures reproducible; it is not for security
+RNG = SEEDED(20261201)
 ROWS: list = []
 CHECKS = {"S": 0, "X": 0}
 
@@ -53,26 +55,29 @@ def fail(msg: str) -> None:
 
 
 def lst(values: list) -> str:
-    """A list field: values with ',' between them, 'empty' for none."""
+    """Format a list field: values with ',' between them, 'empty' for none."""
     return ",".join(str(v) for v in values) if values else "empty"
 
 
 def opt(x: Fraction | None) -> str:
-    """A dyadic field or 'none'."""
+    """Format a dyadic field or 'none'."""
     return "none" if x is None else F.dy(x)
 
 
-def boolean(b: bool) -> str:
-    """'true' or 'false'."""
+def boolean(b: object) -> str:
+    """Format a boolean field as 'true' or 'false'."""
     return "true" if b else "false"
 
 
-def row(function: str, case: str, args: list, compute: object, s_check: object = None,
-        x_value: object = None) -> None:
-    """Add one row. compute() gives the route O output fields or raises NoValueError /
-    InvalidInputError; s_check(o) is route S (True or a failure text); x_value() gives the
-    route X output fields.
+def row(function: str, case: str, args: list, compute: object, *checks: object) -> None:
+    """Add one row.
+
+    compute() gives the route O output fields or raises NoValueError / InvalidInputError.
+    The optional checks are, by position, s_check(o), which is route S (True or a failure
+    text), and x_value(), which gives the route X output fields.
     """
+    s_check = checks[0] if checks else None
+    x_value = checks[1] if len(checks) > 1 else None
     a = ";".join(args) if args else "-"
     try:
         o = compute()
@@ -101,7 +106,7 @@ def row(function: str, case: str, args: list, compute: object, s_check: object =
 
 
 def same(want: object) -> object:
-    """A route S check: the output fields equal `want` (a list), or the row is an error."""
+    """Build a route S check: the output fields equal `want` (a list), or the row is an error."""
     def check(o: list | None) -> object:
         if o is None:
             return True if want is None else f"error, route S gives {want}"
@@ -180,7 +185,7 @@ def nimpos_rows() -> None:
         def move(h: list = h) -> list:
             m = F.nim_winning_move_o(h)
             return ["none"] if m is None else [m[0], m[1]]
-        def move_s(o: list, h: list = h, tiny: bool = tiny) -> object:
+        def move_s(o: list, h: list = h, *, tiny: bool = tiny) -> object:
             if not tiny:
                 return True
             p = F.p_position_s(tuple(sorted(h)), 1, misere=False)
@@ -230,7 +235,8 @@ def subtraction_rows() -> None:
                     ("big", [1, 65])]:
         def bad(s: list = s) -> list:
             del s
-            raise F.InvalidInputError("set")
+            name = "set"
+            raise F.InvalidInputError(name)
         row("subtraction_grundy", case, [lst(s), "10"], bad)
         row("subtraction_period", case, [lst(s)], bad)
 
@@ -304,15 +310,13 @@ def surreal_rows() -> None:
                 same([F.dy(x)]))
     for i, se in enumerate(["+" * 63, "-" * 63, "+" * 64, "+" + "-" * 62, "+" + "-" * 63,
                             "-" + "+" * 63]):
-        row("from_sign_expansion", f"long{i}", [se], lambda se=se: [F.dy(F.from_sign_expansion_o(se))])
+        row("from_sign_expansion", f"long{i}", [se],
+            lambda se=se: [F.dy(F.from_sign_expansion_o(se))])
     row("from_sign_expansion", "badsign", ["+0+"], bad_input("signs"))
     bounds = [(None, None), (Fraction(0), None), (None, Fraction(0)), (Fraction(1, 3), None)]
     pts = [Fraction(v) for v in ["-7/2", "-1", "-3/8", "0", "1/8", "1/4", "5/16", "1/2",
                                  "3/4", "1", "17/8", "3", "33/4"]]
-    for a in pts:
-        for b in pts:
-            if a < b:
-                bounds.append((a, b))
+    bounds.extend((a, b) for a in pts for b in pts if a < b)
     bounds += [(None, Fraction(-5)), (Fraction(5), None), (Fraction(1, 2**62), Fraction(1, 2**61)),
                (Fraction(2**63 - 1), None), (None, Fraction(-(2**63))), (Fraction(3), Fraction(3)),
                (Fraction(4), Fraction(1, 2))]
@@ -325,8 +329,9 @@ def surreal_rows() -> None:
 
 
 def canonical_s(x: Fraction, lo: Fraction | None, hi: Fraction | None) -> object:
-    """Route S of the canonical options: {lo | hi} has the value x by the simplicity rule,
-    and lo, hi are born before x.
+    """Build route S of the canonical options.
+
+    {lo | hi} has the value x by the simplicity rule, and lo, hi are born before x.
     """
     def check(o: list) -> object:
         del o
@@ -357,7 +362,7 @@ def simplest_s(lo: Fraction | None, hi: Fraction | None, table: dict) -> object:
 
 
 def bad_input(name: str) -> object:
-    """A compute function that gives InvalidInput:name."""
+    """Build a compute function that gives InvalidInput:name."""
     def compute() -> list:
         raise F.InvalidInputError(name)
     return compute
@@ -381,8 +386,7 @@ def hackenbush_rows() -> None:
     for _ in range(14):
         m = RNG.randrange(3, 15)
         trees.append([RNG.randrange(i) for i in range(1, m + 1)])
-    for _ in range(4):
-        trees.append([RNG.randrange(i) for i in range(1, 257)])
+    trees.extend([RNG.randrange(i) for i in range(1, 257)] for _ in range(4))
     trees.append([max(0, i - 1) for i in range(1, 257)])  # a stalk of 256 edges
     for i, t in enumerate(trees):
         row("green_tree_value", f"t{i}", [lst(t)], lambda t=t: [F.green_tree_o(t)],
@@ -392,7 +396,7 @@ def hackenbush_rows() -> None:
 
 
 def is_ok(c: str) -> bool:
-    """True when the value of a Blue-Red string fits the dyadic type."""
+    """Return True when the value of a Blue-Red string fits the dyadic type."""
     try:
         F.dy(F.blue_red_o(c))
     except F.NoValueError:
@@ -409,7 +413,7 @@ def wythoff_rows() -> None:
         row("wythoff_pair", f"k{i}", [str(k)], lambda k=k: list(F.wythoff_pair_o(k)),
             same(None) if k > 7 * 10**18 and F.wythoff_pair_or_none(k) is None
             else same(list(F.wythoff_pair_s(k))),
-            x_value=(lambda k=k: list(F.wythoff_pair_s(k))))
+            lambda k=k: list(F.wythoff_pair_s(k)))
     table = F.wythoff_table_s(48)
     pos = [(a, b) for a in range(0, 48, 3) for b in range(0, 48, 4)]
     pos += [(3, 5), (5, 3), (4, 7), (13, 8), (0, 0), (10, 10), (1, 2)]
@@ -433,14 +437,15 @@ def wythoff_rows() -> None:
 
 
 def wmove(a: int, b: int) -> list:
-    """The output fields of wythoff_winning_move."""
+    """Return the output fields of wythoff_winning_move."""
     m = F.wythoff_winning_move_o(a, b)
     return ["none"] if m is None else [m[0], m[1]]
 
 
 def big_move_s(a: int, b: int) -> object:
-    """Route S for large heaps: the target is a P-position by the mpmath pairs and is
-    reachable in one move.
+    """Build route S for large heaps.
+
+    The target is a P-position by the mpmath pairs and is reachable in one move.
     """
     def check(o: list) -> object:
         if o == ["none"]:
@@ -464,8 +469,10 @@ def thermo_fields(th: tuple) -> list:
 
 
 def thermo_s(g: object) -> object:
-    """Route S: the pointwise walls agree with the route O walls at every point, at the
-    midpoints, at the temperature and at sample temperatures above it.
+    """Build route S of a thermograph.
+
+    The pointwise walls agree with the route O walls at every point, at the midpoints, at the
+    temperature and at sample temperatures above it.
     """
     def check(o: list | None) -> object:
         try:
@@ -482,7 +489,7 @@ def thermo_s(g: object) -> object:
             return f"route S mast/temperature {pw.mast} {pw.temp}"
         walls = [[tuple(map(Fraction, p.split(":"))) for p in w.split(",")] for w in o[2:]]
         ts = sorted({t for w in walls for t, _ in w} | {temp + 1, temp + 3, Fraction(-1)})
-        ts += [(a + b) / 2 for a, b in zip(ts, ts[1:], strict=False)]
+        ts += [(a + b) / 2 for a, b in itertools.pairwise(ts)]
         for t in ts:
             want = pw.walls(t)
             got = (F.wall_at(walls[0], t), F.wall_at(walls[1], t))
@@ -516,23 +523,23 @@ def thermograph_rows() -> None:
 
 
 def header(date: str) -> list:
-    """The header lines of exact.tsv."""
+    """Return the header lines of exact.tsv."""
     return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()};"
-        f" mpmath {mp.__version__}; date {date}",
+        (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()};"
+         f" mpmath {mp.__version__}; date {date}"),
         f"# file: exact results of every function of the plan; {len(ROWS)} rows",
-        "# args: the arguments with ';' between them ('-': none); a list argument has ',' between"
-        " its values ('empty': no value); a dyadic rational is 'n' or 'n/d' (d a power of two);"
-        " 'none': no bound or no option; a game is a number or '{a,b|c}'",
-        "# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O output fields"
-        " (';' between them; lists with ','; 'none' for no move or no option; booleans true or"
-        " false; a thermograph is mast;temperature;left wall;right wall, a wall the points t:v"
-        " from t = -1 to the temperature)",
-        f"# route O check: the output equals o exactly. Route S (a second method in Python"
-        f" integers and fractions, brute force over positions or a pointwise evaluation) agreed"
-        f" with o in every row where it ran ({CHECKS['S']} checks)",
-        f"# x (route X): mpmath at 60 digits for the Wythoff pairs ('-': none); it equals o"
-        f" ({CHECKS['X']} rows)",
+        ("# args: the arguments with ';' between them ('-': none); a list argument has ',' between"
+         " its values ('empty': no value); a dyadic rational is 'n' or 'n/d' (d a power of two);"
+         " 'none': no bound or no option; a game is a number or '{a,b|c}'"),
+        ("# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O output fields"
+         " (';' between them; lists with ','; 'none' for no move or no option; booleans true or"
+         " false; a thermograph is mast;temperature;left wall;right wall, a wall the points t:v"
+         " from t = -1 to the temperature)"),
+        ("# route O check: the output equals o exactly. Route S (a second method in Python"
+         " integers and fractions, brute force over positions or a pointwise evaluation) agreed"
+         f" with o in every row where it ran ({CHECKS['S']} checks)"),
+        ("# x (route X): mpmath at 60 digits for the Wythoff pairs ('-': none); it equals o"
+         f" ({CHECKS['X']} rows)"),
     ]
 
 
@@ -541,9 +548,9 @@ def write(date: str) -> None:
     FIX.mkdir(parents=True, exist_ok=True)
     lines = [*header(date), "\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
     (FIX / "exact.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    man = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
-           " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
-           " tools/check_fixtures.py."]
+    man = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
+            " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
+            " tools/check_fixtures.py.")]
     data = (FIX / "exact.tsv").read_bytes()
     man.append(f"{hashlib.sha256(data).hexdigest()}  {len(ROWS)}  tests/fixtures/exact.tsv")
     for rel in SOURCES:
