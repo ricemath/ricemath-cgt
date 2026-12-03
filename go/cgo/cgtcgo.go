@@ -72,7 +72,7 @@ func fromC(d C.rm_cgt_dyadic) (cgt.Dyadic, error) {
 	return cgt.NewDyadic(int64(d.num), uint32(d.exp))
 }
 
-func optC(x *cgt.Dyadic) (C.int32_t, C.rm_cgt_dyadic) {
+func optC(x *cgt.Dyadic) (hasValue C.int32_t, value C.rm_cgt_dyadic) {
 	if x == nil {
 		return 0, C.rm_cgt_dyadic{}
 	}
@@ -163,14 +163,14 @@ func NimOrder(a uint64) (uint64, error) {
 	}, a)
 }
 
-func pair(names []string, f func(*C.rm_cgt_pair, *C.rm_cgt_error_detail) C.int32_t) (uint64, uint64, bool, error) {
+func pair(names []string, f func(*C.rm_cgt_pair, *C.rm_cgt_error_detail) C.int32_t) (first, second uint64, found bool, failure error) {
 	var out C.rm_cgt_pair
 	err := call(names, func(d *C.rm_cgt_error_detail) C.int32_t { return f(&out, d) })
 	return uint64(out.a), uint64(out.b), out.found != 0, err
 }
 
 // WythoffPair returns the k-th P-position of Wythoff's game.
-func WythoffPair(k uint64) (uint64, uint64, error) {
+func WythoffPair(k uint64) (lower, upper uint64, failure error) {
 	a, b, _, err := pair([]string{"k", "out"}, func(o *C.rm_cgt_pair, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_wythoff_pair(C.uint64_t(k), o, d)
 	})
@@ -187,7 +187,7 @@ func IsWythoffPPosition(a, b uint64) bool {
 }
 
 // WythoffWinningMove returns a move to a P-position, if there is one.
-func WythoffWinningMove(a, b uint64) (uint64, uint64, bool) {
+func WythoffWinningMove(a, b uint64) (remainingA, remainingB uint64, found bool) {
 	x, y, ok, err := pair(namesAB, func(o *C.rm_cgt_pair, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_wythoff_winning_move(C.uint64_t(a), C.uint64_t(b), o, d)
 	})
@@ -205,7 +205,7 @@ func Birthday(x cgt.Dyadic) uint64 {
 }
 
 // NimWinningMove returns the heap index and the new size of a winning move.
-func NimWinningMove(heaps []uint64) (int, uint64, bool) {
+func NimWinningMove(heaps []uint64) (heap int, size uint64, found bool) {
 	var out C.rm_cgt_nim_move
 	must(call(namesHeap, func(d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_nim_winning_move((*C.uint64_t)(unsafe.Pointer(ptr(heaps))), C.size_t(len(heaps)), &out, d)
@@ -237,7 +237,7 @@ func MooreNimIsPPosition(heaps []uint64, k uint32) (bool, error) {
 	return out != 0, err
 }
 
-func period(names []string, f func(*C.rm_cgt_period, *C.rm_cgt_error_detail) C.int32_t) (int, int, bool, error) {
+func period(names []string, f func(*C.rm_cgt_period, *C.rm_cgt_error_detail) C.int32_t) (preperiod, periodLength int, found bool, failure error) {
 	var out C.rm_cgt_period
 	err := call(names, func(d *C.rm_cgt_error_detail) C.int32_t { return f(&out, d) })
 	return int(out.start), int(out.period), out.found != 0, err
@@ -246,14 +246,14 @@ func period(names []string, f func(*C.rm_cgt_period, *C.rm_cgt_error_detail) C.i
 func u32(s []uint32) *C.uint32_t { return (*C.uint32_t)(unsafe.Pointer(ptr(s))) }
 
 // SubtractionGrundy fills out with the Grundy values of the subtraction game.
-func SubtractionGrundy(set []uint32, out []uint32) error {
+func SubtractionGrundy(set, out []uint32) error {
 	return call([]string{"set", "set", "out", "out"}, func(d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_subtraction_grundy(u32(set), C.size_t(len(set)), u32(out), C.size_t(len(out)), d)
 	})
 }
 
 // SubtractionPeriod returns the start and the period, as package cgt does.
-func SubtractionPeriod(set []uint32) (int, int, error) {
+func SubtractionPeriod(set []uint32) (preperiod, periodLength int, failure error) {
 	m, p, ok, err := period([]string{"set", "set", "period"}, func(o *C.rm_cgt_period, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_subtraction_period(u32(set), C.size_t(len(set)), o, d)
 	})
@@ -283,7 +283,7 @@ func OctalGrundy(code string, out []uint32) error {
 }
 
 // OctalPeriod fills out as OctalGrundy and returns the start and the period.
-func OctalPeriod(code string, out []uint32) (int, int, bool, error) {
+func OctalPeriod(code string, out []uint32) (preperiod, periodLength int, found bool, failure error) {
 	var start, per int
 	var ok bool
 	err := withCode(code, func(c *C.char) (err error) {
@@ -356,7 +356,7 @@ func FromSignExpansion(signs []int8) (cgt.Dyadic, error) {
 }
 
 // CanonicalOptions returns the canonical Left and Right options of x.
-func CanonicalOptions(x cgt.Dyadic) (*cgt.Dyadic, *cgt.Dyadic) {
+func CanonicalOptions(x cgt.Dyadic) (left, right *cgt.Dyadic) {
 	o, err := ofDyadic(namesX, x, func(p *C.rm_cgt_dyadic, o *C.rm_cgt_options, d *C.rm_cgt_error_detail) C.int32_t {
 		return C.rm_cgt_canonical_options(p, o, d)
 	})
