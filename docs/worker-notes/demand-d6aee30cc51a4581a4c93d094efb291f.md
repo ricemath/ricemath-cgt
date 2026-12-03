@@ -1,0 +1,3 @@
+Will fix the reported Python export and argument typing findings within the existing binding implementation.
+Read PLAN.md and repository rules first; preserve the task plan and core behavior.
+Run focused Python validation and the configured project gate before handing back the change.
