@@ -168,4 +168,51 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+step "Perl: perl -c and podchecker (perl/)"
+mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
+for f in "${perl_files[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    # podchecker can return success even when warnings were emitted.
+    out=$(podchecker -warnings -warnings "$f" 2>&1)
+    printf '%s\n' "$out"
+    if [[ "$out" == *'*** WARNING:'* || "$out" == *'*** ERROR:'* ]]; then exit 1; fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+# Enforce named policies and a reason even when perlcritic is unavailable.
+perl -e '
+  for my $file (@ARGV) {
+    open my $fh, "<", $file or die "$file: $!\n";
+    while (<$fh>) {
+      if (/##\s*no\s+critic\b/ &&
+          !/## no critic \([A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)+(?:\s*,\s*[A-Za-z][A-Za-z0-9_]*(?:::[A-Za-z][A-Za-z0-9_]*)+)*\) -- \S.*$/) {
+        die "$file:$.: expected named critic policies and a -- reason\n";
+      }
+    }
+    close $fh or die "$file: $!\n";
+  }
+' "${perl_files[@]}"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${perl_files[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  prove -I perl/lib -r perl/t
+else
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
+fi
+
 printf '\nGATE GREEN\n'
