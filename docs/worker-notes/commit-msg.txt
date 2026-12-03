@@ -1,7 +1,0 @@
-CGT-PERL-2-ERRORS-DYADIC: Error classes, Fixture reader, Dyadic port and t/12-dyadic.t
-
-Replays 2092 fixture rows (exact.tsv 1961, green_graph 45, hex_games 53, three more files
-read for row counts) and every dyadic text of exact.tsv through parse and format.
-Perl tests not run here: direct perl and prove calls need approval in this sandbox.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
