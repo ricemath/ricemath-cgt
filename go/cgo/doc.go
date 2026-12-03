@@ -22,6 +22,5 @@
 // These Rust functions have no C function and stay in package `cgt` only:
 // nim_discrete_log, nim_is_primitive, nim_product_128, nim_square_128,
 // nim_power_128, nim_inverse_128, staircase_nim_winning_move, lasker_nim_grundy,
-// lasker_nim_is_p_position, green_graph_value, thermograph and the arithmetic
-// of Dyadic.
+// lasker_nim_is_p_position, hex_grundy, green_graph_value and thermograph.
 package cgtcgo
