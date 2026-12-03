@@ -48,9 +48,11 @@ sub build_game {
     my ( $text, $pos ) = @_;
     if ( substr( $text, ${$pos}, 1 ) ne q({) ) {
         pos($text) = ${$pos};
-        $text =~ m{\G ([^,|\}]*)}xmsg;
-        ${$pos} += length $1;
-        return thermograph_of_number( $D->from_string($1) );
+        if ( $text =~ m{\G ([^,|\}]*)}xmsg ) {
+            ${$pos} += length $1;
+            return thermograph_of_number( $D->from_string($1) );
+        }
+        croak 'Cannot parse game number';
     }
     ${$pos}++;
     my ( @side, $at );
