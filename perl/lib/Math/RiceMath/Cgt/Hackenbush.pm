@@ -8,7 +8,7 @@ use Exporter qw(import);
 use Math::RiceMath::Cgt::Dyadic;
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(blue_red_string_value green_tree_value green_graph_value);
 
 sub _bad {
@@ -85,8 +85,8 @@ sub _bridges {
             next if $edge == $node->{incoming};
             my $target = $nodes[$other];
             if ( !$target->{time} ) {
-                $target->{time} = $target->{low} = ++$clock;
-                $target->{parent} = $current;
+                $target->{time}     = $target->{low} = ++$clock;
+                $target->{parent}   = $current;
                 $target->{incoming} = $edge;
                 push @order, $other;
                 $current = $other;
@@ -99,8 +99,8 @@ sub _bridges {
             last if !$current;
             my $parent = $nodes[ $node->{parent} ];
             $bridges[ $node->{incoming} ] = $node->{low} > $parent->{time};
-            $parent->{low} = $node->{low} if $node->{low} < $parent->{low};
-            $current = $node->{parent};
+            $parent->{low}                = $node->{low} if $node->{low} < $parent->{low};
+            $current                      = $node->{parent};
         }
     }
     return ( \@nodes, \@bridges, \@order );
@@ -131,7 +131,7 @@ sub green_graph_value {
     for my $vertex ( reverse @{$order} ) {
         my $node = $nodes->[$vertex];
         next if !$bridges->[ $node->{incoming} ];
-        my $child = _class( \@classes, $vertex );
+        my $child  = _class( \@classes, $vertex );
         my $parent = _class( \@classes, $node->{parent} );
         $values[$parent] ^= $values[$child] + 1;
     }
