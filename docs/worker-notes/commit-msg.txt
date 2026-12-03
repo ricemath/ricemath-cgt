@@ -1,0 +1,9 @@
+CGT-WASM-2: JavaScript wrapper and types for the wasm module
+
+Adds wasm/js/cgt.js, wasm/js/cgt.d.ts, wasm/js/package.json and the
+JavaScript wrapper section of docs/wasm.md.
+
+Checks: cargo build of the wasm crate ok; tools/gate.sh last line GATE GREEN.
+Not run: the Node commands of the criteria (node was refused by the sandbox).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
