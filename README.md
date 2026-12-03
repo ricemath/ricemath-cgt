@@ -125,6 +125,8 @@ See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
 A pure Go port of every function is in `go/` (package `cgt`, standard library only); see [docs/go.md](docs/go.md).
 
+A pure-Perl port of every function is in `perl/` (dist `Math::RiceMath::Cgt`, not on CPAN); see [docs/perl.md](docs/perl.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module exposes the exact Rust results through an ES module wrapper for Node and browsers.
