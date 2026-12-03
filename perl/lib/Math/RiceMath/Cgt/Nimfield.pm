@@ -88,8 +88,8 @@ sub nim_discrete_log {
     for my $prime (@PRIMES) {
         next if $order % $prime;
         my $cofactor = $order / $prime;
-        my $residue =
-            _prime_log( nim_power( $base, $cofactor ), nim_power( $a, $cofactor ), $prime );
+        my $residue
+            = _prime_log( nim_power( $base, $cofactor ), nim_power( $a, $cofactor ), $prime );
         defined $residue or _no_value('the target is outside the base subgroup');
         my $inverse = Math::BigInt->new( $cofactor % $prime )->bmodpow( $prime - 2, $prime );
         $exponent->badd( Math::BigInt->new($residue)->bmul("$cofactor")->bmul($inverse) )
@@ -108,7 +108,7 @@ sub nim_is_primitive {
 # A 128-bit argument as the pair (high, low) of 64-bit numbers.
 sub _split {
     my ( $v, $name ) = @_;
-    my $text = defined $v ? "$v" : q{};
+    my $text = defined $v                  ? "$v"                     : q{};
     my $n    = $text =~ m{\A [0-9]+ \z}xms ? Math::BigInt->new($text) : undef;
     _invalid( $name, 'not an unsigned 128-bit integer' ) if !defined $n || $n >= $LIMIT;
     my ( $hi, $lo ) = $n->copy->bdiv( Math::BigInt->new(2)->bpow(64) );
@@ -122,8 +122,8 @@ sub _join {
 
 sub _product_pair {
     my ( $a1, $a0, $b1, $b0 ) = @_;
-    my $lo  = nim_product( $a0, $b0 );
-    my $hi  = nim_product( $a1, $b1 );
+    my $lo  = nim_product( $a0,       $b0 );
+    my $hi  = nim_product( $a1,       $b1 );
     my $mid = nim_product( $a0 ^ $a1, $b0 ^ $b1 );
     return ( $mid ^ $lo, $lo ^ nim_product( $hi, 1 << 63 ) );
 }
@@ -145,7 +145,7 @@ sub nim_power_128 {
     my @base = _split( $a, 'a' );
     _split( $e, 'e' );
     my @exp = reverse split //xms, substr Math::BigInt->new("$e")->as_bin, 2;
-    my @r = ( 0, 1 );
+    my @r   = ( 0, 1 );
     for my $bit (@exp) {
         @r    = _product_pair( @r,    @base ) if $bit;
         @base = _product_pair( @base, @base );
