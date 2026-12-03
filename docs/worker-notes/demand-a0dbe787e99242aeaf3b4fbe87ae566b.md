@@ -6,3 +6,4 @@ Pyright reports zero errors; Ruff check and format pass; all 104 Python tests pa
 The gate has passed lint checks and the documentation-example tests; Rust test suites continue without failures. Waiting for the remaining gate checks.
 The gate passed the default Rust suites, C fixture replay and thread tests, WebAssembly unit tests, and doctests. It is now running the no-default-features suites.
 The gate stopped at Go Staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp; no source changes are needed for this environment issue.
+The gate rerun is progressing with a writable temporary cache; default Rust tests have passed again and C replay is running. The example output remains verified unchanged.
