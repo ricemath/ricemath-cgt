@@ -56,13 +56,34 @@ VALUES = [
 # name, arguments, class, status, name of the detail, position, reason
 ERRORS = [
     ("nim_inverse", (0,), cgt.InvalidInputError, 257, "a", 0, "the nimber 0 has no inverse"),
-    ("nim_discrete_log", (0, 3), cgt.InvalidInputError, 257, "base", 0,
-     "the logarithm base must be nonzero"),
+    (
+        "nim_discrete_log",
+        (0, 3),
+        cgt.InvalidInputError,
+        257,
+        "base",
+        0,
+        "the logarithm base must be nonzero",
+    ),
     ("nim_inverse_128", (0,), cgt.InvalidInputError, 1, "a", None, "the nimber 0 has no inverse"),
-    ("blue_red_string_value", ([2],), cgt.InvalidInputError, 257, "blue", 0,
-     "each byte must be 0 or 1"),
-    ("green_graph_value", ([0, 1, 2],), cgt.InvalidInputError, 257, "edges", 0,
-     "at most 256 pairs of vertex labels at most 256"),
+    (
+        "blue_red_string_value",
+        ([2],),
+        cgt.InvalidInputError,
+        257,
+        "blue",
+        0,
+        "each byte must be 0 or 1",
+    ),
+    (
+        "green_graph_value",
+        ([0, 1, 2],),
+        cgt.InvalidInputError,
+        257,
+        "edges",
+        0,
+        "at most 256 pairs of vertex labels at most 256",
+    ),
 ]
 
 
@@ -86,7 +107,10 @@ def test_error_carries_c_detail(row: tuple) -> None:
         getattr(cgt, name)(*args)
     error = caught.value
     assert (error.status, error.name, error.position, error.reason) == (
-        status, field, position, reason,
+        status,
+        field,
+        position,
+        reason,
     )
     assert error.kind == status & 255
     assert error.kind_name == "invalid input"
@@ -132,7 +156,10 @@ def test_missing_library_fails_import() -> None:
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
         [sys.executable, "-c", "import ricemath_cgt"],
-        env=env, capture_output=True, text=True, check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert done.returncode != 0
     assert "LibraryNotFoundError" in done.stderr
