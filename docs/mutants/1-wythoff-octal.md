@@ -87,9 +87,22 @@ unmutated result was found in this audit.
 
 ## Validation
 
-Focused library and integration tests pass, with the entire new integration
-binary completing in about 0.1 seconds. The full mutation sweep uses two
-workers to obey the repository CPU limit. Its final run adds
-`--cargo-test-arg=--all-targets` to avoid repeating unaffected rustdoc
-examples for each mutant; the gate still runs those examples normally.
-Mutation outcomes and the gate result are recorded below after completion.
+The focused library and integration tests pass, including all four new tests;
+the entire new integration binary takes about 0.1 seconds. Cargo-mutants
+27.1.0 verifies the listed survivors using the library and new integration
+target (`-C=--lib -C=--test=mutants_1_wythoff_octal`), selecting the fourteen
+locations and operators in the tables above with `-F`. Two workers and a
+shared two-task jobserver obey the repository CPU limit. Scratch builds
+use `TMPDIR` under ignored `target/`, with `--copy-target=false`.
+
+The unrestricted six-module sweep selected 358 mutants. Its initial run
+was interrupted after 17 caught mutants; a restart exhausted temporary
+storage during baseline compilation. Relocating scratch builds allowed
+the full baseline to pass (105 seconds build, 97 seconds tests), but the
+358-mutant sweep could not finish within the session budget. No complete
+unrestricted sweep is claimed. The final targeted counts and full gate
+result follow after completion.
+
+The gate runs normally with `XDG_CACHE_HOME`, `GOCACHE`,
+`GOLANGCI_LINT_CACHE` and `TMPDIR` redirected under `target/` so external
+default cache directories need no writes; no gate configuration changes.
