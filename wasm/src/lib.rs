@@ -171,7 +171,10 @@ impl Rd<'_> {
     }
     /// The rest of the list as bit patterns.
     fn bits(&mut self) -> Vec<u64> {
-        core::mem::take(&mut self.0).iter().map(|x| x.to_bits()).collect()
+        core::mem::take(&mut self.0)
+            .iter()
+            .map(|x| x.to_bits())
+            .collect()
     }
     fn end(&self) -> R<()> {
         if self.0.is_empty() {
@@ -764,7 +767,7 @@ mod tests {
         .unwrap_or(t);
         let mut want = Vec::new();
         put_thermograph(&mut want, &g);
-        same(33, &tree, &want);
+        same(33, &game_args, &want);
         let (a, b) = wythoff::wythoff_pair(5).unwrap_or((0, 0));
         same(34, &[u(5)], &[u(a), u(b)]);
         same(35, &[u(a), u(b)], &[1.0]);
