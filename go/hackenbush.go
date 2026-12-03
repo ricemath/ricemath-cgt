@@ -13,7 +13,7 @@ func edgeSign(blue bool) int64 {
 }
 
 // BlueRedStringValue returns the exact value of a ground-up Blue-Red string.
-// Formula: s*r + sum(s_i / 2^(i+1-r)), where r is the first colour run's
+// Formula: s*r + sum(s_i / 2^(i+1-r)), where r is the first color run's
 // length, s and s_i are +1 for blue and -1 for red, and i starts at zero.
 // Unit: a dyadic game value; an empty string is zero.
 // Errors: *NoValueError if an intermediate result or value does not fit Dyadic
@@ -79,7 +79,7 @@ func GreenTreeValue(parent []uint32) (uint64, error) {
 type graphVertex struct{ time, low, parent, incoming, next int }
 
 // nextGraphEdge skips only the incoming edge, preserving parallel back edges.
-func nextGraphEdge(edges [][2]uint32, current int, node graphVertex) (int, int, bool) {
+func nextGraphEdge(edges [][2]uint32, current int, node graphVertex) (edge, other int, found bool) {
 	for i := node.next; i < len(edges); i++ {
 		if i == node.incoming {
 			continue
@@ -96,9 +96,7 @@ func nextGraphEdge(edges [][2]uint32, current int, node graphVertex) (int, int, 
 }
 
 // graphBridges walks from ground iteratively in edge order, recording low links.
-func graphBridges(edges [][2]uint32) ([hackenbushVertices]graphVertex, [hackenbushMaxEdges]bool) {
-	var nodes [hackenbushVertices]graphVertex
-	var bridges [hackenbushMaxEdges]bool
+func graphBridges(edges [][2]uint32) (nodes [hackenbushVertices]graphVertex, bridges [hackenbushMaxEdges]bool) {
 	nodes[0] = graphVertex{time: 1, low: 1, incoming: hackenbushMaxEdges}
 	current, clock := 0, 1
 	for {
@@ -168,7 +166,7 @@ func GreenGraphValue(edges [][2]uint32) (uint64, error) {
 		}
 	}
 	for time := hackenbushVertices; time >= 2; time-- {
-		for vertex, node := range nodes {
+		for vertex, node := range &nodes {
 			if node.time != time || !bridges[node.incoming] {
 				continue
 			}

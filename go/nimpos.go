@@ -13,7 +13,7 @@ func nimSum(heaps []uint64) uint64 {
 // NimWinningMove returns the first heap index and new token count h xor s < h,
 // where s is the xor of all heaps. The bool is false for xor zero, including
 // empty heaps. Counts are tokens; every uint64 input is valid and no errors occur.
-func NimWinningMove(heaps []uint64) (int, uint64, bool) {
+func NimWinningMove(heaps []uint64) (heap int, size uint64, found bool) {
 	s := nimSum(heaps)
 	for i, h := range heaps {
 		if h^s < h {
@@ -59,7 +59,7 @@ func MooreNimIsPPosition(heaps []uint64, k uint32) (bool, error) {
 // StaircaseNimWinningMove returns the first step index and coin count moved
 // down one step that zeros the xor on even indexes. Index zero moves out of play.
 // The bool is false for xor zero. Counts are coins; all inputs are valid, with no errors.
-func StaircaseNimWinningMove(coins []uint64) (int, uint64, bool) {
+func StaircaseNimWinningMove(coins []uint64) (step int, moved uint64, found bool) {
 	var s uint64
 	for i := 0; i < len(coins); i += 2 {
 		s ^= coins[i]
