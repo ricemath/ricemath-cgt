@@ -6,3 +6,4 @@ Focused part 2 tests passed: 53 in 0.13s. Full gate is running.
 An explicit refurb invocation listing both __init__.py and __init__.pyi fails in mypy with duplicate module names; directory invocation succeeds. Checking the stub separately next.
 Refurb also passes on __init__.pyi alone. No source lint defect found; preserve the existing implementation and document the duplicate-module invocation limitation.
 The gate has passed workspace Rust tests, C and JavaScript lint, and the validation report; no source edits have been necessary. Continuing the remaining no_std and language binding checks.
+Gate stopped at Go staticcheck because its default cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME under target/ so tool caches stay inside the checkout.
