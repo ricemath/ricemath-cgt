@@ -9,6 +9,7 @@ Nothing here imports or calls the crate.
 import functools
 import itertools
 import math
+from collections.abc import Callable
 from fractions import Fraction
 
 import mpmath as mp
@@ -119,7 +120,7 @@ def nim_mul_s(a: int, b: int) -> int:
 def nim_pow_s(a: int, e: int) -> int:
     """a^e with the route S product (right-to-left bits)."""
     r = 1
-    for bit in bin(e)[2:]:
+    for bit in f"{e:b}":
         r = nim_mul_s(r, r)
         if bit == "1":
             r = nim_mul_s(r, a)
@@ -173,7 +174,7 @@ def nim_order_brute(a: int) -> int:
 
 
 def nim_winning_move_o(heaps: list) -> tuple | None:
-    """Return the first heap (lowest index) that can be cut to make the nim sum 0, and its new size."""
+    """Return the first heap (lowest index) that can be cut to make the nim sum 0, and its size."""
     s = functools.reduce(lambda x, y: x ^ y, heaps, 0)
     if s == 0:
         return None
@@ -202,7 +203,7 @@ def moore_p_o(heaps: list, k: int) -> bool:
 
 
 @functools.cache
-def p_position_s(pos: tuple, k: int, misere: bool) -> bool:
+def p_position_s(pos: tuple, k: int, *, misere: bool) -> bool:
     """Brute force: P-position of nim (k = 1) or Moore's Nim_k, normal or misere play."""
     moves = False
     nz = [i for i, h in enumerate(pos) if h > 0]
@@ -213,7 +214,7 @@ def p_position_s(pos: tuple, k: int, misere: bool) -> bool:
                 for i, v in zip(idx, cuts, strict=True):
                     nxt[i] = v
                 moves = True
-                if p_position_s(tuple(sorted(nxt)), k, misere):
+                if p_position_s(tuple(sorted(nxt)), k, misere=misere):
                     return False
     if not moves:
         return not misere
@@ -240,8 +241,10 @@ def subtraction_grundy_o(subset: list, n: int) -> list:
 
 
 def minimal_period(seq: list, guard: int) -> tuple:
-    """(preperiod, period) of a long sequence: the smallest period p whose tail of length
-    `guard` repeats, then the smallest start; the tail must hold `guard` values beyond.
+    """Return (preperiod, period) of a long sequence.
+
+    The period is the smallest p whose tail of length `guard` repeats, then the smallest start;
+    the tail must hold `guard` values beyond.
     """
     n = len(seq)
     for p in range(1, n // 4):
@@ -343,8 +346,9 @@ def octal_grundy_o(code: str, n: int) -> list:
 
 
 def octal_period_o(code: str, g: list) -> tuple | None:
-    """Return the smallest period p with a certificate of the octal periodicity theorem in g, and
-    the smallest start n0 for it: G(n + p) = G(n) for n0 <= n < 2 n0 + p + t.
+    """Return the smallest period p with a certificate of the octal periodicity theorem in g.
+
+    Also the smallest start n0 for it: G(n + p) = G(n) for n0 <= n < 2 n0 + p + t.
     """
     t = len(parse_octal(code))
     n = len(g)
@@ -359,8 +363,9 @@ def octal_period_o(code: str, g: list) -> tuple | None:
 
 @functools.cache
 def octal_position_grundy_s(digits: tuple, pos: tuple) -> int:
-    """Brute force: the Grundy value of a position (a sorted tuple of heaps) by the mex over
-    every move, without the nim sum rule.
+    """Brute force the Grundy value of a position (a sorted tuple of heaps).
+
+    Use the mex over every move, without the nim sum rule.
     """
     vals = set()
     for i, h in enumerate(pos):
@@ -377,8 +382,9 @@ def octal_position_grundy_s(digits: tuple, pos: tuple) -> int:
 
 
 def is_dyadic(x: Fraction) -> bool:
-    """Return True when the denominator is a power of two of exponent at most MAX_EXP and the
-    numerator fits i64.
+    """Return True when the denominator is a power of two and the numerator fits i64.
+
+    The exponent of the denominator is at most MAX_EXP.
     """
     d = x.denominator
     return d & (d - 1) == 0 and d.bit_length() - 1 <= MAX_EXP and -(2**63) <= x.numerator < 2**63
@@ -435,7 +441,7 @@ def simplest_between_o(lo: Fraction | None, hi: Fraction | None) -> Fraction:
 
 
 def sign_expansion_o(x: Fraction) -> str:
-    """Return the sign expansion ('+' and '-'): the integer part as a run, then the binary digits."""
+    """Return the sign expansion ('+' and '-'): the integer part as a run, then binary digits."""
     if x == 0:
         return ""
     s = "+" if x > 0 else "-"
@@ -479,8 +485,9 @@ def from_sign_expansion_o(signs: str) -> Fraction:
 
 
 def canonical_options_o(x: Fraction) -> tuple:
-    """Return the options of the canonical form: integer n > 0: {n-1 |}; n < 0: {| n+1}; m/2^k:
-    {x - 1/2^k | x + 1/2^k}.
+    """Return the options of the canonical form.
+
+    Integer n > 0: {n-1 |}; n < 0: {| n+1}; m/2^k: {x - 1/2^k | x + 1/2^k}.
     """
     if x.denominator == 1:
         n = x.numerator
@@ -497,8 +504,9 @@ def canonical_options_o(x: Fraction) -> tuple:
 
 
 def surreal_days(days: int) -> dict:
-    """Every number born by `days`, with its birthday and sign expansion, built day by day
-    from the numbers of the earlier days (the gaps of the sorted list).
+    """Return every number born by `days`, with its birthday and sign expansion.
+
+    Build it day by day from the numbers of the earlier days (the gaps of the sorted list).
     """
     born = {Fraction(0): (0, "")}
     for day in range(1, days + 1):
@@ -639,7 +647,7 @@ def is_wythoff_p_o(a: int, b: int) -> bool:
     return pair is not None and pair[0] == a
 
 
-def wythoff_index(v: int, upper: bool) -> int | None:
+def wythoff_index(v: int, *, upper: bool) -> int | None:
     """Return the k with a_k = v (upper: b_k = v), or None; k is near v / phi (v / phi^2)."""
     k0 = (math.isqrt(5 * v * v) - v) // 2
     if upper:
@@ -659,7 +667,7 @@ def wythoff_moves(a: int, b: int) -> list:
     for keep in {a, b}:
         other = a + b - keep
         for upper in (False, True):
-            k = wythoff_index(keep, upper)
+            k = wythoff_index(keep, upper=upper)
             if k is not None:
                 pa, pb = wythoff_pair_o(k)
                 if (pa if upper else pb) < other:
@@ -672,8 +680,9 @@ def wythoff_moves(a: int, b: int) -> list:
 
 
 def wythoff_winning_move_o(a: int, b: int) -> tuple | None:
-    """Return the reachable P-position with the most tokens left, then the larger first heap; it is
-    given in the heap order of the input (first heap, second heap).
+    """Return the reachable P-position with the most tokens left, then the larger first heap.
+
+    It is given in the heap order of the input (first heap, second heap).
     """
     cands = []
     for pa, pb in wythoff_moves(a, b):
@@ -739,8 +748,9 @@ def thermo_integer(n: int) -> tuple:
 
 
 def envelope(funcs: list, times: list) -> list:
-    """Refine `times` with the crossing points of the linear pieces of `funcs`, so that the
-    largest and the smallest of them are linear between consecutive times.
+    """Refine `times` with the crossing points of the linear pieces of `funcs`.
+
+    So the largest and the smallest of them are linear between consecutive times.
     """
     out = set(times)
     for t0, t1 in itertools.pairwise(sorted(times)):
@@ -751,6 +761,21 @@ def envelope(funcs: list, times: list) -> list:
             if d0 * d1 < 0:
                 out.add(t0 + (t1 - t0) * d0 / (d0 - d1))
     return sorted(out)
+
+
+def _temperature(ls: Callable, rs: Callable, times: list) -> Fraction:
+    """Return the temperature: the first time where the left scaffold meets the right one."""
+    if ls(times[0]) < rs(times[0]):
+        raise NoValueError
+    for t0, t1 in itertools.pairwise(times):
+        d0, d1 = ls(t0) - rs(t0), ls(t1) - rs(t1)
+        if d0 <= 0:
+            return t0
+        if d1 <= 0:
+            return t0 + (t1 - t0) * d0 / (d0 - d1)
+    # beyond the last time the difference falls with slope -2
+    t0 = times[-1]
+    return t0 + (ls(t0) - rs(t0)) / 2
 
 
 def thermograph_o(left: list, right: list) -> tuple:
@@ -776,21 +801,7 @@ def thermograph_o(left: list, right: list) -> tuple:
     def rs(t: Fraction) -> Fraction:
         return min(f(t) for f in rf)
 
-    if ls(times[0]) < rs(times[0]):
-        raise NoValueError
-    temp = None
-    for t0, t1 in itertools.pairwise(times):
-        d0, d1 = ls(t0) - rs(t0), ls(t1) - rs(t1)
-        if d0 <= 0:
-            temp = t0
-            break
-        if d1 <= 0:
-            temp = t0 + (t1 - t0) * d0 / (d0 - d1)
-            break
-    if temp is None:
-        # beyond the last time the difference falls with slope -2
-        t0 = times[-1]
-        temp = t0 + (ls(t0) - rs(t0)) / 2
+    temp = _temperature(ls, rs, times)
     mast = ls(temp)
     lw = tidy([(t, ls(t)) for t in times if t < temp] + [(temp, mast)])
     rw = tidy([(t, rs(t)) for t in times if t < temp] + [(temp, mast)])
