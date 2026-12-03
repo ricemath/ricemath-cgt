@@ -168,3 +168,34 @@ try {
   if (e instanceof CgtError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+The final WebAssembly gate step builds the release module, copies it to `target/wasm/`,
+then runs `wasm/tests/check-types.mjs` and `wasm/tests/replay.mjs` with Node's standard library.
+If Node or the `wasm32-unknown-unknown` Rust target is absent, the step prints `SKIPPED:`.
+
+The native example `wasm/examples/fixture_results.rs` includes all six fixture files directly.
+It calls the same numbered ABI dispatcher as the module and checks each fixture's error column.
+An unexpected success, core error, or `BadCall` stops the example with a diagnostic and exit 1.
+The files contain 1961, 45, 53, 128, 49 and 95 rows respectively: 2331 rows in total.
+The latter two nim tables include one more row each than the task packet counts.
+
+Each tab-separated record has the format
+`R <function number> <function name> <case> <argument bits> <result bits> <status> <detail field>`.
+Argument and result lists contain comma-separated, lowercase, 16-digit hexadecimal slot bits;
+`-` denotes an empty list or detail field. The final line is `END <count>`.
+This stream can also be consumed by other language replays.
+
+The Node replay rejects module imports, mismatched counts, missing function numbers, and
+any difference in result length, slot bits, status or detail field. It passes input bits as
+`BigInt` values and inspects output storage as `BigUint64Array`, preserving NaN payloads.
+It prints at most 20 row differences and checks three named members against raw `call`.
+The type check compares source exports, runtime exports, declaration value exports and every
+`Functions` member, and verifies a private package with no dependencies.
+
+Run the checks through `nice -n 10 tools/gate.sh`. Success prints `types check:` and
+`wasm replay: 2331 fixture rows with equal bits`; the gate's last line is `GATE GREEN`.
+The native stream currently exposes an ABI mismatch for `from_sign_expansion/badsign`:
+the fixture requires `InvalidInput:signs`, but the dispatcher rejects zero as `BadCall`.
+The fixture and dispatcher remain unchanged pending permission to expand this task's scope.
