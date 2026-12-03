@@ -18,3 +18,4 @@ Repeated standard Rust, C, and WebAssembly tests passed; no_std Rust checks are 
 Final gate retry passed Rust/no_std, C checks, and Go linters; Go race tests are running again as required by the unmodified gate.
 Waiting for the final gate's Go race phase to finish; no new code changes or failures.
 Go race/cross builds and all Perl checks passed, including 4,146 Perl tests. Gate is now running WebAssembly and final Python validation.
+Finished: reported typing/export findings are fixed; Pyright has zero errors/warnings, Refurb and Ruff pass, and the full gate exits 0 with GATE GREEN (99 Python tests passed in 0.66 seconds). Gate required writable target caches and system find because of launcher environment issues; no gate or core changes.
