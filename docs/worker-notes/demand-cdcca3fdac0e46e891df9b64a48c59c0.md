@@ -15,3 +15,4 @@ The gate stopped at staticcheck because its default cache is read-only. Rust/no_
 The gate rerun uses writable temporary caches; waiting for completion. No implementation or public API change followed the test pass.
 The unchanged gate rerun passed clippy and the baseline checks again and is finishing native/no_std replay before the Go stages. No new findings in modified code.
 - 2026-12-03T17:41:57Z launcher: no commit for 60 s; 605 s elapsed. Files changed so far: docs/worker-notes/demand-cdcca3fdac0e46e891df9b64a48c59c0.md, go/cgo/cgtcgo.go, go/cgo/cgtcgo_test.go, go/hackenbush.go, go/nimpos.go, go/octal.go, go/subtraction.go, go/thermograph_test.go, go/wythoff.go.
+The gate reached Go lint with writable caches after native/no_std/C stages passed. I am keeping the remaining public receiver and cgo import sites intact pending an owner interpretation of the conflicting requirements.
