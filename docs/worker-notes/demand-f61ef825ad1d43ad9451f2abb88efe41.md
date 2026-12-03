@@ -9,3 +9,4 @@ Implemented all nine functions, preserving wide Lasker parity and code validatio
 Confirmed tests fail on the base because exported functions are absent; formatted implementation and tests total 722 lines. Focused race tests and Go lint are running.
 Go lint found two unchecked integer conversions and one simplification; replaced them without exceptions. Full gate is running with the declared command.
 Focused race tests passed: 302 exact rows, 95 nim-variant rows, 53 hex rows, all route P checks; Go lint now reports zero issues. No property-test ports were omitted.
+Reviewed the final diff: only the four authorized Go files and the launcher-required worker notes are added; total remains below 800 lines. Full gate has passed Rust module tests and is continuing C replay.
