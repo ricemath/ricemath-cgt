@@ -26,5 +26,5 @@ __all__ = [
     "PanicError",
     "UnknownError",
     "__version__",
-    *FUNCTIONS,
 ]
+__all__.extend(FUNCTIONS)
