@@ -413,7 +413,7 @@ def wythoff_rows() -> None:
         row("wythoff_pair", f"k{i}", [str(k)], lambda k=k: list(F.wythoff_pair_o(k)),
             same(None) if k > 7 * 10**18 and F.wythoff_pair_or_none(k) is None
             else same(list(F.wythoff_pair_s(k))),
-            x_value=(lambda k=k: list(F.wythoff_pair_s(k))))
+            lambda k=k: list(F.wythoff_pair_s(k)))
     table = F.wythoff_table_s(48)
     pos = [(a, b) for a in range(0, 48, 3) for b in range(0, 48, 4)]
     pos += [(3, 5), (5, 3), (4, 7), (13, 8), (0, 0), (10, 10), (1, 2)]
