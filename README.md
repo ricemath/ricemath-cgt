@@ -125,6 +125,11 @@ See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
 A pure Go port of every function is in `go/` (package `cgt`, standard library only); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module exposes the exact Rust results through an ES module wrapper for Node and browsers.
+The package is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a runnable Node example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources as `read: none`, with locator `missing`:
