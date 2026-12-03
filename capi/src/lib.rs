@@ -128,6 +128,16 @@ pub struct RmCgtDyadic {
     pub exp: u32,
 }
 
+/// A 128-bit unsigned value as two 64-bit halves.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RmCgtU128 {
+    /// The low 64 bits.
+    pub lo: u64,
+    /// The high 64 bits.
+    pub hi: u64,
+}
+
 /// An optional pair of numbers; all fields are 0 for no pair.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -487,6 +497,27 @@ fn green_graph_from_flat(edges: &[u32]) -> Result<u64, Error> {
         reason: "the result or an intermediate value does not fit its type",
     })?;
     hackenbush::green_graph_value(pairs)
+}
+
+export! { "`nimfield::nim_discrete_log`.", rm_cgt_nim_discrete_log(base: u64, a: u64, out: *mut u64), null(out), load(), store(out), nimfield::nim_discrete_log(base, a)? }
+export! { "`nimfield::nim_is_primitive`; 1 or 0.", rm_cgt_nim_is_primitive(a: u64, out: *mut i32), null(out), load(), store(out), i32::from(nimfield::nim_is_primitive(a)) }
+export! { "`nimfield::nim_product_128`; each 128-bit value is a low and a high 64-bit half.", rm_cgt_nim_product_128(a_lo: u64, a_hi: u64, b_lo: u64, b_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_product_128(u128_of(a_lo, a_hi), u128_of(b_lo, b_hi))) }
+export! { "`nimfield::nim_square_128`.", rm_cgt_nim_square_128(a_lo: u64, a_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_square_128(u128_of(a_lo, a_hi))) }
+export! { "`nimfield::nim_power_128`.", rm_cgt_nim_power_128(a_lo: u64, a_hi: u64, e_lo: u64, e_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_power_128(u128_of(a_lo, a_hi), u128_of(e_lo, e_hi))) }
+export! { "`nimfield::nim_inverse_128`.", rm_cgt_nim_inverse_128(a_lo: u64, a_hi: u64, out: *mut RmCgtU128), null(out), load(), store(out), u128_out(nimfield::nim_inverse_128(u128_of(a_lo, a_hi))?) }
+
+/// Join two 64-bit halves into a 128-bit value.
+fn u128_of(lo: u64, hi: u64) -> u128 {
+    (u128::from(hi) << 64) | u128::from(lo)
+}
+
+/// Split a 128-bit value into the C halves.
+#[allow(clippy::cast_possible_truncation)]
+fn u128_out(v: u128) -> RmCgtU128 {
+    RmCgtU128 {
+        lo: v as u64,
+        hi: (v >> 64) as u64,
+    }
 }
 
 /// The kind of a status code (its low byte).
