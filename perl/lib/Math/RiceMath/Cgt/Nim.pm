@@ -20,8 +20,8 @@ sub _slow {
     my $h    = $bits >> 1;
     my $mask = ( 1 << $h ) - 1;
     my ( $a0, $a1, $b0, $b1 ) = ( $a & $mask, $a >> $h, $b & $mask, $b >> $h );
-    my $lo  = _slow( $a0, $b0, $h );
-    my $hi  = _slow( $a1, $b1, $h );
+    my $lo  = _slow( $a0,       $b0,       $h );
+    my $hi  = _slow( $a1,       $b1,       $h );
     my $mid = _slow( $a0 ^ $a1, $b0 ^ $b1, $h );
     return ( ( $mid ^ $lo ) << $h ) ^ $lo ^ _slow( $hi, 1 << ( $h - 1 ), $h );
 }
@@ -47,16 +47,16 @@ sub _build_table {
 # The half split of the Rust code, with the same terms; 8-bit leaves come from the table.
 sub _prod {
     my ( $a, $b, $bits ) = @_;
-    return 0 if !$a || !$b;
-    return $b if $a == 1;
-    return $a if $b == 1;
+    return 0                       if !$a || !$b;
+    return $b                      if $a == 1;
+    return $a                      if $b == 1;
     return $TABLE[ $a * 256 + $b ] if $bits <= 8;
     my $h    = $bits >> 1;
     my $mask = ( 1 << $h ) - 1;
     my ( $a0, $a1, $b0, $b1 ) = ( $a & $mask, $a >> $h, $b & $mask, $b >> $h );
     return _prod( $a0, $b0, $h ) if !$a1 && !$b1;
-    my $lo  = _prod( $a0, $b0, $h );
-    my $hi  = _prod( $a1, $b1, $h );
+    my $lo  = _prod( $a0,       $b0,       $h );
+    my $hi  = _prod( $a1,       $b1,       $h );
     my $mid = _prod( $a0 ^ $a1, $b0 ^ $b1, $h );
     return ( ( $mid ^ $lo ) << $h ) ^ $lo ^ _prod( $hi, 1 << ( $h - 1 ), $h );
 }
@@ -64,7 +64,7 @@ sub _prod {
 # The square is additive: (a1 F + a0)^2 = a1^2 (F + F/2) + a0^2.
 sub _sq {
     my ( $a, $bits ) = @_;
-    return $a if $a < 2;
+    return $a                      if $a < 2;
     return $TABLE[ $a * 256 + $a ] if $bits <= 8;
     my $h  = $bits >> 1;
     my $a1 = $a >> $h;
@@ -76,11 +76,13 @@ sub _sq {
 # Check that the argument is an unsigned 64-bit integer and return it as a number.
 sub u64 {
     my ( $v, $name ) = @_;
-    my $text = defined $v ? "$v" : q{};
+    my $text = defined $v                  ? "$v"      : q{};
     my $n    = $text =~ m{\A [0-9]+ \z}xms ? 0 + $text : undef;
     if ( !defined $n || $n ne ( $text =~ s{\A 0+ (?=[0-9])}{}xmsr ) ) {
         Math::RiceMath::Cgt::Error::InvalidInput->throw(
-            name => $name, reason => 'not an unsigned 64-bit integer' );
+            name   => $name,
+            reason => 'not an unsigned 64-bit integer'
+        );
     }
     @TABLE or _build_table();
     return $n;
@@ -111,7 +113,9 @@ sub nim_inverse {
     my ($a) = @_;
     if ( !u64( $a, 'a' ) ) {
         Math::RiceMath::Cgt::Error::InvalidInput->throw(
-            name => 'a', reason => 'the nimber 0 has no inverse' );
+            name   => 'a',
+            reason => 'the nimber 0 has no inverse'
+        );
     }
     return nim_power( $a, $MAX - 1 );
 }
