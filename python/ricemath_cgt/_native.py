@@ -97,7 +97,7 @@ FIXED: dict[str, tuple[object, tuple[object, ...]]] = {
 
 
 def _suffix() -> str:
-    """The shared-library suffix of this platform."""
+    """Return the shared-library suffix of this platform."""
     return {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
 
 
