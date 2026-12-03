@@ -27,3 +27,4 @@ The cache-adjusted gate rerun passed initial lint checks and is replaying the ca
 The rerun passed workspace tests and host no_std tests again; continuing toward the previously blocked Go lint with a writable cache.
 The writable cache resolved Go staticcheck; golangci-lint reports zero issues. The gate is running Go race tests and benchmarks before the Perl and Python checks.
 - 2026-12-03T15:59:31Z launcher: no commit for 60 s; 1257 s elapsed. Files changed so far: capi/include/ricemath_cgt.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d6aee30cc51a4581a4c93d094efb291f.md, python/ricemath_cgt/__init__.py, python/ricemath_cgt/__init__.pyi, python/ricemath_cgt/_functions.py, python/ricemath_cgt/_native.py, python/tests/test_part2.py.
+Go race tests are still running with no failure output. The task's Python tests already passed, and the gate is the only remaining validation.
