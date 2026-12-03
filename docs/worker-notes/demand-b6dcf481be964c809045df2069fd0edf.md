@@ -2,3 +2,4 @@ Continue the retained Python ctypes implementation without changing the task pla
 Resolve reported Python type issues and verify the C export gate checks.
 Preserve generated fixtures and existing public API behavior.
 Run focused Python checks, then the configured project gate; record remaining blockers.
+Baseline: 44 Python tests pass; pyright reproduces ten errors and an export warning. Added concrete output types, static exports, AST narrowing, and checks of required metadata and C prototypes.
