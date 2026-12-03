@@ -11,3 +11,4 @@ The gate rerun again passes clippy, lint checks and Rust tests; writable cache o
 Writable cache overrides resolved the environment failure: staticcheck and golangci-lint passed with zero issues. The gate has reached Go race tests and benchmarks after all Rust, no_std and C stages passed.
 - 2026-12-03T18:37:47Z launcher: no commit for 60 s; 421 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-2aa6b551bc9241babbe31d5b201e30cb.md, go/hackenbush.go, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t.
 Go race tests and all four one-iteration benchmarks passed. The gate is completing cross builds and the remaining language checks.
+Go cross builds passed, but the gate stopped when the Perl file list contained a KIT truncation marker instead of a filename. Investigating command resolution; repository source remains unchanged.
