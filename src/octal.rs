@@ -273,8 +273,8 @@ mod tests {
 
     #[test]
     fn mex_can_cross_a_bitset_word() -> Result<(), Error> {
-        let mut out = [0_u32; 130];
-        fill_grundy(4, &[3; 32], &mut out)?;
+        let mut out = [0_u32; 65];
+        fill_grundy(0, &[15; 32], &mut out)?;
         assert!(out.iter().any(|&g| g >= 64), "{out:?}");
         Ok(())
     }
