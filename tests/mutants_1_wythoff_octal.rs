@@ -8,12 +8,14 @@ use ricemath_cgt::{Dyadic, Error, thermograph, thermograph_of_number};
 #[test]
 fn scaffold_switch_inside_an_option_interval_is_a_wall_corner() -> Result<(), Error> {
     // H={2|-2} has RW=t-2 until t=2. Thus the left scaffold from
-    // [H,-5/2] switches from -5/2-t to -2 at t=-1/2, then to -t at t=2.
+    // [H,-1] switches from -1-t to -2 at t=1, then to -t at t=2.
     // Against the right number -5 it meets RS=-5+t at t=5/2.
+    // The additional right option {10|-10} contributes a later breakpoint
+    // at t=10 while its scaffold 10 never attains the right minimum.
     let number = |n| thermograph_of_number(Dyadic::from_int(n));
     let hot = thermograph(&[number(2)?], &[number(-2)?])?;
-    let cold = thermograph_of_number(Dyadic::new(-5, 1)?)?;
-    let game = thermograph(&[hot, cold], &[number(-5)?])?;
+    let later = thermograph(&[number(10)?], &[number(-10)?])?;
+    let game = thermograph(&[hot, number(-1)?], &[number(-5)?, later])?;
     let meeting = Dyadic::new(5, 1)?;
     let mast = Dyadic::new(-5, 1)?;
     assert_eq!(game.temperature(), meeting);
@@ -21,8 +23,8 @@ fn scaffold_switch_inside_an_option_interval_is_a_wall_corner() -> Result<(), Er
     assert_eq!(
         game.left_wall(),
         &[
-            [Dyadic::from_int(-1), Dyadic::new(-3, 1)?],
-            [Dyadic::new(-1, 1)?, Dyadic::from_int(-2)],
+            [Dyadic::from_int(-1), Dyadic::ZERO],
+            [Dyadic::ONE, Dyadic::from_int(-2)],
             [Dyadic::from_int(2), Dyadic::from_int(-2)],
             [meeting, mast],
         ]
