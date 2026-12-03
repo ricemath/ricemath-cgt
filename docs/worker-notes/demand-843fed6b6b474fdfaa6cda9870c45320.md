@@ -3,3 +3,5 @@ Keep the five task paths plus this required worker note; no fixture or dependenc
 Verify failure probes, missing-tool skips, focused checks, then the configured gate.
 Read ABI, wrapper, declarations, fixture formats, and gate. Index is empty; direct reads used.
 Added Node checks after a missing-script failure; native stream and gate step now written. Next: formatting and focused execution.
+Focused checks: native example correctly fails on existing from_sign_expansion/badsign ABI mismatch; wasm build and 3-export/37-member type check pass; clippy passes. Protected dispatcher needs owner scope decision.
+Type-member removal probe fails as required and declaration restored; isolated actual gate block passes node-missing and target-missing skip probes. Full gate is running.
