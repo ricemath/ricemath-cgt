@@ -135,12 +135,14 @@ func errKind(err error) string {
 	return "other:" + err.Error()
 }
 
-func thermoFields(g interface {
+type thermo interface {
 	Mast() cgt.Dyadic
 	Temperature() cgt.Dyadic
 	LeftWall() [][2]cgt.Dyadic
 	RightWall() [][2]cgt.Dyadic
-}) []string {
+}
+
+func thermoFields(g thermo) []string {
 	out := []string{g.Mast().String(), g.Temperature().String()}
 	for _, wall := range [][][2]cgt.Dyadic{g.LeftWall(), g.RightWall()} {
 		var parts []string
