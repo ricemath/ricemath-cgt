@@ -9,9 +9,13 @@ sys.stdout.write(f"nim_inverse(2): {cgt.nim_inverse(2)}\n")
 values = [0] * 8
 cgt.subtraction_grundy([1, 2], values)
 sys.stdout.write("subtraction_grundy({1, 2}):" + "".join(f" {v}" for v in values) + "\n")
-start, period = cgt.octal_period("0.77", [0] * 400)
+cycle = cgt.octal_period("0.77", [0] * 400)
+assert cycle is not None
+start, period = cycle
 sys.stdout.write(f"octal_period(0.77): {start} {period}\n")
-a, b = cgt.wythoff_pair(10)
+pair = cgt.wythoff_pair(10)
+assert pair is not None
+a, b = pair
 sys.stdout.write(f"wythoff_pair(10): {a} {b}\n")
 value = cgt.blue_red_string_value([1, 0, 1])
 sys.stdout.write(f"blue_red_string_value({{1, 0, 1}}): {value.num}/2^{value.exp}\n")
