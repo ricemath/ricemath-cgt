@@ -1,0 +1,55 @@
+use strict;
+use warnings;
+
+use Cwd qw(abs_path);
+use English qw(-no_match_vars);
+use File::Find qw(find);
+use File::Spec;
+use FindBin qw($Bin);
+
+# Load at runtime so perl -c also works without the optional test dependency.
+require Test2::V0;
+Test2::V0->import;
+
+my $dist = abs_path( File::Spec->catdir( $Bin, q{..} ) );
+my $manifest_path = File::Spec->catfile( $dist, q{MANIFEST} );
+open my $manifest_file, q{<}, $manifest_path or die "Cannot open MANIFEST: $OS_ERROR";
+my @manifest = <$manifest_file>;
+close $manifest_file or die "Cannot close MANIFEST: $OS_ERROR";
+chomp @manifest;
+
+my @files;
+find(
+    {
+        no_chdir => 1,
+        wanted   => sub {
+            if ( -f $File::Find::name ) {
+                push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+            }
+            return;
+        },
+    },
+    $dist
+);
+
+is( [ sort @manifest ], [ sort @files ], q{MANIFEST lists every distribution file exactly once} );
+for my $file (@manifest) {
+    ok( -f File::Spec->catfile( $dist, $file ), "MANIFEST entry exists: $file" );
+}
+
+my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
+open my $cargo_file, q{<}, $cargo_path or die "Cannot open Cargo.toml: $OS_ERROR";
+my $version;
+while ( my $line = <$cargo_file> ) {
+    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+        $version = $1;
+        last;
+    }
+}
+close $cargo_file or die "Cannot close Cargo.toml: $OS_ERROR";
+ok( defined $version, q{Cargo.toml declares a version} );
+
+require Math::RiceMath::Cgt;
+is( $Math::RiceMath::Cgt::VERSION, $version, q{Perl and Cargo versions agree} );
+is( \@Math::RiceMath::Cgt::EXPORT_OK, [], q{Scaffold exports no functions} );
+done_testing();
