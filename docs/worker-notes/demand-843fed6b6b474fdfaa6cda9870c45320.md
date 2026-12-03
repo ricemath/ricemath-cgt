@@ -7,3 +7,4 @@ Focused checks: native example correctly fails on existing from_sign_expansion/b
 Type-member removal probe fails as required and declaration restored; isolated actual gate block passes node-missing and target-missing skip probes. Full gate is running.
 The type-member probe and both missing-tool branches pass. Collecting every native fixture error before the owner question; no protected source changed.
 Count correction from actual files: 2331 rows (nim128 128 and nim_log 49, each one above packet); 2330 native records emitted, exactly one badsign failure. Diagnostic replay covers those records separately.
+Diagnostic replay of all 2330 emitted rows passes in 4.479 seconds; full 2331-row replay remains blocked by one protected ABI error. Owner question records two scope choices.
