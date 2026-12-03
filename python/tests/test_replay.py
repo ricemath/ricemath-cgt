@@ -75,7 +75,8 @@ def decode_line(line: str) -> Row:
     for text in (args, result):
         assert re.fullmatch(r"-|[0-9a-f]{16}(?:,[0-9a-f]{16})*", text), text
         decoded.append(() if text == "-" else tuple(int(slot, 16) for slot in text.split(",")))
-    return Row(int(number), name, case, *decoded, int(status), field)
+    decoded_args, decoded_result = decoded
+    return Row(int(number), name, case, decoded_args, decoded_result, int(status), field)
 
 
 def read_rows() -> tuple[list[Row], int]:
