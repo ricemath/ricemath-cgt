@@ -3,7 +3,6 @@
 import os
 import re
 import struct
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -111,31 +110,44 @@ def dyadic(values: list[int]) -> cgt.Dyadic:
 def arguments(row: Row) -> tuple:
     """Adapt stream slots to the package's scalar, list and output-buffer arguments."""
     _, positions, _ = TABLE[row.name]
-    values = [
-        bits if positions is None or i in positions else number(bits)
-        for i, bits in enumerate(row.args)
-    ] if positions != "tail" else [number(row.args[0]), *row.args[1:]]
+    values = (
+        [
+            bits if positions is None or i in positions else number(bits)
+            for i, bits in enumerate(row.args)
+        ]
+        if positions != "tail"
+        else [number(row.args[0]), *row.args[1:]]
+    )
     name = row.name
     if name.endswith("_128"):
         return tuple(lo | hi << 64 for lo, hi in zip(values[::2], values[1::2], strict=True))
+    return adapted_arguments(name, values)
+
+
+def adapted_arguments(name: str, values: list[int]) -> tuple:
+    """Group decoded scalar values into the package parameter layout."""
     if name in {"birthday", "canonical_options", "thermograph_of_number"}:
         return (dyadic(values),)
     if name == "simplest_between":
-        return tuple(dyadic(values[i + 1:i + 3]) if values[i] else None for i in (0, 3))
+        return tuple(dyadic(values[i + 1 : i + 3]) if values[i] else None for i in (0, 3))
     if name == "sign_expansion":
         return dyadic(values[:2]), [0] * values[2]
     if name in {"octal_grundy", "octal_period", "hex_grundy", "subtraction_grundy"}:
         source = values[1:] if name == "subtraction_grundy" else "".join(map(chr, values[1:]))
         return source, [0] * values[0]
-    if name == "moore_nim_is_p_position":
-        return values[1:], values[0]
     if name in {
-        "blue_red_string_value", "green_tree_value", "green_graph_value", "nim_winning_move",
-        "misere_nim_is_p_position", "staircase_nim_winning_move", "lasker_nim_is_p_position",
-        "subtraction_period", "from_sign_expansion",
+        "blue_red_string_value",
+        "green_tree_value",
+        "green_graph_value",
+        "nim_winning_move",
+        "misere_nim_is_p_position",
+        "staircase_nim_winning_move",
+        "lasker_nim_is_p_position",
+        "subtraction_period",
+        "from_sign_expansion",
     }:
         return (values,)
-    return tuple(values)
+    return (values[1:], values[0]) if name == "moore_nim_is_p_position" else tuple(values)
 
 
 def result_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
@@ -151,6 +163,11 @@ def result_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
     if layout in {"move", "optional_pair"}:
         a, b = result or (0, 0)
         return numeric_bits(int(result is not None)), numeric_bits(a) if layout == "move" else a, b
+    return structured_slots(layout, result, args)
+
+
+def structured_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
+    """Encode optional outputs, buffers, and thermograph walls."""
     if layout == "pair":
         return tuple(result)
     if layout in {"period", "period_buffer"}:
@@ -165,17 +182,25 @@ def result_slots(layout: str, result: object, args: tuple) -> tuple[int, ...]:
     if layout == "options":
         left, right = result
         return (
-            numeric_bits(int(left is not None)), numeric_bits(int(right is not None)),
+            numeric_bits(int(left is not None)),
+            numeric_bits(int(right is not None)),
             *result_slots("dyadic", left or cgt.Dyadic(0, 0), ()),
             *result_slots("dyadic", right or cgt.Dyadic(0, 0), ()),
         )
     assert layout == "graph", layout
     mast, temperature, left, right = result
     return (
-        *result_slots("dyadic", mast, ()), *result_slots("dyadic", temperature, ()),
-        numeric_bits(len(left)), numeric_bits(len(right)),
-        *(slot for wall in (left, right) for point in wall for d in point
-          for slot in result_slots("dyadic", d, ())),
+        *result_slots("dyadic", mast, ()),
+        *result_slots("dyadic", temperature, ()),
+        numeric_bits(len(left)),
+        numeric_bits(len(right)),
+        *(
+            slot
+            for wall in (left, right)
+            for point in wall
+            for d in point
+            for slot in result_slots("dyadic", d, ())
+        ),
     )
 
 
