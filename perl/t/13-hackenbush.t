@@ -37,8 +37,10 @@ my %calls = (
 sub fixture_rows {
     my ($path) = @_;
     open my $fh, q{<}, $path or croak "Cannot open $path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
     my ( @columns, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         next if $line =~ m{\A \#}xms;
         chomp $line;
         my @fields = split /\t/xms, $line, -1;
@@ -48,7 +50,6 @@ sub fixture_rows {
         @row{@columns} = @fields;
         push @rows, \%row;
     }
-    close $fh or croak "Cannot close $path: $OS_ERROR";
     return \@rows;
 }
 my ( %counts, %errors, %independent );
