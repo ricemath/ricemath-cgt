@@ -8,3 +8,4 @@ All 44 focused Python tests pass; Python Ruff and format checks pass. Full gate 
 Gate workspace tests continue passing, including documentation, Hackenbush, 128-bit nim and discrete logarithms; waiting for remaining checks.
 - 2026-12-03T14:38:01Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-b6dcf481be964c809045df2069fd0edf.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cgt.pm, perl/lib/Math/RiceMath/Cgt/Nim.pm, perl/lib/Math/RiceMath/Cgt/Nimfield.pm, perl/t/00-dist.t, perl/t/14-nim.t, python/ricemath_cgt/__init__.py, python/tests/test_part1.py, tools/gate.sh.
 Full workspace tests passed, including C error details, threaded replay, and wasm tests. Gate is now checking no_std.
+Gate passed no_std, C symbol parity, C smoke and C examples, then staticcheck failed writing its read-only external cache. Rerun uses an XDG cache under target without changing the gate.
