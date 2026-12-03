@@ -5,3 +5,4 @@ Run focused Go tests and the declared project gate; leave git writes to the laun
 - 2026-12-03T04:29:22Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f61ef825ad1d43ad9451f2abb88efe41.md.
 
 Wrote table-driven fixture and property tests first; next verify they fail for absent functions, then implement the ports.
+Implemented all nine functions, preserving wide Lasker parity and code validation before output; next format and run focused checks.
