@@ -9,6 +9,7 @@ Nothing here imports or calls the crate.
 import functools
 import itertools
 import math
+from collections.abc import Callable
 from fractions import Fraction
 
 import mpmath as mp
@@ -58,17 +59,18 @@ def nim_pow_o(a: int, e: int) -> int:
 def nim_inv_o(a: int) -> int:
     """1 / a = a^(2^64 - 2)."""
     if a == 0:
-        raise InvalidInputError("a")
+        msg = "a"
+        raise InvalidInputError(msg)
     return nim_pow_o(a, ORDER64 - 1)
 
 
 def nim_sqrt_o(a: int) -> int:
-    """The square root: a^(2^63) (the Frobenius map is a bijection)."""
+    """Return the square root: a^(2^63) (the Frobenius map is a bijection)."""
     return nim_pow_o(a, 1 << 63)
 
 
 def nim_trace_o(a: int) -> int:
-    """The trace to GF(2): a + a^2 + a^4 + ... + a^(2^63)."""
+    """Return the trace to GF(2): a + a^2 + a^4 + ... + a^(2^63)."""
     t, x = 0, a
     for _ in range(64):
         t ^= x
@@ -77,9 +79,10 @@ def nim_trace_o(a: int) -> int:
 
 
 def nim_order_o(a: int) -> int:
-    """The multiplicative order: 2^64 - 1 divided by each prime as long as a^(n / p) = 1."""
+    """Return the multiplicative order: 2^64 - 1 divided by each prime as long as a^(n / p) = 1."""
     if a == 0:
-        raise InvalidInputError("a")
+        msg = "a"
+        raise InvalidInputError(msg)
     n = ORDER64
     for p in PRIMES64:
         while n % p == 0 and nim_pow_o(a, n // p) == 1:
@@ -117,7 +120,7 @@ def nim_mul_s(a: int, b: int) -> int:
 def nim_pow_s(a: int, e: int) -> int:
     """a^e with the route S product (right-to-left bits)."""
     r = 1
-    for bit in bin(e)[2:]:
+    for bit in f"{e:b}":
         r = nim_mul_s(r, r)
         if bit == "1":
             r = nim_mul_s(r, a)
@@ -126,7 +129,7 @@ def nim_pow_s(a: int, e: int) -> int:
 
 @functools.cache
 def mex_table(n: int) -> tuple:
-    """The nim products a (x) b for a, b < n by the mex definition (Conway)."""
+    """Return the nim products a (x) b for a, b < n by the mex definition (Conway)."""
     t = [[0] * n for _ in range(n)]
     for a in range(n):
         for b in range(n):
@@ -139,7 +142,7 @@ def mex_table(n: int) -> tuple:
 
 
 def nim_trace_s(a: int) -> int:
-    """The trace by linearity: the nim sum of the traces of the powers of two in a."""
+    """Return the trace by linearity: the nim sum of the traces of the powers of two in a."""
     t = 0
     for i in range(64):
         if a >> i & 1:
@@ -152,14 +155,14 @@ def nim_trace_s(a: int) -> int:
 
 
 def nim_order_check_s(a: int, n: int) -> bool:
-    """True when a^n = 1 and a^(n / p) != 1 for each prime p of n (route S product)."""
+    """Return True when a^n = 1 and a^(n / p) != 1 for each prime p of n (route S product)."""
     if nim_pow_s(a, n) != 1:
         return False
     return all(nim_pow_s(a, n // p) != 1 for p in PRIMES64 if n % p == 0)
 
 
 def nim_order_brute(a: int) -> int:
-    """The order by repeated products (a < 256)."""
+    """Return the order by repeated products (a < 256)."""
     x, k = a, 1
     while x != 1:
         x = nim_mul_s(x, a)
@@ -171,7 +174,7 @@ def nim_order_brute(a: int) -> int:
 
 
 def nim_winning_move_o(heaps: list) -> tuple | None:
-    """The first heap (lowest index) that can be cut to make the nim sum 0, and its new size."""
+    """Return the first heap (lowest index) that can be cut to make the nim sum 0, and its size."""
     s = functools.reduce(lambda x, y: x ^ y, heaps, 0)
     if s == 0:
         return None
@@ -193,13 +196,14 @@ def misere_p_o(heaps: list) -> bool:
 def moore_p_o(heaps: list, k: int) -> bool:
     """Moore's Nim_k: each binary column sum is divisible by k + 1."""
     if k == 0:
-        raise InvalidInputError("k")
+        msg = "k"
+        raise InvalidInputError(msg)
     top = max(heaps, default=0).bit_length()
     return all(sum(h >> b & 1 for h in heaps) % (k + 1) == 0 for b in range(top))
 
 
 @functools.cache
-def p_position_s(pos: tuple, k: int, misere: bool) -> bool:
+def p_position_s(pos: tuple, k: int, *, misere: bool) -> bool:
     """Brute force: P-position of nim (k = 1) or Moore's Nim_k, normal or misere play."""
     moves = False
     nz = [i for i, h in enumerate(pos) if h > 0]
@@ -210,7 +214,7 @@ def p_position_s(pos: tuple, k: int, misere: bool) -> bool:
                 for i, v in zip(idx, cuts, strict=True):
                     nxt[i] = v
                 moves = True
-                if p_position_s(tuple(sorted(nxt)), k, misere):
+                if p_position_s(tuple(sorted(nxt)), k, misere=misere):
                     return False
     if not moves:
         return not misere
@@ -221,7 +225,7 @@ def p_position_s(pos: tuple, k: int, misere: bool) -> bool:
 
 
 def mex(values: set) -> int:
-    """The least natural number not in the set."""
+    """Return the least natural number not in the set."""
     m = 0
     while m in values:
         m += 1
@@ -237,8 +241,10 @@ def subtraction_grundy_o(subset: list, n: int) -> list:
 
 
 def minimal_period(seq: list, guard: int) -> tuple:
-    """(preperiod, period) of a long sequence: the smallest period p whose tail of length
-    `guard` repeats, then the smallest start; the tail must hold `guard` values beyond.
+    """Return (preperiod, period) of a long sequence.
+
+    The period is the smallest p whose tail of length `guard` repeats, then the smallest start;
+    the tail must hold `guard` values beyond.
     """
     n = len(seq)
     for p in range(1, n // 4):
@@ -297,17 +303,19 @@ def subtraction_grundy_s(subset: list, n: int) -> list:
 
 
 def parse_octal(code: str) -> list:
-    """The digits d1, d2, ... of a code '0.d1d2...' (each 0..7, at most 32, last not 0)."""
+    """Return the digits d1, d2, ... of a code '0.d1d2...' (each 0..7, at most 32, last not 0)."""
     if not code.startswith("0.") or not 1 <= len(code) - 2 <= 32:
-        raise InvalidInputError("code")
+        msg = "code"
+        raise InvalidInputError(msg)
     digits = code[2:]
     if any(c not in "01234567" for c in digits) or digits[-1] == "0":
-        raise InvalidInputError("code")
+        msg = "code"
+        raise InvalidInputError(msg)
     return [int(c) for c in digits]
 
 
 def octal_options(digits: list, n: int) -> list:
-    """The options of one heap n: lists of the heaps left (0, 1 or 2 heaps)."""
+    """Return the options of one heap n: lists of the heaps left (0, 1 or 2 heaps)."""
     opts = []
     for j, d in enumerate(digits, start=1):
         if j > n:
@@ -338,8 +346,9 @@ def octal_grundy_o(code: str, n: int) -> list:
 
 
 def octal_period_o(code: str, g: list) -> tuple | None:
-    """The smallest period p with a certificate of the octal periodicity theorem in g, and
-    the smallest start n0 for it: G(n + p) = G(n) for n0 <= n < 2 n0 + p + t.
+    """Return the smallest period p with a certificate of the octal periodicity theorem in g.
+
+    Also the smallest start n0 for it: G(n + p) = G(n) for n0 <= n < 2 n0 + p + t.
     """
     t = len(parse_octal(code))
     n = len(g)
@@ -354,8 +363,9 @@ def octal_period_o(code: str, g: list) -> tuple | None:
 
 @functools.cache
 def octal_position_grundy_s(digits: tuple, pos: tuple) -> int:
-    """Brute force: the Grundy value of a position (a sorted tuple of heaps) by the mex over
-    every move, without the nim sum rule.
+    """Brute force the Grundy value of a position (a sorted tuple of heaps).
+
+    Use the mex over every move, without the nim sum rule.
     """
     vals = set()
     for i, h in enumerate(pos):
@@ -372,15 +382,16 @@ def octal_position_grundy_s(digits: tuple, pos: tuple) -> int:
 
 
 def is_dyadic(x: Fraction) -> bool:
-    """True when the denominator is a power of two of exponent at most MAX_EXP and the
-    numerator fits i64.
+    """Return True when the denominator is a power of two and the numerator fits i64.
+
+    The exponent of the denominator is at most MAX_EXP.
     """
     d = x.denominator
     return d & (d - 1) == 0 and d.bit_length() - 1 <= MAX_EXP and -(2**63) <= x.numerator < 2**63
 
 
 def dy(x: Fraction) -> str:
-    """The text of a dyadic rational: 'n' or 'n/2^k' as 'n/d'."""
+    """Return the text of a dyadic rational: 'n' or 'n/2^k' as 'n/d'."""
     if not is_dyadic(x):
         msg = f"not a dyadic rational of the crate: {x}"
         raise NoValueError(msg)
@@ -390,7 +401,7 @@ def dy(x: Fraction) -> str:
 
 
 def parse_dy(text: str) -> Fraction:
-    """A dyadic rational from its text."""
+    """Return a dyadic rational from its text."""
     return Fraction(text)
 
 
@@ -406,9 +417,10 @@ def birthday_o(x: Fraction) -> int:
 
 
 def simplest_between_o(lo: Fraction | None, hi: Fraction | None) -> Fraction:
-    """The simplest dyadic rational x with lo < x < hi (None: no bound)."""
+    """Return the simplest dyadic rational x with lo < x < hi (None: no bound)."""
     if lo is not None and hi is not None and lo >= hi:
-        raise InvalidInputError("hi")
+        msg = "hi"
+        raise InvalidInputError(msg)
     if (lo is None or lo < 0) and (hi is None or hi > 0):
         return Fraction(0)
     if lo is not None and lo >= 0:
@@ -429,7 +441,7 @@ def simplest_between_o(lo: Fraction | None, hi: Fraction | None) -> Fraction:
 
 
 def sign_expansion_o(x: Fraction) -> str:
-    """The sign expansion ('+' and '-'): the integer part as a run, then the binary digits."""
+    """Return the sign expansion ('+' and '-'): the integer part as a run, then binary digits."""
     if x == 0:
         return ""
     s = "+" if x > 0 else "-"
@@ -455,7 +467,7 @@ def sign_expansion_o(x: Fraction) -> str:
 
 
 def from_sign_expansion_o(signs: str) -> Fraction:
-    """The value of a sign expansion: walk the surreal tree."""
+    """Return the value of a sign expansion: walk the surreal tree."""
     x = Fraction(0)
     lo, hi = None, None
     for c in signs:
@@ -473,8 +485,9 @@ def from_sign_expansion_o(signs: str) -> Fraction:
 
 
 def canonical_options_o(x: Fraction) -> tuple:
-    """The options of the canonical form: integer n > 0: {n-1 |}; n < 0: {| n+1}; m/2^k:
-    {x - 1/2^k | x + 1/2^k}.
+    """Return the options of the canonical form.
+
+    Integer n > 0: {n-1 |}; n < 0: {| n+1}; m/2^k: {x - 1/2^k | x + 1/2^k}.
     """
     if x.denominator == 1:
         n = x.numerator
@@ -491,8 +504,9 @@ def canonical_options_o(x: Fraction) -> tuple:
 
 
 def surreal_days(days: int) -> dict:
-    """Every number born by `days`, with its birthday and sign expansion, built day by day
-    from the numbers of the earlier days (the gaps of the sorted list).
+    """Return every number born by `days`, with its birthday and sign expansion.
+
+    Build it day by day from the numbers of the earlier days (the gaps of the sorted list).
     """
     born = {Fraction(0): (0, "")}
     for day in range(1, days + 1):
@@ -512,7 +526,7 @@ def surreal_days(days: int) -> dict:
 
 
 def simplest_between_s(lo: Fraction | None, hi: Fraction | None, table: dict) -> Fraction:
-    """The youngest number of the table strictly between lo and hi (unique)."""
+    """Return the youngest number of the table strictly between lo and hi (unique)."""
     found = [(day, x) for x, (day, _) in table.items()
              if (lo is None or x > lo) and (hi is None or x < hi)]
     best = min(found)[0]
@@ -541,7 +555,7 @@ def blue_red_o(colors: str) -> Fraction:
 
 
 def simplest_number(lo: Fraction | None, hi: Fraction | None) -> Fraction:
-    """The simplest number between two numbers by a search over the dyadic tree (route S)."""
+    """Return the simplest number between two numbers by a search over the dyadic tree (route S)."""
     x, a, b = Fraction(0), None, None
     while not ((lo is None or x > lo) and (hi is None or x < hi)):
         if lo is not None and x <= lo:
@@ -558,7 +572,7 @@ def simplest_number(lo: Fraction | None, hi: Fraction | None) -> Fraction:
 
 
 def blue_red_s(colors: str) -> Fraction:
-    """The game value: Left removes a blue edge, Right a red one; the string is cut there."""
+    """Return the game value: Left removes a blue edge, Right a red one; the string is cut there."""
     vals = [Fraction(0)]
     for n in range(1, len(colors) + 1):
         left = [vals[i] for i in range(n) if colors[i] == "B"]
@@ -568,11 +582,12 @@ def blue_red_s(colors: str) -> Fraction:
 
 
 def green_tree_o(parents: list) -> int:
-    """The colon principle: the value of a vertex is the nim sum of (value(child) + 1)."""
+    """Return the colon principle: the value of a vertex is the nim sum of (value(child) + 1)."""
     n = len(parents) + 1
     for i, p in enumerate(parents, start=1):
         if not 0 <= p < i:
-            raise InvalidInputError("parent")
+            msg = "parent"
+            raise InvalidInputError(msg)
     val = [0] * n
     for v in range(n - 1, 0, -1):
         val[parents[v - 1]] ^= val[v] + 1
@@ -618,7 +633,7 @@ def wythoff_pair_s(k: int) -> tuple:
 
 
 def wythoff_pair_or_none(k: int) -> tuple | None:
-    """The pair of k, or None when b_k does not fit u64."""
+    """Return the pair of k, or None when b_k does not fit u64."""
     try:
         return wythoff_pair_o(k)
     except NoValueError:
@@ -626,14 +641,14 @@ def wythoff_pair_or_none(k: int) -> tuple | None:
 
 
 def is_wythoff_p_o(a: int, b: int) -> bool:
-    """(a, b) is a P-position: with a <= b, a = a_(b - a)."""
+    """Return whether (a, b) is a P-position: with a <= b, a = a_(b - a)."""
     a, b = min(a, b), max(a, b)
     pair = wythoff_pair_or_none(b - a)
     return pair is not None and pair[0] == a
 
 
-def wythoff_index(v: int, upper: bool) -> int | None:
-    """The k with a_k = v (upper: b_k = v), or None; k is near v / phi (v / phi^2)."""
+def wythoff_index(v: int, *, upper: bool) -> int | None:
+    """Return the k with a_k = v (upper: b_k = v), or None; k is near v / phi (v / phi^2)."""
     k0 = (math.isqrt(5 * v * v) - v) // 2
     if upper:
         k0 = v - k0
@@ -645,14 +660,14 @@ def wythoff_index(v: int, upper: bool) -> int | None:
 
 
 def wythoff_moves(a: int, b: int) -> list:
-    """The P-positions that one move reaches from (a, b) (as sorted pairs), by the pairs."""
+    """Return the P-positions that one move reaches from (a, b) (as sorted pairs), by the pairs."""
     out = set()
     lo, hi = min(a, b), max(a, b)
     # one heap cut: the other heap stays and is a member of a pair
     for keep in {a, b}:
         other = a + b - keep
         for upper in (False, True):
-            k = wythoff_index(keep, upper)
+            k = wythoff_index(keep, upper=upper)
             if k is not None:
                 pa, pb = wythoff_pair_o(k)
                 if (pa if upper else pb) < other:
@@ -665,8 +680,9 @@ def wythoff_moves(a: int, b: int) -> list:
 
 
 def wythoff_winning_move_o(a: int, b: int) -> tuple | None:
-    """The reachable P-position with the most tokens left, then the larger first heap; it is
-    given in the heap order of the input (first heap, second heap).
+    """Return the reachable P-position with the most tokens left, then the larger first heap.
+
+    It is given in the heap order of the input (first heap, second heap).
     """
     cands = []
     for pa, pb in wythoff_moves(a, b):
@@ -699,7 +715,7 @@ def wythoff_table_s(n: int) -> list:
 
 
 def wall_at(points: list, t: Fraction) -> Fraction:
-    """The value of a wall at t (constant above its last point)."""
+    """Return the value of a wall at t (constant above its last point)."""
     if t >= points[-1][0]:
         return points[-1][1]
     for (t0, v0), (t1, v1) in itertools.pairwise(points):
@@ -726,14 +742,15 @@ def tidy(points: list) -> list:
 
 
 def thermo_integer(n: int) -> tuple:
-    """The thermograph of an integer: a mast at n from t = -1."""
+    """Return the thermograph of an integer: a mast at n from t = -1."""
     v = Fraction(n)
     return (v, Fraction(-1), [(Fraction(-1), v)], [(Fraction(-1), v)])
 
 
 def envelope(funcs: list, times: list) -> list:
-    """Refine `times` with the crossing points of the linear pieces of `funcs`, so that the
-    largest and the smallest of them are linear between consecutive times.
+    """Refine `times` with the crossing points of the linear pieces of `funcs`.
+
+    So the largest and the smallest of them are linear between consecutive times.
     """
     out = set(times)
     for t0, t1 in itertools.pairwise(sorted(times)):
@@ -746,12 +763,29 @@ def envelope(funcs: list, times: list) -> list:
     return sorted(out)
 
 
+def _temperature(ls: Callable, rs: Callable, times: list) -> Fraction:
+    """Return the temperature: the first time where the left scaffold meets the right one."""
+    if ls(times[0]) < rs(times[0]):
+        raise NoValueError
+    for t0, t1 in itertools.pairwise(times):
+        d0, d1 = ls(t0) - rs(t0), ls(t1) - rs(t1)
+        if d0 <= 0:
+            return t0
+        if d1 <= 0:
+            return t0 + (t1 - t0) * d0 / (d0 - d1)
+    # beyond the last time the difference falls with slope -2
+    t0 = times[-1]
+    return t0 + (ls(t0) - rs(t0)) / 2
+
+
 def thermograph_o(left: list, right: list) -> tuple:
-    """The thermograph of {left | right} from the thermographs of the options."""
+    """Return the thermograph of {left | right} from the thermographs of the options."""
     if not left:
-        raise InvalidInputError("left")
+        msg = "left"
+        raise InvalidInputError(msg)
     if not right:
-        raise InvalidInputError("right")
+        msg = "right"
+        raise InvalidInputError(msg)
     lf = [lambda t, g=g: wall_at(g[3], t) - t for g in left]
     rf = [lambda t, g=g: wall_at(g[2], t) + t for g in right]
     top = max(g[1] for g in left + right)
@@ -767,21 +801,7 @@ def thermograph_o(left: list, right: list) -> tuple:
     def rs(t: Fraction) -> Fraction:
         return min(f(t) for f in rf)
 
-    if ls(times[0]) < rs(times[0]):
-        raise NoValueError
-    temp = None
-    for t0, t1 in itertools.pairwise(times):
-        d0, d1 = ls(t0) - rs(t0), ls(t1) - rs(t1)
-        if d0 <= 0:
-            temp = t0
-            break
-        if d1 <= 0:
-            temp = t0 + (t1 - t0) * d0 / (d0 - d1)
-            break
-    if temp is None:
-        # beyond the last time the difference falls with slope -2
-        t0 = times[-1]
-        temp = t0 + (ls(t0) - rs(t0)) / 2
+    temp = _temperature(ls, rs, times)
     mast = ls(temp)
     lw = tidy([(t, ls(t)) for t in times if t < temp] + [(temp, mast)])
     rw = tidy([(t, rs(t)) for t in times if t < temp] + [(temp, mast)])
@@ -794,7 +814,7 @@ def thermograph_o(left: list, right: list) -> tuple:
 
 
 def thermo_number_o(x: Fraction) -> tuple:
-    """The thermograph of a number from its canonical form."""
+    """Return the thermograph of a number from its canonical form."""
     if x.denominator == 1:
         return thermo_integer(x.numerator)
     lo, hi = canonical_options_o(x)
@@ -802,7 +822,7 @@ def thermo_number_o(x: Fraction) -> tuple:
 
 
 def parse_game(text: str) -> object:
-    """A game text: a dyadic number, or '{a,b|c,d}' with game texts as options."""
+    """Return a game text: a dyadic number, or '{a,b|c,d}' with game texts as options."""
     pos = 0
 
     def node() -> object:
@@ -836,7 +856,7 @@ def parse_game(text: str) -> object:
 
 
 def thermo_game_o(g: object) -> tuple:
-    """The thermograph of a game tree (numbers by their canonical form)."""
+    """Return the thermograph of a game tree (numbers by their canonical form)."""
     if isinstance(g, Fraction):
         return thermo_number_o(g)
     return thermograph_o([thermo_game_o(x) for x in g[0]], [thermo_game_o(x) for x in g[1]])
@@ -852,7 +872,7 @@ GRID = 16
 
 
 def canonical_tree(x: Fraction) -> object:
-    """The canonical form of a number as a game tree (integers stay leaves)."""
+    """Return the canonical form of a number as a game tree (integers stay leaves)."""
     if x.denominator == 1:
         return x
     lo, hi = canonical_options_o(x)
@@ -869,16 +889,18 @@ class Pointwise:
         self.leaf = g if isinstance(g, Fraction) else None
         if self.leaf is None:
             if not g[0]:
-                raise InvalidInputError("left")
+                msg = "left"
+                raise InvalidInputError(msg)
             if not g[1]:
-                raise InvalidInputError("right")
+                msg = "right"
+                raise InvalidInputError(msg)
             self.left = [Pointwise(x) for x in g[0]]
             self.right = [Pointwise(x) for x in g[1]]
         self.temp = None
         self.mast = None
 
     def scaffolds(self, t: Fraction) -> tuple:
-        """The left and right scaffold at t."""
+        """Return the left and right scaffold at t."""
         ls = max(x.walls(t)[1] - t for x in self.left)
         rs = min(x.walls(t)[0] + t for x in self.right)
         return ls, rs
