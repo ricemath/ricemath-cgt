@@ -15,3 +15,4 @@ The gate reached Perl but the launcher find shim replaced its NUL-delimited file
 The native-find gate run has passed the default Rust suites and reached C replay again. Waiting for completion with both environment workarounds in place.
 The gate passed no-default-features tests, doctests, microcontroller builds, C smoke/example checks, and Go lint. Go race tests are running again before the remaining language checks.
 The gate is still in Go race tests with no failure output; waiting for the remaining checks.
+Native find resolved the Perl file-list issue. Go race tests and cross builds passed; Perl syntax, documentation, critic, and formatting checks passed. Perl tests are running.
