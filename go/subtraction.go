@@ -27,7 +27,7 @@ func subtractionMex(options [65]bool) uint32 {
 // Unit: nimbers for heaps of n tokens. An empty output is valid.
 // Errors: *InvalidInputError named "set" for an empty set or entries that
 // are not strictly increasing in 1..64. Validation precedes all writes.
-func SubtractionGrundy(set []uint32, out []uint32) error {
+func SubtractionGrundy(set, out []uint32) error {
 	if _, err := subtractionWidth(set); err != nil {
 		return err
 	}
@@ -67,13 +67,13 @@ func subtractionAdvance(set []uint32, window *[64]uint8, w int, steps *int) erro
 // Errors: *InvalidInputError named "set" for an empty set or entries not
 // strictly increasing in 1..64; *NoValueError after 2^24 window transitions.
 // Brent's cycle search uses fixed windows of width max(set).
-func SubtractionPeriod(set []uint32) (int, int, error) {
+func SubtractionPeriod(set []uint32) (preperiod, periodLength int, failure error) {
 	w, err := subtractionWidth(set)
 	if err != nil {
 		return 0, 0, err
 	}
 	var values [64]uint32
-	if err = SubtractionGrundy(set, values[:w]); err != nil {
+	if err := SubtractionGrundy(set, values[:w]); err != nil {
 		return 0, 0, err
 	}
 	var initial [64]uint8
@@ -85,7 +85,7 @@ func SubtractionPeriod(set []uint32) (int, int, error) {
 	}
 	tortoise, hare := initial, initial
 	steps := 0
-	if err = subtractionAdvance(set, &hare, w, &steps); err != nil {
+	if err := subtractionAdvance(set, &hare, w, &steps); err != nil {
 		return 0, 0, err
 	}
 	power, period := 1, 1
@@ -95,23 +95,23 @@ func SubtractionPeriod(set []uint32) (int, int, error) {
 			power *= 2
 			period = 0
 		}
-		if err = subtractionAdvance(set, &hare, w, &steps); err != nil {
+		if err := subtractionAdvance(set, &hare, w, &steps); err != nil {
 			return 0, 0, err
 		}
 		period++
 	}
 	tortoise, hare = initial, initial
 	for range period {
-		if err = subtractionAdvance(set, &hare, w, &steps); err != nil {
+		if err := subtractionAdvance(set, &hare, w, &steps); err != nil {
 			return 0, 0, err
 		}
 	}
 	start := 0
 	for tortoise != hare {
-		if err = subtractionAdvance(set, &tortoise, w, &steps); err != nil {
+		if err := subtractionAdvance(set, &tortoise, w, &steps); err != nil {
 			return 0, 0, err
 		}
-		if err = subtractionAdvance(set, &hare, w, &steps); err != nil {
+		if err := subtractionAdvance(set, &hare, w, &steps); err != nil {
 			return 0, 0, err
 		}
 		start++

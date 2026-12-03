@@ -32,7 +32,7 @@ func buildThermograph(g GameTree) (Thermograph, error) {
 	return NewThermograph(sides[0], sides[1])
 }
 
-func thermographFields(g Thermograph) []string {
+func thermographFields(g *Thermograph) []string {
 	wall := func(w [][2]Dyadic) string {
 		out := make([]string, 0, len(w))
 		for _, p := range w {
@@ -59,7 +59,7 @@ func TestThermographReplay(t *testing.T) {
 				} else {
 					g, err = ThermographOfNumber(dyadic(a[0]))
 				}
-				return thermographFields(g), err
+				return thermographFields(&g), err
 			})
 			t.Logf("%s: %+v", tc.name, r)
 			if r.Rows != tc.rows || r.ErrorRows != tc.errs {
