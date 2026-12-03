@@ -217,7 +217,7 @@ fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! have node; then
-  :
+  echo "SKIPPED: node is not installed; WebAssembly checks"
 elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly checks"
 else
