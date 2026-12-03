@@ -467,6 +467,28 @@ export! { "`surreal::from_sign_expansion`.", rm_cgt_from_sign_expansion(signs: *
 export! { "`surreal::canonical_options`.", rm_cgt_canonical_options(x: *const RmCgtDyadic, out: *mut RmCgtOptions), null(x, out), load((dyadic x)), store(out), options_out(surreal::canonical_options(x)) }
 export! { "`thermograph::thermograph_of_number`.", rm_cgt_thermograph_of_number(x: *const RmCgtDyadic, out: *mut RmCgtThermograph), null(x, out), load((dyadic x)), store(out), thermograph_out(&thermograph::thermograph_of_number(x)?) }
 
+export! { "`hackenbush::green_graph_value`; flat endpoint pairs, `edges_len` counts endpoints.", rm_cgt_green_graph_value(edges: *const u32, edges_len: usize, out: *mut u64), null(edges, out), load((slice edges edges_len)), store(out), green_graph_from_flat(edges)? }
+
+/// Convert a flat endpoint array into the core graph's bounded edge pairs.
+fn green_graph_from_flat(edges: &[u32]) -> Result<u64, Error> {
+    if edges.len() > 512 || edges.len() % 2 != 0 {
+        return Err(Error::InvalidInput {
+            name: "edges",
+            reason: "at most 256 pairs of vertex labels at most 256",
+        });
+    }
+    let mut pairs = [(0, 0); 256];
+    for (slot, pair) in pairs.iter_mut().zip(edges.chunks_exact(2)) {
+        if let [u, v] = pair {
+            *slot = (*u, *v);
+        }
+    }
+    let pairs = pairs.get(..edges.len() / 2).ok_or(Error::NoValue {
+        reason: "the result or an intermediate value does not fit its type",
+    })?;
+    hackenbush::green_graph_value(pairs)
+}
+
 /// The kind of a status code (its low byte).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cgt_error_kind(code: i32) -> i32 {

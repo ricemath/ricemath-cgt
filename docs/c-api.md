@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin C99 layer over 25 Rust functions, with the same exact results.
+`capi/` is a thin C99 layer over 26 Rust functions, with the same exact results.
 It builds static and shared libraries, allocates nothing, and is not published.
 There are no `_f32` functions: computation uses integers, nimbers and dyadic
 rationals. `unsafe` is confined to the C boundary; the core forbids it.
@@ -96,9 +96,13 @@ Results and temperatures are dimensionless unless another unit is shown.
 | `from_sign_expansion` | `const int8_t *signs, size_t signs_len, D *out` | Dyadic value |
 | `canonical_options` | `const D *x, Options *out` | Optional left and right dyadics |
 | `thermograph_of_number` | `const D *x, Graph *out` | Mast, temperature and walls |
+| `green_graph_value` | `const uint32_t *edges, size_t edges_len, uint64_t *out` | Graph nimber; flat endpoint pairs |
 
 Lengths and indices count elements and are zero-based where they identify an
-entry. `parent[i - 1]` is the parent of vertex `i`, with ground vertex 0.
+entry. Graph `edges_len` counts endpoints, must be even and at most 512;
+labels are at most 256, with vertex 0 as ground. Loops and parallel edges
+are allowed; floating components contribute nothing.
+`parent[i - 1]` is the parent of vertex `i`, with ground vertex 0.
 
 ## Structs
 
