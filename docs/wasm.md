@@ -90,3 +90,81 @@ rest of the list; `N` is a plain number. `W` is `D` for the mast, `D` for the te
 
 A game tree is `0 D` (a number) or `1 nl nr` followed by `nl` left trees and `nr` right trees
 (depth at most 64). Function numbers follow the table above.
+
+## JavaScript wrapper
+
+The files are `wasm/js/cgt.js` (ES module for Node 22 and browsers, JSDoc types, no import),
+`wasm/js/cgt.d.ts` (hand-written declarations) and `wasm/js/package.json` (`@ricemath/cgt`, private).
+The wrapper computes nothing: every number comes from the module.
+
+Exports of `cgt.js`:
+
+- `STATUS`: frozen; the C kinds (`OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NULL_POINTER` 3, `PANIC` 4,
+  `UNKNOWN_ERROR` 5) and `BAD_CALL: 100`.
+- `CgtError extends Error`: `status` (full code), `code` (kind name), `input` (the `field` of the detail
+  record), `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a
+  promise of exactly `version`, `exports`, `functionNames` and `f64`. A function number is the index of
+  its name in `functionNames`; the wrapper has no table of numbers.
+
+`f64.call(name, args)` calls a function by name on raw slots (a number, or a `BigInt` written as a bit
+pattern) and returns a copy of the result list as a `Float64Array`. An unknown name throws a
+`CgtError` of status 100 and makes no call. The views of the memory are made after each export call.
+Each function also has one member of `f64`, made from one table:
+
+| Member | Function | Arguments |
+| ------ | -------- | --------- |
+| `blueRedStringValue` | `blue_red_string_value` | `blue` |
+| `greenTreeValue` | `green_tree_value` | `parent` |
+| `greenGraphValue` | `green_graph_value` | `edges` |
+| `nimProduct` | `nim_product` | `a`, `b` |
+| `nimSquare` | `nim_square` | `a` |
+| `nimPower` | `nim_power` | `a`, `e` |
+| `nimInverse` | `nim_inverse` | `a` |
+| `nimSqrt` | `nim_sqrt` | `a` |
+| `nimTrace` | `nim_trace` | `a` |
+| `nimOrder` | `nim_order` | `a` |
+| `nimDiscreteLog` | `nim_discrete_log` | `base`, `a` |
+| `nimIsPrimitive` | `nim_is_primitive` | `a` |
+| `nimProduct128` | `nim_product_128` | `a`, `b` |
+| `nimSquare128` | `nim_square_128` | `a` |
+| `nimPower128` | `nim_power_128` | `a`, `e` |
+| `nimInverse128` | `nim_inverse_128` | `a` |
+| `nimWinningMove` | `nim_winning_move` | `heaps` |
+| `misereNimIsPPosition` | `misere_nim_is_p_position` | `heaps` |
+| `mooreNimIsPPosition` | `moore_nim_is_p_position` | `k`, `heaps` |
+| `staircaseNimWinningMove` | `staircase_nim_winning_move` | `coins` |
+| `laskerNimGrundy` | `lasker_nim_grundy` | `n` |
+| `laskerNimIsPPosition` | `lasker_nim_is_p_position` | `heaps` |
+| `octalGrundy` | `octal_grundy` | `outLen`, `code` |
+| `octalPeriod` | `octal_period` | `outLen`, `code` |
+| `hexGrundy` | `hex_grundy` | `outLen`, `code` |
+| `subtractionGrundy` | `subtraction_grundy` | `outLen`, `set` |
+| `subtractionPeriod` | `subtraction_period` | `set` |
+| `birthday` | `birthday` | `x` |
+| `simplestBetween` | `simplest_between` | `lo`, `hi` |
+| `signExpansion` | `sign_expansion` | `x`, `outLen` |
+| `fromSignExpansion` | `from_sign_expansion` | `signs` |
+| `canonicalOptions` | `canonical_options` | `x` |
+| `thermographOfNumber` | `thermograph_of_number` | `x` |
+| `thermograph` | `thermograph` | `game` |
+| `wythoffPair` | `wythoff_pair` | `k` |
+| `isWythoffPPosition` | `is_wythoff_p_position` | `a`, `b` |
+| `wythoffWinningMove` | `wythoff_winning_move` | `a`, `b` |
+
+A `u64` is a `BigInt` (or a safe integer in an argument), a `u128` is a `BigInt`, a dyadic is
+`{ numerator, exponent }`, a game is `{ number: dyadic }` or `{ left: [...], right: [...] }`. A result
+struct is a frozen object; a thermograph has `mast`, `temperature`, `left_wall` and `right_wall`.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, CgtError } from './wasm/js/cgt.js';
+
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm'));
+console.log(m.f64.nimProduct(12345n, 6789n));
+try {
+  m.f64.nimInverse(0n);
+} catch (e) {
+  if (e instanceof CgtError) console.log(e.status, e.code, e.input);
+}
+```
