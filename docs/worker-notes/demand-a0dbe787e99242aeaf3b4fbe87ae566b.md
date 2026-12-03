@@ -6,3 +6,4 @@ Added thread snapshots with fresh argument buffers and documentation tests; next
 Built the shared library; initial collection preceded the build, so reran the red guide test after the build. Added the C-equivalent Python example; running concurrent replay next.
 - 2026-12-03T19:15:32Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-a0dbe787e99242aeaf3b4fbe87ae566b.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
 Guide tests failed as expected on the absent docs/python.md. Added the full guide, output copied from a Python example run, and only the requested README/changelog/row additions.
+Concurrent replay passed in 11.30 seconds; fixed Ruff by giving subprocess a literal repository-relative script path. Running all Python tests before the full gate.
