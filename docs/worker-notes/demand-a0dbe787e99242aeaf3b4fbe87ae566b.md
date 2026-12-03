@@ -16,3 +16,5 @@ The native-find gate run has passed the default Rust suites and reached C replay
 The gate passed no-default-features tests, doctests, microcontroller builds, C smoke/example checks, and Go lint. Go race tests are running again before the remaining language checks.
 The gate is still in Go race tests with no failure output; waiting for the remaining checks.
 Native find resolved the Perl file-list issue. Go race tests and cross builds passed; Perl syntax, documentation, critic, and formatting checks passed. Perl tests are running.
+Perl passed 5,191 tests and WebAssembly replay passed 2,331 rows. Python lint passed in the gate; its pytest step is nearly finished.
+Complete: both pyright findings fixed with non-None assertions before unpacking. Pyright and Ruff pass; all 104 Python tests pass, and the full gate exits zero with last line GATE GREEN using native find and a writable temporary cache.
