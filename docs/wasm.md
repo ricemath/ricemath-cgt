@@ -5,7 +5,7 @@
 | Part | Content | State |
 | ---- | ------- | ----- |
 | 1 | The crate `wasm/` (`ricemath-cgt-wasm`): the C ABI and the calls of 37 functions; this document | done |
-| 2 | The JavaScript wrapper | not started |
+| 2 | The JavaScript wrapper | done |
 | 3 | The gate step: the types check and the fixture replay | not started |
 | 4 | The document and the example | not started |
 
