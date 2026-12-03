@@ -18,3 +18,4 @@ Cross builds are still running with the fresh writable cache; no new gate failur
 Go cross builds passed. The gate then failed because a command-output shim truncated find filenames; rerun removes only shim directories from PATH and retains the writable cache.
 The gate rerun without output shims is passing lint and workspace tests; no additional source fix is needed so far.
 Workspace tests passed again; no_std verification is completing before the cached Go checks and remaining Perl, wasm and Python steps.
+C export comparison and Go lint passed on the shim-free rerun; waiting for race tests before the final language checks.
