@@ -13,3 +13,4 @@ Continued waiting on the unchanged full gate; Python lint, type checks, tests, a
 Go race tests and benchmark smoke runs passed; gate is checking cross-platform Go builds next.
 Cross-platform Go builds continue without failure output; retaining the completed Python fixes while the full gate runs.
 Gate retry passed Go checks but the launcher's find shim truncated the NUL-separated Perl file list into an invalid filename. Confirmed via subprocess output; rerunning unchanged gate with find delegated to /usr/bin/find and writable caches retained.
+Final gate retry is progressing through the Rust checks with both environment workarounds in effect; no repository configuration changes were made.
