@@ -53,9 +53,12 @@ func subtractionAdvance(set []uint32, window *[64]uint8, w int, steps *int) erro
 	for _, s := range set {
 		options[window[w-int(s)]] = true
 	}
-	next := uint8(subtractionMex(options))
+	next := subtractionMex(options)
+	if next > 64 {
+		return dyadicOverflow()
+	}
 	copy(window[:w-1], window[1:w])
-	window[w-1] = next
+	window[w-1] = uint8(next)
 	return nil
 }
 
@@ -75,6 +78,9 @@ func SubtractionPeriod(set []uint32) (int, int, error) {
 	}
 	var initial [64]uint8
 	for i, g := range values[:w] {
+		if g > 64 {
+			return 0, 0, dyadicOverflow()
+		}
 		initial[i] = uint8(g)
 	}
 	tortoise, hare := initial, initial

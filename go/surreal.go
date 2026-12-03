@@ -8,14 +8,16 @@ import (
 // Birthday returns |x| for integers, else floor(|x|)+1+k for x = m/2^k
 // in lowest terms. Unit: construction days (signs). Errors: none.
 func Birthday(x Dyadic) uint64 {
-	magnitude := uint64(x.num)
-	if x.num < 0 {
-		magnitude = uint64(-(x.num + 1)) + 1
-	}
+	magnitude := surrealMagnitude(x)
 	if x.exp == 0 {
 		return magnitude
 	}
 	return (magnitude >> x.exp) + 1 + uint64(x.exp)
+}
+
+func surrealMagnitude(x Dyadic) uint64 {
+	n := big.NewInt(x.num)
+	return n.Abs(n).Uint64()
 }
 
 func surrealInside(x Dyadic, lo, hi *Dyadic) bool {
@@ -94,7 +96,7 @@ func SimplestBetween(lo, hi *Dyadic) (Dyadic, error) {
 // no output is changed on error. Only the returned prefix is written.
 func SignExpansion(x Dyadic, out []int8) (int, error) {
 	length := Birthday(x)
-	if length > uint64(len(out)) {
+	if length > uint64(math.MaxInt) || length > uint64(len(out)) {
 		return 0, &InvalidInputError{Name: "out", Reason: "shorter than the birthday of x"}
 	}
 	n := int(length)
@@ -113,10 +115,7 @@ func SignExpansion(x Dyadic, out []int8) (int, error) {
 		out[i] = sign
 	}
 	out[head] = -sign
-	magnitude := uint64(x.num)
-	if x.num < 0 {
-		magnitude = uint64(-(x.num + 1)) + 1
-	}
+	magnitude := surrealMagnitude(x)
 	for i := head + 1; i < n; i++ {
 		bit := uint(n - i)
 		out[i] = -sign

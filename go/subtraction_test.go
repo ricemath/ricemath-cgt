@@ -41,12 +41,15 @@ func TestSubtractionGrundyConsecutiveMovesHaveModularValues(t *testing.T) {
 
 func checkSubtractionModular(t *testing.T, set []uint32, length int) {
 	t.Helper()
+	if len(set) > 64 {
+		t.Fatal("set too large")
+	}
 	out := make([]uint32, length)
 	if err := SubtractionGrundy(set, out); err != nil {
 		t.Fatal(err)
 	}
 	for n, g := range out {
-		if g != uint32(n)%uint32(len(set)+1) {
+		if g != uint32(n)%(uint32(len(set))+1) {
 			t.Fatal(set, n, g)
 		}
 	}

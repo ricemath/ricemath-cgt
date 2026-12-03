@@ -89,7 +89,7 @@ func TestSignExpansionRoundTrip(t *testing.T) {
 			}
 			out := make([]int8, Birthday(x))
 			n, err := SignExpansion(x, out)
-			if err != nil || uint64(n) != Birthday(x) {
+			if err != nil || n != len(out) {
 				t.Fatal(x, n, err)
 			}
 			back, err := FromSignExpansion(out[:n])
