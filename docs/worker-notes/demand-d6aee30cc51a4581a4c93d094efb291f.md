@@ -24,3 +24,4 @@ The no_std tests, all 57 doctests and warning-free documentation passed. The gat
 The gate stopped at Go staticcheck because its inherited cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp; all prior Rust/C checks passed.
 The cache-adjusted gate rerun passed initial lint checks and is replaying the cached Rust tests; Python remains at 100 passing tests. No source edits during this rerun.
 - 2026-12-03T15:57:00Z launcher: no commit for 60 s; 1106 s elapsed. Files changed so far: capi/include/ricemath_cgt.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d6aee30cc51a4581a4c93d094efb291f.md, python/ricemath_cgt/__init__.py, python/ricemath_cgt/__init__.pyi, python/ricemath_cgt/_functions.py, python/ricemath_cgt/_native.py, python/tests/test_part2.py.
+The rerun passed workspace tests and host no_std tests again; continuing toward the previously blocked Go lint with a writable cache.
