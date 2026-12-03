@@ -3,3 +3,4 @@ Resolve reported Python type issues and verify the C export gate checks.
 Preserve generated fixtures and existing public API behavior.
 Run focused Python checks, then the configured project gate; record remaining blockers.
 Baseline: 44 Python tests pass; pyright reproduces ten errors and an export warning. Added concrete output types, static exports, AST narrowing, and checks of required metadata and C prototypes.
+Concrete output typing removes the original pyright errors. Made generated functions explicit re-exports for static analysis; corrected the new unknown-kind test to use C kind 5 rather than arbitrary low byte 255.
