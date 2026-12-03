@@ -3,3 +3,4 @@ Write tests first and confirm they fail before implementing the API.
 Preserve exact fixture comparisons, error names, validation order, and standard-library-only dependencies.
 Run focused Go race tests, a deliberate replay mutation, and the project gate.
 CodeGraph status verified this checkout, but the index contains zero files; direct repository reads are the fallback. Rust replay uses exact text equality with no floating-point tolerances. Read API validation and all source property tests.
+- 2026-12-03T03:49:34Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-6dacd1d4b7664a1488bf01593b9bab9e.md, go/hackenbush_test.go.
