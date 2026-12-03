@@ -6,8 +6,8 @@ use warnings;
 use Cwd     qw(abs_path);
 use File::Spec;
 use FindBin qw($Bin);
-use lib File::Spec->catdir( $Bin, 'lib' );
-use Fixture qw(read_rows);
+use Carp    qw(croak);
+use English qw(-no_match_vars);
 
 require Test2::V0;
 Test2::V0->import;
@@ -22,6 +22,26 @@ my $D = 'Math::RiceMath::Cgt::Dyadic';
 my $repo = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my %want = map { $_ => 1 } @NAMES;
 my ( %counts, %errors );
+
+sub read_rows {
+    my ($path) = @_;
+    open my $fh, q{<}, $path or croak "Cannot open $path: $OS_ERROR";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $path: $OS_ERROR";
+    my @columns = qw(function case args error o x);
+    my @rows;
+    for my $line (@lines) {
+        next if $line =~ m{\A \#}xms;
+        chomp $line;
+        my @fields = split /\t/xms, $line, -1;
+        next                             if $fields[0] eq 'function';
+        croak "Bad fixture row in $path" if @fields != @columns;
+        my %row;
+        @row{@columns} = @fields;
+        push @rows, \%row;
+    }
+    return \@rows;
+}
 
 # A game text such as {3|1} or 7/8 as a thermograph, built as the Rust test does.
 sub build_game {
@@ -82,7 +102,7 @@ for my $row ( @{ read_rows($file) } ) {
     my $label = "$f $row->{case}";
     my $got   = eval { $run{$f}->( split /;/xms, $row->{args} ) };
     my $err   = $@;
-    if ( defined $row->{error} ) {
+    if ( $row->{error} ne q{-} ) {
         my ( $kind, $name ) = split /:/xms, $row->{error};
         isa_ok( $err, ["Math::RiceMath::Cgt::Error::$kind"], $label );
         is( $err->name, $name, "$label argument" ) if defined $name && ref $err;
@@ -96,7 +116,7 @@ my $total = 0;
 $total += $_ for values %counts;
 is( [ sort keys %counts ], [ sort @NAMES ], 'every function has fixture rows' );
 is( $total,                490,             'all fixture rows replayed' );
-is( [ @errors{ sort keys %errors } ], [ 5, 3 ], 'error rows replayed' );
+is( \%errors, { thermograph => 5, wythoff_pair => 3 }, 'error rows replayed' );
 
 # Given Rust edge inputs, when evaluated, then the same values and errors result.
 is( fields( thermograph_of_number( $D->from_string('1/2') ) ),
