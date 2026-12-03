@@ -2,3 +2,4 @@ Will fix the reported Python export and argument typing findings within the exis
 Read PLAN.md and repository rules first; preserve the task plan and core behavior.
 Run focused Python validation and the configured project gate before handing back the change.
 Reproduced eight Pyright errors and one warning; replaced dynamic __all__ with the stub's explicit exports and clarified ctypes input annotations. Ruff lint and format checks pass; running Python tests, Pyright, and Refurb next.
+Explicit __all__ also required explicit bindings for static analysis; added assignments from the existing function factory. Pyright now reports zero errors and warnings; all 99 Python tests, Ruff lint/format, and Refurb pass. Full gate is running.
