@@ -40,7 +40,7 @@ func wythoffRoot(v uint64) *big.Int {
 // WythoffPair returns a=floor(k*phi), b=a+k, where phi=(1+sqrt(5))/2.
 // k is a dimensionless index; outputs count tokens. Errors: *NoValueError
 // when a or b exceeds uint64. All uint64 indexes, including zero, are valid.
-func WythoffPair(k uint64) (uint64, uint64, error) {
+func WythoffPair(k uint64) (lower, upper uint64, failure error) {
 	a := wythoffRoot(k)
 	a.Add(a, new(big.Int).SetUint64(k)).Rsh(a, 1)
 	b := new(big.Int).Add(a, new(big.Int).SetUint64(k))
@@ -90,7 +90,7 @@ func (best *wythoffMove) pair(a, b, k uint64) {
 // tokens, then the larger first heap. It considers pairs near v/phi and v/phi^2
 // and the diagonal pair. Units: tokens. Errors: none; the flag is false exactly
 // for P-positions, including (0,0).
-func WythoffWinningMove(a, b uint64) (uint64, uint64, bool) {
+func WythoffWinningMove(a, b uint64) (remainingA, remainingB uint64, found bool) {
 	if IsWythoffPPosition(a, b) {
 		return 0, 0, false
 	}

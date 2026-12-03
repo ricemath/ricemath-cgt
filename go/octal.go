@@ -22,12 +22,12 @@ func OctalGrundy(code string, out []uint32) error {
 // smallest start n0 satisfying 2*n0+p+t <= len(out), where t is the digit count.
 // Both indexes count tokens. The bool is false without a certificate. Errors
 // are those of OctalGrundy, or NoValueError on certificate arithmetic overflow.
-func OctalPeriod(code string, out []uint32) (int, int, bool, error) {
+func OctalPeriod(code string, out []uint32) (preperiod, periodLength int, found bool, failure error) {
 	digits, e := parseOctalCode(code)
 	if e != nil {
 		return 0, 0, false, e
 	}
-	if e = fillGameGrundy(0, digits, out); e != nil {
+	if e := fillGameGrundy(0, digits, out); e != nil {
 		return 0, 0, false, e
 	}
 	for p := 1; p < len(out); p++ {
@@ -58,7 +58,7 @@ func parseOctalCode(code string) ([]uint8, error) {
 
 func parseGameDigits(text string, limit uint8, zero bool, reason string) ([]uint8, error) {
 	invalid := &InvalidInputError{Name: "code", Reason: reason}
-	if len(text) == 0 || len(text) > 32 || (strings.HasSuffix(text, "0") && (text != "0" || !zero)) {
+	if text == "" || len(text) > 32 || (strings.HasSuffix(text, "0") && (text != "0" || !zero)) {
 		return nil, invalid
 	}
 	var digits [32]uint8
@@ -137,7 +137,7 @@ func fillGameGrundy(initial uint8, digits []uint8, out []uint32) error {
 			}
 		}
 		value := uint32(8192)
-		for w, v := range seen {
+		for w, v := range &seen {
 			if v != math.MaxUint64 {
 				value = uint32(w) * 64
 				for v&1 != 0 {
