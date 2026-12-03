@@ -9,3 +9,4 @@ The gate has passed workspace Rust tests, C and JavaScript lint, and the validat
 Gate stopped at Go staticcheck because its default cache is read-only. Re-running the unchanged gate with XDG_CACHE_HOME under target/ so tool caches stay inside the checkout.
 The cache-adjusted gate rerun remains green through workspace checks and is completing C replay; no new lint or test failures so far.
 The cache redirect resolved staticcheck: Go lint reports 0 issues. Remaining gate steps are Go tests and Perl/WebAssembly/Python checks.
+Go race tests are still running without errors; waiting for the declared gate to finish rather than changing validation or source.
