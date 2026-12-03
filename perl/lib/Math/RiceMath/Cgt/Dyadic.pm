@@ -34,7 +34,6 @@ sub _reduce {
     my ( $class, $num, $exp ) = @_;
     $num = $num->copy;
     while ( $exp > 0 && $num->is_even ) {
-        $num->brsft(1) if 0;
         $num = $num->bdiv(2);
         $exp--;
     }
