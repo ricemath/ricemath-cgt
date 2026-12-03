@@ -10,9 +10,12 @@ lib/Math/RiceMath/Cgt/Nim.pm
 lib/Math/RiceMath/Cgt/Nimfield.pm
 lib/Math/RiceMath/Cgt/Nimpos.pm
 lib/Math/RiceMath/Cgt/Octal.pm
+lib/Math/RiceMath/Cgt/Subtraction.pm
+lib/Math/RiceMath/Cgt/Surreal.pm
 t/00-dist.t
 t/12-dyadic.t
 t/13-hackenbush.t
 t/14-nim.t
 t/15-nimpos.t
+t/16-subtraction.t
 t/lib/Fixture.pm
