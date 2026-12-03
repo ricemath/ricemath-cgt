@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- WebAssembly module and private JavaScript wrapper, with build instructions and a Node example checked against docs/wasm.md by the gate.
 - C library `capi/` (static and shared, 25 functions, not `thermograph`, stateless status codes and error details; generated header `capi/include/ricemath_cgt.h`; not published).
 
 ## 0.1.0
