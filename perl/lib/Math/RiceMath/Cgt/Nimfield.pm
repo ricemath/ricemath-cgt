@@ -208,13 +208,19 @@ True (1) when C<$a> has the order 2**64 - 1, else false (0).
 
 =head2 nim_product_128( $a, $b )
 
+The nim product of C<$a> and C<$b> below 2**128.
+
 =head2 nim_square_128( $a )
+
+The nim square of C<$a> below 2**128.
 
 =head2 nim_power_128( $a, $e )
 
+The nim power of C<$a> to the unsigned exponent C<$e> below 2**128.
+
 =head2 nim_inverse_128( $a )
 
-Nim product, square, power and inverse below 2**128. The inverse of 0
+The multiplicative nim inverse of C<$a> below 2**128. The inverse of 0
 throws C<InvalidInput> with name C<a>.
 
 =head1 LICENSE
