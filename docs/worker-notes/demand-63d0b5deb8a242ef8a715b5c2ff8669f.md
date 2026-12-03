@@ -2,3 +2,5 @@ Port the seven subtraction and surreal functions to Go, preserving Rust validati
 Write fixture replays and Rust property-test ports before implementation, and establish their initial failure.
 Change only the four assigned Go files plus this required worker record.
 Run focused race tests and the declared repository gate; leave changes on disk for the launcher.
+Read the Rust implementations and all source tests; wrote all seven replays and all Rust property-test ports before implementation. Started the expected failing focused build.
+Confirmed tests fail because the seven API names are absent. Implemented bounded Brent cycle search and exact surreal operations; focused race tests are now running.
