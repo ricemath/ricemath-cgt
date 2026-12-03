@@ -113,7 +113,7 @@ def test_error_carries_c_detail(row: tuple) -> None:
         reason,
     )
     assert error.kind == status & 255
-    assert error.kind_name == "invalid input"
+    assert error.kind_name == "invalid_input"
 
 
 def test_input_outside_range_is_rejected() -> None:
