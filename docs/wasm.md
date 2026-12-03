@@ -178,7 +178,8 @@ If Node or the `wasm32-unknown-unknown` Rust target is absent, the step prints `
 The native example `wasm/examples/fixture_results.rs` includes all six fixture files directly.
 It calls the same numbered ABI dispatcher as the module and checks each fixture's error column.
 An unexpected success, core error, or `BadCall` stops the example with a diagnostic and exit 1.
-The files contain 1961, 45, 53, 127, 48 and 95 rows respectively: 2429 rows in total.
+The files contain 1961, 45, 53, 128, 49 and 95 rows respectively: 2331 rows in total.
+The latter two nim tables include one more row each than the task packet counts.
 
 Each tab-separated record has the format
 `R <function number> <function name> <case> <argument bits> <result bits> <status> <detail field>`.
@@ -194,7 +195,7 @@ The type check compares source exports, runtime exports, declaration value expor
 `Functions` member, and verifies a private package with no dependencies.
 
 Run the checks through `nice -n 10 tools/gate.sh`. Success prints `types check:` and
-`wasm replay: 2429 fixture rows with equal bits`; the gate's last line is `GATE GREEN`.
+`wasm replay: 2331 fixture rows with equal bits`; the gate's last line is `GATE GREEN`.
 The native stream currently exposes an ABI mismatch for `from_sign_expansion/badsign`:
 the fixture requires `InvalidInput:signs`, but the dispatcher rejects zero as `BadCall`.
 The fixture and dispatcher remain unchanged pending permission to expand this task's scope.
