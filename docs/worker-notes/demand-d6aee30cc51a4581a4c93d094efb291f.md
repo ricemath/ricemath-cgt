@@ -32,3 +32,4 @@ Go race tests are still running with no failure output. The task's Python tests 
 Go race tests and benchmarks passed. The gate is cross-building the Go module for five target platforms, including big-endian s390x, before its remaining checks.
 Go cross-builds passed. Perl stopped before lint because its discovered filename contains an output-shortening notice; investigating command resolution without changing Perl behavior.
 Confirmed inherited find resolves to a shortening wrapper. Restarted the unchanged gate with an exported function invoking /usr/bin/find and the writable cache; compacted a repeated test assertion to retain the line budget.
+The native-find rerun is passing Rust checks again. Waiting for the corrected Perl file discovery and final Python validation; the implementation is unchanged.
