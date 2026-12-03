@@ -10,3 +10,4 @@ Count correction from actual files: 2331 rows (nim128 128 and nim_log 49, each o
 Diagnostic replay of all 2330 emitted rows passes in 4.479 seconds; full 2331-row replay remains blocked by one protected ABI error. Owner question records two scope choices.
 Both failure probes pass: missing Functions member rejected; in-memory wasm-wrapper nim_power argument swap rejected with 20 differences. Full gate hit read-only staticcheck cache after Rust/C checks passed; retrying with cache under target/.
 Final scope: five named task files plus required note and owner question; fixtures, Cargo files, and dispatcher unchanged. Owner decision remains required before a complete gate can pass.
+- 2026-12-03T10:58:39Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-843fed6b6b474fdfaa6cda9870c45320.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
