@@ -5,3 +5,4 @@ Run focused race tests and the declared repository gate; leave changes on disk f
 Read the Rust implementations and all source tests; wrote all seven replays and all Rust property-test ports before implementation. Started the expected failing focused build.
 Confirmed tests fail because the seven API names are absent. Implemented bounded Brent cycle search and exact surreal operations; focused race tests are now running.
 Focused race tests passed: 493 exact fixture rows, all requested Rust property ports, and additional buffer/validation-order edges. The full gate has passed Rust lint and C lint and is running the remaining checks.
+Lint identified narrowing conversions; added explicit bounds and used exact unsigned magnitude conversion without lint exceptions. Redirected the linter cache to writable temporary storage because its default cache is read-only.
