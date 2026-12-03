@@ -49,6 +49,10 @@ typedef struct rm_cgt_dyadic {
     int64_t num;
     uint32_t exp;
 } rm_cgt_dyadic;
+typedef struct rm_cgt_u128 {
+    uint64_t lo;
+    uint64_t hi;
+} rm_cgt_u128;
 typedef struct rm_cgt_pair {
     int32_t found;
     uint64_t a;
@@ -131,6 +135,18 @@ int32_t rm_cgt_canonical_options(const rm_cgt_dyadic *x, rm_cgt_options *out, rm
 int32_t rm_cgt_thermograph_of_number(const rm_cgt_dyadic *x, rm_cgt_thermograph *out, rm_cgt_error_detail *detail);
 /* hackenbush::green_graph_value; flat endpoint pairs, edges_len counts endpoints. */
 int32_t rm_cgt_green_graph_value(const uint32_t *edges, size_t edges_len, uint64_t *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_discrete_log. */
+int32_t rm_cgt_nim_discrete_log(uint64_t base, uint64_t a, uint64_t *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_is_primitive; 1 or 0. */
+int32_t rm_cgt_nim_is_primitive(uint64_t a, int32_t *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_product_128; each 128-bit value is a low and a high 64-bit half. */
+int32_t rm_cgt_nim_product_128(uint64_t a_lo, uint64_t a_hi, uint64_t b_lo, uint64_t b_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_square_128. */
+int32_t rm_cgt_nim_square_128(uint64_t a_lo, uint64_t a_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_power_128. */
+int32_t rm_cgt_nim_power_128(uint64_t a_lo, uint64_t a_hi, uint64_t e_lo, uint64_t e_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
+/* nimfield::nim_inverse_128. */
+int32_t rm_cgt_nim_inverse_128(uint64_t a_lo, uint64_t a_hi, rm_cgt_u128 *out, rm_cgt_error_detail *detail);
 int32_t rm_cgt_error_kind(int32_t code);
 const char * rm_cgt_error_kind_name(int32_t code);
 const char * rm_cgt_version(void);
