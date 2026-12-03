@@ -12,6 +12,7 @@ differs from route O in a row.
 import argparse
 import hashlib
 import importlib.util
+import itertools
 import pathlib
 import platform
 import random
@@ -439,14 +440,15 @@ def wythoff_rows() -> None:
 
 
 def wmove(a: int, b: int) -> list:
-    """The output fields of wythoff_winning_move."""
+    """Return the output fields of wythoff_winning_move."""
     m = F.wythoff_winning_move_o(a, b)
     return ["none"] if m is None else [m[0], m[1]]
 
 
 def big_move_s(a: int, b: int) -> object:
-    """Route S for large heaps: the target is a P-position by the mpmath pairs and is
-    reachable in one move.
+    """Build route S for large heaps.
+
+    The target is a P-position by the mpmath pairs and is reachable in one move.
     """
     def check(o: list) -> object:
         if o == ["none"]:
@@ -470,8 +472,10 @@ def thermo_fields(th: tuple) -> list:
 
 
 def thermo_s(g: object) -> object:
-    """Route S: the pointwise walls agree with the route O walls at every point, at the
-    midpoints, at the temperature and at sample temperatures above it.
+    """Build route S of a thermograph.
+
+    The pointwise walls agree with the route O walls at every point, at the midpoints, at the
+    temperature and at sample temperatures above it.
     """
     def check(o: list | None) -> object:
         try:
@@ -488,7 +492,7 @@ def thermo_s(g: object) -> object:
             return f"route S mast/temperature {pw.mast} {pw.temp}"
         walls = [[tuple(map(Fraction, p.split(":"))) for p in w.split(",")] for w in o[2:]]
         ts = sorted({t for w in walls for t, _ in w} | {temp + 1, temp + 3, Fraction(-1)})
-        ts += [(a + b) / 2 for a, b in zip(ts, ts[1:], strict=False)]
+        ts += [(a + b) / 2 for a, b in itertools.pairwise(ts)]
         for t in ts:
             want = pw.walls(t)
             got = (F.wall_at(walls[0], t), F.wall_at(walls[1], t))
@@ -522,23 +526,23 @@ def thermograph_rows() -> None:
 
 
 def header(date: str) -> list:
-    """The header lines of exact.tsv."""
+    """Return the header lines of exact.tsv."""
     return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()};"
-        f" mpmath {mp.__version__}; date {date}",
+        (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()};"
+         f" mpmath {mp.__version__}; date {date}"),
         f"# file: exact results of every function of the plan; {len(ROWS)} rows",
-        "# args: the arguments with ';' between them ('-': none); a list argument has ',' between"
-        " its values ('empty': no value); a dyadic rational is 'n' or 'n/d' (d a power of two);"
-        " 'none': no bound or no option; a game is a number or '{a,b|c}'",
-        "# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O output fields"
-        " (';' between them; lists with ','; 'none' for no move or no option; booleans true or"
-        " false; a thermograph is mast;temperature;left wall;right wall, a wall the points t:v"
-        " from t = -1 to the temperature)",
-        f"# route O check: the output equals o exactly. Route S (a second method in Python"
-        f" integers and fractions, brute force over positions or a pointwise evaluation) agreed"
-        f" with o in every row where it ran ({CHECKS['S']} checks)",
-        f"# x (route X): mpmath at 60 digits for the Wythoff pairs ('-': none); it equals o"
-        f" ({CHECKS['X']} rows)",
+        ("# args: the arguments with ';' between them ('-': none); a list argument has ',' between"
+         " its values ('empty': no value); a dyadic rational is 'n' or 'n/d' (d a power of two);"
+         " 'none': no bound or no option; a game is a number or '{a,b|c}'"),
+        ("# error: '-' (a value), NoValue or InvalidInput:<name>; o: the route O output fields"
+         " (';' between them; lists with ','; 'none' for no move or no option; booleans true or"
+         " false; a thermograph is mast;temperature;left wall;right wall, a wall the points t:v"
+         " from t = -1 to the temperature)"),
+        ("# route O check: the output equals o exactly. Route S (a second method in Python"
+         " integers and fractions, brute force over positions or a pointwise evaluation) agreed"
+         f" with o in every row where it ran ({CHECKS['S']} checks)"),
+        ("# x (route X): mpmath at 60 digits for the Wythoff pairs ('-': none); it equals o"
+         f" ({CHECKS['X']} rows)"),
     ]
 
 
@@ -547,9 +551,9 @@ def write(date: str) -> None:
     FIX.mkdir(parents=True, exist_ok=True)
     lines = [*header(date), "\t".join(COLUMNS)] + ["\t".join(r) for r in ROWS]
     (FIX / "exact.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    man = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
-           " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
-           " tools/check_fixtures.py."]
+    man = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for"
+            " a source file). Written by tools/oracle/gen_fixtures.py; checked by"
+            " tools/check_fixtures.py.")]
     data = (FIX / "exact.tsv").read_bytes()
     man.append(f"{hashlib.sha256(data).hexdigest()}  {len(ROWS)}  tests/fixtures/exact.tsv")
     for rel in SOURCES:
