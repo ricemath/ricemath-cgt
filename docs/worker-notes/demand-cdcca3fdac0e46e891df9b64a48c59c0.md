@@ -10,3 +10,5 @@ Full Go tests passed (core 31.598 seconds, cgo 1.962 seconds), and focused therm
 Review confirms no arithmetic reorder and no changes to Rust exports, C headers, JavaScript declarations, fixtures or lint baselines. Rust workspace replay tests pass so far; waiting for remaining gate stages.
 - 2026-12-03T17:37:55Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-cdcca3fdac0e46e891df9b64a48c59c0.md, go/cgo/cgtcgo.go, go/cgo/cgtcgo_test.go, go/hackenbush.go, go/nimpos.go, go/octal.go, go/subtraction.go, go/thermograph_test.go, go/wythoff.go.
 Rust workspace tests, C fixture replay and doc tests passed; the gate is progressing through validation/no_std checks. No additional code edits are needed for the compatible fixes.
+The no_std gate tests are passing; optional receiver/import findings remain intentionally unresolved to preserve the public API and baseline guardrails.
+The gate stopped at staticcheck because its default cache is read-only. Rust/no_std/C checks passed. I am rerunning unchanged checks with XDG_CACHE_HOME under /tmp, alongside the existing temporary Go and golangci caches.
