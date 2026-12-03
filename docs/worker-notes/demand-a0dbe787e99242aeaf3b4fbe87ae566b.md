@@ -11,3 +11,5 @@ Ruff check and format check passed; all 104 Python tests passed in 17.01 seconds
 The full gate passed all 17 tests/doc_examples.rs checks, including README ordering and links; no documentation compatibility fix was needed. Rust workspace tests continue.
 Gate workspace Rust tests remain green, including the C API detail and thread checks; waiting for the remaining gate stages without changing tested files.
 Workspace tests and Rust doctests passed; gate is testing no_std mode. No code or documentation changes since the successful focused checks.
+Gate passed no_std tests, microcontroller builds, C smoke tests and both C examples; now running Go lint checks. The authored Python tests and docs remain unchanged.
+Full gate stopped at Staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint/build caches redirected under /tmp.
