@@ -18,3 +18,4 @@ Gate rerun with writable caches passed Rust lint and workspace tests so far; wai
 Gate rerun passed Rust/no_std/C stages again and reached Go with writable caches; waiting for the cold Go cache build and lint checks.
 Writable caches resolved the environment failure: Staticcheck and golangci-lint passed with zero issues. Gate is running Go race tests and benchmarks next.
 Go race-test stage is still active without failure output; all requested code and documentation are written and focused checks passed. Waiting for gate completion.
+Go race tests and benchmarks passed; gate is cross-building the Go package for its declared platforms before Perl/WebAssembly/Python checks.
