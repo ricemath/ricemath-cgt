@@ -174,3 +174,85 @@ for (const action of ['actions/checkout@' + 'a'.repeat(39) + ' # v4',
       'workflow action must be pinned by full commit hash');
   });
 }
+
+function releaseFiles(t, change = () => {}) {
+  const root = mkdtempSync(join(tmpdir(), 'cgt-release-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const files = Object.fromEntries(['CITATION.cff', '.zenodo.json'].map((name) =>
+    [name, readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8')]));
+  change(files);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(root, name), text);
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+  assert.ok(start >= 0, 'release metadata gate step exists');
+  const end = gate.indexOf('\nstep ', start + 1);
+  assert.ok(end > start, 'release metadata check is a separate gate step');
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail; step() { :; }; ${gate.slice(start, end)}`], {
+    cwd: root, encoding: 'utf8', timeout: 2000,
+  });
+  assert.ifError(result.error);
+  return result;
+}
+
+test('real release files pass with empty owner fields', (t) => {
+  const result = releaseFiles(t);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const field of ['doi', 'orcid', 'date-released']) {
+  test(`CITATION.cff filled ${field} fails release check`, (t) => {
+    const result = releaseFiles(t, (files) => { files['CITATION.cff'] += `\n${field}: "assigned"\n`; });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(field));
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid']) {
+  test(`.zenodo.json filled ${field} fails release check`, (t) => {
+    const result = releaseFiles(t, (files) => {
+      const metadata = JSON.parse(files['.zenodo.json']);
+      if (field === 'orcid') metadata.creators.push({ name: 'Rice, Kevin J.', orcid: 'assigned' });
+      else metadata[field] = 'assigned';
+      files['.zenodo.json'] = JSON.stringify(metadata);
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(field));
+  });
+}
+test('CITATION.cff explicitly empty owner fields pass', (t) => {
+  const result = releaseFiles(t, (files) => {
+    files['CITATION.cff'] += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const [name, from, to] of [
+  ['.zenodo.json', 'ricemath-cgt', 'different-title'],
+  ['.zenodo.json', 'MIT OR Apache-2.0', 'MIT'],
+  ['CITATION.cff', 'MIT OR Apache-2.0', 'MIT'],
+  ['CITATION.cff', 'cff-version: 1.2.0', 'cff-version: 1.1.0'],
+  ['CITATION.cff', 'title: "ricemath-cgt"', ''],
+  ['.zenodo.json', '{', 'invalid JSON'],
+]) {
+  test(`release check rejects ${name} changing ${from}`, (t) => {
+    const result = releaseFiles(t, (files) => { files[name] = files[name].replace(from, to); });
+    assert.equal(result.status, 1, result.stderr);
+  });
+}
+
+test('CI runs the setup, prerequisite tests and gate with pinned actions', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  const actions = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
+  assert.equal(actions.length, 3);
+  for (const action of actions) assert.match(action, /^actions\/[\w-]+@[a-f0-9]{40} # v\d/);
+  const setup = workflow.indexOf('run: bash .github/workflows/gate-setup.sh');
+  const tests = workflow.indexOf('run: node --test .github/workflows/gate-prerequisites.mjs');
+  const gate = workflow.indexOf('run: nice -n 10 tools/gate.sh');
+  assert.ok(setup > 0 && tests > setup && gate > tests);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
+});
