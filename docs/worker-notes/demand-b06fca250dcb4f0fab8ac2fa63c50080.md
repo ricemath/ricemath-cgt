@@ -38,3 +38,4 @@ The cache-adjusted gate passed Go lint, race tests, benchmarks and cross builds,
 Confirmed PATH selects a find output-truncation shim. Rerunning the unchanged gate with an exported find function calling /usr/bin/find, preserving NUL delimiters; writable caches remain under target/.
 Validation heartbeat: the final gate uses native find and writable caches; all mutation work is written and its 19-candidate run is complete. Waiting for the gate verdict before finalizing the report.
 Validation heartbeat: the final gate uses native find and writable caches; all mutation work is written and its 19-candidate run is complete. Waiting for the gate verdict before finalizing the report.
+Validation heartbeat: the final gate uses native find and writable caches; all mutation work is written and its 19-candidate run is complete. Waiting for the gate verdict before finalizing the report.
