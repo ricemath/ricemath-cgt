@@ -9,18 +9,14 @@ const require = createRequire(resolve(prefix, "package.json"));
 const tseslint = require("typescript-eslint");
 const ts = require("typescript");
 const root = fileURLToPath(new URL(".", import.meta.url));
-const program = ts.createProgram(
-  ["src/engine.ts", "src/functions.ts", "tests/dispatch.test.ts"].map((p) => resolve(root, p)),
-  {
-    ...ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config.compilerOptions,
-    ...ts.convertCompilerOptionsFromJson(
-      ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config.compilerOptions,
-      root,
-    ).options,
-    types: ["node"],
-    typeRoots: [resolve(prefix, "node_modules/@types")],
-  },
+const config = ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config;
+const parsed = ts.parseJsonConfigFileContent(
+  { ...config, include: ["src/**/*.ts", "tests/**/*.ts", "../wasm/js/cgt.d.ts"] },
+  ts.sys,
+  root,
+  { types: ["node"], typeRoots: [resolve(prefix, "node_modules/@types")] },
 );
+const program = ts.createProgram(parsed.fileNames, parsed.options);
 export default tseslint.config({
   files: ["**/*.ts"],
   extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
