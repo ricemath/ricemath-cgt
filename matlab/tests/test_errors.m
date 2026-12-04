@@ -40,3 +40,31 @@ end
 %! [result, err] = ricemath.cgt.nim_inverse([1, 0, 2]);
 %! assert(isempty(result));
 %! assert(err.field, 'a');
+
+%!test
+%! % Given an error after a successful element, when called, then no partial result escapes.
+%! [result, err] = ricemath.cgt.nim_inverse([1, 0, 2]);
+%! [native, detail] = ricemath_cgt_mex('nim_inverse', [1, 0, 2]);
+%! assert(isempty(result) && isempty(native));
+%! assert(err.status, detail.status);
+%! assert(err.status > 255);
+%! assert(err.set, uint32(0));
+%! assert(err.reason, detail.reason);
+%! assert(err.field, detail.field);
+%! assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
+%!                                   'field'; 'reason'; 'set'}));
+
+%!test
+%! % Given a short sign buffer, when both forms run, then the C detail survives.
+%! x = struct('num', 3, 'exp', 0);
+%! [result, err] = ricemath.cgt.sign_expansion(x, 1);
+%! assert(isempty(result));
+%! assert(err.kind_name, 'invalid_input');
+%! assert(err.field, 'out');
+%! try
+%!     ricemath.cgt.sign_expansion(x, 1);
+%!     error('test:missing', 'Expected a C error');
+%! catch fault
+%!     assert(fault.identifier, ['ricemath:cgt:', err.kind_name]);
+%!     assert(fault.message, err.message);
+%! end
