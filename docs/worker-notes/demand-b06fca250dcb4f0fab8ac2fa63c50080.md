@@ -21,3 +21,5 @@ Validation heartbeat: checking the two-worker targeted audit and gate; no produc
 Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
 Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
 Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
+Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
+The gate passed Rust/std/no_std and C checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; three targeted survivors already match the equivalence proofs.
