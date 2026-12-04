@@ -22,3 +22,4 @@ The exact-find gate retry is progressing normally; Rust standard and no_std test
 The current gate run has completed both Rust modes and doctests. Waiting for the remaining bindings with the exact-find override in place.
 Gate continues in Go race checks, with no new failures. The documentation implementation and focused checks remain complete.
 Exact filename handling resolved the second environment blocker. Perl syntax, documentation, critic and tidy checks pass; binding tests are now progressing beyond the earlier stop.
+Perl passed 5191 tests, wasm replay matched 2331 rows, and the existing Python binding gate passed 104 tests. MATLAB lint is green; Excel checks follow.
