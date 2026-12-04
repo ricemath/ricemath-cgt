@@ -10,11 +10,17 @@ export const tables = [
   "tests/data/nim_variants.tsv",
 ];
 export async function fixtures(): Promise<string[][]> {
-  const files = await Promise.all(tables.map((path): Promise<string> =>
-    readFile(new URL(`../../../${path}`, import.meta.url), "utf8")));
-  return files.flatMap((file): string[][] => file.split(/\r?\n/)
-    .filter((line) => line !== "" && !line.startsWith("#") && !line.startsWith("function\t"))
-    .map((line) => line.split("\t")));
+  const files = await Promise.all(
+    tables.map((path): Promise<string> =>
+      readFile(new URL(`../../../${path}`, import.meta.url), "utf8"),
+    ),
+  );
+  return files.flatMap((file): string[][] =>
+    file
+      .split(/\r?\n/)
+      .filter((line) => line !== "" && !line.startsWith("#") && !line.startsWith("function\t"))
+      .map((line) => line.split("\t")),
+  );
 }
 export function slots(text: string): bigint[] {
   assert.match(text, /^(?:-|[0-9a-f]{16}(?:,[0-9a-f]{16})*)$/);
