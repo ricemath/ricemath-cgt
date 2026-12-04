@@ -7,3 +7,4 @@ Focused error tests pass, including both fixture error kinds, partial result rej
 Changed the error-kind test to request one assigned output explicitly; zero-output throwing remains covered by the short-buffer and exponent cases. Native replay generation is waiting for the gate cargo build lock.
 Native fixture stream generated; full Octave wrapper suite is running. Generator consistency and repeated MATLAB lint checks pass.
 Full Octave suite passed in 43.565 seconds: 2331 native rows, 2301 replayed, 30 unbound thermograph rows, zero differences; all 18 test blocks pass.
+Consolidated exponent coverage with short-buffer coverage to keep handwritten task additions within the 400-line limit; focused errors still pass (4/4 blocks).
