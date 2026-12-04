@@ -54,10 +54,9 @@ function test_replay()
     without_rows = setdiff(bound, seen);
     fprintf('MATLAB replay: %d native rows, %d replayed, %d unbound, %d differences\n', ...
             count, replayed, count - replayed, differences);
-    unbound = {'nim_product_128', 'nim_square_128', 'nim_power_128', ...
-               'nim_inverse_128', 'thermograph'};
+    unbound = {'thermograph'};
     assert(isequal(sort(unique(missing)), sort(unbound)), 'Functions without bindings changed');
-    assert(isequal(sort(without_rows), sort({'nim_discrete_log'; 'nim_is_primitive'})), ...
+    assert(isequal(sort(without_rows), cell(0, 1)), ...
            'Bound functions without native rows changed');
     assert(differences == 0, 'Fixture replay differs');
 end
@@ -93,7 +92,9 @@ function args = arguments(name, words)
     switch name
         case {'nim_product', 'nim_square', 'nim_power', 'nim_inverse', 'nim_sqrt', ...
               'nim_trace', 'nim_order', 'wythoff_pair', 'is_wythoff_p_position', ...
-              'wythoff_winning_move', 'lasker_nim_grundy'}
+              'wythoff_winning_move', 'lasker_nim_grundy', 'nim_product_128', ...
+              'nim_square_128', 'nim_power_128', 'nim_inverse_128', ...
+              'nim_discrete_log', 'nim_is_primitive'}
             args = cellfun(@stored, num2cell(words), 'UniformOutput', false);
         case {'nim_winning_move', 'misere_nim_is_p_position', ...
               'staircase_nim_winning_move', 'lasker_nim_is_p_position'}
@@ -130,6 +131,8 @@ end
 function words = encode_result(name, result)
     % Serialize public results in the producer's documented slot order.
     switch name
+        case {'nim_product_128', 'nim_square_128', 'nim_power_128', 'nim_inverse_128'}
+            words = [result.lo, result.hi];
         case {'blue_red_string_value', 'from_sign_expansion', 'simplest_between'}
             words = dyadic_bits(result);
         case {'nim_winning_move', 'staircase_nim_winning_move'}

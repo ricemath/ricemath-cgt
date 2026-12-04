@@ -6,7 +6,7 @@ end
 %!test
 %! % Given each fixture error kind, when both forms run, then details and Display agree.
 %! calls = {@() ricemath.cgt.nim_inverse(0), ...
-%!          @() ricemath.cgt.blue_red_string_value(ones(1, 65))};
+%!          @() ricemath.cgt.blue_red_string_value([1, zeros(1, 64)])};
 %! kinds = {'invalid_input', 'no_value'};
 %! for index = 1:numel(calls)
 %!     [result, err] = calls{index}();

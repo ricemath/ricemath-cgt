@@ -84,7 +84,7 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
         elif kind == "rm_cgt_dyadic":
             inputs.append(arg)
             code += [f"    rm_cgt_dyadic {arg} = {{",
-                     f"        signed_integer(args[{offset}], 0),",
+                     f"        signed_scalar(args[{offset}]),",
                      f"        (uint32_t)scalar_number(args[{offset + 1}], 0, UINT32_MAX)}};"]
             call.append(f"&{arg}")
             offset += 2
