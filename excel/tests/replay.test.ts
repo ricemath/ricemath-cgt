@@ -42,7 +42,7 @@ function extraArguments(name: string, raw: bigint[]): unknown[] {
   if (name === "sign_expansion") return [d(), num()];
   if (name === "from_sign_expansion" || name === "subtraction_period") return [raw.map(number)];
   if (name === "subtraction_grundy") return [num(), raw.slice(at).map(number)];
-  if (["octal_grundy", "octal_period", "hex_grundy"].includes(name))
+  if (/^(octal_|hex_)/.test(name))
     return [num(), String.fromCodePoint(...raw.slice(at).map(number))];
   return raw;
 }
@@ -82,10 +82,10 @@ function containsWide(value: unknown): boolean {
 function excelArgs(name: string, safe: unknown[]): unknown[] {
   const dyadic = (value: unknown): number[][] =>
     value === null ? [] : [Object.values(value as object) as number[]];
-  if (["octal_grundy", "octal_period", "hex_grundy"].includes(name)) return [safe[1], safe[0]];
+  if (/^(octal_|hex_)/.test(name)) return [safe[1], safe[0]];
   if (name === "subtraction_grundy") return [[safe[1]], safe[0]];
   if (name === "simplest_between") return safe.map(dyadic);
-  if (["birthday", "canonical_options", "thermograph_of_number", "sign_expansion"].includes(name))
+  if (/^(birthday|canonical_options|thermograph_of_number|sign_expansion)$/.test(name))
     return [dyadic(safe[0]), ...safe.slice(1)];
   if (name === "thermograph") return [[], []];
   if (name === "moore_nim_is_p_position") return [[safe[1]], safe[0]];
@@ -93,7 +93,7 @@ function excelArgs(name: string, safe: unknown[]): unknown[] {
 }
 function outputBits(name: string, value: Cell | Cell[][]): bigint[] {
   const values = Array.isArray(value) ? value.flat() : [value];
-  if (["blue_red_string_value", "simplest_between", "from_sign_expansion"].includes(name))
+  if (/^(blue_red_string_value|simplest_between|from_sign_expansion)$/.test(name))
     return [BigInt.asUintN(64, BigInt(values[0] as number | string)), bits(Number(values[1]))];
   if (/^(octal_|hex_|subtraction_|sign_expansion)/.test(name))
     return values.map((v) => bits(Number(v)));
@@ -120,12 +120,8 @@ function memberName(name: string): string {
 function coverage(available: Record<string, Custom>): void {
   for (const member of Object.keys(module.f64)) {
     const name = module.functionNames.find((n) => memberName(n) === member);
-    assert.ok(
-      name &&
-        typeof available[name] === "function" &&
-        annotations.filter((id) => id === name.toUpperCase()).length === 1,
-      `missing custom function: ${member}`,
-    );
+    assert.ok(name && typeof available[name] === "function", `missing custom function: ${member}`);
+    assert.equal(annotations.filter((id) => id === name.toUpperCase()).length, 1, member);
   }
 }
 await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
