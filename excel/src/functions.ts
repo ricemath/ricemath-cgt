@@ -247,10 +247,17 @@ export function staircase_nim_winning_move(coins: number[][]): (number | string 
 }
 
 type Cells = (number | string | boolean)[][];
+function count(value: number): number {
+  return integer(value, "out", 16777216);
+}
+function signed(value: number, name: string, max = Number.MAX_SAFE_INTEGER): number {
+  integer(Math.abs(value), name, max);
+  return value;
+}
 function dyadic(row: number[], name: string): DyadicInput {
   integer(row.length - 2, name, 0);
   const numerator = row[0] ?? NaN;
-  integer(Math.abs(numerator), name);
+  signed(numerator, name);
   return { numerator, exponent: integer(row[1] ?? NaN, name, 62) };
 }
 function input(value: number[][], name: string): DyadicInput {
@@ -260,18 +267,10 @@ function pair(value: DyadicInput): (number | string)[] {
   return [cell(BigInt(value.numerator)), value.exponent];
 }
 function graphRow(value: Thermograph): Cells {
-  return [
-    [
-      ...pair(value.mast),
-      ...pair(value.temperature),
-      value.left_wall.length,
-      value.right_wall.length,
-      ...value.left_wall.flatMap((point) => point.flatMap(pair)),
-      ...value.right_wall.flatMap((point) => point.flatMap(pair)),
-    ],
-  ];
+  const { mast, temperature, left_wall: left, right_wall: right } = value;
+  const points = [...left, ...right].flatMap((p) => p.flatMap(pair));
+  return [[...pair(mast), ...pair(temperature), left.length, right.length, ...points]];
 }
-
 /**
  * Test whether the player to move loses in Lasker nim.
  * @customfunction LASKER_NIM_IS_P_POSITION
@@ -283,7 +282,6 @@ export function lasker_nim_is_p_position(heaps: number[][]): boolean {
     engine().f64.laskerNimIsPPosition(heaps.flat().map((v) => integer(v, "heaps"))),
   );
 }
-
 /**
  * Tabulate octal-game Grundy values starting at the empty heap.
  * @customfunction OCTAL_GRUNDY
@@ -294,11 +292,10 @@ export function lasker_nim_is_p_position(heaps: number[][]): boolean {
 export function octal_grundy(code: string, out: number): number[][] {
   return call(() =>
     engine()
-      .f64.octalGrundy(integer(out, "out", 16777216), code)
+      .f64.octalGrundy(count(out), code)
       .map((v) => [v]),
   );
 }
-
 /**
  * Tabulate octal values and seek the smallest certified period.
  * @customfunction OCTAL_PERIOD
@@ -308,11 +305,10 @@ export function octal_grundy(code: string, out: number): number[][] {
  */
 export function octal_period(code: string, out: number): Cells {
   return call(() => {
-    const v = engine().f64.octalPeriod(integer(out, "out", 16777216), code);
+    const v = engine().f64.octalPeriod(count(out), code);
     return [[v.found, v.start, v.period, ...v.values]];
   });
 }
-
 /**
  * Tabulate hexadecimal-game Grundy values starting at the empty heap.
  * @customfunction HEX_GRUNDY
@@ -323,11 +319,10 @@ export function octal_period(code: string, out: number): Cells {
 export function hex_grundy(code: string, out: number): number[][] {
   return call(() =>
     engine()
-      .f64.hexGrundy(integer(out, "out", 16777216), code)
+      .f64.hexGrundy(count(out), code)
       .map((v) => [v]),
   );
 }
-
 /**
  * Tabulate subtraction-game Grundy values starting at the empty heap.
  * @customfunction SUBTRACTION_GRUNDY
@@ -339,13 +334,12 @@ export function subtraction_grundy(set: number[][], out: number): number[][] {
   return call(() =>
     engine()
       .f64.subtractionGrundy(
-        integer(out, "out", 16777216),
+        count(out),
         set.flat().map((v) => integer(v, "set", 64)),
       )
       .map((v) => [v]),
   );
 }
-
 /**
  * Find the exact smallest period and preperiod of a subtraction game.
  * @customfunction SUBTRACTION_PERIOD
@@ -358,7 +352,6 @@ export function subtraction_period(set: number[][]): number[][] {
     return [[v.start, v.period]];
   });
 }
-
 /**
  * Count the construction days of a finite surreal number.
  * @customfunction BIRTHDAY
@@ -368,7 +361,6 @@ export function subtraction_period(set: number[][]): number[][] {
 export function birthday(x: number[][]): number | string {
   return call(() => cell(engine().f64.birthday(input(x, "x"))));
 }
-
 /**
  * Find the simplest finite surreal strictly between two bounds.
  * @customfunction SIMPLEST_BETWEEN
@@ -377,16 +369,12 @@ export function birthday(x: number[][]): number | string {
  * @returns One row: numerator (integer or digit text), exponent; value numerator/2^exponent.
  */
 export function simplest_between(lo: number[][], hi: number[][]): Cells {
-  return call(() => [
-    pair(
-      engine().f64.simplestBetween(
-        lo.flat().length ? input(lo, "lo") : null,
-        hi.flat().length ? input(hi, "hi") : null,
-      ),
-    ),
-  ]);
+  return call(() => {
+    const lower = lo.flat().length ? input(lo, "lo") : null;
+    const upper = hi.flat().length ? input(hi, "hi") : null;
+    return [pair(engine().f64.simplestBetween(lower, upper))];
+  });
 }
-
 /**
  * Write the sign path of a finite surreal number.
  * @customfunction SIGN_EXPANSION
@@ -397,11 +385,10 @@ export function simplest_between(lo: number[][], hi: number[][]): Cells {
 export function sign_expansion(x: number[][], out: number): number[][] {
   return call(() =>
     engine()
-      .f64.signExpansion(input(x, "x"), integer(out, "out", 16777216))
+      .f64.signExpansion(input(x, "x"), count(out))
       .map((v) => [v]),
   );
 }
-
 /**
  * Reconstruct a finite surreal from its sign path.
  * @customfunction FROM_SIGN_EXPANSION
@@ -410,17 +397,9 @@ export function sign_expansion(x: number[][], out: number): number[][] {
  */
 export function from_sign_expansion(signs: number[][]): Cells {
   return call(() => [
-    pair(
-      engine().f64.fromSignExpansion(
-        signs.flat().map((v) => {
-          integer(Math.abs(v), "signs", 1);
-          return v;
-        }),
-      ),
-    ),
+    pair(engine().f64.fromSignExpansion(signs.flat().map((v) => signed(v, "signs", 1)))),
   ]);
 }
-
 /**
  * Find the canonical left and right options of a finite surreal.
  * @customfunction CANONICAL_OPTIONS
@@ -434,7 +413,6 @@ export function canonical_options(x: number[][]): Cells {
     return [[v.left !== null, v.right !== null, ...pair(v.left ?? zero), ...pair(v.right ?? zero)]];
   });
 }
-
 /**
  * Construct the exact thermograph of a finite surreal number.
  * @customfunction THERMOGRAPH_OF_NUMBER
@@ -444,7 +422,6 @@ export function canonical_options(x: number[][]): Cells {
 export function thermograph_of_number(x: number[][]): Cells {
   return call(() => graphRow(engine().f64.thermographOfNumber(input(x, "x"))));
 }
-
 /**
  * Construct a scaffold thermograph from numeric left and right options.
  * @customfunction THERMOGRAPH
@@ -453,16 +430,14 @@ export function thermograph_of_number(x: number[][]): Cells {
  * @returns One row: mast numerator/exponent, temperature numerator/exponent, left/right point counts, then left/right points (time numerator/exponent, value numerator/exponent); game-value units.
  */
 export function thermograph(left: number[][], right: number[][]): Cells {
-  return call(() =>
-    graphRow(
-      engine().f64.thermograph({
-        left: left.map((r) => ({ number: dyadic(r, "left") })),
-        right: right.map((r) => ({ number: dyadic(r, "right") })),
-      }),
-    ),
-  );
+  return call(() => {
+    const options = (rows: number[][], name: string): { number: DyadicInput }[] =>
+      rows.map((r) => ({ number: dyadic(r, name) }));
+    return graphRow(
+      engine().f64.thermograph({ left: options(left, "left"), right: options(right, "right") }),
+    );
+  });
 }
-
 /**
  * Find the kth Wythoff losing pair.
  * @customfunction WYTHOFF_PAIR
@@ -475,7 +450,6 @@ export function wythoff_pair(k: number): Cells {
     return [[cell(v.a), cell(v.b)]];
   });
 }
-
 /**
  * Test whether two heaps form a losing Wythoff position.
  * @customfunction IS_WYTHOFF_P_POSITION
@@ -486,7 +460,6 @@ export function wythoff_pair(k: number): Cells {
 export function is_wythoff_p_position(a: number, b: number): boolean {
   return call(() => engine().f64.isWythoffPPosition(integer(a, "a"), integer(b, "b")));
 }
-
 /**
  * Find a winning Wythoff move retaining the most tokens.
  * @customfunction WYTHOFF_WINNING_MOVE

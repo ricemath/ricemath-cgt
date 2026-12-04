@@ -49,18 +49,23 @@ function extraArguments(name: string, raw: bigint[]): unknown[] {
     return [num(), String.fromCodePoint(...raw.slice(at).map(number))];
   return raw;
 }
-function argumentsFor(name: string, text: string, raw: bigint[]): unknown[] {
-  const parts = text.split(";");
-  const list = (s = ""): bigint[] => (s === "empty" ? [] : s.split(",").map(BigInt));
-  if (name === "blue_red_string_value")
-    return [parts[0] === "empty" ? [] : Array.from(parts[0] ?? "").map((c) => c === "B")];
-  if (name === "green_graph_value")
-    return [parts[0] === "empty" ? [] : parts[0]?.split(",").map((e) => e.split("-").map(Number))];
-  if (name === "green_tree_value") return [list(parts[0]).map(Number)];
-  if (name === "moore_nim_is_p_position") return [Number(parts[1]), list(parts[0])];
-  if (module.functionNames.indexOf(name) >= 22) return extraArguments(name, raw);
-  if (name.endsWith("_position") || name.endsWith("_winning_move")) return [list(parts[0])];
-  return module.functionNames.indexOf(name) >= 22 ? extraArguments(name, raw) : parts.map(BigInt);
+function argumentsFor(name: string, raw: bigint[]): unknown[] {
+  const id = module.functionNames.indexOf(name);
+  if (id >= 22) return extraArguments(name, raw);
+  if (id === 0) return [raw.map((v) => number(v) === 1)];
+  if (id === 1) return [raw.map(number)];
+  if (id === 2)
+    return [
+      Array.from({ length: raw.length / 2 }, (_, i) => raw.slice(2 * i, 2 * i + 2).map(number)),
+    ];
+  if (id >= 12 && id <= 15)
+    return Array.from(
+      { length: raw.length / 2 },
+      (_, i) => (raw[2 * i] ?? 0n) | ((raw[2 * i + 1] ?? 0n) << 64n),
+    );
+  if (id === 18) return [number(raw[0] ?? 0n), raw.slice(1)];
+  if ([16, 17, 19, 21].includes(id)) return [raw];
+  return raw;
 }
 function worksheet(value: unknown): unknown {
   if (typeof value === "bigint")
@@ -93,17 +98,8 @@ function outputBits(name: string, value: Cell | Cell[][]): bigint[] {
   const values = Array.isArray(value) ? value.flat() : [value];
   if (["blue_red_string_value", "simplest_between", "from_sign_expansion"].includes(name))
     return [BigInt.asUintN(64, BigInt(values[0] as number | string)), bits(Number(values[1]))];
-  if (
-    [
-      "octal_grundy",
-      "hex_grundy",
-      "subtraction_grundy",
-      "subtraction_period",
-      "sign_expansion",
-    ].includes(name)
-  )
+  if (/^(octal_|hex_|subtraction_|sign_expansion)/.test(name))
     return values.map((v) => bits(Number(v)));
-  if (name === "octal_period") return values.map((v) => bits(Number(v)));
   if (name === "canonical_options" || name.startsWith("thermograph")) {
     const plain = name === "canonical_options" ? [0, 1, 3, 5] : [1, 3, 4, 5];
     return values.map((v, i) =>
@@ -155,7 +151,7 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
     assert.equal(module.functionNames[Number(id)], name);
     const fn = bindings[name];
     assert.ok(fn, `missing custom function: ${name}`);
-    const original = argumentsFor(name, fixture[2] ?? "", slots(input));
+    const original = argumentsFor(name, slots(input));
     const safe = original.map(worksheet);
     const hasWide = containsWide(original);
     const adapted = hasWide || name === "thermograph";

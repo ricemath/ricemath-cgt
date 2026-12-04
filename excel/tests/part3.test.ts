@@ -18,6 +18,7 @@ const path = process.env.RICEMATH_CGT_WASM;
 assert.ok(path);
 const module = await load(await readFile(path));
 setEngine(module);
+const f = module.f64;
 function flatten(value: unknown): Cell[] {
   if (typeof value === "bigint") return [cell(value)];
   if (value === null) return [0, 0];
@@ -30,39 +31,35 @@ await test("Given two valid inputs per function, when called, then every wrapper
     const x = { numerator: n - 1, exponent: 1 };
     const range = [[n - 1, 1]];
     const cases: [string, unknown[], unknown][] = [
-      ["lasker_nim_is_p_position", [[[n], [n]]], module.f64.laskerNimIsPPosition([n, n])],
-      ["octal_grundy", ["0.3", n], module.f64.octalGrundy(n, "0.3")],
-      ["hex_grundy", ["0.f", n], module.f64.hexGrundy(n, "0.f")],
-      ["subtraction_grundy", [[[1], [3]], n], module.f64.subtractionGrundy(n, [1, 3])],
-      ["subtraction_period", [[[1, n + 2]]], module.f64.subtractionPeriod([1, n + 2])],
-      ["birthday", [range], module.f64.birthday(x)],
-      ["simplest_between", [[], range], module.f64.simplestBetween(null, x)],
-      ["sign_expansion", [range, 8], module.f64.signExpansion(x, 8)],
-      [
-        "from_sign_expansion",
-        [n ? [[1], [-1, 1]] : []],
-        module.f64.fromSignExpansion(n ? [1, -1, 1] : []),
-      ],
-      ["thermograph_of_number", [range], module.f64.thermographOfNumber(x)],
+      ["lasker_nim_is_p_position", [[[n], [n]]], f.laskerNimIsPPosition([n, n])],
+      ["octal_grundy", ["0.3", n], f.octalGrundy(n, "0.3")],
+      ["hex_grundy", ["0.f", n], f.hexGrundy(n, "0.f")],
+      ["subtraction_grundy", [[[1], [3]], n], f.subtractionGrundy(n, [1, 3])],
+      ["subtraction_period", [[[1, n + 2]]], f.subtractionPeriod([1, n + 2])],
+      ["birthday", [range], f.birthday(x)],
+      ["simplest_between", [[], range], f.simplestBetween(null, x)],
+      ["sign_expansion", [range, 8], f.signExpansion(x, 8)],
+      ["from_sign_expansion", [n ? [[1], [-1, 1]] : []], f.fromSignExpansion(n ? [1, -1, 1] : [])],
+      ["thermograph_of_number", [range], f.thermographOfNumber(x)],
       [
         "thermograph",
         [[[n + 1, 0]], [[n - 1, 0]]],
-        module.f64.thermograph({
+        f.thermograph({
           left: [{ number: { numerator: n + 1, exponent: 0 } }],
           right: [{ number: { numerator: n - 1, exponent: 0 } }],
         }),
       ],
-      ["wythoff_pair", [n], module.f64.wythoffPair(n)],
-      ["is_wythoff_p_position", [n, n + 1], module.f64.isWythoffPPosition(n, n + 1)],
-      ["wythoff_winning_move", [n, n + 1], module.f64.wythoffWinningMove(n, n + 1)],
+      ["wythoff_pair", [n], f.wythoffPair(n)],
+      ["is_wythoff_p_position", [n, n + 1], f.isWythoffPPosition(n, n + 1)],
+      ["wythoff_winning_move", [n, n + 1], f.wythoffWinningMove(n, n + 1)],
     ];
-    const period = module.f64.octalPeriod(n, "0.3");
+    const period = f.octalPeriod(n, "0.3");
     cases.push([
       "octal_period",
       ["0.3", n],
       [period.found, period.start, period.period, ...period.values],
     ]);
-    const options = module.f64.canonicalOptions(x);
+    const options = f.canonicalOptions(x);
     cases.push([
       "canonical_options",
       [range],
@@ -80,7 +77,7 @@ await test("Given two valid inputs per function, when called, then every wrapper
       else if (name.endsWith("grundy") || name === "sign_expansion")
         expected = flatten(value).map((v) => [v]);
       else if (name.startsWith("thermograph")) {
-        const graph = value as ReturnType<typeof module.f64.thermograph>;
+        const graph = value as ReturnType<typeof f.thermograph>;
         expected = [
           [
             ...flatten(graph.mast),
