@@ -8,7 +8,7 @@ typedef XLOPER12 *(*CountUdf)(XLOPER12 *, double);
 static XLOPER12 operand(double value, int raw, XCHAR *buffer) {
     if (!raw) { const XLOPER12 cell = {.val.num = value, .xltype = xltypeNum}; return cell; }
     uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits));
-    char digits[32]; const int length = snprintf(digits, sizeof(digits), "%" PRIu64, bits);
+    char digits[32]; const int length = (raw == 2 ? snprintf(digits, sizeof(digits), "%" PRId64, (int64_t)bits) : snprintf(digits, sizeof(digits), "%" PRIu64, bits));
     buffer[0] = (XCHAR)length; for (int i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)digits[i]; }
     const XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; return cell;
 }
@@ -33,7 +33,8 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
     for (size_t i = 0; i < count; ++i) {
         const int raw = (id >= 3 && id <= 21 && id != 18) || id >= 34 ||
             (id == 18 && i > 0) || ((id == 27 || id == 29 || id == 31 || id == 32) && i == 0) || (id == 28 && (i == 1 || i == 4));
-        cells[i] = operand(args[i], raw, buffers[i]);
+        const int signed_raw = ((id == 27 || id == 29 || id == 31 || id == 32) && i == 0) || (id == 28 && (i == 1 || i == 4));
+        cells[i] = operand(args[i], signed_raw ? 2 : raw, buffers[i]);
     }
     XLOPER12 first = range(cells, count), second = {0};
     if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
@@ -46,9 +47,15 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
     if (id == 29) { first = range(cells, 2); return call.sized(&first, args[2]); }
     return call.one(&first);
 }
-static int equal_slot(const XLOPER12 *cell, double expected) {
+static int raw_output(unsigned id, size_t i) {
+    if (id == 0 || id == 28 || id == 30) { return i == 0 ? 2 : 0; }
+    if (id == 31) { return i == 2 || i == 4 ? 2 : 0; }
+    if (id == 32) { return (i < 4 || i >= 6) && i % 2 == 0 ? 2 : 0; }
+    return id == 1 || id == 2 || (id >= 3 && id <= 15 && id != 11) || id == 20 || id == 27 || id == 34 || ((id == 16 || id == 19) && i == 2) || (id == 36 && i > 0);
+}
+static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
     uint64_t actual = 0, wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
-    if (cell->xltype == xltypeNum) { memcpy(&actual, &cell->val.num, sizeof(actual)); return actual == wanted; }
+    if (cell->xltype == xltypeNum) { if (raw) { actual = raw == 2 ? (uint64_t)(int64_t)cell->val.num : (uint64_t)cell->val.num; } else { memcpy(&actual, &cell->val.num, sizeof(actual)); } return actual == wanted; }
     if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
     char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
     char *end = NULL; actual = strtoull(digits, &end, 10); return *end == '\0' && actual == wanted;
@@ -70,8 +77,8 @@ static int replay(HMODULE library, const char *path) {
         if (status != 0) { same = is_error(result, (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); }
         else if (result->xltype == xltypeMulti) {
             same = result->val.array.rows == 1 && result->val.array.columns == (int32_t)ne;
-            for (size_t i = 0; same && i < ne; ++i) { same = equal_slot(&result->val.array.lparray[i], expected[i]); }
-        } else { same = ne == 1 && equal_slot(result, expected[0]); }
+            for (size_t i = 0; same && i < ne; ++i) { same = equal_slot(&result->val.array.lparray[i], expected[i], raw_output((unsigned)strtoul(fields[1], NULL, 10), i)); }
+        } else { same = ne == 1 && equal_slot(result, expected[0], raw_output((unsigned)strtoul(fields[1], NULL, 10), 0)); }
         if (!same && ++differences <= 10) { fprintf(stderr, "replay difference: %s %s\n", fields[2], fields[3]); }
     }
     (void)fclose(stream);

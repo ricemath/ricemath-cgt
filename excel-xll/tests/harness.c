@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 2; }
-    union { FARPROC address; AutoFunction call; SliceUdf slice; BinaryUdf binary; InfoFunction info; } entry;
+    union { FARPROC address; AutoFunction call; SliceUdf slice; TwoUdf two; InfoFunction info; } entry;
     entry.address = symbol(library, "xlAutoOpen"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(registrations == 36); CHECK(frees == 1);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
@@ -94,9 +94,11 @@ int main(int argc, char **argv) {
     CHECK(is_error(entry.slice(NULL), xlerrValue));
     entry.address = symbol(library, "xll_nim_product"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_nim_product(16, 16, &expected, NULL) == RM_CGT_OK);
-    result = entry.binary(16, 16); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    CHECK(is_error(entry.binary(-1, 2), xlerrNum)); CHECK(is_error(entry.binary(0.5, 2), xlerrNum));
-    CHECK(is_error(entry.binary(18446744073709551616.0, 2), xlerrNum));
+    XLOPER12 left = {.val.array = {cells, 1, 1}, .xltype = xltypeMulti};
+    cells[0].val.num = 16;
+    result = entry.two(&left, &left); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
+    cells[0].val.num = -1; CHECK(is_error(entry.two(&left, &left), xlerrNum)); cells[0].val.num = 0.5; CHECK(is_error(entry.two(&left, &left), xlerrNum));
+    cells[0].val.num = 18446744073709551616.0; CHECK(is_error(entry.two(&left, &left), xlerrNum));
     entry.address = symbol(library, "xlAddInManagerInfo12"); if (entry.address == NULL) { return 2; }
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
