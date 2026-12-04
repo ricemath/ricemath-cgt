@@ -2,7 +2,6 @@ function test_part1()
     % TEST_PART1 Check native results, broadcasting, errors, and generated names.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Expected bits come from one native Rust fixture_results run, not typed values.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CGT_RESULTS'))), '\n');
@@ -17,19 +16,16 @@ end
 %!             value = feval(['ricemath.cgt.' name{1}], args{:});
 %!             if isa(value, 'int32'); value = double(value); end
 %!             assert(typecast(value, 'uint64'), uint64(hex2dec(fields{6})));
-%!             matched = true;
-%!             break;
+%!             matched = true; break;
 %!         end
 %!     end
 %!     assert(matched);
 %! end
-
 %!test
 %! a = ricemath.cgt.nim_product([1; 2], [1, 2, 3]);
 %! assert(size(a), [2, 3]);
 %! assert(a(:, 1), uint64([1; 2]));
 %! assert(size(ricemath.cgt.nim_square(zeros(0, 3))), [0, 3]);
-
 %!test
 %! try
 %!     ricemath.cgt.nim_inverse(0);
@@ -38,7 +34,6 @@ end
 %!     assert(fault.identifier, 'ricemath:cgt:invalid_input');
 %!     assert(~isempty(fault.message));
 %! end
-
 %!test
 %! cargo = fileread('Cargo.toml');
 %! version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
@@ -48,7 +43,6 @@ end
 %! for name = strsplit(strtrim(names))
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+cgt', [name{1} '.m']), 'file'), 2);
 %! end
-
 %!test
 %! pair = ricemath.cgt.wythoff_pair([1; 2]);
 %! assert(size(pair), [2, 1]);
