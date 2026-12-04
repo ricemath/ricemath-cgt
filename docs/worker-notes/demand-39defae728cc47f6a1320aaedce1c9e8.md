@@ -12,3 +12,4 @@ Verified README against the actual checkout base: exactly the requested Excel bu
 Confirmed README changes exactly one line against checkout base 2262c86. Kept example-path handling portable with fileURLToPath; full gate is completing no_std validation.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable XDG and golangci-lint cache paths under target/.
 The gate retry uses writable cache environment variables only. Final focused docs checks pass, including the portable example path and exact source/output comparison.
+No source changes remain. Waiting for the full gate retry, which has passed standard Rust tests and is progressing through no_std and binding checks.
