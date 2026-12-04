@@ -55,3 +55,10 @@ and `u128_inputs_preserve_both_halves_through_c_exports` in 0.16 s.
 The repeat sweep produced the same 77-mutant counts and the same two
 reported locations; its automatic timeout was 109 seconds. Both unmutated
 baselines passed. No additional `MISSED` mutant needs an equivalence entry.
+
+The gate needs writable caches in this environment:
+`XDG_CACHE_HOME="$PWD/target/task-cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/task-cache/golangci-lint"`.
+It also needs `PATH="/usr/bin:$PATH"` so the system `find` preserves its
+NUL-delimited output for Perl checks instead of shortening the file list.
+These are invocation settings; the gate script is unchanged.
