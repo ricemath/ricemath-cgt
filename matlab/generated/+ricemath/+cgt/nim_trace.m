@@ -1,7 +1,9 @@
 function result = nim_trace(a)
 % NIM_TRACE C library nim_trace.
 % Usage: result = ricemath.cgt.nim_trace(a)
-% Inputs: a; exact integers, dimensionless nimbers or token counts.
+% Inputs: a; exact integers; slices are real vectors, code is text.
+% out_len selects the Grundy prefix length; buffers return column vectors.
+% octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
