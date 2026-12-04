@@ -105,25 +105,20 @@ const assets = {
 function manifest() {
   const nodes = xml(read("excel/manifest.xml"));
   const find = (name) => nodes.find((n) => n.name === name);
-  ok(
-    /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(find("Id")?.text ?? ""),
-    "GUID Id required",
-  );
-  ok(
-    find("Version")?.text === `${JSON.parse(read("excel/package.json")).version}.0`,
-    "Version mismatch",
-  );
+  const guid = find("Id")?.text ?? "";
+  ok(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(guid), "GUID Id required");
+  const version = JSON.parse(read("excel/package.json")).version;
+  ok(find("Version")?.text === `${version}.0`, "Version mismatch");
   const strings = nodes.filter((n) => n.name === "bt:String");
   const namespace = find("Namespace")?.attrs.resid;
-  ok(
-    strings.find((n) => n.attrs.id === namespace)?.attrs.DefaultValue === "CGT",
-    "Namespace must be CGT",
-  );
+  const value = strings.find((n) => n.attrs.id === namespace)?.attrs.DefaultValue;
+  ok(value === "CGT", "Namespace must be CGT");
   const resources = nodes.filter((n) => n.name === "bt:Url");
   for (const node of nodes.filter((n) => n.attrs.resid)) {
+    const id = node.attrs.resid;
     ok(
-      nodes.some((n) => n.attrs.id === node.attrs.resid),
-      `Missing resource ${node.attrs.resid}`,
+      nodes.some((n) => n.attrs.id === id),
+      `Missing resource ${id}`,
     );
   }
   for (const node of [
@@ -132,10 +127,7 @@ function manifest() {
   ]) {
     const url = new URL(node.attrs.DefaultValue);
     const path = url.pathname.slice(1);
-    ok(
-      url.origin === "https://localhost:3000" && !url.search && !url.hash,
-      "Invalid resource origin",
-    );
+    ok(url.origin === "https://localhost:3000" && !url.search && !url.hash, "Resource origin");
     ok(
       Object.hasOwn(assets, path) && fs.existsSync(resolve(root, assets[path])),
       `Missing build resource ${path}`,
