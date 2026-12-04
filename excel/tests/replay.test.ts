@@ -94,8 +94,18 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
         ? [[safe[1]], safe[0]]
         : safe.map((v) => (Array.isArray(v) && name !== "green_graph_value" ? [v] : v));
     const invoke = (): Cell | Cell[][] => fn(...(args as never[]));
-    if (Number(status) !== 0) assert.throws(invoke, /#NUM!/, `${name} ${label ?? ""}`);
-    else assert.deepEqual(outputBits(name, invoke()), slots(output), `${name} ${label ?? ""}`);
+    if (Number(status) !== 0) {
+      assert.throws(
+        invoke,
+        (error: unknown): boolean => {
+          assert.ok(error instanceof Error);
+          assert.match(error.message, /#NUM!/);
+          if (row[7] !== "-") assert.ok(error.message.includes(`${row[7] ?? ""}:`));
+          return true;
+        },
+        `${name} ${label ?? ""}`,
+      );
+    } else assert.deepEqual(outputBits(name, invoke()), slots(output), `${name} ${label ?? ""}`);
     replayed += 1;
     wide += Number(hasWide);
   }
@@ -114,10 +124,11 @@ await test("worksheet validation, range order, and mapped core failures", (): vo
     for (const bad of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
       const args = range ? [[[bad]], 1] : [bad, 1];
       assert.throws(() => fn(...(args as never[])), /#NUM!/);
+      if (!range && fn.length === 2) assert.throws(() => fn(...([1, bad] as never[])), /#NUM!/);
     }
   }
   assert.deepEqual(functions.nim_winning_move([[3, 4], [5]]), [[true, 0, 1]]);
-  assert.deepEqual(functions.staircase_nim_winning_move([[0, 3], [0]]), [[true, 1, 3]]);
+  assert.deepEqual(functions.staircase_nim_winning_move([[2, 0], [1]]), [[true, 0, 1]]);
   assert.equal(functions.moore_nim_is_p_position([[1], [1]], 1), true);
   assert.throws(() => functions.moore_nim_is_p_position([[]], 0), /#NUM!.*k/);
   assert.throws(() => functions.moore_nim_is_p_position([[]], 2 ** 32), /#NUM!.*k/);

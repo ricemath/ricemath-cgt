@@ -234,7 +234,7 @@ export function moore_nim_is_p_position(heaps: number[][], k: number): boolean {
  * Find a winning move sending coins from a step to the step below.
  * @customfunction STAIRCASE_NIM_WINNING_MOVE
  * @param coins Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.
- * @returns One row: found (TRUE/FALSE), zero-based step index, coins moved (number or digit text).
+ * @returns One row: found (TRUE/FALSE), zero-based step index (index 0 is step 1), coins moved (number or digit text).
  */
 export function staircase_nim_winning_move(coins: number[][]): (number | string | boolean)[][] {
   return call(() => {
