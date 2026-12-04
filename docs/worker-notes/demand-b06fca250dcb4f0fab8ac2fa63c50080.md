@@ -36,3 +36,4 @@ Validation heartbeat: the completed audit results are recorded and the base comp
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
 The cache-adjusted gate passed Go lint, race tests, benchmarks and cross builds, then Perl received a truncation marker as a filename. Investigating command resolution and NUL-delimited enumeration without changing protected gate code.
 Confirmed PATH selects a find output-truncation shim. Rerunning the unchanged gate with an exported find function calling /usr/bin/find, preserving NUL delimiters; writable caches remain under target/.
+Validation heartbeat: the final gate uses native find and writable caches; all mutation work is written and its 19-candidate run is complete. Waiting for the gate verdict before finalizing the report.
