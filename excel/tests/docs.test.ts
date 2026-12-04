@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
@@ -39,7 +40,7 @@ await test("Given the head, when the example runs, then the documented output an
     process.execPath,
     [
       "--experimental-strip-types",
-      new URL("../examples/example.ts", import.meta.url).pathname,
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       wasm,
     ],
     { encoding: "utf8", timeout: 10000 },
