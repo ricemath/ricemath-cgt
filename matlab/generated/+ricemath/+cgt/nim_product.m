@@ -1,0 +1,10 @@
+function result = nim_product(a, b)
+% NIM_PRODUCT C library nim_product.
+% Usage: result = ricemath.cgt.nim_product(a, b)
+% Inputs: a; b; exact integers, dimensionless nimbers or token counts.
+% Dyadics: struct with num and exp, representing num / 2^exp.
+% Outputs: native integer array or struct array with the C field names.
+% Errors: ricemath:cgt:<kind>, with the C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_cgt_call('nim_product', a, b);
+end
