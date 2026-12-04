@@ -23,8 +23,9 @@ static int integer(double value, uint64_t *out) {
     *out = (uint64_t)value; return (double)*out == value;
 }
 static XLOPER12 text(const wchar_t *value, XCHAR *buffer) {
-    size_t length = 0;
-    while (length < 255 && value[length] != L'\0') { buffer[length + 1] = value[length]; ++length; }
+    const size_t length = wcslen(value);
+    if (length > 255) { const XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; return error; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = value[i]; }
     buffer[0] = (XCHAR)length;
     const XLOPER12 result = {.val.str = buffer, .xltype = xltypeStr}; return result;
 }
@@ -82,8 +83,8 @@ static XLOPER12 *binary(double a, double b) {
 #undef UDF
 __declspec(dllexport) int xlAutoOpen(void);
 __declspec(dllexport) int xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
-static int registration(XLOPER12 *module, const wchar_t *procedure, const wchar_t *type, const wchar_t *name, const wchar_t *help) {
+__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
+static int registration(const XLOPER12 *module, const wchar_t *procedure, const wchar_t *type, const wchar_t *name, const wchar_t *help) {
     XCHAR buffers[10][256];
     XLOPER12 fields[] = {*module, text(procedure, buffers[0]), text(type, buffers[1]), text(name, buffers[2]),
         text(wcscmp(type, TYPE_BINARY) == 0 ? L"a,b" : L"range", buffers[3]), {.val.num = 1, .xltype = xltypeNum},
@@ -106,7 +107,7 @@ int xlAutoOpen(void) {
     XLOPER12 *args[] = {&name}; (void)excel(xlFree, NULL, 1, args); return ok;
 }
 int xlAutoClose(void) { return 1; }
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return failure(RM_CGT_UNKNOWN_ERROR); }
     output = text(L"ricemath cgt", buffer); return &output;
