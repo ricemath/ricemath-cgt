@@ -316,7 +316,7 @@ export function octal_period(code: string, out: number): Cells {
 /**
  * Tabulate hexadecimal-game Grundy values starting at the empty heap.
  * @customfunction HEX_GRUNDY
- * @param code Text d0. followed by 1..32 lowercase hex digits; d0 is 0 or 4, ending nonzero unless 4.0.
+ * @param code Text d0. followed by 1..32 lowercase hex digits; d0 is 0, 4, 8 or c; ending nonzero, or a single 0 when d0 is nonzero.
  * @param out Number of heap sizes, whole number in 0..16777216.
  * @returns Column of dimensionless Grundy nimbers.
  */
