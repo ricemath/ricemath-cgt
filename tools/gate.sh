@@ -386,7 +386,12 @@ echo "XLL lint seconds: $((SECONDS - xll_start))"
 step "XLL: UDF harness under wine"
 xll_start=$SECONDS
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_cgt.xll target/xll/fixture_results.tsv tests/fixtures
+# wineserver creates its socket directory under XDG_RUNTIME_DIR. /run/user can
+# reject that mkdir, so keep the directory inside the build tree.
+XLL_RUNTIME="$PWD/target/xll/runtime"
+mkdir -p "$XLL_RUNTIME"
+chmod 700 "$XLL_RUNTIME"
+WINEPREFIX="$PWD/target/xll/wine" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_cgt.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL harness seconds: $((SECONDS - xll_start))"
 
 printf '\nGATE GREEN\n'
