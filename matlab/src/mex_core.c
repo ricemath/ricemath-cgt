@@ -34,7 +34,7 @@ static void check_status(int32_t status, const rm_cgt_error_detail *detail) {
 static mxArray *evaluate(const Entry *entry, const mxArray **args) {
     mxArray *prototype = entry->call(args, 0, 1);
     const mxArray *shape = args[0];
-    const int fields = mxGetNumberOfFields(prototype);
+    const int fields = mxIsStruct(prototype) ? mxGetNumberOfFields(prototype) : 0;
     mxArray *result = mxIsStruct(prototype)
         ? mxCreateStructArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), 0, NULL)
         : mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
