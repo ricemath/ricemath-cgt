@@ -1,6 +1,7 @@
 /* Included by the single-source harness build; also builds as a translation unit. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
+#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include "xll_abi.h"
@@ -43,11 +44,11 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
         const int raw = input_raw(id, i);
         cells[i] = operand(args[i], raw, buffers[i]);
     }
-    XLOPER12 first = range(cells, count);
+    static XLOPER12 first; static XLOPER12 second; first = range(cells, count);
     if (id == 2) { first.val.array.rows = (int32_t)(count / 2); first.val.array.columns = 2; }
     if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
         size_t split = 1; if (id == 28) { split = 3; } if (id == 12 || id == 14) { split = 2; }
-        first = range(cells, split); XLOPER12 second = range(cells + split, count - split); return call.two(&first, &second);
+        first = range(cells, split); second = range(cells + split, count - split); return call.two(&first, &second);
     }
     if (id == 18 || (id >= 22 && id <= 25)) {
         first = range(cells + 1, count - 1); return call.sized(&first, args[0]);
