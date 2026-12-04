@@ -24,13 +24,27 @@ const integer = (value: bigint): number | string =>
     : Number(value);
 
 await test("four custom functions preserve every wrapper result field", (): void => {
-  for (const blue of [[], [true], [true, false, true], [false, false]]) {
+  const alternating = Array.from({ length: 63 }, (_, i): boolean => i % 2 === 0);
+  for (const blue of [
+    [],
+    [true],
+    [true, false, true],
+    [false, false],
+    alternating,
+    alternating.map((edge): boolean => !edge),
+  ]) {
     const value = module.f64.blueRedStringValue(blue);
     assert.deepEqual(blue_red_string_value([blue.map(Number)]), [
       [integer(value.numerator), value.exponent],
     ]);
   }
-  for (const parent of [[], [0], [0, 1, 2], [0, 0, 1]]) {
+  for (const parent of [
+    [],
+    [0],
+    [0, 1, 2],
+    [0, 0, 1],
+    Array.from({ length: 256 }, (_, i): number => i),
+  ]) {
     assert.equal(green_tree_value([parent]), integer(module.f64.greenTreeValue(parent)));
   }
   for (const edges of [
@@ -56,15 +70,27 @@ await test("ranges flatten row by row and invalid inputs name the argument", ():
   const cases: [string, () => unknown][] = [
     ["parent", (): unknown => green_tree_value([[1]])],
     ["parent", (): unknown => green_tree_value([[NaN]])],
+    ["parent", (): unknown => green_tree_value([Array<number>(257).fill(0)])],
+    [
+      "edges",
+      (): unknown => green_graph_value(Array.from({ length: 257 }, (): number[] => [0, 1])),
+    ],
     ["edges", (): unknown => green_graph_value([[0]])],
+    ["edges", (): unknown => green_graph_value([[0, 1, 2]])],
     ["edges", (): unknown => green_graph_value([[0, 257]])],
     ["blue", (): unknown => blue_red_string_value([[2]])],
+    ["blue", (): unknown => blue_red_string_value([alternatingOverflow()])],
+    ["a", (): unknown => nim_product(-1, 1)],
     ["a", (): unknown => nim_product(Infinity, 1)],
     ["b", (): unknown => nim_product(1, 0.5)],
     ["a", (): unknown => nim_product(Number.MAX_SAFE_INTEGER + 1, 1)],
   ];
   for (const [input, fn] of cases) assert.throws(fn, new RegExp(`#NUM!.*${input}`));
 });
+
+function alternatingOverflow(): number[] {
+  return Array.from({ length: 64 }, (_, i): number => i % 2);
+}
 
 await test("error factory maps core kinds and lets other exceptions pass", (): void => {
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
@@ -105,7 +131,8 @@ async function snapshot(directory: URL): Promise<unknown[]> {
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
 await test("Excel gate skips absent tools and leaves the package unchanged", async (): Promise<void> => {
-  const before = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const directory = new URL("../", import.meta.url);
+  const before = await snapshot(directory);
   const result = spawnSync(
     "bash",
     [
@@ -122,7 +149,7 @@ await test("Excel gate skips absent tools and leaves the package unchanged", asy
     assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
   }
   assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
-  assert.equal(await readFile(new URL("../src/functions.ts", import.meta.url), "utf8"), before);
+  assert.deepEqual(await snapshot(directory), before);
 });
 await test("gate enforces a named lint rule and reason without eslint", (): void => {
   const script = excelGate.split("-exec perl -ne '")[1]?.split("' {} +")[0];
