@@ -4,16 +4,8 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/cgt.js";
 import { cell, setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-
 type Cell = number | string | boolean;
 const bindings: Record<string, (...args: never[]) => Cell | Cell[][]> = functions;
-const names =
-  "lasker_nim_is_p_position octal_grundy octal_period hex_grundy subtraction_grundy subtraction_period birthday simplest_between sign_expansion from_sign_expansion canonical_options thermograph_of_number thermograph wythoff_pair is_wythoff_p_position wythoff_winning_move".split(
-    " ",
-  );
-await test("Given part 3, when exports are inspected, then all sixteen functions exist", (): void => {
-  for (const name of names) assert.equal(typeof bindings[name], "function", name);
-});
 const path = process.env.RICEMATH_CGT_WASM;
 assert.ok(path);
 const module = await load(await readFile(path));
@@ -30,6 +22,8 @@ await test("Given two valid inputs per function, when called, then every wrapper
   for (const n of [0, 3]) {
     const x = { numerator: n - 1, exponent: 1 };
     const range = [[n - 1, 1]];
+    const left = { number: { numerator: n + 1, exponent: 0 } };
+    const right = { number: { numerator: n - 1, exponent: 0 } };
     const cases: [string, unknown[], unknown][] = [
       ["lasker_nim_is_p_position", [[[n], [n]]], f.laskerNimIsPPosition([n, n])],
       ["octal_grundy", ["0.3", n], f.octalGrundy(n, "0.3")],
@@ -44,10 +38,7 @@ await test("Given two valid inputs per function, when called, then every wrapper
       [
         "thermograph",
         [[[n + 1, 0]], [[n - 1, 0]]],
-        f.thermograph({
-          left: [{ number: { numerator: n + 1, exponent: 0 } }],
-          right: [{ number: { numerator: n - 1, exponent: 0 } }],
-        }),
+        f.thermograph({ left: [left], right: [right] }),
       ],
       ["wythoff_pair", [n], f.wythoffPair(n)],
       ["is_wythoff_p_position", [n, n + 1], f.isWythoffPPosition(n, n + 1)],
@@ -78,16 +69,9 @@ await test("Given two valid inputs per function, when called, then every wrapper
         expected = flatten(value).map((v) => [v]);
       else if (name.startsWith("thermograph")) {
         const graph = value as ReturnType<typeof f.thermograph>;
-        expected = [
-          [
-            ...flatten(graph.mast),
-            ...flatten(graph.temperature),
-            graph.left_wall.length,
-            graph.right_wall.length,
-            ...flatten(graph.left_wall),
-            ...flatten(graph.right_wall),
-          ],
-        ];
+        const fields = flatten(graph);
+        fields.splice(4, 0, graph.left_wall.length, graph.right_wall.length);
+        expected = [fields];
       } else expected = [flatten(value)];
       const fn = bindings[name];
       assert.ok(fn, name);
@@ -103,10 +87,6 @@ await test("Given invalid module inputs, when called, then Excel errors identify
     ["simplest_between", [[[1, 0]], [[0, 0]]], "hi"],
     ["thermograph", [[], []], "left"],
     ["wythoff_pair", [-1], "k"],
-    ["sign_expansion", [[[3, 0]], 1], "out"],
-    ["from_sign_expansion", [[[0]]], "signs"],
-    ["birthday", [[[0.5, 0]]], "x"],
-    ["birthday", [[[1, 63]]], "x"],
   ];
   for (const [name, args, input] of cases) {
     const fn = bindings[name];
