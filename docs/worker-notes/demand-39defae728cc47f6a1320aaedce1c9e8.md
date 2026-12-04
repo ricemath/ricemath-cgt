@@ -8,3 +8,4 @@ The new Node tests fail on the missing document as required. Added the example; 
 Generated the complete function table from existing metadata and Rust declarations, then captured real example output. All three focused documentation tests pass, including per-line mutation checks.
 Corrected explicit-void callback bodies after strict TypeScript and eslint checks. Full gate is running; standalone example lint also uses the existing rules with the example added to the in-memory TypeScript program.
 Standalone strict type checks and eslint pass for both new TypeScript files (144 lines total). Focused docs tests pass in under one second; gate Rust checks have passed so far.
+Verified README against the actual checkout base: exactly the requested Excel bullet was added. Diff whitespace check and prettier pass; only task files plus the required worker notes changed.
