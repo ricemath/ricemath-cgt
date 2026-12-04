@@ -13,3 +13,5 @@ Full gate remains in progress; earlier Rust and binding checks passed, waiting f
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
 Full gate passed Rust/no_std/C checks, then stopped because the installed Go toolchain cannot find standard-library go/ast and testing; checking alternate local Go and the MATLAB block separately.
+MATLAB block exited 0 and ended GATE GREEN: generation 0s, miss_hit 3s, C lint 8s, build/tests 19s; 6/6 Octave tests pass.
+Finished: gateway work and regression fix are complete; full repository gate remains blocked by the host Go toolchain missing standard-library packages go/ast and testing. No protected source, fixture, or service was changed.
