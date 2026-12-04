@@ -1,3 +1,5 @@
 Will inspect the merged MATLAB binding changes against the task and repository plan.
 Will finish error forms and fixture replay using the native result producer as the oracle.
 Will run focused MATLAB checks and the declared gate, keeping changes within authorized paths.
+Merged implementation already contains both error forms and the replay; validating it before adding coverage and fixing gate findings.
+Added error tests for positioned dyadic exponent failures and clearing detail after success; checking MATLAB lint and the full gate.
