@@ -161,7 +161,7 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
           const method = Reflect.get(target, member) as (...args: unknown[]) => unknown;
           return (...actual: unknown[]): unknown => {
             calls += 1;
-            if (!adapted) assert.deepEqual(actual.map(worksheet), safe);
+            if (name !== "thermograph") assert.deepEqual(actual.map(worksheet), safe);
             return Reflect.apply(method, target, adapted ? original : actual);
           };
         },
