@@ -80,3 +80,24 @@ await test("Given a valid manifest, when checked, then it passes; invalid namesp
     assert.equal(run(root, "build", "dist").status, 1, from);
   }
 });
+
+await test("Given the sources, when built, then the page, metadata, manifest and relative imports exist", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "cgt-build-"));
+  const result = run(".", "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const path of [
+    "manifest.xml",
+    "excel/generated/functions.json",
+    "excel/src/functions.html",
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/cgt.js",
+  ]) {
+    assert.ok(readFileSync(join(out, path)).length, path);
+  }
+  assert.match(
+    readFileSync(join(out, "excel/src/register.js"), "utf8"),
+    /\.\.\/\.\.\/wasm\/js\/cgt.js/,
+  );
+});
