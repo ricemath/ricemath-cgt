@@ -15,7 +15,7 @@ static XLOPER12 operand(double value, int raw, XCHAR *buffer) {
 static size_t slots(char *text, double *values) {
     size_t count = 0; char *next = NULL;
     if (strcmp(text, "-") == 0) { return 0; }
-    for (char *part = strtok_r(text, ",", &next); part != NULL && count < 8192; part = strtok_r(NULL, ",", &next)) {
+    for (const char *part = strtok_r(text, ",", &next); part != NULL && count < 8192; part = strtok_r(NULL, ",", &next)) {
         char *end = NULL; const uint64_t bits = strtoull(part, &end, 16);
         if (strlen(part) != 16 || *end != '\0') { return 8193; }
         memcpy(&values[count++], &bits, sizeof(bits));
@@ -39,11 +39,11 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
         const int raw = input_raw(id, i);
         cells[i] = operand(args[i], raw, buffers[i]);
     }
-    XLOPER12 first = range(cells, count); XLOPER12 second = {0};
+    XLOPER12 first = range(cells, count);
     if (id == 2) { first.val.array.rows = (int32_t)(count / 2); first.val.array.columns = 2; }
     if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
         size_t split = 1; if (id == 28) { split = 3; } if (id == 12 || id == 14) { split = 2; }
-        first = range(cells, split); second = range(cells + split, count - split); return call.two(&first, &second);
+        first = range(cells, split); XLOPER12 second = range(cells + split, count - split); return call.two(&first, &second);
     }
     if (id == 18 || (id >= 22 && id <= 25)) {
         first = range(cells + 1, count - 1); return call.sized(&first, args[0]);
@@ -100,7 +100,7 @@ static int replay_row(HMODULE library, char **fields) {
     const size_t index = row_index(fields[2]); const unsigned id = (unsigned)strtoul(fields[1], NULL, 10);
     if (index == 36) { return -1; }
     if (id != index + (index > 32 ? 1U : 0U)) { return 0; }
-    XLOPER12 *result = invoke(library, fields[2], id, args, na); if (result == NULL) { return 0; }
+    const XLOPER12 *result = invoke(library, fields[2], id, args, na); if (result == NULL) { return 0; }
     const int32_t status = (int32_t)strtol(fields[6], NULL, 10);
     const int same = compare_result(result, id, status, expected, ne); if (same && status == 0) { ++valid_rows[index]; } return same;
 }
