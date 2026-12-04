@@ -98,8 +98,8 @@ fn flat_graph_rejects_odd_and_oversized_lengths() {
 fn flat_graph_label_errors_match_core_and_nulls_keep_output() {
     for pair in [(0, 257), (257, 0), (0, u32::MAX)] {
         let expected = hackenbush::green_graph_value(&[pair]);
+        assert!(matches!(expected, Err(Error::InvalidInput { .. })));
         let Err(Error::InvalidInput { name, reason }) = expected else {
-            assert!(expected.is_err(), "invalid label must fail");
             return;
         };
         let flat = [pair.0, pair.1];
