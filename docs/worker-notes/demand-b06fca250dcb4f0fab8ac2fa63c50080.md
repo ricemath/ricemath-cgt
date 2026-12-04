@@ -19,3 +19,4 @@ Validation heartbeat: polling the assigned-mutation run and project gate; keepin
 The full-suite assigned run passed baseline but two equivalent mutations hit its 120s limit under contention. Restarted the same 19 candidates with two workers, a 300s timeout, and the nine integration binaries covering all six affected modules; gate continues separately.
 Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
 Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
+Validation heartbeat: checking the two-worker targeted audit and gate; no production or fixture changes. Next step is to record final measured results and verify the allowed-path diff.
