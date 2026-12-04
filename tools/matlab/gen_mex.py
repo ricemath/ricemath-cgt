@@ -122,7 +122,8 @@ def main() -> int:
         new = files.get(name, "")
         if args.check:
             if old != new or name in stale:
-                print("".join(difflib.unified_diff(old.splitlines(keepends=True), new.splitlines(keepends=True),
+                print("".join(difflib.unified_diff(
+                    old.splitlines(keepends=True), new.splitlines(keepends=True),
                                                  fromfile=name, tofile=name + " (generated)")))
                 failed = True
         elif name in stale:
