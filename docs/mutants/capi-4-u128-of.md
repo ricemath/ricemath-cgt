@@ -32,3 +32,10 @@ Validation uses cargo-mutants 27.1.0 with the requested offline package,
 file, ordering and output directory, using `-j 2` to observe the repository's
 CPU limit. Mutation outcomes and the gate result are recorded below after
 verification.
+
+The first full sweep tested 77 mutants: 60 caught, 15 unviable, one missed
+and one timeout. Its only `MISSED` entry was the equivalent `u128_of`
+operator above; its only `TIMEOUT` entry was `copy_text` above (122 seconds).
+The unmutated baseline passed. Exit status 3 represents those mutation outcomes.
+The focused truncation test passed in 0.00 seconds, and the focused C-export
+boundary test passed in 0.42 seconds.
