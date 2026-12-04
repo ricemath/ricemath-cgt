@@ -54,6 +54,10 @@ function args = expand_inputs(inputs)
         value = item{1};
         if isstruct(value) && isscalar(value) && isfield(value, 'bits')
             % Explicit integer storage avoids double rounding in native ABI replay.
+            if ~(isa(value.bits, 'uint64') || isa(value.bits, 'int64')) || ...
+                    ~isreal(value.bits) || issparse(value.bits)
+                error('ricemath:cgt:invalid_input', 'Expected full real integer storage');
+            end
             args{end + 1} = value.bits;
         elseif isstruct(value) && isscalar(value) && all(isfield(value, {'num', 'exp'}))
             args = [args, {value.num, value.exp}];

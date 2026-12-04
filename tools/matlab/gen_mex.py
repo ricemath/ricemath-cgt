@@ -196,6 +196,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "% octal_period returns a struct with values and period fields.\n"
             "% Dyadics: struct with num and exp, representing num / 2^exp.\n"
             "% Outputs: native integer array or struct array with the C field names.\n"
+            "% [result, err] returns C errors as a struct; err is empty on success.\n"
+            "% Integer storage: struct with bits set to an exact uint64 or int64 array.\n"
             "% Errors: ricemath:cgt:<kind>, with the C error detail text.\n"
             f"% {COPYRIGHT}\n"
             + ("    if nargin < 2; out_len = []; end\n" if name == "sign_expansion" else "")
