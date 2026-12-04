@@ -70,6 +70,12 @@ static double scalar_number(const mxArray *arg, double low, double high) {
     }
     return number(arg, 0, low, high);
 }
+static int64_t signed_scalar(const mxArray *arg) {
+    if (mxGetNumberOfElements(arg) != 1) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a scalar");
+    }
+    return signed_integer(arg, 0);
+}
 static size_t buffer_length(uint64_t length) {
     if (length > (uint64_t)PTRDIFF_MAX / sizeof(uint32_t)) {
         mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Buffer length exceeds addressable memory");

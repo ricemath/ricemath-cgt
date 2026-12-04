@@ -330,7 +330,7 @@ static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototyp
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     rm_cgt_dyadic x = {
-        signed_integer(args[0], 0),
+        signed_scalar(args[0]),
         (uint32_t)scalar_number(args[1], 0, UINT32_MAX)};
     uint64_t capacity = 0;
     const int32_t birthday_status = rm_cgt_birthday(&x, &capacity, &detail);
