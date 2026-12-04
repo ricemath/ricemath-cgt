@@ -62,3 +62,9 @@ The gate needs writable caches in this environment:
 It also needs `PATH="/usr/bin:$PATH"` so the system `find` preserves its
 NUL-delimited output for Perl checks instead of shortening the file list.
 These are invocation settings; the gate script is unchanged.
+
+With those environment settings, `nice -n 10 tools/gate.sh` exited 0
+and its final line was `GATE GREEN`. This included the full workspace
+tests, host and microcontroller `no_std` checks, C checks, Go race tests
+and cross builds, Perl tests, WebAssembly replay, Python tests and
+MATLAB/Octave checks. No test or production source needed modification.
