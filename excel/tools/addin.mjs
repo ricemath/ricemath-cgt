@@ -65,7 +65,10 @@ function metadata(check) {
       id = /"id": "([^"]+)"/.exec(line)?.[1] ?? id;
       requireValue(line === actual[i], `${id}: ${path} differs at line ${i + 1}`);
     }
-    requireValue(actual.length === output.split("\n").length, `${id}: extra lines in ${path}`);
+    requireValue(
+      actual.length === output.split("\n").length,
+      `${id}: ${path} differs at line ${output.split("\n").length + 1}`,
+    );
   }
 }
 // Parse the manifest's XML subset; reject declarations of external entities and DTDs.
