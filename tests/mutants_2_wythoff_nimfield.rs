@@ -22,7 +22,10 @@ fn graph_rejects_either_invalid_endpoint_before_traversal() {
 fn zero_sign_expansion_writes_no_signs() -> Result<(), Error> {
     // Given zero and spare output, when encoded, then no sign is written.
     let mut signs = [7; 2];
-    assert_eq!(ricemath_cgt::sign_expansion(ricemath_cgt::Dyadic::ZERO, &mut signs)?, 0);
+    assert_eq!(
+        ricemath_cgt::sign_expansion(ricemath_cgt::Dyadic::ZERO, &mut signs)?,
+        0
+    );
     assert_eq!(signs, [7; 2]);
     Ok(())
 }
