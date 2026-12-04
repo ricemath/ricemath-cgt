@@ -32,7 +32,7 @@ export function integer(value: number, name: string, max = Number.MAX_SAFE_INTEG
       STATUS.INVALID_INPUT,
       "invalid_input",
       name,
-      `integer in 0..${max} required`,
+      `integer in 0..${String(max)} required`,
     );
   }
   return value;

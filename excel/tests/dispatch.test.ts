@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { CgtError, load, STATUS } from "../../wasm/js/cgt.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -91,4 +92,42 @@ await test("error factory maps core kinds and lets other exceptions pass", (): v
     call((): number => 42),
     42,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+await test("Excel gate skips absent tools and leaves the package unchanged", async (): Promise<void> => {
+  const before = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const result = spawnSync(
+    "bash",
+    [
+      "-c",
+      `set -euo pipefail
+    step() { :; }
+    have() { echo "SKIPPED: $1 is not installed"; return 1; }
+    ${excelGate}`,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
+  }
+  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  assert.equal(await readFile(new URL("../src/functions.ts", import.meta.url), "utf8"), before);
+});
+await test("gate enforces a named lint rule and reason without eslint", (): void => {
+  const script = excelGate.split("-exec perl -ne '")[1]?.split("' {} +")[0];
+  assert.ok(script);
+  const directive = "eslint-" + "disable-next-line";
+  for (const comment of [`// ${directive}`, `// ${directive} no-console`]) {
+    const result = spawnSync("perl", ["-ne", script], { input: comment, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /:1: expected named eslint rule and a -- reason/);
+  }
+  const valid = spawnSync("perl", ["-ne", script], {
+    input: `// ${directive} no-console -- explain the exception`,
+    encoding: "utf8",
+  });
+  assert.equal(valid.status, 0, valid.stderr);
 });
