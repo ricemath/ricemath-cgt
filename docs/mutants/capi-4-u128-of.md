@@ -43,5 +43,9 @@ boundary test passed in 0.42 seconds.
 The inherited repeat sweep produced the same 77-mutant counts and the same two locations;
 its timeout was 130 seconds and its unmutated baseline also passed.
 
-Current-head verification repeats the focused checks, both offline mutation
-sweeps and `tools/gate.sh`; the results follow when each command completes.
+Current-head verification: the focused UTF-8 test passed in 0.00 seconds
+and the C-export boundary test passed in 0.44 seconds. The first offline
+sweep tested 77 mutants in six minutes: 60 caught, 15 unviable, one missed
+(the equivalent `u128_of` above) and one timeout (`copy_text` above,
+213 seconds). The unmutated baseline passed; the sweep exited 3 because
+of the documented survivor and timeout.
