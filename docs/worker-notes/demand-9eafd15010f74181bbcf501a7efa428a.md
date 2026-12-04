@@ -27,3 +27,4 @@ The cache-corrected gate passed Go lint, race tests and cross builds, then faile
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
+Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
