@@ -103,26 +103,32 @@ static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value
     }
     *value = negative ? UINT64_C(0) - v : v; return 1;
 }
-static int input_values(XLOPER12 *input, int kind, Input *out) {
-    if (input == NULL) { return 0; }
-    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
-    if (Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
+static int code_values(const XLOPER12 *cell, Input *out) {
+    const XCHAR *code = cell->val.str; if (code == NULL) { return 0; }
+    out->n = (size_t)code[0]; if (out->n > 8192) { return 0; }
+    for (size_t i = 0; i < out->n; ++i) { out->v[i] = (uint64_t)code[i + 1]; } return 1;
+}
+static int decode_cells(XLOPER12 multi, int kind, Input *out) {
     int ok = multi.xltype == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0 &&
         multi.val.array.rows <= 8192 && multi.val.array.columns <= 8192;
     out->n = ok ? (size_t)multi.val.array.rows * (size_t)multi.val.array.columns : 0;
     ok = ok && out->n <= 8192 && (out->n == 0 || multi.val.array.lparray != NULL);
+    if (ok && kind == 5 && out->n == 1) {
+        const XLOPER12 *cell = &multi.val.array.lparray[0];
+        if (cell->xltype == xltypeStr) { return code_values(cell, out); }
+    }
     for (size_t i = 0; ok && i < out->n; ++i) {
-        const XLOPER12 *cell = &multi.val.array.lparray[i];
-        if (kind == 5 && cell->xltype == xltypeStr && cell->val.str != NULL) {
-            const size_t n = (size_t)cell->val.str[0];
-            if (out->n != 1 || n > 8192) { ok = 0; break; }
-            for (size_t j = 0; j < n; ++j) { out->v[j] = (uint64_t)cell->val.str[j + 1]; }
-            out->n = n; break;
-        }
         const int sign = kind == 2 || (kind == 3 && i == 0) || (kind == 4 && i == 1);
         ok = digit_integer(&multi.val.array.lparray[i], sign, &out->v[i]);
         if (kind == 0 || (kind == 3 && i != 0) || (kind == 4 && i != 1)) { ok = ok && out->v[i] <= UINT32_MAX; }
     }
+    return ok;
+}
+static int input_values(XLOPER12 *input, int kind, Input *out) {
+    if (input == NULL) { return 0; }
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
+    const int ok = decode_cells(multi, kind, out);
     XLOPER12 *release[] = {&multi}; (void)Excel12v(xlFree, NULL, 1, release); return ok;
 }
 static void put_number(double value) { results[written++] = (XLOPER12){.val.num = value, .xltype = xltypeNum}; }
@@ -184,6 +190,9 @@ static int32_t game_call(Operation op, const Input *a, uint32_t count) {
     }
     for (size_t i = 0; i < count; ++i) { put_number(values[i]); } return status;
 }
+static int signs_values(const Input *a, int8_t *signs) {
+    for (size_t i = 0; i < a->n; ++i) { const int64_t sign = (int64_t)a->v[i]; if (sign < -1 || sign > 1) { return 0; } signs[i] = (int8_t)sign; } return 1;
+}
 static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32_t count) {
     const size_t offset = op == OP_simplest_between ? 1U : 0U;
     const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}; const rm_cgt_u128 y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
@@ -195,7 +204,7 @@ static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32
     else {
         int8_t signs[8192] = {0}; size_t length = 0; if (count > 8192) { return RM_CGT_INVALID_INPUT; }
         if (op == OP_sign_expansion) { status = rm_cgt_sign_expansion(&x, signs, count, &length, NULL); for (size_t i = 0; i < length; ++i) { put_number(signs[i]); } return status; }
-        for (size_t i = 0; i < a->n; ++i) { const int64_t sign = (int64_t)a->v[i]; if (sign < -1 || sign > 1) { return RM_CGT_INVALID_INPUT; } signs[i] = (int8_t)sign; }
+        if (!signs_values(a, signs)) { return RM_CGT_INVALID_INPUT; }
         status = rm_cgt_from_sign_expansion(signs, a->n, &value, NULL);
     }
     put_dyadic(value); return status;
@@ -253,9 +262,12 @@ __declspec(dllexport) int xlAutoOpen(void);
 __declspec(dllexport) int xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 static int registration(const XLOPER12 *module, const wchar_t *procedure, const wchar_t *type, const wchar_t *name, const wchar_t *help) {
+    const wchar_t *arguments = L"range";
+    if (wcscmp(type, TYPE_TWO) == 0) { arguments = L"a,b"; }
+    if (wcscmp(type, TYPE_COUNT) == 0) { arguments = L"range,count"; }
     XCHAR buffers[10][256];
     XLOPER12 fields[] = {*module, text(procedure, buffers[0]), text(type, buffers[1]), text(name, buffers[2]),
-        text(wcscmp(type, TYPE_TWO) == 0 ? L"a,b" : (wcscmp(type, TYPE_COUNT) == 0 ? L"range,count" : L"range"), buffers[3]), {.val.num = 1, .xltype = xltypeNum},
+        text(arguments, buffers[3]), {.val.num = 1, .xltype = xltypeNum},
         text(L"ricemath cgt", buffers[4]), text(L"", buffers[5]), text(L"", buffers[6]), text(help, buffers[7]),
         text(help, buffers[8]), text(help, buffers[9])};
     XLOPER12 *args[12]; for (size_t i = 0; i < 12; ++i) { args[i] = &fields[i]; }
@@ -268,10 +280,14 @@ int xlAutoOpen(void) {
     if (module != NULL) { entry.address = GetProcAddress(module, "MdCallBack12"); }
     callback = entry.call; if (callback == NULL) { return 0; }
     XLOPER12 name = {0}; if (Excel12v(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
-    int ok = 1;
-#define UDF(function, id, shape, help) if (!registration(&name, L"xll_" L## #function, TYPE_##shape, L"CGT." L## #id, L##help)) { ok = 0; }
+    typedef struct { const wchar_t *procedure, *type, *name, *help; } Registration;
+    static const Registration rows[] = {
+#define UDF(function, id, shape, help) {L"xll_" L## #function, TYPE_##shape, L"CGT." L## #id, L##help},
 #include "udf_list.h"
 #undef UDF
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) { if (!registration(&name, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help)) { ok = 0; } }
     XLOPER12 *args[] = {&name}; (void)Excel12v(xlFree, NULL, 1, args); return ok;
 }
 int xlAutoClose(void) { return 1; }

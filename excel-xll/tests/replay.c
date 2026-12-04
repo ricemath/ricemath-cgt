@@ -25,20 +25,23 @@ static size_t slots(char *text, double *values) {
 static XLOPER12 range(XLOPER12 *cells, size_t count) {
     const XLOPER12 result = {.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti}; return result;
 }
+static int input_raw(unsigned id, size_t i) {
+    const int dyadic = id == 27 || id == 29 || id == 31 || id == 32;
+    if ((dyadic && i == 0) || (id == 28 && (i == 1 || i == 4))) { return 2; }
+    return (id >= 3 && id <= 21 && id != 18) || id >= 34 || (id == 18 && i > 0);
+}
 static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *args, size_t count) {
     char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", name);
     union { FARPROC address; OneUdf one; TwoUdf two; CountUdf sized; } call = {.address = GetProcAddress(library, symbol_name)};
     if (call.address == NULL) { return NULL; }
     static XLOPER12 cells[8192]; static XCHAR buffers[8192][32];
     for (size_t i = 0; i < count; ++i) {
-        const int raw = (id >= 3 && id <= 21 && id != 18) || id >= 34 ||
-            (id == 18 && i > 0) || ((id == 27 || id == 29 || id == 31 || id == 32) && i == 0) || (id == 28 && (i == 1 || i == 4));
-        const int signed_raw = ((id == 27 || id == 29 || id == 31 || id == 32) && i == 0) || (id == 28 && (i == 1 || i == 4));
-        cells[i] = operand(args[i], signed_raw ? 2 : raw, buffers[i]);
+        const int raw = input_raw(id, i);
+        cells[i] = operand(args[i], raw, buffers[i]);
     }
-    XLOPER12 first = range(cells, count), second = {0};
+    XLOPER12 first = range(cells, count); XLOPER12 second = {0};
     if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
-        const size_t split = id == 28 ? 3U : (id == 12 || id == 14 ? 2U : 1U);
+        size_t split = 1; if (id == 28) { split = 3; } if (id == 12 || id == 14) { split = 2; }
         first = range(cells, split); second = range(cells + split, count - split); return call.two(&first, &second);
     }
     if (id == 18 || (id >= 22 && id <= 25)) {
@@ -54,7 +57,7 @@ static int raw_output(unsigned id, size_t i) {
     return id == 1 || id == 2 || (id >= 3 && id <= 15 && id != 11) || id == 20 || id == 27 || id == 34 || ((id == 16 || id == 19) && i == 2) || (id == 36 && i > 0);
 }
 static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
-    uint64_t actual = 0, wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
+    uint64_t actual = 0; uint64_t wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
     if (cell->xltype == xltypeNum) { if (raw) { actual = raw == 2 ? (uint64_t)(int64_t)cell->val.num : (uint64_t)cell->val.num; } else { memcpy(&actual, &cell->val.num, sizeof(actual)); } return actual == wanted; }
     if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
     char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
