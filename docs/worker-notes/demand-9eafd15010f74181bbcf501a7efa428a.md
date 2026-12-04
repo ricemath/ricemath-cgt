@@ -19,3 +19,4 @@ The gate stopped at Staticcheck because its default cache is read-only. Rerunnin
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
+Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
