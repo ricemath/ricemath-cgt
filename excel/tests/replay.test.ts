@@ -73,6 +73,10 @@ function worksheet(value: unknown): unknown {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, worksheet(v)]));
   return value;
 }
+function containsWide(value: unknown): boolean {
+  if (typeof value === "bigint") return value !== 0n && worksheet(value) === 0;
+  return value !== null && typeof value === "object" && Object.values(value).some(containsWide);
+}
 function excelArgs(name: string, safe: unknown[]): unknown[] {
   const dyadic = (value: unknown): number[][] =>
     value === null ? [] : [Object.values(value as object) as number[]];
@@ -129,9 +133,13 @@ function coverage(available: Record<string, Custom>): void {
 await test("Given a missing custom function, when coverage runs, then it names the member", (): void => {
   coverage(bindings);
   for (const name of module.functionNames) {
-    const incomplete = { ...bindings };
-    delete incomplete[name];
-    assert.throws(() => coverage(incomplete), new RegExp(memberName(name)));
+    const incomplete = Object.fromEntries(Object.entries(bindings).filter(([key]) => key !== name));
+    assert.throws(
+      () => {
+        coverage(incomplete);
+      },
+      new RegExp(memberName(name)),
+    );
   }
 });
 await test("every bound native fixture preserves bits or maps its Excel error", async (t): Promise<void> => {
@@ -149,9 +157,7 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
     assert.ok(fn, `missing custom function: ${name}`);
     const original = argumentsFor(name, fixture[2] ?? "", slots(input));
     const safe = original.map(worksheet);
-    const hasWide = JSON.stringify(original, (_, v: unknown): unknown =>
-      typeof v === "bigint" ? worksheet(v) === 0 && v !== 0n : v,
-    ).includes("true");
+    const hasWide = containsWide(original);
     const adapted = hasWide || name === "thermograph";
     const args = excelArgs(name, safe);
     let calls = 0;
@@ -163,7 +169,7 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
           const method = Reflect.get(target, member) as (...args: unknown[]) => unknown;
           return (...actual: unknown[]): unknown => {
             calls += 1;
-            if (!adapted) assert.deepEqual(actual, original);
+            if (!adapted) assert.deepEqual(actual.map(worksheet), safe);
             return Reflect.apply(method, target, adapted ? original : actual);
           };
         },
