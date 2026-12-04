@@ -20,8 +20,7 @@ static XLOPER12 operand(double value, int raw, XCHAR *buffer) {
     uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits));
     char digits[32]; const int length = (raw == 2 ? snprintf(digits, sizeof(digits), "%" PRId64, (int64_t)bits) : snprintf(digits, sizeof(digits), "%" PRIu64, bits));
     buffer[0] = (XCHAR)length; for (int i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)digits[i]; }
-    const XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; return cell;
-}
+    const XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; return cell; }
 static size_t slots(char *text, double *values) {
     size_t count = 0; char *next = NULL;
     if (strcmp(text, "-") == 0) { return 0; }
@@ -30,8 +29,7 @@ static size_t slots(char *text, double *values) {
         if (strlen(part) != 16 || *end != '\0') { return 8193; }
         memcpy(&values[count++], &bits, sizeof(bits));
     }
-    return count;
-}
+    return count; }
 static XLOPER12 range(XLOPER12 *cells, size_t count) { const XLOPER12 result = {.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti}; return result; }
 static int input_raw(unsigned id, size_t i) {
     const int dyadic = id == 27 || id == 29 || id == 31 || id == 32;
@@ -57,8 +55,7 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
         first = range(cells + 1, count - 1); return call.sized(&first, args[0]);
     }
     if (id == 29) { first = range(cells, 2); return call.sized(&first, args[2]); }
-    return call.one(&first);
-}
+    return call.one(&first); }
 static int raw_output(unsigned id, size_t i) {
     if (id == 0 || id == 28 || id == 30) { return i == 0 ? 2 : 0; }
     if (id == 31) { return i == 2 || i == 4 ? 2 : 0; }
@@ -92,8 +89,7 @@ static int coverage(HMODULE library) {
     }
     (void)fclose(header);
     for (size_t i = 0; i < UDF_COUNT; ++i) { char name[128]; (void)snprintf(name, sizeof(name), "xll_%s", required[i]); if (GetProcAddress(library, name) == NULL) { fprintf(stderr, "missing export: %s\n", name); ++missing; } }
-    return missing != 0;
-}
+    return missing != 0; }
 static int compare_result(const XLOPER12 *result, unsigned id, int32_t status, const double *expected, size_t count) {
     if (status != 0) { const int32_t error = (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue; return result->xltype == xltypeErr && result->val.err == error; }
     if (result->xltype != xltypeMulti) { return count == 1 && equal_slot(result, expected[0], raw_output(id, 0)); }
@@ -126,8 +122,7 @@ static int replay(HMODULE library, const char *path) {
     (void)fclose(stream);
     for (size_t i = 0; i < UDF_COUNT; ++i) { if (valid_rows[i] == 0) { fprintf(stderr, "no valid replay: %s\n", required[i]); ++differences; } }
     printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences);
-    return differences != 0 || !ended || rows != end_count;
-}
+    return differences != 0 || !ended || rows != end_count; }
 int xll_replay(HMODULE library, const char *path) { const int missing = coverage(library); return replay(library, path) || missing; }
 #endif
 #endif

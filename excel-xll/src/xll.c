@@ -163,8 +163,7 @@ static int32_t nim_call(Operation op, const Input *a, const Input *b) {
         case OP_nim_inverse_128: status = rm_cgt_nim_inverse_128(x.lo, x.hi, &wide, NULL); break;
         default: return RM_CGT_UNKNOWN_ERROR;
     }
-    if (op >= OP_nim_product_128) { put_integer(wide.lo, 0); put_integer(wide.hi, 0); } else { put_integer(value, 0); } return status;
-}
+    if (op >= OP_nim_product_128) { put_integer(wide.lo, 0); put_integer(wide.hi, 0); } else { put_integer(value, 0); } return status; }
 static int32_t position_call(Operation op, const Input *a, uint32_t count) {
     int32_t status = 0; int32_t flag = 0; rm_cgt_nim_move move = {0}; uint64_t value = 0;
     switch (op) {
@@ -175,8 +174,7 @@ static int32_t position_call(Operation op, const Input *a, uint32_t count) {
         case OP_lasker_nim_is_p_position: status = rm_cgt_lasker_nim_is_p_position(a->v, a->n, &flag, NULL); put_number(flag); return status;
         default: if (a->n != 1) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_lasker_nim_grundy(a->v[0], &value, NULL); put_integer(value, 0); return status;
     }
-    put_number(move.found); put_number((double)move.heap); put_integer(move.size, 0); return status;
-}
+    put_number(move.found); put_number((double)move.heap); put_integer(move.size, 0); return status; }
 static int32_t game_call(Operation op, const Input *a, uint32_t count) {
     uint32_t set[8192] = {0}; uint32_t values[8192] = {0}; char code[8193] = {0}; rm_cgt_period period = {0}; int32_t status = 0;
     if (count > 8189) { return RM_CGT_INVALID_INPUT; }
@@ -188,8 +186,7 @@ static int32_t game_call(Operation op, const Input *a, uint32_t count) {
         case OP_subtraction_grundy: status = rm_cgt_subtraction_grundy(set, a->n, values, count, NULL); break;
         default: status = rm_cgt_subtraction_period(set, a->n, &period, NULL); put_number((double)period.start); put_number((double)period.period); return status;
     }
-    for (size_t i = 0; i < count; ++i) { put_number(values[i]); } return status;
-}
+    for (size_t i = 0; i < count; ++i) { put_number(values[i]); } return status; }
 static int signs_values(const Input *a, int8_t *signs) {
     for (size_t i = 0; i < a->n; ++i) { const int64_t sign = (int64_t)a->v[i]; if (sign < -1 || sign > 1) { return 0; } signs[i] = (int8_t)sign; } return 1;
 }
@@ -207,24 +204,21 @@ static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32
         if (!signs_values(a, signs)) { return RM_CGT_INVALID_INPUT; }
         status = rm_cgt_from_sign_expansion(signs, a->n, &value, NULL);
     }
-    put_dyadic(value); return status;
-}
+    put_dyadic(value); return status; }
 static int32_t graph_call(const Input *a) {
     if (a->n != 2) { return RM_CGT_INVALID_INPUT; }
     const rm_cgt_dyadic x = {(int64_t)a->v[0], (uint32_t)a->v[1]}; rm_cgt_thermograph graph = {0};
     const int32_t status = rm_cgt_thermograph_of_number(&x, &graph, NULL);
     put_dyadic(graph.mast); put_dyadic(graph.temperature); put_number((double)graph.left_len); put_number((double)graph.right_len);
     for (size_t i = 0; i < graph.left_len; ++i) { put_dyadic(graph.left[i][0]); put_dyadic(graph.left[i][1]); }
-    for (size_t i = 0; i < graph.right_len; ++i) { put_dyadic(graph.right[i][0]); put_dyadic(graph.right[i][1]); } return status;
-}
+    for (size_t i = 0; i < graph.right_len; ++i) { put_dyadic(graph.right[i][0]); put_dyadic(graph.right[i][1]); } return status; }
 static int32_t wythoff_call(Operation op, const Input *a, const Input *b) {
     if (a->n != 1 || (op != OP_wythoff_pair && b->n != 1)) { return RM_CGT_INVALID_INPUT; }
     rm_cgt_pair value = {0}; int32_t flag = 0; int32_t status = 0;
     if (op == OP_wythoff_pair) { status = rm_cgt_wythoff_pair(a->v[0], &value, NULL); }
     else if (op == OP_is_wythoff_p_position) { status = rm_cgt_is_wythoff_p_position(a->v[0], b->v[0], &flag, NULL); put_number(flag); return status; }
     else { status = rm_cgt_wythoff_winning_move(a->v[0], b->v[0], &value, NULL); put_number(value.found); }
-    put_integer(value.a, 0); put_integer(value.b, 0); return status;
-}
+    put_integer(value.a, 0); put_integer(value.b, 0); return status; }
 static XLOPER12 *dispatch(Operation op, XLOPER12 *first, XLOPER12 *second, double length) {
     Input a = {0}; Input b = {0}; uint64_t count = 0; int kind = 1;
     if (op >= OP_octal_grundy && op <= OP_subtraction_period) { kind = op <= OP_hex_grundy ? 5 : 0; }
