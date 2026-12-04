@@ -6,3 +6,4 @@ Plan: read AGENTS.md, PLAN.md, docs/c-api.md, and `u128_of` / `copy_text`; add `
 
 Limits: tests and the mutants doc only. No production edits. No target/ commit.
 - 2026-12-04T17:49:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
+- 2026-12-04T17:50:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
