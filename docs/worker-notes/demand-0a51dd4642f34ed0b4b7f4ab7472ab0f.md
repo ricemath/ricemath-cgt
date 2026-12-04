@@ -6,3 +6,4 @@ Baseline MATLAB style checks pass; direct MEX build and Octave tests now exercis
 Added a regression for gateway function discovery and the public error identifier on incompatible broadcast shapes; native build and lint checks continue.
 Disk exhaustion was in /tmp; source files survived. Normalize broadcast failures and quote Octave include arguments; rerun with a workspace-local temporary directory.
 Generated-file mutation simulation correctly failed with a unified diff without changing generated files; full gate rerun uses workspace temporary storage.
+All six Octave tests pass; generated-file mutation and absent-tool fallback checks pass. Full gate now passes the earlier lint self-test with workspace temporary storage.
