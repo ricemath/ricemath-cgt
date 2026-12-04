@@ -62,7 +62,7 @@ static int docs_functions(FILE *file) {
 /* Given an edited example, when compared, then report the first differing line. */
 static int docs_compare(FILE *file, char lines[4][256]) {
     const char *marker = "<!-- expected output of the XLL harness example -->";
-    char line[2048];
+    char line[2048] = {0};
     while (docs_line(file, line, sizeof(line)) && strcmp(line, marker) != 0) { }
     if (strcmp(line, marker) != 0 || !docs_line(file, line, sizeof(line)) || strcmp(line, "```text") != 0) {
         fprintf(stderr, "XLL docs: missing example marker or text block\n"); return 0;
@@ -70,7 +70,7 @@ static int docs_compare(FILE *file, char lines[4][256]) {
     for (size_t i = 0; i < 4; ++i) {
         if (!docs_line(file, line, sizeof(line))) { line[0] = '\0'; }
         if (strcmp(line, lines[i]) != 0) {
-            fprintf(stderr, "XLL docs example line %zu differs:\n  document: %s\n  harness:  %s\n", i + 1, line, lines[i]); return 0;
+            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned)i + 1, line, lines[i]); return 0;
         }
     }
     if (!docs_line(file, line, sizeof(line)) || strcmp(line, "```") != 0) {
@@ -86,8 +86,7 @@ static int xll_docs(HMODULE library) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 1; }
     const int functions_ok = docs_functions(file);
-    rewind(file);
-    const int example_ok = docs_compare(file, lines);
+    const int example_ok = fseek(file, 0, SEEK_SET) == 0 && docs_compare(file, lines);
     const int close_ok = fclose(file) == 0;
     return functions_ok && example_ok && close_ok ? 0 : 1;
 }
