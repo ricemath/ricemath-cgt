@@ -1,3 +1,4 @@
+import type { DyadicInput, Thermograph } from "../../wasm/js/cgt.js";
 import { call, cell, engine, integer } from "./engine.ts";
 
 /**
@@ -243,4 +244,202 @@ export function staircase_nim_winning_move(coins: number[][]): (number | string 
     );
     return [[value.found, value.step, cell(value.coins)]];
   });
+}
+
+type Cells = (number | string | boolean)[][];
+function dyadic(row: number[], name: string): DyadicInput {
+  integer(row.length - 2, name, 0);
+  const numerator = row[0] ?? NaN;
+  integer(Math.abs(numerator), name);
+  return { numerator, exponent: integer(row[1] ?? NaN, name, 62) };
+}
+function input(value: number[][], name: string): DyadicInput {
+  return dyadic(value.flat(), name);
+}
+function pair(value: DyadicInput): (number | string)[] {
+  return [cell(BigInt(value.numerator)), value.exponent];
+}
+function graphRow(value: Thermograph): Cells {
+  return [[...pair(value.mast), ...pair(value.temperature), value.left_wall.length,
+    value.right_wall.length, ...value.left_wall.flatMap((point) => point.flatMap(pair)),
+    ...value.right_wall.flatMap((point) => point.flatMap(pair))]];
+}
+
+/**
+ * Test whether the player to move loses in Lasker nim.
+ * @customfunction LASKER_NIM_IS_P_POSITION
+ * @param heaps Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.
+ * @returns TRUE for a losing position, otherwise FALSE.
+ */
+export function lasker_nim_is_p_position(heaps: number[][]): boolean {
+  return call(() => engine().f64.laskerNimIsPPosition(heaps.flat().map((v) => integer(v, "heaps"))));
+}
+
+/**
+ * Tabulate octal-game Grundy values starting at the empty heap.
+ * @customfunction OCTAL_GRUNDY
+ * @param code Text 0. followed by 1..32 octal digits, ending nonzero.
+ * @param out Number of heap sizes, whole number in 0..16777216.
+ * @returns Column of dimensionless Grundy nimbers.
+ */
+export function octal_grundy(code: string, out: number): number[][] {
+  return call(() => engine().f64.octalGrundy(integer(out, "out", 16777216), code).map((v) => [v]));
+}
+
+/**
+ * Tabulate octal values and seek the smallest certified period.
+ * @customfunction OCTAL_PERIOD
+ * @param code Text 0. followed by 1..32 octal digits, ending nonzero.
+ * @param out Number of heap sizes, whole number in 0..16777216.
+ * @returns One row: found, start, period (heap steps), then Grundy values from heap zero.
+ */
+export function octal_period(code: string, out: number): Cells {
+  return call(() => {
+    const v = engine().f64.octalPeriod(integer(out, "out", 16777216), code);
+    return [[v.found, v.start, v.period, ...v.values]];
+  });
+}
+
+/**
+ * Tabulate hexadecimal-game Grundy values starting at the empty heap.
+ * @customfunction HEX_GRUNDY
+ * @param code Text d0. followed by 1..32 lowercase hex digits; d0 is 0 or 4, ending nonzero unless 4.0.
+ * @param out Number of heap sizes, whole number in 0..16777216.
+ * @returns Column of dimensionless Grundy nimbers.
+ */
+export function hex_grundy(code: string, out: number): number[][] {
+  return call(() => engine().f64.hexGrundy(integer(out, "out", 16777216), code).map((v) => [v]));
+}
+
+/**
+ * Tabulate subtraction-game Grundy values starting at the empty heap.
+ * @customfunction SUBTRACTION_GRUNDY
+ * @param set Removable token counts, row by row, nonempty, strictly increasing integers in 1..64.
+ * @param out Number of heap sizes, whole number in 0..16777216.
+ * @returns Column of dimensionless Grundy nimbers.
+ */
+export function subtraction_grundy(set: number[][], out: number): number[][] {
+  return call(() => engine().f64.subtractionGrundy(integer(out, "out", 16777216), set.flat().map((v) => integer(v, "set", 64))).map((v) => [v]));
+}
+
+/**
+ * Find the exact smallest period and preperiod of a subtraction game.
+ * @customfunction SUBTRACTION_PERIOD
+ * @param set Removable token counts, row by row, nonempty, strictly increasing integers in 1..64.
+ * @returns One row: start, period, both in heap-size steps.
+ */
+export function subtraction_period(set: number[][]): number[][] {
+  return call(() => {
+    const v = engine().f64.subtractionPeriod(set.flat().map((n) => integer(n, "set", 64)));
+    return [[v.start, v.period]];
+  });
+}
+
+/**
+ * Count the construction days of a finite surreal number.
+ * @customfunction BIRTHDAY
+ * @param x Two cells: signed whole numerator in -(2^53-1)..2^53-1, exponent in 0..62; value numerator/2^exponent.
+ * @returns Days (sign count), as an integer or digit text above 2^53-1.
+ */
+export function birthday(x: number[][]): number | string {
+  return call(() => cell(engine().f64.birthday(input(x, "x"))));
+}
+
+/**
+ * Find the simplest finite surreal strictly between two bounds.
+ * @customfunction SIMPLEST_BETWEEN
+ * @param lo Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; empty means no bound.
+ * @param hi Two cells in the same units and range as lo; empty means no bound; otherwise hi must exceed lo.
+ * @returns One row: numerator (integer or digit text), exponent; value numerator/2^exponent.
+ */
+export function simplest_between(lo: number[][], hi: number[][]): Cells {
+  return call(() => [pair(engine().f64.simplestBetween(lo.flat().length ? input(lo, "lo") : null, hi.flat().length ? input(hi, "hi") : null))]);
+}
+
+/**
+ * Write the sign path of a finite surreal number.
+ * @customfunction SIGN_EXPANSION
+ * @param x Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.
+ * @param out Sign capacity, whole number in 0..16777216, at least the birthday.
+ * @returns Column of dimensionless signs, each -1 or +1.
+ */
+export function sign_expansion(x: number[][], out: number): number[][] {
+  return call(() => engine().f64.signExpansion(input(x, "x"), integer(out, "out", 16777216)).map((v) => [v]));
+}
+
+/**
+ * Reconstruct a finite surreal from its sign path.
+ * @customfunction FROM_SIGN_EXPANSION
+ * @param signs Dimensionless signs -1 or +1, row by row; empty gives zero.
+ * @returns One row: numerator (integer or digit text), exponent; value numerator/2^exponent.
+ */
+export function from_sign_expansion(signs: number[][]): Cells {
+  return call(() => [pair(engine().f64.fromSignExpansion(signs.flat().map((v) => { integer(Math.abs(v), "signs", 1); return v; })))]);
+}
+
+/**
+ * Find the canonical left and right options of a finite surreal.
+ * @customfunction CANONICAL_OPTIONS
+ * @param x Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.
+ * @returns One row: has_left, has_right, left numerator, left exponent, right numerator, right exponent; absent options use 0,0.
+ */
+export function canonical_options(x: number[][]): Cells {
+  return call(() => {
+    const v = engine().f64.canonicalOptions(input(x, "x"));
+    const zero = { numerator: 0, exponent: 0 };
+    return [[v.left !== null, v.right !== null, ...pair(v.left ?? zero), ...pair(v.right ?? zero)]];
+  });
+}
+
+/**
+ * Construct the exact thermograph of a finite surreal number.
+ * @customfunction THERMOGRAPH_OF_NUMBER
+ * @param x Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.
+ * @returns One row: mast numerator/exponent, temperature numerator/exponent, left/right point counts, then left/right points (time numerator/exponent, value numerator/exponent); game-value units.
+ */
+export function thermograph_of_number(x: number[][]): Cells {
+  return call(() => graphRow(engine().f64.thermographOfNumber(input(x, "x"))));
+}
+
+/**
+ * Construct a scaffold thermograph from numeric left and right options.
+ * @customfunction THERMOGRAPH
+ * @param left Nonempty rows of signed whole numerators within 2^53-1 in magnitude and exponents 0..62; game values numerator/2^exponent.
+ * @param right Nonempty rows in the same units and range as left; scaffolds must meet for temperature at least -1.
+ * @returns One row: mast numerator/exponent, temperature numerator/exponent, left/right point counts, then left/right points (time numerator/exponent, value numerator/exponent); game-value units.
+ */
+export function thermograph(left: number[][], right: number[][]): Cells {
+  return call(() => graphRow(engine().f64.thermograph({ left: left.map((r) => ({ number: dyadic(r, "left") })), right: right.map((r) => ({ number: dyadic(r, "right") })) })));
+}
+
+/**
+ * Find the kth Wythoff losing pair.
+ * @customfunction WYTHOFF_PAIR
+ * @param k Pair index, whole number in 0..2^53-1.
+ * @returns One row: heap counts a, b (integers or digit text above 2^53-1).
+ */
+export function wythoff_pair(k: number): Cells {
+  return call(() => { const v = engine().f64.wythoffPair(integer(k, "k")); return [[cell(v.a), cell(v.b)]]; });
+}
+
+/**
+ * Test whether two heaps form a losing Wythoff position.
+ * @customfunction IS_WYTHOFF_P_POSITION
+ * @param a Token count, whole number in 0..2^53-1.
+ * @param b Token count, whole number in 0..2^53-1.
+ * @returns TRUE for a losing position, otherwise FALSE.
+ */
+export function is_wythoff_p_position(a: number, b: number): boolean {
+  return call(() => engine().f64.isWythoffPPosition(integer(a, "a"), integer(b, "b")));
+}
+
+/**
+ * Find a winning Wythoff move retaining the most tokens.
+ * @customfunction WYTHOFF_WINNING_MOVE
+ * @param a Token count, whole number in 0..2^53-1.
+ * @param b Token count, whole number in 0..2^53-1.
+ * @returns One row: found (TRUE/FALSE), new heap counts a, b (integers or digit text above 2^53-1).
+ */
+export function wythoff_winning_move(a: number, b: number): Cells {
+  return call(() => { const v = engine().f64.wythoffWinningMove(integer(a, "a"), integer(b, "b")); return [[v.found, cell(v.a), cell(v.b)]]; });
 }
