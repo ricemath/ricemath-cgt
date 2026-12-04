@@ -83,9 +83,13 @@ underlying the sign-comparison equivalence, including spare output slots.
 - `cargo-mutants 27.1.0` is installed. The requested unrestricted six-file
   sweep discovered 498 candidates and passed its baseline (23 seconds to build,
   29 seconds to test); it was interrupted to prioritize completion of the audit.
-- A second six-file sweep is running with `-- --lib --tests` and `--timeout 30`.
-  Both sweeps use `-j 4 --jobserver-tasks 2` to limit shared CPU concurrency.
-  Doctests remain part of the project gate. Final mutation results are pending.
+- The second six-file sweep, with `-- --lib --tests` and `--timeout 30`,
+  stopped because the unmutated baseline exceeded the test timeout. No mutant
+  result is inferred from this harness failure. Both sweeps use
+  `-j 4 --jobserver-tasks 2` to limit shared CPU concurrency.
+- A full-suite run with a 120-second test timeout is checking the supplied
+  locations. It selects 19 candidates: the assigned 17 plus the neighboring
+  ground `time` and `incoming` field deletions. Final results are pending.
 - `cargo test --offline --locked -j 2 --test mutants_2_wythoff_nimfield`
   passes all five tests, including two shared-helper checks, in 0.07 seconds.
-- Focused Clippy passes with warnings denied. The final project gate is pending.
+- Focused Clippy passes with warnings denied. The final project gate is running.
