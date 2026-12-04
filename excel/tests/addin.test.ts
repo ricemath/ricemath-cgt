@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import * as functions from "../src/functions.ts";
-
 function sandbox(t: TestContext): string {
   const root = mkdtempSync(join(tmpdir(), "cgt-addin-"));
   cpSync("excel", join(root, "excel"), { recursive: true });
@@ -80,7 +79,6 @@ await test("Given a valid manifest, when checked, then it passes; invalid namesp
     assert.equal(run(root, "build", "dist").status, 1, from);
   }
 });
-
 await test("Given the sources, when built, then the page, metadata, manifest and relative imports exist", (): void => {
   const out = mkdtempSync(join(tmpdir(), "cgt-build-"));
   const result = run(".", "build", out);
