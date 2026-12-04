@@ -1,11 +1,20 @@
 /* Standalone Windows registration and UDF checks; no Excel installation needed. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
 #include <stdio.h>
-#include <string.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 #include "xll_abi.h"
 #include "ricemath_cgt.h"
 static unsigned registrations, failures, frees, coercions;
-#define CHECK(test) do { if (!(test)) { ++failures; fprintf(stderr, "failed line %d: %s\n", __LINE__, #test); } } while (0)
+static void check(int passed, int line, const char *expression) {
+    if (!passed) { ++failures; fprintf(stderr, "failed line %d: %s\n", line, expression); }
+}
+#define CHECK(test) check((test), __LINE__, #test)
 static int same_text(const XLOPER12 *value, const wchar_t *text) {
     const size_t length = wcslen(text);
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
@@ -20,10 +29,19 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         ++coercions; *result = *args[0]; return xlretSuccess;
     }
     if (function == xlfRegister && count >= 11 && args != NULL) {
-        unsigned matched = 0;
-#define UDF(name, id, shape, help) if (same_text(args[1], L"xll_" L## #name)) { static unsigned seen; CHECK(++seen == 1); CHECK(same_text(args[2], TYPE_##shape)); CHECK(same_text(args[3], L"CGT." L## #id)); CHECK(same_text(args[6], L"ricemath cgt")); CHECK(same_text(args[9], L##help)); ++matched; }
+        typedef struct { const wchar_t *procedure, *type, *name, *help; unsigned seen; } Row;
+        static Row rows[] = {
+#define UDF(name, id, shape, help) {L"xll_" L## #name, TYPE_##shape, L"CGT." L## #id, L##help, 0},
 #include "udf_list.h"
 #undef UDF
+        };
+        unsigned matched = 0;
+        for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
+            Row *row = &rows[i];
+            if (!same_text(args[1], row->procedure)) { continue; }
+            CHECK(++row->seen == 1); CHECK(same_text(args[2], row->type)); CHECK(same_text(args[3], row->name));
+            CHECK(same_text(args[6], L"ricemath cgt")); CHECK(same_text(args[9], row->help)); ++matched;
+        }
         CHECK(matched == 1); ++registrations; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
     }
     return 1;
@@ -46,7 +64,7 @@ int main(int argc, char **argv) {
     CHECK(entry.call() == 1); CHECK(registrations == 4); CHECK(frees == 1);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
-    const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}, edges[] = {1, 0};
+    const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}; const uint32_t edges[] = {1, 0};
     rm_cgt_dyadic dyadic = {0}; uint64_t expected = 0;
     entry.address = symbol(library, "xll_blue_red_string_value"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_blue_red_string_value(blue, 3, &dyadic, NULL) == RM_CGT_OK);

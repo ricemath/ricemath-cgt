@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 typedef wchar_t XCHAR;

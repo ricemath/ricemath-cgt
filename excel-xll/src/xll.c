@@ -1,11 +1,16 @@
 /* Native Excel entry points over the C library. */
-#include <windows.h>
-#include <string.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
 #include "xll_abi.h"
 #include "ricemath_cgt.h"
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
-static _Thread_local XLOPER12 output, pair[2];
+static _Thread_local XLOPER12 output;
+static _Thread_local XLOPER12 pair[2];
 static int Excel12v(int function, XLOPER12 *result, int count, XLOPER12 **args) {
     return callback == NULL ? 1 : callback(function, count, args, result);
 }
@@ -30,24 +35,26 @@ static XLOPER12 text(const wchar_t *value, XCHAR *buffer) {
     const XLOPER12 result = {.val.str = buffer, .xltype = xltypeStr}; return result;
 }
 typedef enum { BLUE, TREE, GRAPH } SliceShape;
+static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *values, uint8_t *blue, size_t *length) {
+    if (multi->xltype != xltypeMulti || multi->val.array.rows <= 0 || multi->val.array.columns <= 0 ||
+        multi->val.array.rows > 512 || multi->val.array.columns > 512 || multi->val.array.lparray == NULL) { return RM_CGT_INVALID_INPUT; }
+    *length = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
+    if (*length > (shape == GRAPH ? 512U : 256U)) { return RM_CGT_INVALID_INPUT; }
+    if (shape == GRAPH && multi->val.array.columns != 2) { return RM_CGT_INVALID_INPUT; }
+    for (size_t i = 0; i < *length && i < 512; ++i) {
+        const XLOPER12 *cell = &multi->val.array.lparray[i]; uint64_t value = 0;
+        if (cell->xltype != xltypeNum || !integer(cell->val.num, &value)) { return RM_CGT_INVALID_INPUT; }
+        if (value > (shape == BLUE ? 1U : 256U)) { return RM_CGT_INVALID_INPUT; }
+        values[i] = (uint32_t)value; blue[i] = (uint8_t)value;
+    }
+    return RM_CGT_OK;
+}
 static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
-    XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_CGT_UNKNOWN_ERROR); }
     uint32_t values[512] = {0}; uint8_t blue[512] = {0}; size_t length = 0;
-    int32_t code = RM_CGT_INVALID_INPUT;
-    if (multi.xltype == xltypeMulti && multi.val.array.rows > 0 && multi.val.array.columns > 0 &&
-        multi.val.array.rows <= 512 && multi.val.array.columns <= 512 && multi.val.array.lparray != NULL) {
-        length = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
-        if (length <= (shape == GRAPH ? 512U : 256U) && (shape != GRAPH || multi.val.array.columns == 2)) {
-            code = RM_CGT_OK;
-            for (size_t i = 0; i < length && i < 512; ++i) {
-                const XLOPER12 *cell = &multi.val.array.lparray[i]; uint64_t value = 0;
-                if (cell->xltype != xltypeNum || !integer(cell->val.num, &value) || value > (shape == BLUE ? 1U : 256U)) { code = RM_CGT_INVALID_INPUT; break; }
-                values[i] = (uint32_t)value; blue[i] = (uint8_t)value;
-            }
-        }
-    }
+    int32_t code = read_cells(&multi, shape, values, blue, &length);
     XLOPER12 *to_free[] = {&multi}; (void)Excel12v(xlFree, NULL, 1, to_free);
     if (code != RM_CGT_OK) { return failure(code); }
     uint64_t nimber = 0; rm_cgt_dyadic dyadic = {0};
@@ -62,7 +69,7 @@ static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
     return code == RM_CGT_OK ? number(nimber) : failure(code);
 }
 static XLOPER12 *binary(double a, double b) {
-    uint64_t left = 0, right = 0, value = 0;
+    uint64_t left = 0; uint64_t right = 0; uint64_t value = 0;
     if (!integer(a, &left) || !integer(b, &right)) { return failure(RM_CGT_INVALID_INPUT); }
     const int32_t code = rm_cgt_nim_product(left, right, &value, NULL);
     return code == RM_CGT_OK ? number(value) : failure(code);
