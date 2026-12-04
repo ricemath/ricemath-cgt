@@ -43,7 +43,8 @@ def packers(structs: dict[str, str]) -> list[str]:
 def slice_adapter(name: str, params: list[str], structs: dict[str, str]
                   ) -> tuple[list[str], list[str], int]:
     """Bind a complete slice/buffer call; lengths count elements, not heaps."""
-    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {{",
+    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, "
+            "int prototype, rm_cgt_error_detail *fault) {",
             "    (void)i; (void)prototype;", "    rm_cgt_error_detail detail = {0};"]
     call, inputs, cleanup = [], [], []
     offset, buffer, result_type = 0, False, ""
@@ -56,8 +57,10 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
             if name == "sign_expansion":
                 code += ["    uint64_t capacity = 0;",
                          "    const int32_t birthday_status = rm_cgt_birthday(&x, &capacity, &detail);",
-                         "    if (check_status(birthday_status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }",
-                         "    if (mxGetNumberOfElements(args[2])) { capacity = (uint64_t)scalar_number(args[2], 0, EXACT); }",
+                         "    if (check_status(birthday_status, &detail, fault)) {"
+                         " return mxCreateDoubleMatrix(0, 0, mxREAL); }",
+                         "    if (mxGetNumberOfElements(args[2])) {"
+                         " capacity = (uint64_t)scalar_number(args[2], 0, EXACT); }",
                          "    const size_t out_len = buffer_length(capacity);"]
                 inputs.append("out_len")
                 offset += 1
@@ -109,8 +112,9 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
             offset += 1
     code += [f"    const int32_t status = rm_cgt_{name}({', '.join([*call, '&detail'])});",
              *cleanup,
-             *( ["    if (status) { mxDestroyArray(result); }"] if buffer else []),
-             "    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
+             *(["    if (status) { mxDestroyArray(result); }"] if buffer else []),
+             "    if (check_status(status, &detail, fault)) {"
+             " return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     code += slice_result(name, buffer=buffer, result_type=result_type, structs=structs)
     return code, inputs, offset
 
@@ -174,7 +178,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                     offset += 1
             joined = ", ".join([*call, "&out", "&detail"])
             code += [f"        const int32_t status = rm_cgt_{name}({joined});",
-                     "        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }", "    }"]
+                     "        if (check_status(status, &detail, fault)) {"
+                     " return mxCreateDoubleMatrix(0, 0, mxREAL); }", "    }"]
             packed = (f"pack_{out_type}(out)" if out_type in structs else
                       f"scalar(mx{CLASSES[out_type]}_CLASS, &out, sizeof(out))")
             code += [f"    return {packed};", "}"]
