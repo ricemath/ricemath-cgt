@@ -1,6 +1,6 @@
 function result = ricemath_cgt_call(name, varargin)
-% RICEMATH_CGT_CALL Convert and broadcast real inputs for the MEX gateway.
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_CGT_CALL Convert and broadcast real inputs for the MEX gateway.
+    % Copyright (c) 2026 Kevin J. Rice
     args = {};
     for item = varargin
         value = item{1};
