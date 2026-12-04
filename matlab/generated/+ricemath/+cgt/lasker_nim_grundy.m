@@ -1,7 +1,9 @@
 function result = lasker_nim_grundy(n)
 % LASKER_NIM_GRUNDY C library lasker_nim_grundy.
 % Usage: result = ricemath.cgt.lasker_nim_grundy(n)
-% Inputs: n; exact integers, dimensionless nimbers or token counts.
+% Inputs: n; exact integers; slices are real vectors, code is text.
+% out_len selects the Grundy prefix length; buffers return column vectors.
+% octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.

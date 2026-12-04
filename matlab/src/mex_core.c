@@ -8,6 +8,7 @@
 typedef struct {
     const char *name;
     int count;
+    int whole;
     mxArray *(*call)(const mxArray **args, size_t i, int prototype);
 } Entry;
 static mxArray *scalar(mxClassID kind, const void *value, size_t bytes) {
@@ -16,6 +17,10 @@ static mxArray *scalar(mxClassID kind, const void *value, size_t bytes) {
     return result;
 }
 static double number(const mxArray *arg, size_t i, double low, double high) {
+    if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
+        i >= mxGetNumberOfElements(arg)) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected full real doubles");
+    }
     const double value = mxGetPr(arg)[i];
     if (!isfinite(value) || value != trunc(value) || value < low || value > high) {
         mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected an exact integer in range");
@@ -29,6 +34,38 @@ static void check_status(int32_t status, const rm_cgt_error_detail *detail) {
                        rm_cgt_error_kind_name(status));
         mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
     }
+}
+static size_t vector_length(const mxArray *arg) {
+    if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
+        mxGetNumberOfDimensions(arg) != 2 ||
+        (mxGetNumberOfElements(arg) != 0 && mxGetM(arg) != 1 && mxGetN(arg) != 1)) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a real vector");
+    }
+    return mxGetNumberOfElements(arg);
+}
+static double scalar_number(const mxArray *arg, double low, double high) {
+    if (mxGetNumberOfElements(arg) != 1) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a scalar");
+    }
+    return number(arg, 0, low, high);
+}
+static size_t buffer_length(uint64_t length) {
+    if (length > (uint64_t)PTRDIFF_MAX / sizeof(uint32_t)) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Buffer length exceeds addressable memory");
+    }
+    return (size_t)length;
+}
+static char *text(const mxArray *arg) {
+    if (!mxIsChar(arg) || mxGetNumberOfDimensions(arg) != 2 || mxGetM(arg) != 1) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a code character row");
+    }
+    const mxChar *chars = mxGetChars(arg);
+    for (size_t j = 0; j < mxGetNumberOfElements(arg); ++j) {
+        if (chars[j] == 0) {
+            mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a code without nulls");
+        }
+    }
+    return mxArrayToString(arg);
 }
 #include "ricemath_cgt_mex_table.h"
 static mxArray *evaluate(const Entry *entry, const mxArray **args) {
@@ -76,6 +113,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (strcmp(name, entries[i].name) != 0) { continue; }
         if (nrhs - 1 != entries[i].count) {
             mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Wrong argument count");
+        }
+        if (entries[i].whole) {
+            plhs[0] = entries[i].call(prhs + 1, 0, 0);
+            return;
         }
         for (int j = 1; j < nrhs; ++j) {
             if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||

@@ -58,7 +58,7 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
                          "    const size_t out_len = buffer_length(capacity);"]
             else:
                 inputs.append("out_len")
-                code += [f"    const size_t out_len = buffer_length(number(args[{offset}], 0, 0, EXACT));"]
+                code += [f"    const size_t out_len = buffer_length((uint64_t)scalar_number(args[{offset}], 0, EXACT));"]
                 offset += 1
             code += [f"    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mx{CLASSES[kind]}_CLASS, mxREAL);",
                      f"    {kind} dummy = 0;",
@@ -77,8 +77,8 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
         elif kind == "rm_cgt_dyadic":
             inputs.append(arg)
             code += [f"    rm_cgt_dyadic {arg} = {{",
-                     f"        (int64_t)number(args[{offset}], 0, -EXACT, EXACT),",
-                     f"        (uint32_t)number(args[{offset + 1}], 0, 0, UINT32_MAX)}};"]
+                     f"        (int64_t)scalar_number(args[{offset}], -EXACT, EXACT),",
+                     f"        (uint32_t)scalar_number(args[{offset + 1}], 0, UINT32_MAX)}};"]
             call.append(f"&{arg}")
             offset += 2
         elif "const " in param:
@@ -93,7 +93,7 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
             offset += 1
         else:
             inputs.append(arg)
-            code += [f"    const {kind} {arg} = ({kind})number(args[{offset}], 0, 0, UINT32_MAX);"]
+            code += [f"    const {kind} {arg} = ({kind})scalar_number(args[{offset}], 0, UINT32_MAX);"]
             call.append(arg)
             offset += 1
     code += [f"    const int32_t status = rm_cgt_{name}({', '.join([*call, '&detail'])});",
