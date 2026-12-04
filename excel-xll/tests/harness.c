@@ -1,11 +1,13 @@
 /* Standalone Windows registration and UDF checks; no Excel installation needed. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
+#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <string.h>
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
@@ -57,7 +59,7 @@ typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
 static void check_binary(TwoUdf call, uint64_t expected) {
     const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
     for (size_t i = 0; i < 4; ++i) {

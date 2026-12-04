@@ -1,6 +1,7 @@
 /* Native Excel entry points over the C library. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
+#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
