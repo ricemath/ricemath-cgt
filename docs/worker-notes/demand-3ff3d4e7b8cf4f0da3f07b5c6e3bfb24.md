@@ -3,3 +3,4 @@ Will finish error forms and fixture replay using the native result producer as t
 Will run focused MATLAB checks and the declared gate, keeping changes within authorized paths.
 Merged implementation already contains both error forms and the replay; validating it before adding coverage and fixing gate findings.
 Added error tests for positioned dyadic exponent failures and clearing detail after success; checking MATLAB lint and the full gate.
+Focused error tests pass, including both fixture error kinds, partial result rejection, and positioned exp errors. MATLAB style, lint and metrics pass.
