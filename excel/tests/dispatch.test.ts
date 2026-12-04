@@ -144,7 +144,10 @@ await test("Excel gate fails on absent tools and leaves the package unchanged", 
     { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/dev/null" } },
   );
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /gate: ERROR: required (tool \S+ is not installed|Office\.js package \S+ is missing)/);
+  assert.match(
+    result.stderr,
+    /gate: ERROR: required (tool \S+ is not installed|Office\.js package \S+ is missing)/,
+  );
   assert.ok(!result.stdout.includes("SKIPPED"));
   assert.ok(!result.stdout.includes("GATE GREEN"));
   assert.deepEqual(await snapshot(directory), before);
