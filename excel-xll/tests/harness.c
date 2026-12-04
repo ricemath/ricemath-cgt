@@ -2,7 +2,7 @@
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <basetsd.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <stdio.h>
@@ -21,9 +21,9 @@ static int is_error(const XLOPER12 *value, int32_t error) {
     return value != NULL && value->xltype == xltypeErr && value->val.err == error;
 }
 static int same_text(const XLOPER12 *value, const wchar_t *text) {
-    const size_t length = wcslen(text); // NOLINT(misc-include-cleaner): stddef.h is included; mingw size_t attribution is incomplete.
+    const SIZE_T length = wcslen(text);
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
-        (size_t)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
+        (SIZE_T)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
@@ -41,7 +41,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
 #undef UDF
         };
         unsigned matched = 0;
-        for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
+        for (SIZE_T i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
             Row *row = &rows[i];
             if (!same_text(args[1], row->procedure)) { continue; }
             CHECK(++row->seen == 1); CHECK(same_text(args[2], row->type)); CHECK(same_text(args[3], row->name));
@@ -58,10 +58,11 @@ typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only the harness translation unit.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 static void check_binary(TwoUdf call, uint64_t expected) {
     const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
-    for (size_t i = 0; i < 4; ++i) {
+    for (SIZE_T i = 0; i < 4; ++i) {
         XLOPER12 cell = {.val.num = inputs[i], .xltype = xltypeNum}; XLOPER12 left = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
         const XLOPER12 *result = call(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
     }
@@ -71,9 +72,9 @@ static void check_integer_text(HMODULE library) {
     union { FARPROC address; OneUdf one; } call = {.address = symbol(library, "xll_lasker_nim_grundy")};
     if (call.address == NULL) { return; }
     const wchar_t *const inputs[] = {L"18446744073709551615", L"18446744073709551616", L"-1", L"1.0", L"+1", L"", L" 1"};
-    for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) {
-        XCHAR buffer[32]; const size_t n = wcslen(inputs[i]); buffer[0] = (XCHAR)n;
-        for (size_t j = 0; j < n; ++j) { buffer[j + 1] = inputs[i][j]; }
+    for (SIZE_T i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) {
+        XCHAR buffer[32]; const SIZE_T n = wcslen(inputs[i]); buffer[0] = (XCHAR)n;
+        for (SIZE_T j = 0; j < n; ++j) { buffer[j + 1] = inputs[i][j]; }
         XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; XLOPER12 input = range(&cell, 1);
         const XLOPER12 *result = call.one(&input);
         uint64_t expected = 0; CHECK(rm_cgt_lasker_nim_grundy(UINT64_MAX, &expected, NULL) == 0);

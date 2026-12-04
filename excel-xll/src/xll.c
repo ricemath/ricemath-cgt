@@ -2,7 +2,7 @@
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <basetsd.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <inttypes.h>
@@ -35,20 +35,20 @@ static int integer(double value, uint64_t *out) {
     *out = (uint64_t)value; return (double)*out == value;
 }
 static XLOPER12 text(const wchar_t *value, XCHAR *buffer) {
-    const size_t length = wcslen(value); // NOLINT(misc-include-cleaner): stddef.h is included; mingw size_t attribution is incomplete.
+    const SIZE_T length = wcslen(value);
     if (length > 255) { const XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; return error; }
-    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = value[i]; }
+    for (SIZE_T i = 0; i < length; ++i) { buffer[i + 1] = value[i]; }
     buffer[0] = (XCHAR)length;
     const XLOPER12 result = {.val.str = buffer, .xltype = xltypeStr}; return result;
 }
 typedef enum { BLUE, TREE, GRAPH } SliceShape;
-static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *values, uint8_t *blue, size_t *length) {
+static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *values, uint8_t *blue, SIZE_T *length) {
     if (multi->xltype != xltypeMulti || multi->val.array.rows < 0 || multi->val.array.columns < 0 ||
         multi->val.array.rows > 512 || multi->val.array.columns > 512 || multi->val.array.lparray == NULL) { return RM_CGT_INVALID_INPUT; }
-    *length = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
+    *length = (SIZE_T)multi->val.array.rows * (SIZE_T)multi->val.array.columns;
     if (*length > (shape == GRAPH ? 512U : 256U)) { return RM_CGT_INVALID_INPUT; }
     if (shape == GRAPH && multi->val.array.columns != 2) { return RM_CGT_INVALID_INPUT; }
-    for (size_t i = 0; i < *length && i < 512; ++i) {
+    for (SIZE_T i = 0; i < *length && i < 512; ++i) {
         const XLOPER12 *cell = &multi->val.array.lparray[i]; uint64_t value = 0;
         if (cell->xltype != xltypeNum || !integer(cell->val.num, &value)) { return RM_CGT_INVALID_INPUT; }
         if (value > (shape == BLUE ? 1U : 256U)) { return RM_CGT_INVALID_INPUT; }
@@ -58,12 +58,12 @@ static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *val
 }
 static void put_dyadic(rm_cgt_dyadic value);
 static XLOPER12 *finish_result(int32_t status);
-static _Thread_local size_t written;
+static _Thread_local SIZE_T written;
 static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
     XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_CGT_UNKNOWN_ERROR); }
-    uint32_t values[512] = {0}; uint8_t blue[512] = {0}; size_t length = 0;
+    uint32_t values[512] = {0}; uint8_t blue[512] = {0}; SIZE_T length = 0;
     int32_t code = read_cells(&multi, shape, values, blue, &length);
     XLOPER12 *to_free[] = {&multi}; (void)Excel12v(xlFree, NULL, 1, to_free);
     if (code != RM_CGT_OK) { return failure(code); }
@@ -81,7 +81,7 @@ typedef enum {
 #include "udf_list.h"
 #undef UDF
 } Operation;
-typedef struct { uint64_t v[8192]; size_t n; } Input;
+typedef struct { uint64_t v[8192]; SIZE_T n; } Input;
 static _Thread_local XLOPER12 results[8192];
 static _Thread_local XCHAR digits[8192][24];
 /* Kind 1 is unsigned, 2 signed, 3 dyadic, 4 optional dyadic, 0 checked word. */
@@ -92,12 +92,12 @@ static int numeric_integer(double x, int signed_value, uint64_t *value) {
 static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value) {
     if (cell->xltype == xltypeNum) { return numeric_integer(cell->val.num, signed_value, value); }
     if (cell->xltype != xltypeStr || cell->val.str == NULL) { return 0; }
-    const XCHAR *s = cell->val.str; const size_t n = (size_t)s[0];
+    const XCHAR *s = cell->val.str; const SIZE_T n = (SIZE_T)s[0];
     const int negative = n > 0 && s[1] == L'-';
     if (n == 0 || n > 20 || (negative && (!signed_value || n == 1))) { return 0; }
     uint64_t limit = UINT64_MAX; if (signed_value) { limit = negative ? (UINT64_C(1) << 63) : INT64_MAX; }
     uint64_t v = 0;
-    for (size_t i = negative ? 2U : 1U; i <= n; ++i) {
+    for (SIZE_T i = negative ? 2U : 1U; i <= n; ++i) {
         if (s[i] < L'0' || s[i] > L'9') { return 0; }
         const uint64_t d = (uint64_t)(s[i] - L'0'); if (v > (limit - d) / 10) { return 0; } v = v * 10 + d;
     }
@@ -105,19 +105,19 @@ static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value
 }
 static int code_values(const XLOPER12 *cell, Input *out) {
     const XCHAR *code = cell->val.str; if (code == NULL) { return 0; }
-    out->n = (size_t)code[0]; if (out->n > 8192) { return 0; }
-    for (size_t i = 0; i < out->n; ++i) { out->v[i] = (uint64_t)code[i + 1]; } return 1;
+    out->n = (SIZE_T)code[0]; if (out->n > 8192) { return 0; }
+    for (SIZE_T i = 0; i < out->n; ++i) { out->v[i] = (uint64_t)code[i + 1]; } return 1;
 }
 static int decode_cells(XLOPER12 multi, int kind, Input *out) {
     int ok = multi.xltype == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0 &&
         multi.val.array.rows <= 8192 && multi.val.array.columns <= 8192;
-    out->n = ok ? (size_t)multi.val.array.rows * (size_t)multi.val.array.columns : 0;
+    out->n = ok ? (SIZE_T)multi.val.array.rows * (SIZE_T)multi.val.array.columns : 0;
     ok = ok && out->n <= 8192 && (out->n == 0 || multi.val.array.lparray != NULL);
     if (ok && kind == 5 && out->n == 1) {
         const XLOPER12 *cell = &multi.val.array.lparray[0];
         if (cell->xltype == xltypeStr) { return code_values(cell, out); }
     }
-    for (size_t i = 0; ok && i < out->n; ++i) {
+    for (SIZE_T i = 0; ok && i < out->n; ++i) {
         const int sign = kind == 2 || (kind == 3 && i == 0) || (kind == 4 && i == 1);
         ok = digit_integer(&multi.val.array.lparray[i], sign, &out->v[i]);
         if (kind == 0 || (kind == 3 && i != 0) || (kind == 4 && i != 1)) { ok = ok && out->v[i] <= UINT32_MAX; }
@@ -178,7 +178,7 @@ static int32_t position_call(Operation op, const Input *a, uint32_t count) {
 static int32_t game_call(Operation op, const Input *a, uint32_t count) {
     uint32_t set[8192] = {0}; uint32_t values[8192] = {0}; char code[8193] = {0}; rm_cgt_period period = {0}; int32_t status = 0;
     if (count > 8189) { return RM_CGT_INVALID_INPUT; }
-    for (size_t i = 0; i < a->n; ++i) { set[i] = (uint32_t)a->v[i]; if ((a->v[i] == 0 || a->v[i] > 127) && op != OP_subtraction_grundy && op != OP_subtraction_period) { return RM_CGT_INVALID_INPUT; } code[i] = (char)a->v[i]; }
+    for (SIZE_T i = 0; i < a->n; ++i) { set[i] = (uint32_t)a->v[i]; if ((a->v[i] == 0 || a->v[i] > 127) && op != OP_subtraction_grundy && op != OP_subtraction_period) { return RM_CGT_INVALID_INPUT; } code[i] = (char)a->v[i]; }
     switch (op) {
         case OP_octal_grundy: status = rm_cgt_octal_grundy(code, values, count, NULL); break;
         case OP_octal_period: status = rm_cgt_octal_period(code, values, count, &period, NULL); put_number(period.found); put_number((double)period.start); put_number((double)period.period); break;
@@ -186,12 +186,12 @@ static int32_t game_call(Operation op, const Input *a, uint32_t count) {
         case OP_subtraction_grundy: status = rm_cgt_subtraction_grundy(set, a->n, values, count, NULL); break;
         default: status = rm_cgt_subtraction_period(set, a->n, &period, NULL); put_number((double)period.start); put_number((double)period.period); return status;
     }
-    for (size_t i = 0; i < count; ++i) { put_number(values[i]); } return status; }
+    for (SIZE_T i = 0; i < count; ++i) { put_number(values[i]); } return status; }
 static int signs_values(const Input *a, int8_t *signs) {
-    for (size_t i = 0; i < a->n; ++i) { const int64_t sign = (int64_t)a->v[i]; if (sign < -1 || sign > 1) { return 0; } signs[i] = (int8_t)sign; } return 1;
+    for (SIZE_T i = 0; i < a->n; ++i) { const int64_t sign = (int64_t)a->v[i]; if (sign < -1 || sign > 1) { return 0; } signs[i] = (int8_t)sign; } return 1;
 }
 static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32_t count) {
-    const size_t offset = op == OP_simplest_between ? 1U : 0U;
+    const SIZE_T offset = op == OP_simplest_between ? 1U : 0U;
     const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}; const rm_cgt_dyadic y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
     rm_cgt_dyadic value = {0}; rm_cgt_options options = {0}; int32_t status = 0; uint64_t birthday = 0;
     if (op != OP_from_sign_expansion && a->n != offset + 2) { return RM_CGT_INVALID_INPUT; }
@@ -199,8 +199,8 @@ static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32
     if (op == OP_simplest_between) { if (b->n != 3 || a->v[0] > 1 || b->v[0] > 1) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_simplest_between((int32_t)a->v[0], &x, (int32_t)b->v[0], &y, &value, NULL); }
     else if (op == OP_canonical_options) { status = rm_cgt_canonical_options(&x, &options, NULL); put_number(options.has_left); put_number(options.has_right); put_dyadic(options.left); put_dyadic(options.right); return status; }
     else {
-        int8_t signs[8192] = {0}; size_t length = 0; if (count > 8192) { return RM_CGT_INVALID_INPUT; }
-        if (op == OP_sign_expansion) { status = rm_cgt_sign_expansion(&x, signs, count, &length, NULL); for (size_t i = 0; i < length; ++i) { put_number(signs[i]); } return status; }
+        int8_t signs[8192] = {0}; SIZE_T length = 0; if (count > 8192) { return RM_CGT_INVALID_INPUT; }
+        if (op == OP_sign_expansion) { status = rm_cgt_sign_expansion(&x, signs, count, &length, NULL); for (SIZE_T i = 0; i < length; ++i) { put_number(signs[i]); } return status; }
         if (!signs_values(a, signs)) { return RM_CGT_INVALID_INPUT; }
         status = rm_cgt_from_sign_expansion(signs, a->n, &value, NULL);
     }
@@ -210,8 +210,8 @@ static int32_t graph_call(const Input *a) {
     const rm_cgt_dyadic x = {(int64_t)a->v[0], (uint32_t)a->v[1]}; rm_cgt_thermograph graph = {0};
     const int32_t status = rm_cgt_thermograph_of_number(&x, &graph, NULL);
     put_dyadic(graph.mast); put_dyadic(graph.temperature); put_number((double)graph.left_len); put_number((double)graph.right_len);
-    for (size_t i = 0; i < graph.left_len; ++i) { put_dyadic(graph.left[i][0]); put_dyadic(graph.left[i][1]); }
-    for (size_t i = 0; i < graph.right_len; ++i) { put_dyadic(graph.right[i][0]); put_dyadic(graph.right[i][1]); } return status; }
+    for (SIZE_T i = 0; i < graph.left_len; ++i) { put_dyadic(graph.left[i][0]); put_dyadic(graph.left[i][1]); }
+    for (SIZE_T i = 0; i < graph.right_len; ++i) { put_dyadic(graph.right[i][0]); put_dyadic(graph.right[i][1]); } return status; }
 static int32_t wythoff_call(Operation op, const Input *a, const Input *b) {
     if (a->n != 1 || (op != OP_wythoff_pair && b->n != 1)) { return RM_CGT_INVALID_INPUT; }
     rm_cgt_pair value = {0}; int32_t flag = 0; int32_t status = 0;
@@ -264,7 +264,7 @@ static int registration(const XLOPER12 *module, const wchar_t *procedure, const 
         text(arguments, buffers[3]), {.val.num = 1, .xltype = xltypeNum},
         text(L"ricemath cgt", buffers[4]), text(L"", buffers[5]), text(L"", buffers[6]), text(help, buffers[7]),
         text(help, buffers[8]), text(help, buffers[9])};
-    XLOPER12 *args[12]; for (size_t i = 0; i < 12; ++i) { args[i] = &fields[i]; }
+    XLOPER12 *args[12]; for (SIZE_T i = 0; i < 12; ++i) { args[i] = &fields[i]; }
     XLOPER12 result = {0};
     return Excel12v(xlfRegister, &result, 12, args) == xlretSuccess && result.xltype == xltypeNum;
 }
@@ -281,7 +281,7 @@ int xlAutoOpen(void) {
 #undef UDF
     };
     int ok = 1;
-    for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) { if (!registration(&name, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help)) { ok = 0; } }
+    for (SIZE_T i = 0; i < sizeof(rows) / sizeof(*rows); ++i) { if (!registration(&name, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help)) { ok = 0; } }
     XLOPER12 *args[] = {&name}; (void)Excel12v(xlFree, NULL, 1, args); return ok;
 }
 int xlAutoClose(void) { return 1; }
