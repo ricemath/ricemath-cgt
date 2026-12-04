@@ -29,3 +29,4 @@ Final gate retry is passing Rust checks. The existing dispatch test was verified
 Final retry has passed Rust, C and Go lint again and reached Go race tests. No new task-file changes were made during verification.
 Still waiting for Go race checks in the final full gate; no failures reported. Sufficient session time remains for the Excel and XLL tail.
 Final retry passed Go race/cross builds, Perl tests, and wasm equal-bit replay. Waiting for MATLAB, Excel and XLL tail checks.
+Final MATLAB replay and shape/error tests passed. Gate is now running the Excel type, lint and Node checks with the verified nested-shell environment.
