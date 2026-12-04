@@ -130,7 +130,7 @@ async function snapshot(directory: URL): Promise<unknown[]> {
 }
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-await test("Excel gate skips absent tools and leaves the package unchanged", async (): Promise<void> => {
+await test("Excel gate fails on absent tools and leaves the package unchanged", async (): Promise<void> => {
   const directory = new URL("../", import.meta.url);
   const before = await snapshot(directory);
   const result = spawnSync(
@@ -139,16 +139,14 @@ await test("Excel gate skips absent tools and leaves the package unchanged", asy
       "-c",
       `set -euo pipefail
     step() { :; }
-    have() { echo "SKIPPED: $1 is not installed"; return 1; }
     ${excelGate}`,
     ],
     { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/dev/null" } },
   );
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool} is not installed`));
-  }
-  assert.ok(result.stdout.trimEnd().endsWith("GATE GREEN"));
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /gate: ERROR: required (tool \S+ is not installed|Office\.js package \S+ is missing)/);
+  assert.ok(!result.stdout.includes("SKIPPED"));
+  assert.ok(!result.stdout.includes("GATE GREEN"));
   assert.deepEqual(await snapshot(directory), before);
 });
 await test("gate enforces a named lint rule and reason without eslint", (): void => {
