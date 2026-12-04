@@ -40,6 +40,7 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
         cells[i] = operand(args[i], raw, buffers[i]);
     }
     XLOPER12 first = range(cells, count); XLOPER12 second = {0};
+    if (id == 2) { first.val.array.rows = (int32_t)(count / 2); first.val.array.columns = 2; }
     if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
         size_t split = 1; if (id == 28) { split = 3; } if (id == 12 || id == 14) { split = 2; }
         first = range(cells, split); second = range(cells + split, count - split); return call.two(&first, &second);
