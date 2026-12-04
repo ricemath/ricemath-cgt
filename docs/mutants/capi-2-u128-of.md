@@ -23,5 +23,21 @@ UTF-8. The existing private test
 capacity, a one-byte buffer, exact capacity and the final nul. The mutation
 runner must enforce its external timeout; production code stays unchanged.
 
-Verification results will be recorded below after the offline mutation runs
-and the project gate complete.
+## Observable checks
+
+- Given zero, one, the half boundary, the top bit and the maximum `u128`,
+  when the C square, product and power exports run, then their output halves
+  agree with the core crate: `capi/tests/mutants_1_green_graph.rs`,
+  `u128_inputs_preserve_both_halves_through_c_exports`.
+- Given zero, one-byte, short UTF-8 and exact-capacity buffers, when
+  `copy_text` runs, then truncation preserves UTF-8 and the final nul:
+  `capi/src/lib.rs`, `tests::copy_text_zero_short_and_exact_capacity`.
+
+These checks already exist in the merged head. The survivor is equivalent,
+so there is no failing test to add for it. No production code is changed.
+
+## Validation
+
+Mutation runs use `-j 2` to obey the repository's CPU limit; all other
+arguments match the requested offline command. The full run includes both
+the equivalent survivor and the nonterminating `copy_text` mutant.
