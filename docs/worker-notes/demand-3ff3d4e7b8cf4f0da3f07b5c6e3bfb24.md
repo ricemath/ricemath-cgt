@@ -12,3 +12,4 @@ The consolidated error tests pass; the broader gate has passed standard Rust che
 Waiting for the remaining cross-language gate checks; the focused MATLAB replay remains green with 2301 bound rows.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp, without repository configuration changes.
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
+Gate rerun remains in progress with writable temporary caches; awaiting final checks.
