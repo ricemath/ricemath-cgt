@@ -1,0 +1,80 @@
+/* Replay native result slots through exported Excel entry points. */
+#include <inttypes.h>
+#include <stdlib.h>
+#include <string.h>
+typedef XLOPER12 *(*OneUdf)(XLOPER12 *);
+typedef XLOPER12 *(*TwoUdf)(XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(*CountUdf)(XLOPER12 *, double);
+static XLOPER12 operand(double value, int raw, XCHAR *buffer) {
+    if (!raw) { const XLOPER12 cell = {.val.num = value, .xltype = xltypeNum}; return cell; }
+    uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits));
+    char digits[32]; const int length = snprintf(digits, sizeof(digits), "%" PRIu64, bits);
+    buffer[0] = (XCHAR)length; for (int i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)digits[i]; }
+    const XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; return cell;
+}
+static size_t slots(char *text, double *values) {
+    size_t count = 0; char *next = NULL;
+    if (strcmp(text, "-") == 0) { return 0; }
+    for (char *part = strtok_r(text, ",", &next); part != NULL && count < 8192; part = strtok_r(NULL, ",", &next)) {
+        char *end = NULL; const uint64_t bits = strtoull(part, &end, 16);
+        if (strlen(part) != 16 || *end != '\0') { return 8193; }
+        memcpy(&values[count++], &bits, sizeof(bits));
+    }
+    return count;
+}
+static XLOPER12 range(XLOPER12 *cells, size_t count) {
+    const XLOPER12 result = {.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti}; return result;
+}
+static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *args, size_t count) {
+    char symbol_name[128]; (void)snprintf(symbol_name, sizeof(symbol_name), "xll_%s", name);
+    union { FARPROC address; OneUdf one; TwoUdf two; CountUdf sized; } call = {.address = GetProcAddress(library, symbol_name)};
+    if (call.address == NULL) { return NULL; }
+    static XLOPER12 cells[8192]; static XCHAR buffers[8192][32];
+    for (size_t i = 0; i < count; ++i) {
+        const int raw = (id >= 3 && id <= 21 && id != 18) || id >= 34 ||
+            (id == 18 && i > 0) || ((id == 27 || id == 29 || id == 31 || id == 32) && i == 0) || (id == 28 && (i == 1 || i == 4));
+        cells[i] = operand(args[i], raw, buffers[i]);
+    }
+    XLOPER12 first = range(cells, count), second = {0};
+    if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
+        const size_t split = id == 28 ? 3U : (id == 12 || id == 14 ? 2U : 1U);
+        first = range(cells, split); second = range(cells + split, count - split); return call.two(&first, &second);
+    }
+    if (id == 18 || (id >= 22 && id <= 25)) {
+        first = range(cells + 1, count - 1); return call.sized(&first, args[0]);
+    }
+    if (id == 29) { first = range(cells, 2); return call.sized(&first, args[2]); }
+    return call.one(&first);
+}
+static int equal_slot(const XLOPER12 *cell, double expected) {
+    uint64_t actual = 0, wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
+    if (cell->xltype == xltypeNum) { memcpy(&actual, &cell->val.num, sizeof(actual)); return actual == wanted; }
+    if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
+    char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
+    char *end = NULL; actual = strtoull(digits, &end, 10); return *end == '\0' && actual == wanted;
+}
+static int replay(HMODULE library, const char *path) {
+    FILE *stream = fopen(path, "r"); if (stream == NULL) { fprintf(stderr, "missing results: %s\n", path); return 1; }
+    static char line[300000]; static double args[8192], expected[8192];
+    unsigned rows = 0, skipped = 0, differences = 0, end_count = 0; int ended = 0;
+    while (fgets(line, sizeof(line), stream) != NULL) {
+        if (sscanf(line, "END %u", &end_count) == 1) { ended = 1; break; }
+        char *fields[8]; char *next = NULL; size_t n = 0;
+        for (char *part = strtok_r(line, "\t\r\n", &next); part != NULL && n < 8; part = strtok_r(NULL, "\t\r\n", &next)) { fields[n++] = part; }
+        if (n != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
+        ++rows; const size_t na = slots(fields[4], args), ne = slots(fields[5], expected);
+        if (na > 8192 || ne > 8192) { ++differences; continue; }
+        XLOPER12 *result = invoke(library, fields[2], (unsigned)strtoul(fields[1], NULL, 10), args, na);
+        if (result == NULL) { ++skipped; continue; }
+        const int32_t status = (int32_t)strtol(fields[6], NULL, 10); int same = 1;
+        if (status != 0) { same = is_error(result, (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); }
+        else if (result->xltype == xltypeMulti) {
+            same = result->val.array.rows == 1 && result->val.array.columns == (int32_t)ne;
+            for (size_t i = 0; same && i < ne; ++i) { same = equal_slot(&result->val.array.lparray[i], expected[i]); }
+        } else { same = ne == 1 && equal_slot(result, expected[0]); }
+        if (!same && ++differences <= 10) { fprintf(stderr, "replay difference: %s %s\n", fields[2], fields[3]); }
+    }
+    (void)fclose(stream);
+    printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences);
+    return differences != 0 || !ended || rows != end_count;
+}
