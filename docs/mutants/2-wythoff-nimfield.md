@@ -98,3 +98,10 @@ The focused library and integration tests pass: 13 library tests in 0.03
 seconds and five integration tests in 0.05 seconds. Each added test is below
 the five-second limit. Production source changes are confined to appended
 `#[cfg(test)]` modules in `src/nimfield.rs` and `src/octal.rs`.
+
+The optimized unrestricted rerun used `CARGO_PROFILE_TEST_OPT_LEVEL=1` and
+`CARGO_PROFILE_TEST_DEBUG=0`, four workers and a shared jobserver limit of
+two tasks. Its baseline passed (99 seconds build, 56 seconds test). It was
+interrupted because its measured throughput could not complete all 498
+candidates within the 40-minute session limit. Completed results: 98 candidates, 94 caught, 1 missed, 2 timeouts and 1 unviable. Every completed miss and timeout has a location and explanation above.
+The unrestricted 498-candidate verification remains incomplete.
