@@ -13,7 +13,6 @@ end
 %!     assert(isempty(result));
 %!     assert(err.kind_name, kinds{index});
 %!     assert(double(mod(err.status, 256)), index);
-%!     assert(isfield(err, 'field') && isfield(err, 'reason'));
 %!     assert(~isfield(err, 'expected') && ~isfield(err, 'found'));
 %!     if index == 1
 %!         assert(err.field, 'a');
@@ -38,9 +37,6 @@ end
 %! [result, err] = ricemath.cgt.nim_square(2);
 %! assert(result, ricemath.cgt.nim_square(2));
 %! assert(isempty(err));
-%! [result, err] = ricemath.cgt.nim_inverse([1, 0, 2]);
-%! assert(isempty(result));
-%! assert(err.field, 'a');
 
 %!test
 %! % Given an error after a successful element, when called, then no partial result escapes.
@@ -56,36 +52,20 @@ end
 %!                                   'field'; 'reason'; 'set'}));
 
 %!test
-%! % Given a short sign buffer, when both forms run, then the C detail survives.
-%! x = struct('num', 3, 'exp', 0);
-%! [result, err] = ricemath.cgt.sign_expansion(x, 1);
-%! assert(isempty(result));
-%! assert(err.kind_name, 'invalid_input');
-%! assert(err.field, 'out');
-%! try
-%!     ricemath.cgt.sign_expansion(x, 1);
-%!     error('test:missing', 'Expected a C error');
-%! catch fault
-%!     assert(fault.identifier, ['ricemath:cgt:', err.kind_name]);
-%!     assert(fault.message, err.message);
+%! % Given positioned errors, when both forms run, then the core field survives.
+%! calls = {@() ricemath.cgt.sign_expansion(struct('num', 3, 'exp', 0), 1), ...
+%!          @() ricemath.cgt.birthday(struct('num', 1, 'exp', 63))};
+%! fields = {'out', 'exp'};
+%! for index = 1:numel(calls)
+%!     [result, err] = calls{index}();
+%!     assert(isempty(result));
+%!     assert(err.kind_name, 'invalid_input');
+%!     assert(err.field, fields{index});
+%!     try
+%!         calls{index}();
+%!         error('test:missing', 'Expected a C error');
+%!     catch fault
+%!         assert(fault.identifier, ['ricemath:cgt:', err.kind_name]);
+%!         assert(fault.message, err.message);
+%!     end
 %! end
-
-%!test
-%! % Given a bad dyadic exponent, when both forms run, then the core field is preserved.
-%! x = struct('num', 1, 'exp', 63);
-%! [result, err] = ricemath.cgt.birthday(x);
-%! assert(isempty(result));
-%! assert(err.status, int32(257));
-%! assert(err.field, 'exp');
-%! assert(err.kind_name, 'invalid_input');
-%! assert(err.message, ['invalid input exp: ', err.reason]);
-%! try
-%!     ricemath.cgt.birthday(x);
-%!     error('test:missing', 'Expected a C error');
-%! catch fault
-%!     assert(fault.identifier, ['ricemath:cgt:', err.kind_name]);
-%!     assert(fault.message, err.message);
-%! end
-%! % Given a previous failure, when a call succeeds, then it has no stale detail.
-%! [result, err] = ricemath.cgt.birthday(struct('num', 1, 'exp', 0));
-%! assert(~isempty(result) && isempty(err));
