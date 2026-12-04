@@ -94,11 +94,11 @@ int main(int argc, char **argv) {
     CHECK(is_error(entry.slice(NULL), xlerrValue));
     entry.address = symbol(library, "xll_nim_product"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_nim_product(16, 16, &expected, NULL) == RM_CGT_OK);
-    XLOPER12 left = {.val.array = {cells, 1, 1}, .xltype = xltypeMulti};
-    cells[0].val.num = 16;
-    result = entry.two(&left, &left); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    cells[0].val.num = -1; CHECK(is_error(entry.two(&left, &left), xlerrNum)); cells[0].val.num = 0.5; CHECK(is_error(entry.two(&left, &left), xlerrNum));
-    cells[0].val.num = 18446744073709551616.0; CHECK(is_error(entry.two(&left, &left), xlerrNum));
+    const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
+    for (size_t i = 0; i < 4; ++i) {
+        XLOPER12 cell = {.val.num = inputs[i], .xltype = xltypeNum}; XLOPER12 left = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
+        result = entry.two(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
+    }
     entry.address = symbol(library, "xlAddInManagerInfo12"); if (entry.address == NULL) { return 2; }
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
