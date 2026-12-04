@@ -9,3 +9,4 @@ Reviewed all 16 public-equivalence arguments against the source; retained the ex
 The restarted mutation sweep has not returned a baseline result yet. The boundary tests finish in 0.07s, and no production lines or protected fixture files have been edited.
 The second full sweep stopped because its unmutated baseline exceeded the 30s test timeout; this is a harness timeout, not a test failure. Started a location-filtered run of the 17 assigned mutations with a 120s limit and the full default test suite.
 Validation heartbeat: polling the assigned-mutation run and project gate; keeping the documented public-equivalence proofs and production source unchanged.
+Validation heartbeat: polling the assigned-mutation run and project gate; keeping the documented public-equivalence proofs and production source unchanged.
