@@ -16,13 +16,55 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+installed_rust_targets() {
+  rustup target list --installed
+}
 require_target() {
   local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  installed=$(installed_rust_targets) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
     *$'\n'"$1"$'\n'*) ;;
     *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
+}
+# A channel install can omit a target that another install of the same compiler
+# already contains. Point later commands at that install. Do not download.
+select_toolchain_with_targets() {
+  command -v rustc >/dev/null 2>&1 || return 0
+  local -a needed
+  local missing installed t name hash active_hash targets ok line root
+  needed=(thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu)
+  installed=$(installed_rust_targets 2>/dev/null) || return 0
+  missing=0
+  for t in "${needed[@]}"; do
+    case $'\n'"$installed"$'\n' in
+      *$'\n'"$t"$'\n'*) ;;
+      *) missing=1 ;;
+    esac
+  done
+  [ "$missing" -eq 0 ] && return 0
+  active_hash=$(rustc --version --verbose 2>/dev/null | sed -n 's/^commit-hash: //p') || true
+  [ -n "${active_hash}" ] || return 0
+  while IFS= read -r line; do
+    name=${line%% *}
+    [ -n "$name" ] || continue
+    hash=$(RUSTUP_TOOLCHAIN="$name" rustc --version --verbose 2>/dev/null | sed -n 's/^commit-hash: //p') || true
+    [ "$hash" = "$active_hash" ] || continue
+    targets=$(RUSTUP_TOOLCHAIN="$name" installed_rust_targets 2>/dev/null) || true
+    ok=1
+    for t in "${needed[@]}"; do
+      case $'\n'"$targets"$'\n' in
+        *$'\n'"$t"$'\n'*) ;;
+        *) ok=0 ;;
+      esac
+    done
+    [ "$ok" -eq 1 ] || continue
+    root=${RUSTUP_HOME:-$HOME/.rustup}/toolchains/$name
+    [ -x "$root/bin/rustfmt" ] || continue
+    [ -x "$root/bin/cargo-clippy" ] || continue
+    export RUSTUP_TOOLCHAIN="$name"
+    return 0
+  done < <(rustup toolchain list 2>/dev/null || true)
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
@@ -30,6 +72,7 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
+select_toolchain_with_targets
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
