@@ -3,3 +3,4 @@ Keep changes within the named task paths and preserve generated-file provenance.
 Write or repair focused tests, then run the declared gate and record results.
 The checkout already contains the gateway, wrappers and gate additions; baseline checks are running before repairs.
 Baseline MATLAB style checks pass; direct MEX build and Octave tests now exercise the existing implementation before edits.
+Added a regression for gateway function discovery and the public error identifier on incompatible broadcast shapes; native build and lint checks continue.
