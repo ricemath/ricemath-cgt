@@ -28,3 +28,4 @@ Exporting J=-j 2 resolves the existing nested-shell dispatch failure; all six di
 Final gate retry is passing Rust checks. The existing dispatch test was verified separately with the same exported build flags now used by the gate.
 Final retry has passed Rust, C and Go lint again and reached Go race tests. No new task-file changes were made during verification.
 Still waiting for Go race checks in the final full gate; no failures reported. Sufficient session time remains for the Excel and XLL tail.
+Final retry passed Go race/cross builds, Perl tests, and wasm equal-bit replay. Waiting for MATLAB, Excel and XLL tail checks.
