@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -94,6 +94,12 @@ await test("Given the sources, when built, then the page, metadata, manifest and
   ]) {
     assert.ok(readFileSync(join(out, path)).length, path);
   }
+  if (existsSync("target/wasm/ricemath_cgt_wasm.wasm")) {
+    assert.deepEqual(
+      readFileSync(join(out, "excel/src/ricemath_cgt_wasm.wasm")),
+      readFileSync("target/wasm/ricemath_cgt_wasm.wasm"),
+    );
+  } else assert.match(String(result.stdout), /SKIPPED: ricemath_cgt_wasm.wasm is not built/);
   assert.match(
     readFileSync(join(out, "excel/src/register.js"), "utf8"),
     /\.\.\/\.\.\/wasm\/js\/cgt.js/,
