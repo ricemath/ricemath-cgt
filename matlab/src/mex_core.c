@@ -93,6 +93,20 @@ static mxArray *evaluate(const Entry *entry, const mxArray **args) {
     }
     return result;
 }
+static mxArray *dispatch(const Entry *entry, int nrhs, const mxArray *prhs[]) {
+    if (entry->whole) {
+        return entry->call(prhs + 1, 0, 0);
+    }
+    for (int j = 1; j < nrhs; ++j) {
+        if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||
+            mxGetNumberOfDimensions(prhs[j]) != mxGetNumberOfDimensions(prhs[1]) ||
+            memcmp(mxGetDimensions(prhs[j]), mxGetDimensions(prhs[1]),
+                   (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+            mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected full real double arrays of equal shape");
+        }
+    }
+    return evaluate(entry, prhs + 1);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[80];
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name))) {
@@ -114,19 +128,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (nrhs - 1 != entries[i].count) {
             mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Wrong argument count");
         }
-        if (entries[i].whole) {
-            plhs[0] = entries[i].call(prhs + 1, 0, 0);
-            return;
-        }
-        for (int j = 1; j < nrhs; ++j) {
-            if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||
-                mxGetNumberOfDimensions(prhs[j]) != mxGetNumberOfDimensions(prhs[1]) ||
-                memcmp(mxGetDimensions(prhs[j]), mxGetDimensions(prhs[1]),
-                       (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
-                mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected full real double arrays of equal shape");
-            }
-        }
-        plhs[0] = evaluate(&entries[i], prhs + 1);
+        plhs[0] = dispatch(&entries[i], nrhs, prhs);
         return;
     }
     mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Unknown function name");
