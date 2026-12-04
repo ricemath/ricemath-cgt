@@ -323,7 +323,7 @@ echo "Excel tsc seconds: $((SECONDS - excel_start))"
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 excel_start=$SECONDS
 find excel -type f \( -name '*.ts' -o -name '*.mjs' \) -exec perl -ne '
-  if (/eslint-disable/ && !m{^\s*// eslint-disable-next-line [@a-zA-Z0-9_/-]+(?:,\s*[@a-zA-Z0-9_/-]+)* -- \S.*$}) {
+  if (/eslint-disable/ && !m{^\s*// eslint-disable-next-line [\@a-zA-Z0-9_/-]+(?:,\s*[\@a-zA-Z0-9_/-]+)* -- \S.*$}) {
     die "$ARGV:$.: expected named eslint rule and a -- reason\n";
   }
   close ARGV if eof;

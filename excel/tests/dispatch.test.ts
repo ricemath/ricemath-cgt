@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { CgtError, load, STATUS } from "../../wasm/js/cgt.js";
@@ -94,6 +94,14 @@ await test("error factory maps core kinds and lets other exceptions pass", (): v
   );
 });
 
+async function snapshot(directory: URL): Promise<unknown[]> {
+  return Promise.all(
+    (await readdir(directory, { withFileTypes: true })).map(async (entry): Promise<unknown> => {
+      const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), directory);
+      return entry.isDirectory() ? snapshot(path) : [entry.name, await readFile(path, "utf8")];
+    }),
+  );
+}
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const excelGate = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
 await test("Excel gate skips absent tools and leaves the package unchanged", async (): Promise<void> => {
