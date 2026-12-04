@@ -2,3 +2,4 @@ I will inspect the repository rules and C API contracts, then add focused tests 
 Production code will remain unchanged; equivalent mutants and the text-copy timeout will be documented.
 I will verify that the tests fail under representative mutations, run the workspace tests and project gate, and record the results.
 The baseline mutation run is active with two jobs to obey the CPU limit; the first focused tests cover graph bounds, error details and both integer halves.
+Focused assertions passed initially, but importing the root fixture helpers added tests with the wrong C-package fixture path; replaced that import with local common helpers. Added private text-copy capacity checks and documented all 16 listed mutations plus the unbounded timeout.
