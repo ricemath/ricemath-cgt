@@ -3,3 +3,4 @@ Read repository rules and wrapper contracts, then write the failing replay tests
 Validate exact output bits and mapped errors with the generated Rust results.
 Run focused Node checks and the declared project gate; record the replay count.
 Replay test written first; missing results correctly fails rather than skips. Building the fixture stream to demonstrate missing bindings before implementation.
+Implemented all 17 wrappers with integer validation, exact integer cells, and row outputs. Native fixture stream generated; active Rust toolchain lacks wasm target, checking installed alternatives while running TypeScript and lint checks.
