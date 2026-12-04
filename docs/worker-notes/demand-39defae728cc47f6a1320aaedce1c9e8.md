@@ -21,3 +21,4 @@ Found the cause: the launcher places a compressing find shim on PATH, corrupting
 The exact-find gate retry is progressing normally; Rust standard and no_std tests remain green. No further edits are needed unless a task-specific check fails.
 The current gate run has completed both Rust modes and doctests. Waiting for the remaining bindings with the exact-find override in place.
 Gate continues in Go race checks, with no new failures. The documentation implementation and focused checks remain complete.
+Exact filename handling resolved the second environment blocker. Perl syntax, documentation, critic and tidy checks pass; binding tests are now progressing beyond the earlier stop.
