@@ -15,6 +15,8 @@ Second mutants run: same 77 counts, same two locations, timeout 76s, exit 3. Sta
 Gate reached MATLAB `mh_style` and died with `PermissionError` on `SemLock` (`/dev/shm` is writable; POSIX semaphores are denied). Retrying miss_hit with `--single`, then the full gate.
 
 miss_hit `--single` passes. Full gate then failed in the Excel excerpt: `J: unbound variable` because that excerpt starts after `J="-j 2"`. Next gate run exports `J=-j 2` and keeps the miss_hit workaround.
+
+With `J` exported, Excel passed and XLL lint passed. Wine then failed: it cannot create `/run/user/1000/wine/server-*` (permission denied despite mode 0700). A wine-only path redirect to `/tmp/capi5-wine` made `wine hostname` work. Re-running the gate with that wrapper, `J`, and the miss_hit workaround.
 - 2026-12-04T17:49:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:50:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:53:12Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
