@@ -38,3 +38,11 @@ Both sweeps exited 3 because of these documented outcomes.
 
 The focused truncation test passed in 0.00 seconds, and the focused C-export
 boundary test passed in 0.44 seconds. Workspace tests passed within the gate.
+
+`tools/gate.sh` exited 0 and ended with `GATE GREEN`. The run used process-local
+writable cache paths (`XDG_CACHE_HOME`, `STATICCHECK_CACHE` and
+`GOLANGCI_LINT_CACHE` under `/tmp/ricemath-cgt-capi-u128-cache`) and an exported
+shell function `find() { /usr/bin/find "$@"; }` to preserve the gate's NUL-separated
+file lists: the environment's default wrapper truncates those lists. No gate
+or repository configuration was changed. The gate's optional XLL checks were
+skipped because the Windows GNU Rust target was unavailable.
