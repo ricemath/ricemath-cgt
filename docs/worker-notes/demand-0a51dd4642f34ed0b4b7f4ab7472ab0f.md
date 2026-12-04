@@ -10,3 +10,4 @@ All six Octave tests pass; generated-file mutation and absent-tool fallback chec
 Focused Octave suite: 6/6 passed in 3.142 seconds. MATLAB style, lint and metric checks pass; full gate continues through Rust and binding replay tests.
 - 2026-12-04T03:57:31Z launcher: no commit for 63 s; 347 s elapsed. Files changed so far: docs/worker-notes/demand-0a51dd4642f34ed0b4b7f4ab7472ab0f.md, matlab/src/ricemath_cgt_call.m, matlab/tests/test_part1.m, tools/gate.sh.
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
+Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
