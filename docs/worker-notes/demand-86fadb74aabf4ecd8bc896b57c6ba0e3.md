@@ -8,3 +8,4 @@ Scope stays `tools/gate.sh` and `.github/workflows/*`. No push, no publish, no P
 
 18:56Z: gate.sh already has require_tool/require_target and the node tests. `rustup target list --installed` lacks `x86_64-pc-windows-gnu`, which is why the gate exits 1 before cargo. Installing that target on the stable toolchain, then running the gate.
 - 2026-12-04T18:55:10Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
+- 2026-12-04T18:57:15Z launcher: no commit for 61 s; 247 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
