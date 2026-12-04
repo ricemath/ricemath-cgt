@@ -127,6 +127,7 @@ A pure Go port of every function is in `go/` (package `cgt`, standard library on
 
 A pure-Perl port of every function is in `perl/` (dist `Math::RiceMath::Cgt`, not on CPAN); see [docs/perl.md](docs/perl.md).
 
+- [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 
 ## JavaScript and WebAssembly
