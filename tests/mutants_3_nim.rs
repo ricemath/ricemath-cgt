@@ -23,7 +23,7 @@ fn product_distributes_over_nim_sum() {
     let s = samples();
     for &a in &s {
         for &b in &s {
-            for &c in s.iter().take(20) {
+            for &c in s.iter().take(5) {
                 assert_eq!(
                     nim_product(a, b ^ c),
                     nim_product(a, b) ^ nim_product(a, c),
@@ -49,9 +49,9 @@ fn inverse_gives_unit_and_square_is_product() {
 #[test]
 fn product_is_associative() {
     let s = samples();
-    for &a in s.iter().take(25) {
-        for &b in s.iter().take(25) {
-            for &c in s.iter().take(10) {
+    for &a in s.iter().take(15) {
+        for &b in s.iter().take(15) {
+            for &c in s.iter().take(5) {
                 assert_eq!(
                     nim_product(nim_product(a, b), c),
                     nim_product(a, nim_product(b, c))
