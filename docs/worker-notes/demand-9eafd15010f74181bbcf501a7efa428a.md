@@ -18,3 +18,4 @@ Final mutation run: 77 tested, 60 caught, 15 unviable, one equivalent XOR surviv
 The gate stopped at Staticcheck because its default cache is read-only. Rerunning with XDG, Staticcheck and golangci-lint caches under target; no source or gate configuration changes are needed.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
+Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
