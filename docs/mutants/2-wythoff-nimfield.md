@@ -105,5 +105,9 @@ underlying the sign-comparison equivalence, including spare output slots.
   The gate also passes these tests in both standard and `no_std` configurations.
 - Focused Clippy passes with warnings denied. The initial gate stopped at a
   read-only default Staticcheck cache after passing Rust and C checks. The
-  unchanged gate is running with `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`
-  under `target/gate-cache`; its final result is pending.
+  unchanged gate then encountered a truncating `find` shim during Perl file
+  enumeration. The final run used writable `XDG_CACHE_HOME` and
+  `GOLANGCI_LINT_CACHE` under `target/gate-cache` and an exported shell
+  function `find() { /usr/bin/find "$@"; }` to preserve NUL-delimited paths.
+  **`nice -n 10 tools/gate.sh` exited 0 with its last line `GATE GREEN`.**
+  No repository gate or lint configuration was changed.
