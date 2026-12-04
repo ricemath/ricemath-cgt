@@ -41,15 +41,8 @@ these documented findings, with a 263-second test timeout. Every reported
 The existing focused C-export test passed again in 0.17 seconds and the
 focused truncation test passed in 0.00 seconds. The current workspace tests
 passed, including the threaded C fixture replay and all doctests.
-All 19 Excel tests and XLL cross-build/lint checks passed on the gate retry.
-The gate then exited 1 at the final XLL Wine harness: `wineserver` could not
-create its server directory under the read-only `/run/user/1000/wine`.
-Process-local runtime and temporary-directory overrides did not change
-Wine's selected path. The gate has not reached `GATE GREEN`; the remaining
-Wine execution requires a writable runtime directory in the test environment.
-No project code is changed to bypass this check.
-
-The gate ran with writable cache paths under `/tmp`, exported `J="-j 2"`
-for its Excel shell-fragment test, and an exported shell function that calls
-`/usr/bin/find` to preserve NUL-separated file lists. These are process-local
-environment settings; no repository configuration is changed.
+The first current gate run passed through the Go cross builds, then exited
+2 at Perl filename enumeration: the environment's `find` wrapper did not
+preserve the NUL-separated file list. A retry selects `/usr/bin/find` with
+an exported shell function for this process. No repository configuration or
+checks are changed.
