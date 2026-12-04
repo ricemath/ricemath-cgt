@@ -33,12 +33,15 @@ file, ordering and output directory, using `-j 2` to observe the repository's
 CPU limit. Mutation outcomes and the gate result are recorded below after
 verification.
 
-The first full sweep tested 77 mutants: 60 caught, 15 unviable, one missed
+The inherited first full sweep tested 77 mutants: 60 caught, 15 unviable, one missed
 and one timeout. Its only `MISSED` entry was the equivalent `u128_of`
 operator above; its only `TIMEOUT` entry was `copy_text` above (122 seconds).
 The unmutated baseline passed. Exit status 3 represents those mutation outcomes.
 The focused truncation test passed in 0.00 seconds, and the focused C-export
 boundary test passed in 0.42 seconds.
 
-The repeat sweep produced the same 77-mutant counts and the same two locations;
+The inherited repeat sweep produced the same 77-mutant counts and the same two locations;
 its timeout was 130 seconds and its unmutated baseline also passed.
+
+Current-head verification repeats the focused checks, both offline mutation
+sweeps and `tools/gate.sh`; the results follow when each command completes.
