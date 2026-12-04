@@ -2,10 +2,11 @@
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
-#include <stddef.h>
+#include <basetsd.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <stdio.h>
+#include <string.h>
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
@@ -20,9 +21,9 @@ static int is_error(const XLOPER12 *value, int32_t error) {
     return value != NULL && value->xltype == xltypeErr && value->val.err == error;
 }
 static int same_text(const XLOPER12 *value, const wchar_t *text) {
-    const size_t length = wcslen(text);
+    const SIZE_T length = wcslen(text);
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
-        (size_t)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
+        (SIZE_T)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
@@ -40,7 +41,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
 #undef UDF
         };
         unsigned matched = 0;
-        for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
+        for (SIZE_T i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
             Row *row = &rows[i];
             if (!same_text(args[1], row->procedure)) { continue; }
             CHECK(++row->seen == 1); CHECK(same_text(args[2], row->type)); CHECK(same_text(args[3], row->name));
@@ -51,21 +52,43 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     return 1;
 }
 typedef XLOPER12 *(*SliceUdf)(XLOPER12 *);
-typedef XLOPER12 *(*BinaryUdf)(double, double);
 typedef int (*AutoFunction)(void);
 typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
+#define RM_CGT_XLL_REPLAY_IMPLEMENTATION
+#include "replay.h"
+static void check_binary(TwoUdf call, uint64_t expected) {
+    const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
+    for (SIZE_T i = 0; i < 4; ++i) {
+        XLOPER12 cell = {.val.num = inputs[i], .xltype = xltypeNum}; XLOPER12 left = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
+        const XLOPER12 *result = call(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
+    }
+}
+/* Given integer text, when parsed, then preserve limits and reject non-digit input. */
+static void check_integer_text(HMODULE library) {
+    union { FARPROC address; OneUdf one; } call = {.address = symbol(library, "xll_lasker_nim_grundy")}; if (call.address == NULL) { return; }
+    const wchar_t *const inputs[] = {L"18446744073709551615", L"18446744073709551616", L"-1", L"1.0", L"+1", L"", L" 1"};
+    for (SIZE_T i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) {
+        XCHAR buffer[32]; const SIZE_T n = wcslen(inputs[i]); buffer[0] = (XCHAR)n;
+        for (SIZE_T j = 0; j < n; ++j) { buffer[j + 1] = inputs[i][j]; }
+        XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; XLOPER12 input = range(&cell, 1);
+        uint64_t expected = 0; CHECK(rm_cgt_lasker_nim_grundy(UINT64_MAX, &expected, NULL) == 0);
+        double bits = 0; memcpy(&bits, &expected, sizeof(bits)); const XLOPER12 *result = call.one(&input); CHECK(i == 0 ? equal_slot(result, bits, 1) : is_error(result, xlerrNum));
+    }
+    XLOPER12 cell = {.val.num = 9007199254740992.0, .xltype = xltypeNum}; XLOPER12 input = range(&cell, 1); CHECK(is_error(call.one(&input), xlerrNum));
+    call.address = symbol(library, "xll_nim_square"); CHECK(is_error(call.one(&input), xlerrNum));
+}
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 2; }
-    union { FARPROC address; AutoFunction call; SliceUdf slice; BinaryUdf binary; InfoFunction info; } entry;
+    union { FARPROC address; AutoFunction call; SliceUdf slice; TwoUdf two; InfoFunction info; } entry;
     entry.address = symbol(library, "xlAutoOpen"); if (entry.address == NULL) { return 2; }
-    CHECK(entry.call() == 1); CHECK(registrations == 4); CHECK(frees == 1);
+    CHECK(entry.call() == 1); CHECK(registrations == 36); CHECK(frees == 1);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
     const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}; const uint32_t edges[] = {1, 0};
@@ -93,13 +116,13 @@ int main(int argc, char **argv) {
     CHECK(is_error(entry.slice(NULL), xlerrValue));
     entry.address = symbol(library, "xll_nim_product"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_nim_product(16, 16, &expected, NULL) == RM_CGT_OK);
-    result = entry.binary(16, 16); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    CHECK(is_error(entry.binary(-1, 2), xlerrNum)); CHECK(is_error(entry.binary(0.5, 2), xlerrNum));
-    CHECK(is_error(entry.binary(18446744073709551616.0, 2), xlerrNum));
+    check_binary(entry.two, expected);
     entry.address = symbol(library, "xlAddInManagerInfo12"); if (entry.address == NULL) { return 2; }
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(coercions >= 6); CHECK(frees == coercions + 1);
+    check_integer_text(library);
+    CHECK(xll_replay(library, argv[2]) == 0);
     CHECK(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u coercions, %u failures\n", registrations, coercions, failures);
     return failures == 0 ? 0 : 1;
