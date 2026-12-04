@@ -7,3 +7,4 @@ Added a regression for gateway function discovery and the public error identifie
 Disk exhaustion was in /tmp; source files survived. Normalize broadcast failures and quote Octave include arguments; rerun with a workspace-local temporary directory.
 Generated-file mutation simulation correctly failed with a unified diff without changing generated files; full gate rerun uses workspace temporary storage.
 All six Octave tests pass; generated-file mutation and absent-tool fallback checks pass. Full gate now passes the earlier lint self-test with workspace temporary storage.
+Focused Octave suite: 6/6 passed in 3.142 seconds. MATLAB style, lint and metric checks pass; full gate continues through Rust and binding replay tests.
