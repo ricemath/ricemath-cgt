@@ -46,7 +46,7 @@ static mxArray *evaluate(const Entry *entry, const mxArray **args) {
     for (size_t i = 0; i < mxGetNumberOfElements(shape); ++i) {
         mxArray *value = entry->call(args, i, 0);
         for (int field = 0; field < fields; ++field) {
-            mxSetFieldByNumber(result, i, field, mxDuplicateArray(mxGetFieldByNumber(value, 0, field)));
+            mxSetFieldByNumber(result, (mwIndex)i, field, mxDuplicateArray(mxGetFieldByNumber(value, 0, field)));
         }
         if (!mxIsStruct(value)) {
             const size_t bytes = mxGetElementSize(value);
@@ -68,7 +68,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
         for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i) {
-            mxSetCell(plhs[0], i, mxCreateString(entries[i].name));
+            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(entries[i].name));
         }
         return;
     }
@@ -81,7 +81,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||
                 mxGetNumberOfDimensions(prhs[j]) != mxGetNumberOfDimensions(prhs[1]) ||
                 memcmp(mxGetDimensions(prhs[j]), mxGetDimensions(prhs[1]),
-                       mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+                       (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
                 mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected full real double arrays of equal shape");
             }
         }

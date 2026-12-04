@@ -57,7 +57,7 @@ static inline mxArray *pack_rm_cgt_thermograph(rm_cgt_thermograph value) {
         mxArray *wall = mxCreateCellMatrix(32, 2);
         for (size_t i = 0; i < 32; ++i) {
             for (size_t j = 0; j < 2; ++j) {
-                mxSetCell(wall, i + 32 * j, pack_rm_cgt_dyadic(value.left[i][j]));
+                mxSetCell(wall, (mwIndex)(i + 32 * j), pack_rm_cgt_dyadic(value.left[i][j]));
             }
         }
         mxSetField(result, 0, "left", wall);
@@ -66,7 +66,7 @@ static inline mxArray *pack_rm_cgt_thermograph(rm_cgt_thermograph value) {
         mxArray *wall = mxCreateCellMatrix(32, 2);
         for (size_t i = 0; i < 32; ++i) {
             for (size_t j = 0; j < 2; ++j) {
-                mxSetCell(wall, i + 32 * j, pack_rm_cgt_dyadic(value.right[i][j]));
+                mxSetCell(wall, (mwIndex)(i + 32 * j), pack_rm_cgt_dyadic(value.right[i][j]));
             }
         }
         mxSetField(result, 0, "right", wall);
