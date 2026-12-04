@@ -2,3 +2,4 @@ Review the existing MATLAB gateway work against the assigned packet and reposito
 Keep changes within the named task paths and preserve generated-file provenance.
 Write or repair focused tests, then run the declared gate and record results.
 The checkout already contains the gateway, wrappers and gate additions; baseline checks are running before repairs.
+Baseline MATLAB style checks pass; direct MEX build and Octave tests now exercise the existing implementation before edits.

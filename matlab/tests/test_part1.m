@@ -53,3 +53,17 @@ end
 %!     try; ricemath.cgt.nim_square(invalid{1}); catch; fail = true; end
 %!     assert(fail);
 %! end
+%!test
+%! % Given the gateway commands, when queried, then every computing wrapper is listed.
+%! names = ricemath_cgt_mex('functions');
+%! assert(iscell(names) && ~isempty(names));
+%! for name = names'
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+cgt', [name{1} '.m']), 'file'), 2);
+%! end
+%! % Given mismatched shapes, when broadcast, then the binding reports its identifier.
+%! try
+%!     ricemath.cgt.nim_product(ones(2, 2), ones(3, 1));
+%!     error('test:missing', 'Expected an error');
+%! catch fault
+%!     assert(fault.identifier, 'ricemath:cgt:invalid_input');
+%! end
