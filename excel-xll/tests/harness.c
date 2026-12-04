@@ -7,6 +7,7 @@
 #include <wchar.h>
 #include <stdio.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <errhandlingapi.h>
 #include "xll_abi.h"
 #include "ricemath_cgt.h"
@@ -15,6 +16,9 @@ static void check(int passed, int line, const char *expression) {
     if (!passed) { ++failures; fprintf(stderr, "failed line %d: %s\n", line, expression); }
 }
 #define CHECK(test) check((test), __LINE__, #test)
+static int is_error(const XLOPER12 *value, int32_t error) {
+    return value != NULL && value->xltype == xltypeErr && value->val.err == error;
+}
 static int same_text(const XLOPER12 *value, const wchar_t *text) {
     const size_t length = wcslen(text);
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
@@ -73,22 +77,25 @@ int main(int argc, char **argv) {
     if (result->xltype == xltypeMulti && result->val.array.lparray != NULL) {
         CHECK(result->val.array.lparray[0].val.num == (double)dyadic.num); CHECK(result->val.array.lparray[1].val.num == (double)dyadic.exp);
     }
-    cells[0].val.num = 2; CHECK(entry.slice(&input)->val.err == xlerrNum);
+    cells[0].val.num = 2; CHECK(is_error(entry.slice(&input), xlerrNum));
     cells[0] = (XLOPER12){.val.num = 0, .xltype = xltypeNum};
     entry.address = symbol(library, "xll_green_tree_value"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_green_tree_value(parent, 3, &expected, NULL) == RM_CGT_OK);
     result = entry.slice(&input); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    cells[0].val.num = 1; CHECK(entry.slice(&input)->val.err == xlerrNum);
+    cells[0].val.num = 1; CHECK(is_error(entry.slice(&input), xlerrNum));
     entry.address = symbol(library, "xll_green_graph_value"); if (entry.address == NULL) { return 2; }
     input.val.array.columns = 2;
     CHECK(rm_cgt_green_graph_value(edges, 2, &expected, NULL) == RM_CGT_OK);
     result = entry.slice(&input); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    input.val.array.columns = 3; CHECK(entry.slice(&input)->val.err == xlerrNum);
+    input.val.array.columns = 3; CHECK(is_error(entry.slice(&input), xlerrNum));
+    input.val.array.rows = 513; CHECK(is_error(entry.slice(&input), xlerrNum));
+    input.val.array.rows = -1; CHECK(is_error(entry.slice(&input), xlerrNum));
+    CHECK(is_error(entry.slice(NULL), xlerrValue));
     entry.address = symbol(library, "xll_nim_product"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_nim_product(16, 16, &expected, NULL) == RM_CGT_OK);
     result = entry.binary(16, 16); CHECK(result->xltype == xltypeNum && result->val.num == (double)expected);
-    CHECK(entry.binary(-1, 2)->val.err == xlerrNum); CHECK(entry.binary(0.5, 2)->val.err == xlerrNum);
-    CHECK(entry.binary(18446744073709551616.0, 2)->val.err == xlerrNum);
+    CHECK(is_error(entry.binary(-1, 2), xlerrNum)); CHECK(is_error(entry.binary(0.5, 2), xlerrNum));
+    CHECK(is_error(entry.binary(18446744073709551616.0, 2), xlerrNum));
     entry.address = symbol(library, "xlAddInManagerInfo12"); if (entry.address == NULL) { return 2; }
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
