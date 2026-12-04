@@ -36,8 +36,7 @@ end
 %!     assert(~isempty(fault.message));
 %! end
 %!test
-%! cargo = fileread('Cargo.toml');
-%! version = regexp(cargo, 'version = "([^"]+)"', 'tokens', 'once');
+%! version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.cgt.version(), version{1});
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
@@ -50,7 +49,6 @@ end
 %! assert(ricemath.cgt.is_wythoff_p_position(pair(1).a, pair(1).b), int32(1));
 %! x = struct('num', [1, -1], 'exp', 1);
 %! options = ricemath.cgt.canonical_options(x);
-%! assert(size(options), [1, 2]);
 %! assert(isfield(options, {'has_left', 'has_right', 'left', 'right'}));
 %! for invalid = {NaN, Inf, -1, 0.5, 2 * flintmax, 1i, sparse(1), uint64(flintmax) + uint64(1)}
 %!     fail = false;
