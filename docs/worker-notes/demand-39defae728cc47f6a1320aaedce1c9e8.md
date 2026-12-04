@@ -15,3 +15,4 @@ The gate retry uses writable cache environment variables only. Final focused doc
 No source changes remain. Waiting for the full gate retry, which has passed standard Rust tests and is progressing through no_std and binding checks.
 Writable cache settings resolved the environment failure: Go staticcheck and golangci-lint report zero issues. Gate is now running Go race tests and benchmarks.
 - 2026-12-04T15:28:21Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-39defae728cc47f6a1320aaedce1c9e8.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+Go race tests and benchmark checks passed. Gate continues through cross builds before the remaining language-binding checks.
