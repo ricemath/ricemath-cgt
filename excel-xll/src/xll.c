@@ -1,7 +1,6 @@
 /* Native Excel entry points over the C library. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -36,7 +35,7 @@ static int integer(double value, uint64_t *out) {
     *out = (uint64_t)value; return (double)*out == value;
 }
 static XLOPER12 text(const wchar_t *value, XCHAR *buffer) {
-    const size_t length = wcslen(value);
+    const size_t length = wcslen(value); // NOLINT(misc-include-cleaner): stddef.h is included; mingw size_t attribution is incomplete.
     if (length > 255) { const XLOPER12 error = {.val.err = xlerrValue, .xltype = xltypeErr}; return error; }
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = value[i]; }
     buffer[0] = (XCHAR)length;

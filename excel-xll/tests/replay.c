@@ -1,7 +1,6 @@
 /* Included by the single-source harness build; also builds as a translation unit. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include "xll_abi.h"
