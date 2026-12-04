@@ -28,24 +28,13 @@ Existing observable checks:
   `copy_text` runs, then the copied bytes preserve UTF-8 and the final nul:
   `capi/src/lib.rs`, `tests::copy_text_zero_short_and_exact_capacity`.
 
-Validation uses cargo-mutants 27.1.0 with the requested offline package,
+Validation used cargo-mutants 27.1.0 with the requested offline package,
 file, ordering and output directory, using `-j 2` to observe the repository's
-CPU limit. Mutation outcomes and the gate result are recorded below after
-verification.
+CPU limit. Both current-head sweeps tested 77 mutants: 60 caught, 15 unviable,
+one missed and one timeout. Both unmutated baselines passed. The only
+`MISSED` entry was the equivalent `u128_of` operator above; the only `TIMEOUT`
+entry was `copy_text` above (213 seconds first, 185 seconds on repeat).
+Both sweeps exited 3 because of these documented outcomes.
 
-The inherited first full sweep tested 77 mutants: 60 caught, 15 unviable, one missed
-and one timeout. Its only `MISSED` entry was the equivalent `u128_of`
-operator above; its only `TIMEOUT` entry was `copy_text` above (122 seconds).
-The unmutated baseline passed. Exit status 3 represents those mutation outcomes.
 The focused truncation test passed in 0.00 seconds, and the focused C-export
-boundary test passed in 0.42 seconds.
-
-The inherited repeat sweep produced the same 77-mutant counts and the same two locations;
-its timeout was 130 seconds and its unmutated baseline also passed.
-
-Current-head verification: the focused UTF-8 test passed in 0.00 seconds
-and the C-export boundary test passed in 0.44 seconds. The first offline
-sweep tested 77 mutants in six minutes: 60 caught, 15 unviable, one missed
-(the equivalent `u128_of` above) and one timeout (`copy_text` above,
-213 seconds). The unmutated baseline passed; the sweep exited 3 because
-of the documented survivor and timeout.
+boundary test passed in 0.44 seconds. Workspace tests passed within the gate.
