@@ -328,9 +328,11 @@ find excel -type f \( -name '*.ts' -o -name '*.mjs' \) -exec perl -ne '
   }
   close ARGV if eof;
 ' {} +
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else echo "SKIPPED: typescript-eslint is not installed; Excel eslint"; fi
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else echo "SKIPPED: typescript-eslint is not installed; Excel eslint"; fi
+fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 echo "Excel lint seconds: $((SECONDS - excel_start))"
 step "Excel: manifest check"
