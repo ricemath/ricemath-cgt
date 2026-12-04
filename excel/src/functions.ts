@@ -247,12 +247,8 @@ export function staircase_nim_winning_move(coins: number[][]): (number | string 
 }
 
 type Cells = (number | string | boolean)[][];
-function column(values: readonly number[]): number[][] {
-  return values.map((v) => [v]);
-}
-function count(value: number): number {
-  return integer(value, "out", 16777216);
-}
+const column = (values: readonly number[]): number[][] => values.map((v) => [v]);
+const count = (value: number): number => integer(value, "out", 16777216);
 function signed(value: number, name: string, max = Number.MAX_SAFE_INTEGER): number {
   integer(Math.abs(value), name, max);
   return value;
@@ -263,12 +259,8 @@ function dyadic(row: number[], name: string): DyadicInput {
   signed(numerator, name);
   return { numerator, exponent: integer(row[1] ?? NaN, name, 62) };
 }
-function input(value: number[][], name: string): DyadicInput {
-  return dyadic(value.flat(), name);
-}
-function pair(value: DyadicInput): (number | string)[] {
-  return [cell(BigInt(value.numerator)), value.exponent];
-}
+const input = (value: number[][], name: string): DyadicInput => dyadic(value.flat(), name);
+const pair = (v: DyadicInput): (number | string)[] => [cell(BigInt(v.numerator)), v.exponent];
 function graphRow(value: Thermograph): Cells {
   const { mast, temperature, left_wall: left, right_wall: right } = value;
   const points = [...left, ...right].flatMap((p) => p.flatMap(pair));
