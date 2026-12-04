@@ -14,7 +14,8 @@ function result = ricemath_cgt_call(name, varargin)
     for index = 1:numel(args)
         value = args{index};
         if ~isnumeric(value) || ~isreal(value) || issparse(value) || ...
-                any(abs(double(value(:))) > flintmax)
+                any(abs(double(value(:))) > flintmax) || ...
+                (isinteger(value) && any(value(:) ~= cast(double(value(:)), class(value))))
             error('ricemath:cgt:invalid_input', 'Expected full real exact numeric inputs');
         end
         args{index} = double(value);
