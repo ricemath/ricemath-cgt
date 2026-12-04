@@ -201,7 +201,7 @@ The harness prints these four lines alongside its replay and summary diagnostics
 <!-- expected output of the XLL harness example -->
 ```text
 CGT.NIM_PRODUCT(16, 16): 24
-CGT.BIRTHDAY([3, 2]): 4
+CGT.BIRTHDAY([3, 2]): 3
 CGT.WYTHOFF_PAIR(10): 16 26
 CGT.NIM_INVERSE(0): #NUM!
 ```
