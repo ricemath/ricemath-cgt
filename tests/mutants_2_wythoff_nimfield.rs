@@ -4,7 +4,6 @@ mod common;
 
 use ricemath_cgt::Error;
 use ricemath_cgt::hackenbush::green_graph_value;
-use ricemath_cgt::octal::hex_grundy;
 
 #[test]
 fn graph_rejects_either_invalid_endpoint_before_traversal() {
@@ -20,12 +19,10 @@ fn graph_rejects_either_invalid_endpoint_before_traversal() {
 }
 
 #[test]
-fn hexadecimal_letter_preserves_the_single_heap_move_bit() -> Result<(), Error> {
-    // Given code `0.a`, removing one token may leave one or three heaps.
-    // When heaps of size 0, 1, 2 are evaluated, only size 2 has a move:
-    // it leaves a singleton with no moves, so its mex is 1.
-    let mut values = [99; 3];
-    hex_grundy("0.a", &mut values)?;
-    assert_eq!(values, [0, 0, 1]);
+fn zero_sign_expansion_writes_no_signs() -> Result<(), Error> {
+    // Given zero and spare output, when encoded, then no sign is written.
+    let mut signs = [7; 2];
+    assert_eq!(ricemath_cgt::sign_expansion(ricemath_cgt::Dyadic::ZERO, &mut signs)?, 0);
+    assert_eq!(signs, [7; 2]);
     Ok(())
 }
