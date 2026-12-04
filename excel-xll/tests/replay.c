@@ -1,2 +1,3 @@
-/* The fixed gate builds harness.c; both entry sources share the replay implementation. */
+/* Replay implementation shared with the fixed single-source harness build. */
+#define RM_CGT_XLL_REPLAY_IMPLEMENTATION
 #include "replay.h"
