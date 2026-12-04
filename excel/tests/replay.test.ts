@@ -25,7 +25,7 @@ function argumentsFor(name: string, text: string): unknown[] {
   const parts = text.split(";");
   const list = (s = ""): bigint[] => (s === "empty" ? [] : s.split(",").map(BigInt));
   if (name === "blue_red_string_value")
-    return [parts[0] === "empty" ? [] : [...(parts[0] ?? "")].map((c) => c === "B")];
+    return [parts[0] === "empty" ? [] : Array.from(parts[0] ?? "").map((c) => c === "B")];
   if (name === "green_graph_value")
     return [parts[0] === "empty" ? [] : parts[0]?.split(",").map((e) => e.split("-").map(Number))];
   if (name === "green_tree_value") return [list(parts[0]).map(Number)];
