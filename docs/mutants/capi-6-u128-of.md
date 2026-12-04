@@ -37,8 +37,9 @@ limit. Both sweeps tested 77 mutants each: 60 caught, 15 unviable, one missed
 Both unmutated baselines passed; both sweeps exited 3 for these documented
 findings. The timeout test limits were 144 seconds and 184 seconds.
 
-The existing focused C-export test passed in 0.19 seconds and the focused
-truncation test passed in 0.00 seconds. Workspace tests passed in the gate.
+The existing focused C-export test passed again in 0.17 seconds and the
+focused truncation test passed in 0.00 seconds. The current workspace tests
+passed, including the threaded C fixture replay and all doctests.
 All 19 Excel tests and XLL cross-build/lint checks passed on the gate retry.
 The gate then exited 1 at the final XLL Wine harness: `wineserver` could not
 create its server directory under the read-only `/run/user/1000/wine`.
