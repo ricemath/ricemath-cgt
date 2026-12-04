@@ -3,3 +3,4 @@
 Will write docs/matlab.md with a checked example, matlab/pkg (DESCRIPTION + build_pkg), example.m, test_docs.m and test_pkg.m, and one README bullet. Why: earlier MATLAB rows bound the C exports; this row is the user document and a package a test installs in a temp folder.
 
 Next: read matlab/**, docs/python.md, docs/c-api.md, README, gate MATLAB steps, Cargo.toml version, LICENSE-MIT copyright.
+- 2026-12-04T14:51:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ec50e88ff5cc408c912a5b2015dbdf6f.md.
