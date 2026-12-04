@@ -1,4 +1,4 @@
-function result = canonical_options(x)
+function varargout = canonical_options(x)
 % CANONICAL_OPTIONS C library canonical_options.
 % Usage: result = ricemath.cgt.canonical_options(x)
 % Inputs: x; exact integers; slices are real vectors, code is text.
@@ -6,7 +6,9 @@ function result = canonical_options(x)
 % octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
+% [result, err] returns C errors as a struct; err is empty on success.
+% Integer storage: struct with bits set to an exact uint64 or int64 array.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('canonical_options', x);
+    [varargout{1:nargout}] = ricemath_cgt_call('canonical_options', x);
 end

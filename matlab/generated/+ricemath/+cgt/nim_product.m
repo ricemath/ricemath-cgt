@@ -1,4 +1,4 @@
-function result = nim_product(a, b)
+function varargout = nim_product(a, b)
 % NIM_PRODUCT C library nim_product.
 % Usage: result = ricemath.cgt.nim_product(a, b)
 % Inputs: a; b; exact integers; slices are real vectors, code is text.
@@ -6,7 +6,9 @@ function result = nim_product(a, b)
 % octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
+% [result, err] returns C errors as a struct; err is empty on success.
+% Integer storage: struct with bits set to an exact uint64 or int64 array.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('nim_product', a, b);
+    [varargout{1:nargout}] = ricemath_cgt_call('nim_product', a, b);
 end
