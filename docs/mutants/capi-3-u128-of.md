@@ -28,7 +28,26 @@ Validation uses cargo-mutants 27.1.0, run twice with:
 CARGO_NET_OFFLINE=true cargo mutants -p ricemath-cgt-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-3
 ```
 
-The first run tested 77 mutants: 60 caught, 15 unviable, the one equivalent
-`u128_of` survivor above and the one `copy_text` timeout above (61-second
-automatic timeout). `cargo test --offline --locked -j 2 --workspace` passed,
-including both existing UTF-8 truncation tests.
+Both runs tested 77 mutants: 60 caught, 15 unviable, the one equivalent
+`u128_of` survivor above and the one `copy_text` timeout above (automatic
+timeouts of 61 and 70 seconds, respectively). Both mutation runs returned
+exit code 3 because the equivalent mutant remains missed.
+
+`cargo test --offline --locked -j 2 --workspace` passed, including both existing
+UTF-8 truncation tests and the existing integration test
+`u128_inputs_preserve_both_halves_through_c_exports`.
+
+The full `tools/gate.sh` run passed through Excel tests, then failed in the
+existing XLL clang-tidy check with `misc-include-cleaner` errors:
+
+| Location | Gate finding |
+|---|---|
+| `excel-xll/src/xll.c:31` | No header providing `size_t` is directly included. |
+| `excel-xll/tests/harness.c:23` | No header providing `size_t` is directly included. |
+
+These files are outside the permitted file set; they were not changed. The
+gate did not reach `GATE GREEN`. Its earlier environment failures were resolved
+without repository edits: compiler/linter caches were directed under `target/`,
+the output-shortening command shim was excluded from `PATH`, and the gate
+variable `J` was exported with its existing value `-j 2` for the Excel test
+that executes a gate excerpt in a subprocess.
