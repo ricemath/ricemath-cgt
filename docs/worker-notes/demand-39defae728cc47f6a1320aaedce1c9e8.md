@@ -26,3 +26,4 @@ Perl passed 5191 tests, wasm replay matched 2331 rows, and the existing Python b
 All new tests and Excel type/lint/metadata/manifest checks passed in the full gate. An existing dispatch test fails because its nested shell executes appended XLL steps without exported J; checking a build-flags environment workaround before the final gate run.
 Exporting J=-j 2 resolves the existing nested-shell dispatch failure; all six dispatch tests pass. Starting the final full gate with all three environment workarounds and no protected-file edits.
 Final gate retry is passing Rust checks. The existing dispatch test was verified separately with the same exported build flags now used by the gate.
+Final retry has passed Rust, C and Go lint again and reached Go race tests. No new task-file changes were made during verification.
