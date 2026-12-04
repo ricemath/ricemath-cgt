@@ -14,6 +14,11 @@ const required =
     " ",
   );
 
+await test("slot parser handles absent results and preserves f64 bits", (): void => {
+  assert.deepEqual(slots("-"), []);
+  for (const value of [0, -0, 1, Infinity]) assert.equal(number(bits(value)), value);
+  assert.throws(() => slots("not-hex"));
+});
 await test("all seventeen new custom functions exist", (): void => {
   for (const name of required) assert.equal(typeof bindings[name], "function", name);
 });
@@ -61,13 +66,22 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
     assert.ok(fixture);
     assert.deepEqual([name, label], fixture.slice(0, 2));
     assert.equal(module.functionNames[Number(id)], name);
-    slots(input).forEach(number);
     const fn = bindings[name];
     if (!fn) {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
     const original = argumentsFor(name, fixture[2] ?? "");
+    const raw = original
+      .flat(2)
+      .flatMap((v): bigint[] =>
+        typeof v === "bigint"
+          ? name.endsWith("_128")
+            ? [BigInt.asUintN(64, v), v >> 64n]
+            : [v]
+          : [bits(Number(v))],
+      );
+    assert.deepEqual(raw, slots(input), `${name} input slots`);
     const safe = original.map(worksheet);
     const hasWide = original
       .flat(2)
