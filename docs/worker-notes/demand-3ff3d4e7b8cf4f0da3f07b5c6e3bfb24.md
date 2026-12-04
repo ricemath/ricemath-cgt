@@ -5,3 +5,4 @@ Merged implementation already contains both error forms and the replay; validati
 Added error tests for positioned dyadic exponent failures and clearing detail after success; checking MATLAB lint and the full gate.
 Focused error tests pass, including both fixture error kinds, partial result rejection, and positioned exp errors. MATLAB style, lint and metrics pass.
 Changed the error-kind test to request one assigned output explicitly; zero-output throwing remains covered by the short-buffer and exponent cases. Native replay generation is waiting for the gate cargo build lock.
+Native fixture stream generated; full Octave wrapper suite is running. Generator consistency and repeated MATLAB lint checks pass.
