@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/cgt.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtures, results, slots } from "./lib/fixtures.ts";
+import { bits, fixtures, number, results, slots } from "./lib/fixtures.ts";
 
 type Cell = number | string | boolean;
 type Custom = (...args: never[]) => Cell | Cell[][];
@@ -16,6 +16,8 @@ const required =
 
 await test("all seventeen new custom functions exist", (): void => {
   for (const name of required) assert.equal(typeof bindings[name], "function", name);
+  assert.deepEqual(slots("-"), []);
+  assert.equal(number(bits(1)), 1);
 });
 const rows = await results();
 const path = process.env.RICEMATH_CGT_WASM;
