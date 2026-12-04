@@ -65,9 +65,10 @@ static int raw_output(unsigned id, size_t i) {
     if (id == 32) { return (i < 4 || i >= 6) && i % 2 == 0 ? 2 : 0; }
     return id == 1 || id == 2 || (id >= 3 && id <= 15 && id != 11) || id == 20 || id == 27 || id == 34 || ((id == 16 || id == 19) && i == 2) || (id == 36 && i > 0);
 }
+static int numeric_slot(double x, int raw, uint64_t wanted) { uint64_t actual = 0; if (raw) { if (!(x >= -9007199254740991.0 && x <= 9007199254740991.0) || (raw == 1 && x < 0)) { return 0; } const int64_t value = (int64_t)x; if ((double)value != x) { return 0; } actual = (uint64_t)value; } else { memcpy(&actual, &x, sizeof(actual)); } return actual == wanted; }
 static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
     uint64_t actual = 0; uint64_t wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
-    if (cell->xltype == xltypeNum) { if (raw) { const double x = cell->val.num; if (!(x >= -9007199254740991.0 && x <= 9007199254740991.0) || (raw == 1 && x < 0)) { return 0; } const int64_t value = (int64_t)x; if ((double)value != x) { return 0; } actual = (uint64_t)value; } else { memcpy(&actual, &cell->val.num, sizeof(actual)); } return actual == wanted; }
+    if (cell->xltype == xltypeNum) { return numeric_slot(cell->val.num, raw, wanted); }
     if (raw == 0 || cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
     char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
     if (raw == 1 && digits[0] == '-') { return 0; } char *end = NULL; errno = 0; actual = raw == 2 ? (uint64_t)strtoll(digits, &end, 10) : strtoull(digits, &end, 10); return errno == 0 && end != digits && *end == '\0' && actual == wanted;
