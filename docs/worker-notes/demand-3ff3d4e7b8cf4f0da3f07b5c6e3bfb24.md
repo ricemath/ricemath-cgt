@@ -27,3 +27,4 @@ Gate rerun continues with the system find implementation and writable caches; aw
 Gate rerun continues with the system find implementation and writable caches; awaiting completion.
 Gate rerun continues with the system find implementation and writable caches; awaiting completion.
 Gate rerun continues with the system find implementation and writable caches; awaiting completion.
+Final: tools/gate.sh exited 0 with GATE GREEN, using writable temporary caches and system find; MATLAB replay: 2331 native rows, 2301 replayed, 30 unbound, 0 differences; MATLAB build/tests seconds: 27. No further changes remain.
