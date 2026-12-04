@@ -260,9 +260,16 @@ function pair(value: DyadicInput): (number | string)[] {
   return [cell(BigInt(value.numerator)), value.exponent];
 }
 function graphRow(value: Thermograph): Cells {
-  return [[...pair(value.mast), ...pair(value.temperature), value.left_wall.length,
-    value.right_wall.length, ...value.left_wall.flatMap((point) => point.flatMap(pair)),
-    ...value.right_wall.flatMap((point) => point.flatMap(pair))]];
+  return [
+    [
+      ...pair(value.mast),
+      ...pair(value.temperature),
+      value.left_wall.length,
+      value.right_wall.length,
+      ...value.left_wall.flatMap((point) => point.flatMap(pair)),
+      ...value.right_wall.flatMap((point) => point.flatMap(pair)),
+    ],
+  ];
 }
 
 /**
@@ -272,7 +279,9 @@ function graphRow(value: Thermograph): Cells {
  * @returns TRUE for a losing position, otherwise FALSE.
  */
 export function lasker_nim_is_p_position(heaps: number[][]): boolean {
-  return call(() => engine().f64.laskerNimIsPPosition(heaps.flat().map((v) => integer(v, "heaps"))));
+  return call(() =>
+    engine().f64.laskerNimIsPPosition(heaps.flat().map((v) => integer(v, "heaps"))),
+  );
 }
 
 /**
@@ -283,7 +292,11 @@ export function lasker_nim_is_p_position(heaps: number[][]): boolean {
  * @returns Column of dimensionless Grundy nimbers.
  */
 export function octal_grundy(code: string, out: number): number[][] {
-  return call(() => engine().f64.octalGrundy(integer(out, "out", 16777216), code).map((v) => [v]));
+  return call(() =>
+    engine()
+      .f64.octalGrundy(integer(out, "out", 16777216), code)
+      .map((v) => [v]),
+  );
 }
 
 /**
@@ -308,7 +321,11 @@ export function octal_period(code: string, out: number): Cells {
  * @returns Column of dimensionless Grundy nimbers.
  */
 export function hex_grundy(code: string, out: number): number[][] {
-  return call(() => engine().f64.hexGrundy(integer(out, "out", 16777216), code).map((v) => [v]));
+  return call(() =>
+    engine()
+      .f64.hexGrundy(integer(out, "out", 16777216), code)
+      .map((v) => [v]),
+  );
 }
 
 /**
@@ -319,7 +336,14 @@ export function hex_grundy(code: string, out: number): number[][] {
  * @returns Column of dimensionless Grundy nimbers.
  */
 export function subtraction_grundy(set: number[][], out: number): number[][] {
-  return call(() => engine().f64.subtractionGrundy(integer(out, "out", 16777216), set.flat().map((v) => integer(v, "set", 64))).map((v) => [v]));
+  return call(() =>
+    engine()
+      .f64.subtractionGrundy(
+        integer(out, "out", 16777216),
+        set.flat().map((v) => integer(v, "set", 64)),
+      )
+      .map((v) => [v]),
+  );
 }
 
 /**
@@ -353,7 +377,14 @@ export function birthday(x: number[][]): number | string {
  * @returns One row: numerator (integer or digit text), exponent; value numerator/2^exponent.
  */
 export function simplest_between(lo: number[][], hi: number[][]): Cells {
-  return call(() => [pair(engine().f64.simplestBetween(lo.flat().length ? input(lo, "lo") : null, hi.flat().length ? input(hi, "hi") : null))]);
+  return call(() => [
+    pair(
+      engine().f64.simplestBetween(
+        lo.flat().length ? input(lo, "lo") : null,
+        hi.flat().length ? input(hi, "hi") : null,
+      ),
+    ),
+  ]);
 }
 
 /**
@@ -364,7 +395,11 @@ export function simplest_between(lo: number[][], hi: number[][]): Cells {
  * @returns Column of dimensionless signs, each -1 or +1.
  */
 export function sign_expansion(x: number[][], out: number): number[][] {
-  return call(() => engine().f64.signExpansion(input(x, "x"), integer(out, "out", 16777216)).map((v) => [v]));
+  return call(() =>
+    engine()
+      .f64.signExpansion(input(x, "x"), integer(out, "out", 16777216))
+      .map((v) => [v]),
+  );
 }
 
 /**
@@ -374,7 +409,16 @@ export function sign_expansion(x: number[][], out: number): number[][] {
  * @returns One row: numerator (integer or digit text), exponent; value numerator/2^exponent.
  */
 export function from_sign_expansion(signs: number[][]): Cells {
-  return call(() => [pair(engine().f64.fromSignExpansion(signs.flat().map((v) => { integer(Math.abs(v), "signs", 1); return v; })))]);
+  return call(() => [
+    pair(
+      engine().f64.fromSignExpansion(
+        signs.flat().map((v) => {
+          integer(Math.abs(v), "signs", 1);
+          return v;
+        }),
+      ),
+    ),
+  ]);
 }
 
 /**
@@ -409,7 +453,14 @@ export function thermograph_of_number(x: number[][]): Cells {
  * @returns One row: mast numerator/exponent, temperature numerator/exponent, left/right point counts, then left/right points (time numerator/exponent, value numerator/exponent); game-value units.
  */
 export function thermograph(left: number[][], right: number[][]): Cells {
-  return call(() => graphRow(engine().f64.thermograph({ left: left.map((r) => ({ number: dyadic(r, "left") })), right: right.map((r) => ({ number: dyadic(r, "right") })) })));
+  return call(() =>
+    graphRow(
+      engine().f64.thermograph({
+        left: left.map((r) => ({ number: dyadic(r, "left") })),
+        right: right.map((r) => ({ number: dyadic(r, "right") })),
+      }),
+    ),
+  );
 }
 
 /**
@@ -419,7 +470,10 @@ export function thermograph(left: number[][], right: number[][]): Cells {
  * @returns One row: heap counts a, b (integers or digit text above 2^53-1).
  */
 export function wythoff_pair(k: number): Cells {
-  return call(() => { const v = engine().f64.wythoffPair(integer(k, "k")); return [[cell(v.a), cell(v.b)]]; });
+  return call(() => {
+    const v = engine().f64.wythoffPair(integer(k, "k"));
+    return [[cell(v.a), cell(v.b)]];
+  });
 }
 
 /**
@@ -441,5 +495,8 @@ export function is_wythoff_p_position(a: number, b: number): boolean {
  * @returns One row: found (TRUE/FALSE), new heap counts a, b (integers or digit text above 2^53-1).
  */
 export function wythoff_winning_move(a: number, b: number): Cells {
-  return call(() => { const v = engine().f64.wythoffWinningMove(integer(a, "a"), integer(b, "b")); return [[v.found, cell(v.a), cell(v.b)]]; });
+  return call(() => {
+    const v = engine().f64.wythoffWinningMove(integer(a, "a"), integer(b, "b"));
+    return [[v.found, cell(v.a), cell(v.b)]];
+  });
 }
