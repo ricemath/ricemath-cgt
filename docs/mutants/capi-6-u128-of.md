@@ -39,4 +39,7 @@ findings. The timeout test limits were 144 seconds and 184 seconds.
 
 The existing focused C-export test passed in 0.19 seconds and the focused
 truncation test passed in 0.00 seconds. Workspace tests passed in the gate.
-Remaining gate checks are still in progress.
+All 19 Excel tests and XLL cross-build/lint checks passed on the gate retry.
+The final Wine harness initially could not create its runtime directory on
+the read-only default filesystem; a retry uses a writable process-local
+`XDG_RUNTIME_DIR`. Final gate validation is still in progress.
