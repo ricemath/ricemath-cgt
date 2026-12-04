@@ -16,7 +16,7 @@ python3 -m pip install --user --break-system-packages \
 # The gate and the Excel lint configuration share this external tool directory.
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund \
-  eslint prettier typescript@5.9.3 typescript-eslint @types/node@22
+  eslint@9 prettier@3 typescript@5.9.3 typescript-eslint@8 @types/node@22
 
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0

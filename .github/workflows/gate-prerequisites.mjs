@@ -256,3 +256,48 @@ test('CI runs the setup, prerequisite tests and gate with pinned actions', () =>
   assert.match(workflow, /node-version: 22/);
   assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
 });
+
+test('CI setup provisions gate prerequisites before offline execution', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cgt-setup-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  // Stub installers to inspect provisioning without downloads or system changes.
+  for (const tool of ['sudo', 'apt-get', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+    const file = join(bin, tool);
+    writeFileSync(file, tool === 'sudo' ? '#!/bin/bash\nexec "$@"\n' :
+      '#!/bin/bash\nprintf "%s" "${0##*/}"; printf " %s" "$@"; printf "\\n"\n');
+    chmodSync(file, 0o755);
+  }
+  const script = new URL('./gate-setup.sh', import.meta.url).pathname;
+  const syntax = spawnSync('/bin/bash', ['-n', script], { encoding: 'utf8', timeout: 2000 });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  const result = spawnSync('/bin/bash', [script], {
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, RICEMATH_JS_TOOLS: join(root, 'js') },
+    encoding: 'utf8', timeout: 2000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const commands = result.stdout.split('\n');
+  const apt = commands.find((line) => line.startsWith('apt-get install -y '));
+  assert.ok(commands.includes('apt-get update'));
+  for (const pkg of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
+    'gcc-mingw-w64-x86-64', 'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
+    'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
+  assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
+  assert.ok(commands.includes('npm install --global typescript@5.9.3'));
+  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+  const js = commands.find((line) => line.startsWith(`npm install --prefix ${join(root, 'js')} `));
+  for (const pkg of ['eslint', 'prettier', 'typescript', 'typescript-eslint', '@types/node']) {
+    assert.ok(js?.split(' ').some((arg) => arg.startsWith(`${pkg}@`)), pkg);
+  }
+  for (const pkg of ['mvdan.cc/gofumpt@v0.8.0', 'golang.org/x/tools/cmd/goimports@v0.31.0',
+    'honnef.co/go/tools/cmd/staticcheck@v0.8.2', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0']) {
+    assert.ok(commands.includes(`go install ${pkg}`));
+  }
+  assert.ok(commands.includes('cargo fetch --locked'));
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  for (const [, manifest] of gate.matchAll(/--manifest-path ([\w/.-]+)/g)) {
+    assert.ok(commands.includes(`cargo fetch --locked --manifest-path ${manifest}`), manifest);
+  }
+});
