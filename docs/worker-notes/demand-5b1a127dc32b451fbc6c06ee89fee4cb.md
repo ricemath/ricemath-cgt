@@ -5,3 +5,4 @@ Why: cargo-mutants left one survivor in `u128_of` because no test distinguishes 
 Plan: read AGENTS.md, PLAN.md, docs/c-api.md, and `u128_of` / `copy_text`; add `capi/tests/mutants_5_u128_of.rs`; write `docs/mutants/capi-5-u128-of.md`; run the new test and `tools/gate.sh`.
 
 Limits: tests and the mutants doc only. No production edits. No target/ commit.
+- 2026-12-04T17:49:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
