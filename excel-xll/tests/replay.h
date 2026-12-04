@@ -9,6 +9,7 @@ int xll_replay(HMODULE library, const char *path);
 #ifdef RM_CGT_XLL_REPLAY_IMPLEMENTATION
 /* Replay native result slots through exported Excel entry points. */
 #include <inttypes.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 typedef XLOPER12 *(*OneUdf)(XLOPER12 *);
@@ -66,10 +67,10 @@ static int raw_output(unsigned id, size_t i) {
 }
 static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
     uint64_t actual = 0; uint64_t wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
-    if (cell->xltype == xltypeNum) { if (raw) { actual = raw == 2 ? (uint64_t)(int64_t)cell->val.num : (uint64_t)cell->val.num; } else { memcpy(&actual, &cell->val.num, sizeof(actual)); } return actual == wanted; }
-    if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
+    if (cell->xltype == xltypeNum) { if (raw) { const double x = cell->val.num; if (!(x >= -9007199254740991.0 && x <= 9007199254740991.0) || (raw == 1 && x < 0)) { return 0; } const int64_t value = (int64_t)x; if ((double)value != x) { return 0; } actual = (uint64_t)value; } else { memcpy(&actual, &cell->val.num, sizeof(actual)); } return actual == wanted; }
+    if (raw == 0 || cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] > 21) { return 0; }
     char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
-    char *end = NULL; actual = strtoull(digits, &end, 10); return *end == '\0' && actual == wanted;
+    if (raw == 1 && digits[0] == '-') { return 0; } char *end = NULL; errno = 0; actual = raw == 2 ? (uint64_t)strtoll(digits, &end, 10) : strtoull(digits, &end, 10); return errno == 0 && end != digits && *end == '\0' && actual == wanted;
 }
 static const char *const required[] = {
 #define UDF(name, id, shape, help) #name,
