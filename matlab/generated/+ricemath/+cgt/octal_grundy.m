@@ -1,4 +1,4 @@
-function result = octal_grundy(code, out_len)
+function varargout = octal_grundy(code, out_len)
 % OCTAL_GRUNDY C library octal_grundy.
 % Usage: result = ricemath.cgt.octal_grundy(code, out_len)
 % Inputs: code; out_len; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = octal_grundy(code, out_len)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('octal_grundy', code, out_len);
+    [varargout{1:nargout}] = ricemath_cgt_call('octal_grundy', code, out_len);
 end

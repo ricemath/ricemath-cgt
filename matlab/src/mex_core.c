@@ -9,7 +9,7 @@ typedef struct {
     const char *name;
     int count;
     int whole;
-    mxArray *(*call)(const mxArray **args, size_t i, int prototype);
+    mxArray *(*call)(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault);
 } Entry;
 static mxArray *scalar(mxClassID kind, const void *value, size_t bytes) {
     mxArray *result = mxCreateNumericMatrix(1, 1, kind, mxREAL);
@@ -27,13 +27,34 @@ static double number(const mxArray *arg, size_t i, double low, double high) {
     }
     return value;
 }
-static void check_status(int32_t status, const rm_cgt_error_detail *detail) {
-    if (status != 0) {
-        char identifier[80];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:cgt:%s",
-                       rm_cgt_error_kind_name(status));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static int check_status(int32_t status, const rm_cgt_error_detail *detail,
+                        rm_cgt_error_detail *fault) {
+    if (status != 0) { *fault = *detail; }
+    return status != 0;
+}
+static uint64_t unsigned_integer(const mxArray *arg, size_t i) {
+    if (mxIsUint64(arg) && i < mxGetNumberOfElements(arg)) {
+        const uint64_t *values = mxGetData(arg);
+        return values[i];
     }
+    return (uint64_t)number(arg, i, 0, EXACT);
+}
+static int64_t signed_integer(const mxArray *arg, size_t i) {
+    if (mxIsInt64(arg) && i < mxGetNumberOfElements(arg)) {
+        const int64_t *values = mxGetData(arg);
+        return values[i];
+    }
+    return (int64_t)number(arg, i, -EXACT, EXACT);
+}
+static mxArray *pack_fault(const rm_cgt_error_detail *fault) {
+    const char *names[] = {"status", "kind_name", "field", "reason", "set"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, names);
+    mxSetField(result, 0, "status", scalar(mxINT32_CLASS, &fault->code, sizeof(fault->code)));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_cgt_error_kind_name(fault->code)));
+    mxSetField(result, 0, "field", mxCreateString(fault->field));
+    mxSetField(result, 0, "reason", mxCreateString(fault->reason));
+    mxSetField(result, 0, "set", scalar(mxUINT32_CLASS, &fault->set, sizeof(fault->set)));
+    return result;
 }
 static size_t vector_length(const mxArray *arg) {
     if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
@@ -68,8 +89,8 @@ static char *text(const mxArray *arg) {
     return mxArrayToString(arg);
 }
 #include "ricemath_cgt_mex_table.h"
-static mxArray *evaluate(const Entry *entry, const mxArray **args) {
-    mxArray *prototype = entry->call(args, 0, 1);
+static mxArray *evaluate(const Entry *entry, const mxArray **args, rm_cgt_error_detail *fault) {
+    mxArray *prototype = entry->call(args, 0, 1, fault);
     const mxArray *shape = args[0];
     const int fields = mxIsStruct(prototype) ? mxGetNumberOfFields(prototype) : 0;
     mxArray *result = mxIsStruct(prototype)
@@ -81,7 +102,8 @@ static mxArray *evaluate(const Entry *entry, const mxArray **args) {
     }
     mxDestroyArray(prototype);
     for (size_t i = 0; i < mxGetNumberOfElements(shape); ++i) {
-        mxArray *value = entry->call(args, i, 0);
+        mxArray *value = entry->call(args, i, 0, fault);
+        if (fault->code) { mxDestroyArray(result); return value; }
         for (int field = 0; field < fields; ++field) {
             mxSetFieldByNumber(result, (mwIndex)i, field, mxDuplicateArray(mxGetFieldByNumber(value, 0, field)));
         }
@@ -93,24 +115,25 @@ static mxArray *evaluate(const Entry *entry, const mxArray **args) {
     }
     return result;
 }
-static mxArray *dispatch(const Entry *entry, int nrhs, const mxArray *prhs[]) {
+static mxArray *dispatch(const Entry *entry, int nrhs, const mxArray *prhs[],
+                         rm_cgt_error_detail *fault) {
     if (entry->whole) {
-        return entry->call(prhs + 1, 0, 0);
+        return entry->call(prhs + 1, 0, 0, fault);
     }
     for (int j = 1; j < nrhs; ++j) {
-        if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||
+        if ((!mxIsDouble(prhs[j]) && !mxIsUint64(prhs[j]) && !mxIsInt64(prhs[j])) || mxIsComplex(prhs[j]) || mxIsSparse(prhs[j]) ||
             mxGetNumberOfDimensions(prhs[j]) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(prhs[j]), mxGetDimensions(prhs[1]),
                    (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected full real double arrays of equal shape");
         }
     }
-    return evaluate(entry, prhs + 1);
+    return evaluate(entry, prhs + 1, fault);
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[80];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name))) {
-        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a function name and at most one output");
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof(name))) {
+        mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a function name and at most two outputs");
     }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_cgt_version());
@@ -128,7 +151,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (nrhs - 1 != entries[i].count) {
             mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Wrong argument count");
         }
-        plhs[0] = dispatch(&entries[i], nrhs, prhs);
+        rm_cgt_error_detail fault = {0};
+        plhs[0] = dispatch(&entries[i], nrhs, prhs, &fault);
+        if (nlhs > 1) { plhs[1] = fault.code ? pack_fault(&fault) : mxCreateDoubleMatrix(0, 0, mxREAL); }
         return;
     }
     mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Unknown function name");

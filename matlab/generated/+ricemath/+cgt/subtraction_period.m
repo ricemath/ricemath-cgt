@@ -1,4 +1,4 @@
-function result = subtraction_period(set)
+function varargout = subtraction_period(set)
 % SUBTRACTION_PERIOD C library subtraction_period.
 % Usage: result = ricemath.cgt.subtraction_period(set)
 % Inputs: set; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = subtraction_period(set)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('subtraction_period', set);
+    [varargout{1:nargout}] = ricemath_cgt_call('subtraction_period', set);
 end

@@ -1,4 +1,4 @@
-function result = blue_red_string_value(blue)
+function varargout = blue_red_string_value(blue)
 % BLUE_RED_STRING_VALUE C library blue_red_string_value.
 % Usage: result = ricemath.cgt.blue_red_string_value(blue)
 % Inputs: blue; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = blue_red_string_value(blue)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('blue_red_string_value', blue);
+    [varargout{1:nargout}] = ricemath_cgt_call('blue_red_string_value', blue);
 end

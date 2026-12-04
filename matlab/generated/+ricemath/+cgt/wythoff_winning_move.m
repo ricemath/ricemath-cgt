@@ -1,4 +1,4 @@
-function result = wythoff_winning_move(a, b)
+function varargout = wythoff_winning_move(a, b)
 % WYTHOFF_WINNING_MOVE C library wythoff_winning_move.
 % Usage: result = ricemath.cgt.wythoff_winning_move(a, b)
 % Inputs: a; b; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = wythoff_winning_move(a, b)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('wythoff_winning_move', a, b);
+    [varargout{1:nargout}] = ricemath_cgt_call('wythoff_winning_move', a, b);
 end

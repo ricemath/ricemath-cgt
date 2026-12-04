@@ -1,4 +1,4 @@
-function result = from_sign_expansion(signs)
+function varargout = from_sign_expansion(signs)
 % FROM_SIGN_EXPANSION C library from_sign_expansion.
 % Usage: result = ricemath.cgt.from_sign_expansion(signs)
 % Inputs: signs; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = from_sign_expansion(signs)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('from_sign_expansion', signs);
+    [varargout{1:nargout}] = ricemath_cgt_call('from_sign_expansion', signs);
 end
