@@ -31,9 +31,7 @@ static size_t slots(char *text, double *values) {
     }
     return count;
 }
-static XLOPER12 range(XLOPER12 *cells, size_t count) {
-    const XLOPER12 result = {.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti}; return result;
-}
+static XLOPER12 range(XLOPER12 *cells, size_t count) { const XLOPER12 result = {.val.array = {cells, 1, (int32_t)count}, .xltype = xltypeMulti}; return result; }
 static int input_raw(unsigned id, size_t i) {
     const int dyadic = id == 27 || id == 29 || id == 31 || id == 32;
     if ((dyadic && i == 0) || (id == 28 && (i == 1 || i == 4))) { return 2; }
@@ -80,9 +78,7 @@ static const char *const required[] = {
 };
 #define UDF_COUNT (sizeof(required) / sizeof(*required))
 static unsigned valid_rows[UDF_COUNT];
-static size_t row_index(const char *name) {
-    for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, required[i]) == 0) { return i; } } return UDF_COUNT;
-}
+static size_t row_index(const char *name) { for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, required[i]) == 0) { return i; } } return UDF_COUNT; }
 static int coverage(HMODULE library) {
     FILE *header = fopen("capi/include/ricemath_cgt.h", "r"); if (header == NULL) { return 1; }
     char line[1024]; unsigned missing = 0;
