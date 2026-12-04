@@ -172,7 +172,9 @@ path, and cppcheck with `--platform=win64`, warning/style/performance/portabilit
 checks and `--error-exitcode=1`, when these tools are installed. A lint exception
 uses `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>` on
 the smallest applicable item. `docs.c` is included by the harness so it shares
-the gate's compilation and lint checks without another build rule.
+the gate's compilation and lint checks without another build rule. That include
+carries one `bugprone-suspicious-include` exception: the checks stay in this
+translation unit.
 
 The harness checks registration, argument coercion, error mapping, integer
 limits and exact fixture replay through exported UDFs. It requires coverage
