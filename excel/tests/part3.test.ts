@@ -7,7 +7,10 @@ import * as functions from "../src/functions.ts";
 
 type Cell = number | string | boolean;
 const bindings: Record<string, (...args: never[]) => Cell | Cell[][]> = functions;
-const names = "lasker_nim_is_p_position octal_grundy octal_period hex_grundy subtraction_grundy subtraction_period birthday simplest_between sign_expansion from_sign_expansion canonical_options thermograph_of_number thermograph wythoff_pair is_wythoff_p_position wythoff_winning_move".split(" ");
+const names =
+  "lasker_nim_is_p_position octal_grundy octal_period hex_grundy subtraction_grundy subtraction_period birthday simplest_between sign_expansion from_sign_expansion canonical_options thermograph_of_number thermograph wythoff_pair is_wythoff_p_position wythoff_winning_move".split(
+    " ",
+  );
 await test("Given part 3, when exports are inspected, then all sixteen functions exist", (): void => {
   for (const name of names) assert.equal(typeof bindings[name], "function", name);
 });
@@ -35,25 +38,59 @@ await test("Given two valid inputs per function, when called, then every wrapper
       ["birthday", [range], module.f64.birthday(x)],
       ["simplest_between", [[], range], module.f64.simplestBetween(null, x)],
       ["sign_expansion", [range, 8], module.f64.signExpansion(x, 8)],
-      ["from_sign_expansion", [n ? [[1], [-1, 1]] : []], module.f64.fromSignExpansion(n ? [1, -1, 1] : [])],
+      [
+        "from_sign_expansion",
+        [n ? [[1], [-1, 1]] : []],
+        module.f64.fromSignExpansion(n ? [1, -1, 1] : []),
+      ],
       ["thermograph_of_number", [range], module.f64.thermographOfNumber(x)],
-      ["thermograph", [[[n + 1, 0]], [[n - 1, 0]]], module.f64.thermograph({ left: [{ number: { numerator: n + 1, exponent: 0 } }], right: [{ number: { numerator: n - 1, exponent: 0 } }] })],
+      [
+        "thermograph",
+        [[[n + 1, 0]], [[n - 1, 0]]],
+        module.f64.thermograph({
+          left: [{ number: { numerator: n + 1, exponent: 0 } }],
+          right: [{ number: { numerator: n - 1, exponent: 0 } }],
+        }),
+      ],
       ["wythoff_pair", [n], module.f64.wythoffPair(n)],
       ["is_wythoff_p_position", [n, n + 1], module.f64.isWythoffPPosition(n, n + 1)],
       ["wythoff_winning_move", [n, n + 1], module.f64.wythoffWinningMove(n, n + 1)],
     ];
     const period = module.f64.octalPeriod(n, "0.3");
-    cases.push(["octal_period", ["0.3", n], [period.found, period.start, period.period, ...period.values]]);
+    cases.push([
+      "octal_period",
+      ["0.3", n],
+      [period.found, period.start, period.period, ...period.values],
+    ]);
     const options = module.f64.canonicalOptions(x);
-    cases.push(["canonical_options", [range], [options.left !== null, options.right !== null, ...flatten(options.left), ...flatten(options.right)]]);
+    cases.push([
+      "canonical_options",
+      [range],
+      [
+        options.left !== null,
+        options.right !== null,
+        ...flatten(options.left),
+        ...flatten(options.right),
+      ],
+    ]);
     for (const [name, args, value] of cases) {
       let expected: Cell | Cell[][];
       if (typeof value === "bigint") expected = cell(value);
       else if (typeof value === "boolean") expected = value;
-      else if (name.endsWith("grundy") || name === "sign_expansion") expected = flatten(value).map((v) => [v]);
+      else if (name.endsWith("grundy") || name === "sign_expansion")
+        expected = flatten(value).map((v) => [v]);
       else if (name.startsWith("thermograph")) {
         const graph = value as ReturnType<typeof module.f64.thermograph>;
-        expected = [[...flatten(graph.mast), ...flatten(graph.temperature), graph.left_wall.length, graph.right_wall.length, ...flatten(graph.left_wall), ...flatten(graph.right_wall)]];
+        expected = [
+          [
+            ...flatten(graph.mast),
+            ...flatten(graph.temperature),
+            graph.left_wall.length,
+            graph.right_wall.length,
+            ...flatten(graph.left_wall),
+            ...flatten(graph.right_wall),
+          ],
+        ];
       } else expected = [flatten(value)];
       const fn = bindings[name];
       assert.ok(fn, name);
