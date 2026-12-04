@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerunning
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
+Gate rerun remains in progress with writable temporary caches; awaiting final checks.
