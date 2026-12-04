@@ -46,6 +46,11 @@ static int64_t signed_integer(const mxArray *arg, size_t i) {
     }
     return (int64_t)number(arg, i, -EXACT, EXACT);
 }
+static void detail_number(mxArray *result, const char *name, mxClassID kind,
+                          const void *value, size_t bytes) {
+    (void)mxAddField(result, name);
+    mxSetField(result, 0, name, scalar(kind, value, bytes));
+}
 static mxArray *pack_fault(const rm_cgt_error_detail *fault) {
     const char *names[] = {"status", "kind_name", "field", "reason", "set"};
     mxArray *result = mxCreateStructMatrix(1, 1, 5, names);
@@ -54,6 +59,23 @@ static mxArray *pack_fault(const rm_cgt_error_detail *fault) {
     mxSetField(result, 0, "field", mxCreateString(fault->field));
     mxSetField(result, 0, "reason", mxCreateString(fault->reason));
     mxSetField(result, 0, "set", scalar(mxUINT32_CLASS, &fault->set, sizeof(fault->set)));
+    if (fault->set & RM_CGT_DETAIL_EXPECTED) {
+        detail_number(result, "expected", mxUINT64_CLASS, &fault->expected, sizeof(fault->expected));
+    }
+    if (fault->set & RM_CGT_DETAIL_FOUND) {
+        detail_number(result, "found", mxUINT64_CLASS, &fault->found, sizeof(fault->found));
+    }
+    if (fault->set & RM_CGT_DETAIL_INDEX) {
+        detail_number(result, "index", mxUINT64_CLASS, &fault->index, sizeof(fault->index));
+    }
+    if (fault->set & RM_CGT_DETAIL_EXPECTED_VALUE) {
+        detail_number(result, "expected_value", mxDOUBLE_CLASS,
+                      &fault->expected_value, sizeof(fault->expected_value));
+    }
+    if (fault->set & RM_CGT_DETAIL_FOUND_VALUE) {
+        detail_number(result, "found_value", mxDOUBLE_CLASS,
+                      &fault->found_value, sizeof(fault->found_value));
+    }
     return result;
 }
 static size_t vector_length(const mxArray *arg) {
