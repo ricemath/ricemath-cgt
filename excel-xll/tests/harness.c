@@ -1,7 +1,6 @@
 /* Standalone Windows registration and UDF checks; no Excel installation needed. */
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <crtdefs.h>
 #include <libloaderapi.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -22,7 +21,7 @@ static int is_error(const XLOPER12 *value, int32_t error) {
     return value != NULL && value->xltype == xltypeErr && value->val.err == error;
 }
 static int same_text(const XLOPER12 *value, const wchar_t *text) {
-    const size_t length = wcslen(text);
+    const size_t length = wcslen(text); // NOLINT(misc-include-cleaner): stddef.h is included; mingw size_t attribution is incomplete.
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
         (size_t)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
 }
