@@ -318,3 +318,15 @@ pub fn nim_inverse_128(a: u128) -> Result<u128, Error> {
     }
     Ok(nim_power_128(a, u128::MAX - 1))
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn prime_log_returns_the_reduced_exponent() {
+        // Given the nonzero nimbers below four, when taking logs to base two,
+        // then the exponents are 0, 1, 2: 2*2 = mex{0, 1, 2} = 3.
+        for (target, exponent) in [(1, 0), (2, 1), (3, 2)] {
+            assert_eq!(super::prime_log(2, target, 3), Some(exponent));
+        }
+    }
+}

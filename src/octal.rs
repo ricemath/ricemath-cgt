@@ -265,3 +265,21 @@ pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     }
     fill_grundy(initial, digits.get(..text.len()).ok_or_else(overflow)?, out)
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn parse_code_returns_digits_and_zero_padding() -> Result<(), crate::Error> {
+        // Given every octal digit, when parsed, then each slot holds its numeric
+        // value and unused slots remain zero, including at the 32-digit limit.
+        for code in ["0.01234567", "0.01234567012345670123456701234567"] {
+            let (digits, length) = super::parse_code(code)?;
+            assert_eq!(length, code.len() - 2);
+            for (index, digit) in digits.iter().enumerate() {
+                let expected = if index < length { index % 8 } else { 0 };
+                assert_eq!(usize::from(*digit), expected);
+            }
+        }
+        Ok(())
+    }
+}
