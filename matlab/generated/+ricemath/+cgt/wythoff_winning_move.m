@@ -1,7 +1,9 @@
 function result = wythoff_winning_move(a, b)
 % WYTHOFF_WINNING_MOVE C library wythoff_winning_move.
 % Usage: result = ricemath.cgt.wythoff_winning_move(a, b)
-% Inputs: a; b; exact integers, dimensionless nimbers or token counts.
+% Inputs: a; b; exact integers; slices are real vectors, code is text.
+% out_len selects the Grundy prefix length; buffers return column vectors.
+% octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.

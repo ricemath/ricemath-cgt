@@ -1,7 +1,9 @@
 function result = nim_discrete_log(base, a)
 % NIM_DISCRETE_LOG C library nim_discrete_log.
 % Usage: result = ricemath.cgt.nim_discrete_log(base, a)
-% Inputs: base; a; exact integers, dimensionless nimbers or token counts.
+% Inputs: base; a; exact integers; slices are real vectors, code is text.
+% out_len selects the Grundy prefix length; buffers return column vectors.
+% octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.

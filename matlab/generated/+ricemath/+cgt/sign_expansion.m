@@ -1,0 +1,12 @@
+function result = sign_expansion(x)
+% SIGN_EXPANSION C library sign_expansion.
+% Usage: result = ricemath.cgt.sign_expansion(x)
+% Inputs: x; exact integers; slices are real vectors, code is text.
+% out_len selects the Grundy prefix length; buffers return column vectors.
+% octal_period returns a struct with values and period fields.
+% Dyadics: struct with num and exp, representing num / 2^exp.
+% Outputs: native integer array or struct array with the C field names.
+% Errors: ricemath:cgt:<kind>, with the C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_cgt_call('sign_expansion', x);
+end
