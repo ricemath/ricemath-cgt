@@ -1,3 +1,0 @@
-CGT-MUTANTS-3-NIM: kill the nim product xor mutant, document the timeout mutant
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
