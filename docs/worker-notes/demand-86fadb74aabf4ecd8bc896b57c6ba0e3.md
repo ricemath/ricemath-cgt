@@ -5,4 +5,6 @@ Goal: make `tools/gate.sh` exit 0 with last line `GATE GREEN`. Review says it ex
 Plan: read AGENTS.md and PLAN.md, inspect `tools/gate.sh` and `.github/workflows/gate-prerequisites.mjs`, reproduce the gate failure, then fix only inside the allowed paths (gate script and workflows) unless a test-only follow-up is required for the prettier finding.
 
 Scope stays `tools/gate.sh` and `.github/workflows/*`. No push, no publish, no Petri change.
+
+18:56Z: gate.sh already has require_tool/require_target and the node tests. `rustup target list --installed` lacks `x86_64-pc-windows-gnu`, which is why the gate exits 1 before cargo. Installing that target on the stable toolchain, then running the gate.
 - 2026-12-04T18:55:10Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
