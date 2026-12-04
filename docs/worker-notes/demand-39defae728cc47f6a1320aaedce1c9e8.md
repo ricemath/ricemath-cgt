@@ -19,3 +19,4 @@ Go race tests and benchmark checks passed. Gate continues through cross builds b
 The full gate passed Go cross builds, then stopped because its Perl filename list contained output-compression text. Investigating command interception; protected source files remain unchanged.
 Found the cause: the launcher places a compressing find shim on PATH, corrupting the Perl filename array. Retry exports a shell function using /usr/bin/find for exact internal filenames, while retaining rtk for session commands.
 The exact-find gate retry is progressing normally; Rust standard and no_std tests remain green. No further edits are needed unless a task-specific check fails.
+The current gate run has completed both Rust modes and doctests. Waiting for the remaining bindings with the exact-find override in place.
