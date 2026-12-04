@@ -1,19 +1,7 @@
 function [result, err] = ricemath_cgt_call(name, varargin)
     % RICEMATH_CGT_CALL Convert and broadcast real inputs for the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
-    args = {};
-    for item = varargin
-        value = item{1};
-        if isstruct(value) && isscalar(value) && isfield(value, 'bits')
-            % Explicit integer storage avoids double rounding in native ABI replay.
-            args{end + 1} = value.bits;
-        elseif isstruct(value) && isscalar(value) && all(isfield(value, {'num', 'exp'}))
-            args = [args, {value.num, value.exp}];
-        else
-            if ~ischar(value); validate_numeric(value); end
-            args{end + 1} = value;
-        end
-    end
+    args = expand_inputs(varargin);
     % Whole calls preserve slice shapes and keep text separate from numeric inputs.
     whole = any(strcmp(name, {'blue_red_string_value', 'green_tree_value', ...
                               'green_graph_value', 'nim_winning_move', ...
@@ -55,6 +43,25 @@ function [result, err] = ricemath_cgt_call(name, varargin)
         end
         if nargout < 2
             error(['ricemath:cgt:', err.kind_name], '%s', err.message);
+        end
+    end
+end
+
+function args = expand_inputs(inputs)
+    % Unpack dyadics and explicit integer storage before broadcasting.
+    args = {};
+    for item = inputs
+        value = item{1};
+        if isstruct(value) && isscalar(value) && isfield(value, 'bits')
+            % Explicit integer storage avoids double rounding in native ABI replay.
+            args{end + 1} = value.bits;
+        elseif isstruct(value) && isscalar(value) && all(isfield(value, {'num', 'exp'}))
+            args = [args, {value.num, value.exp}];
+        else
+            if ~ischar(value)
+                validate_numeric(value);
+            end
+            args{end + 1} = value;
         end
     end
 end

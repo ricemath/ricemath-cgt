@@ -43,7 +43,7 @@ def packers(structs: dict[str, str]) -> list[str]:
 def slice_adapter(name: str, params: list[str], structs: dict[str, str]
                   ) -> tuple[list[str], list[str], int]:
     """Bind a complete slice/buffer call; lengths count elements, not heaps."""
-    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
+    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {{",
             "    (void)i; (void)prototype;", "    rm_cgt_error_detail detail = {0};"]
     call, inputs, cleanup = [], [], []
     offset, buffer, result_type = 0, False, ""

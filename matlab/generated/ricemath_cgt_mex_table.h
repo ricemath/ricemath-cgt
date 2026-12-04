@@ -175,7 +175,7 @@ static mxArray *call_birthday(const mxArray **args, size_t i, int prototype, rm_
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
@@ -189,7 +189,7 @@ static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int protot
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_nim_move(out);
 }
-static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
@@ -203,7 +203,7 @@ static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, in
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
@@ -218,7 +218,7 @@ static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t set_len = vector_length(args[0]);
@@ -236,7 +236,7 @@ static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prot
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t set_len = vector_length(args[0]);
@@ -250,7 +250,7 @@ static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prot
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_period(out);
 }
-static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
@@ -264,7 +264,7 @@ static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype)
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
@@ -283,7 +283,7 @@ static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype)
     mxSetField(combined, 0, "period", pack_rm_cgt_period(period));
     return combined;
 }
-static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t blue_len = vector_length(args[0]);
@@ -297,7 +297,7 @@ static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int p
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_dyadic(out);
 }
-static mxArray *call_green_tree_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_green_tree_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t parent_len = vector_length(args[0]);
@@ -326,7 +326,7 @@ static mxArray *call_simplest_between(const mxArray **args, size_t i, int protot
     }
     return pack_rm_cgt_dyadic(out);
 }
-static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     rm_cgt_dyadic x = {
@@ -346,7 +346,7 @@ static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototyp
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t signs_len = vector_length(args[0]);
@@ -384,7 +384,7 @@ static mxArray *call_thermograph_of_number(const mxArray **args, size_t i, int p
     }
     return pack_rm_cgt_thermograph(out);
 }
-static mxArray *call_green_graph_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_green_graph_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t edges_len = vector_length(args[0]);
@@ -452,7 +452,7 @@ static mxArray *call_nim_inverse_128(const mxArray **args, size_t i, int prototy
     }
     return pack_rm_cgt_u128(out);
 }
-static mxArray *call_staircase_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_staircase_nim_winning_move(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t coins_len = vector_length(args[0]);
@@ -475,7 +475,7 @@ static mxArray *call_lasker_nim_grundy(const mxArray **args, size_t i, int proto
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
@@ -489,7 +489,7 @@ static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, in
     if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
