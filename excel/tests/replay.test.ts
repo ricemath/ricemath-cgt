@@ -58,6 +58,7 @@ function argumentsFor(name: string, text: string, raw: bigint[]): unknown[] {
     return [parts[0] === "empty" ? [] : parts[0]?.split(",").map((e) => e.split("-").map(Number))];
   if (name === "green_tree_value") return [list(parts[0]).map(Number)];
   if (name === "moore_nim_is_p_position") return [Number(parts[1]), list(parts[0])];
+  if (module.functionNames.indexOf(name) >= 22) return extraArguments(name, raw);
   if (name.endsWith("_position") || name.endsWith("_winning_move")) return [list(parts[0])];
   return module.functionNames.indexOf(name) >= 22 ? extraArguments(name, raw) : parts.map(BigInt);
 }
@@ -162,7 +163,7 @@ await test("every bound native fixture preserves bits or maps its Excel error", 
           const method = Reflect.get(target, member) as (...args: unknown[]) => unknown;
           return (...actual: unknown[]): unknown => {
             calls += 1;
-            if (!adapted) assert.deepEqual(actual, safe);
+            if (!adapted) assert.deepEqual(actual, original);
             return Reflect.apply(method, target, adapted ? original : actual);
           };
         },
