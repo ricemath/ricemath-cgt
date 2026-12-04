@@ -12,3 +12,4 @@ Focused Octave suite: 6/6 passed in 3.142 seconds. MATLAB style, lint and metric
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
 Full gate remains in progress; earlier Rust and binding checks passed, waiting for the remaining checks and MATLAB timings.
+Full gate passed Rust/no_std/C checks, then stopped because the installed Go toolchain cannot find standard-library go/ast and testing; checking alternate local Go and the MATLAB block separately.
