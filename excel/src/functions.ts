@@ -12,7 +12,7 @@ export function blue_red_string_value(blue: number[][]): (number | string)[][] {
       blue.flat().map((edge) => integer(edge, "blue", 1) === 1),
     );
     return [[cell(value.numerator), value.exponent]];
-  });
+  }, "blue");
 }
 
 /**
@@ -22,8 +22,9 @@ export function blue_red_string_value(blue: number[][]): (number | string)[][] {
  * @returns Nimber (unsigned 64-bit integer); integers above 2^53-1 are digit text.
  */
 export function green_tree_value(parent: number[][]): number | string {
-  return call(() =>
-    cell(engine().f64.greenTreeValue(parent.flat().map((p) => integer(p, "parent", 256)))),
+  return call(
+    () => cell(engine().f64.greenTreeValue(parent.flat().map((p) => integer(p, "parent", 256)))),
+    "parent",
   );
 }
 
@@ -40,7 +41,7 @@ export function green_graph_value(edges: number[][]): number | string {
       return [integer(row[0] ?? NaN, "edges", 256), integer(row[1] ?? NaN, "edges", 256)];
     });
     return cell(engine().f64.greenGraphValue(pairs));
-  });
+  }, "edges");
 }
 
 /**
@@ -51,5 +52,5 @@ export function green_graph_value(edges: number[][]): number | string {
  * @returns Nimber (unsigned 64-bit integer); integers above 2^53-1 are digit text.
  */
 export function nim_product(a: number, b: number): number | string {
-  return call(() => cell(engine().f64.nimProduct(integer(a, "a"), integer(b, "b"))));
+  return call(() => cell(engine().f64.nimProduct(integer(a, "a"), integer(b, "b"))), "a, b");
 }

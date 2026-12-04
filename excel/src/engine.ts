@@ -16,14 +16,14 @@ export function engine(): Module {
 export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
-export function call<T>(fn: () => T): T {
+export function call<T>(fn: () => T, input = ""): T {
   try {
     return fn();
   } catch (error) {
     if (!(error instanceof CgtError)) throw error;
     const kind = error.status & 255;
     const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
-    throw errorFactory(code, `${error.input}: ${error.reason}`);
+    throw errorFactory(code, `${error.input || input}: ${error.reason}`);
   }
 }
 export function integer(value: number, name: string, max = Number.MAX_SAFE_INTEGER): number {
