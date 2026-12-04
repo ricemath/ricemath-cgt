@@ -15,7 +15,8 @@ end
 %!             words = strsplit(fields{5}, ',');
 %!             args = cellfun(@(s) double(hex2dec(s)), words, 'UniformOutput', false);
 %!             value = feval(['ricemath.cgt.' name{1}], args{:});
-%!             assert(typecast(uint64(value), 'uint64'), uint64(hex2dec(fields{6})));
+%!             if isa(value, 'int32'); value = double(value); end
+%!             assert(typecast(value, 'uint64'), uint64(hex2dec(fields{6})));
 %!             matched = true;
 %!             break;
 %!         end
@@ -34,7 +35,7 @@ end
 %!     ricemath.cgt.nim_inverse(0);
 %!     error('test:missing', 'Expected an error');
 %! catch fault
-%!     assert(fault.identifier, 'ricemath:cgt:no_value');
+%!     assert(fault.identifier, 'ricemath:cgt:invalid_input');
 %!     assert(~isempty(fault.message));
 %! end
 
