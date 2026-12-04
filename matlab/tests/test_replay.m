@@ -68,13 +68,11 @@ function words = slots(text)
     if strcmp(text, '-')
         return
     end
-    tokens = strsplit(text, ',');
-    for item = tokens
-        token = item{1};
-        assert(~isempty(regexp(token, '^[0-9a-f]{16}$', 'once')), 'Invalid bit slot');
-        words(end + 1) = bitor(bitshift(uint64(hex2dec(token(1:8))), 32), ...
-                               uint64(hex2dec(token(9:16))));
-    end
+    assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')), ...
+           'Invalid bit slot');
+    tokens = char(strsplit(text, ','));
+    words = bitor(bitshift(uint64(hex2dec(tokens(:, 1:8))), 32), ...
+                  uint64(hex2dec(tokens(:, 9:16))))';
 end
 
 function value = stored(words)

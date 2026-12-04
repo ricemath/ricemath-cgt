@@ -57,7 +57,7 @@ static mxArray *pack_fault(const rm_cgt_error_detail *fault) {
     return result;
 }
 static size_t vector_length(const mxArray *arg) {
-    if (!mxIsDouble(arg) || mxIsComplex(arg) || mxIsSparse(arg) ||
+    if ((!mxIsDouble(arg) && !mxIsUint64(arg)) || mxIsComplex(arg) || mxIsSparse(arg) ||
         mxGetNumberOfDimensions(arg) != 2 ||
         (mxGetNumberOfElements(arg) != 0 && mxGetM(arg) != 1 && mxGetN(arg) != 1)) {
         mexErrMsgIdAndTxt("ricemath:cgt:invalid_input", "Expected a real vector");
