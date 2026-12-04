@@ -9,3 +9,4 @@ Generated the complete function table from existing metadata and Rust declaratio
 Corrected explicit-void callback bodies after strict TypeScript and eslint checks. Full gate is running; standalone example lint also uses the existing rules with the example added to the in-memory TypeScript program.
 Standalone strict type checks and eslint pass for both new TypeScript files (144 lines total). Focused docs tests pass in under one second; gate Rust checks have passed so far.
 Verified README against the actual checkout base: exactly the requested Excel bullet was added. Diff whitespace check and prettier pass; only task files plus the required worker notes changed.
+Confirmed README changes exactly one line against checkout base 2262c86. Kept example-path handling portable with fileURLToPath; full gate is completing no_std validation.
