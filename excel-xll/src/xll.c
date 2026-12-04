@@ -180,7 +180,7 @@ static int32_t position_call(Operation op, const Input *a, uint32_t count) {
 static int32_t game_call(Operation op, const Input *a, uint32_t count) {
     uint32_t set[8192] = {0}; uint32_t values[8192] = {0}; char code[8193] = {0}; rm_cgt_period period = {0}; int32_t status = 0;
     if (count > 8189) { return RM_CGT_INVALID_INPUT; }
-    for (size_t i = 0; i < a->n; ++i) { set[i] = (uint32_t)a->v[i]; if (a->v[i] > 127 && op != OP_subtraction_grundy && op != OP_subtraction_period) { return RM_CGT_INVALID_INPUT; } code[i] = (char)a->v[i]; }
+    for (size_t i = 0; i < a->n; ++i) { set[i] = (uint32_t)a->v[i]; if ((a->v[i] == 0 || a->v[i] > 127) && op != OP_subtraction_grundy && op != OP_subtraction_period) { return RM_CGT_INVALID_INPUT; } code[i] = (char)a->v[i]; }
     switch (op) {
         case OP_octal_grundy: status = rm_cgt_octal_grundy(code, values, count, NULL); break;
         case OP_octal_period: status = rm_cgt_octal_period(code, values, count, &period, NULL); put_number(period.found); put_number((double)period.start); put_number((double)period.period); break;
