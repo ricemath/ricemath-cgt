@@ -41,7 +41,7 @@ static XLOPER12 *invoke(HMODULE library, const char *name, unsigned id, double *
     }
     XLOPER12 first = range(cells, count);
     if (id == 2) { first.val.array.rows = (int32_t)(count / 2); first.val.array.columns = 2; }
-    if (id == 3 || id == 5 || id == 10 || id == 35 || id == UDF_COUNT || id == 12 || id == 14 || id == 28) {
+    if (id == 3 || id == 5 || id == 10 || id == 35 || id == 36 || id == 12 || id == 14 || id == 28) {
         size_t split = 1; if (id == 28) { split = 3; } if (id == 12 || id == 14) { split = 2; }
         first = range(cells, split); XLOPER12 second = range(cells + split, count - split); return call.two(&first, &second);
     }
@@ -55,7 +55,7 @@ static int raw_output(unsigned id, size_t i) {
     if (id == 0 || id == 28 || id == 30) { return i == 0 ? 2 : 0; }
     if (id == 31) { return i == 2 || i == 4 ? 2 : 0; }
     if (id == 32) { return (i < 4 || i >= 6) && i % 2 == 0 ? 2 : 0; }
-    return id == 1 || id == 2 || (id >= 3 && id <= 15 && id != 11) || id == 20 || id == 27 || id == 34 || ((id == 16 || id == 19) && i == 2) || (id == UDF_COUNT && i > 0);
+    return id == 1 || id == 2 || (id >= 3 && id <= 15 && id != 11) || id == 20 || id == 27 || id == 34 || ((id == 16 || id == 19) && i == 2) || (id == 36 && i > 0);
 }
 static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
     uint64_t actual = 0; uint64_t wanted = 0; memcpy(&wanted, &expected, sizeof(wanted));
