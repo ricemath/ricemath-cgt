@@ -58,6 +58,13 @@ static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds this single harness translation unit.
+static void check_binary(TwoUdf call, uint64_t expected) {
+    const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
+    for (size_t i = 0; i < 4; ++i) {
+        XLOPER12 cell = {.val.num = inputs[i], .xltype = xltypeNum}; XLOPER12 left = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
+        const XLOPER12 *result = call(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
@@ -94,11 +101,7 @@ int main(int argc, char **argv) {
     CHECK(is_error(entry.slice(NULL), xlerrValue));
     entry.address = symbol(library, "xll_nim_product"); if (entry.address == NULL) { return 2; }
     CHECK(rm_cgt_nim_product(16, 16, &expected, NULL) == RM_CGT_OK);
-    const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
-    for (size_t i = 0; i < 4; ++i) {
-        XLOPER12 cell = {.val.num = inputs[i], .xltype = xltypeNum}; XLOPER12 left = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
-        result = entry.two(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
-    }
+    check_binary(entry.two, expected);
     entry.address = symbol(library, "xlAddInManagerInfo12"); if (entry.address == NULL) { return 2; }
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
