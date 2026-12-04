@@ -1,0 +1,10 @@
+function result = nim_discrete_log(base, a)
+% NIM_DISCRETE_LOG C library nim_discrete_log.
+% Usage: result = ricemath.cgt.nim_discrete_log(base, a)
+% Inputs: base; a; exact integers, dimensionless nimbers or token counts.
+% Dyadics: struct with num and exp, representing num / 2^exp.
+% Outputs: native integer array or struct array with the C field names.
+% Errors: ricemath:cgt:<kind>, with the C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_cgt_call('nim_discrete_log', base, a);
+end
