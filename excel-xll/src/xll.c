@@ -85,18 +85,17 @@ typedef struct { uint64_t v[8192]; size_t n; } Input;
 static _Thread_local XLOPER12 results[8192];
 static _Thread_local XCHAR digits[8192][24];
 /* Kind 1 is unsigned, 2 signed, 3 dyadic, 4 optional dyadic, 0 checked word. */
+static int numeric_integer(double x, int signed_value, uint64_t *value) {
+    if (!(x >= (signed_value ? -9007199254740991.0 : 0.0) && x <= 9007199254740991.0)) { return 0; }
+    if (signed_value) { const int64_t v = (int64_t)x; *value = (uint64_t)v; return (double)v == x; } return integer(x, value);
+}
 static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value) {
-    if (cell->xltype == xltypeNum) {
-        const double x = cell->val.num;
-        if (!(x >= (signed_value ? -9007199254740991.0 : 0.0) && x <= 9007199254740991.0)) { return 0; }
-        if (signed_value) { const int64_t v = (int64_t)x; *value = (uint64_t)v; return (double)v == x; }
-        return integer(x, value);
-    }
+    if (cell->xltype == xltypeNum) { return numeric_integer(cell->val.num, signed_value, value); }
     if (cell->xltype != xltypeStr || cell->val.str == NULL) { return 0; }
     const XCHAR *s = cell->val.str; const size_t n = (size_t)s[0];
     const int negative = n > 0 && s[1] == L'-';
     if (n == 0 || n > 20 || (negative && (!signed_value || n == 1))) { return 0; }
-    const uint64_t limit = signed_value ? (negative ? (UINT64_C(1) << 63) : INT64_MAX) : UINT64_MAX;
+    uint64_t limit = UINT64_MAX; if (signed_value) { limit = negative ? (UINT64_C(1) << 63) : INT64_MAX; }
     uint64_t v = 0;
     for (size_t i = negative ? 2U : 1U; i <= n; ++i) {
         if (s[i] < L'0' || s[i] > L'9') { return 0; }
@@ -106,7 +105,7 @@ static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value
 }
 static int input_values(XLOPER12 *input, int kind, Input *out) {
     if (input == NULL) { return 0; }
-    XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
     if (Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     int ok = multi.xltype == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0 &&
         multi.val.array.rows <= 8192 && multi.val.array.columns <= 8192;
@@ -143,8 +142,8 @@ static XLOPER12 *finish_result(int32_t status) {
     output = (XLOPER12){.val.array = {results, 1, (int32_t)written}, .xltype = xltypeMulti}; return &output;
 }
 static int32_t nim_call(Operation op, const Input *a, const Input *b) {
-    uint64_t value = 0; int32_t flag = 0, status = 0;
-    const rm_cgt_u128 x = {a->v[0], a->v[1]}, y = {b->v[0], b->v[1]}; rm_cgt_u128 wide = {0};
+    uint64_t value = 0; int32_t flag = 0; int32_t status = 0;
+    const rm_cgt_u128 x = {a->v[0], a->v[1]}; const rm_cgt_u128 y = {b->v[0], b->v[1]}; rm_cgt_u128 wide = {0};
     if (a->n != (op >= OP_nim_product_128 ? 2U : 1U)) { return RM_CGT_INVALID_INPUT; }
     switch (op) {
 #define UNARY(name) case OP_##name: status = rm_cgt_##name(a->v[0], &value, NULL); break
@@ -161,7 +160,7 @@ static int32_t nim_call(Operation op, const Input *a, const Input *b) {
     if (op >= OP_nim_product_128) { put_integer(wide.lo, 0); put_integer(wide.hi, 0); } else { put_integer(value, 0); } return status;
 }
 static int32_t position_call(Operation op, const Input *a, uint32_t count) {
-    int32_t status = 0, flag = 0; rm_cgt_nim_move move = {0}; uint64_t value = 0;
+    int32_t status = 0; int32_t flag = 0; rm_cgt_nim_move move = {0}; uint64_t value = 0;
     switch (op) {
         case OP_nim_winning_move: status = rm_cgt_nim_winning_move(a->v, a->n, &move, NULL); break;
         case OP_staircase_nim_winning_move: status = rm_cgt_staircase_nim_winning_move(a->v, a->n, &move, NULL); break;
@@ -173,7 +172,7 @@ static int32_t position_call(Operation op, const Input *a, uint32_t count) {
     put_number(move.found); put_number((double)move.heap); put_integer(move.size, 0); return status;
 }
 static int32_t game_call(Operation op, const Input *a, uint32_t count) {
-    uint32_t set[8192] = {0}, values[8192] = {0}; char code[8193] = {0}; rm_cgt_period period = {0}; int32_t status = 0;
+    uint32_t set[8192] = {0}; uint32_t values[8192] = {0}; char code[8193] = {0}; rm_cgt_period period = {0}; int32_t status = 0;
     if (count > 8189) { return RM_CGT_INVALID_INPUT; }
     for (size_t i = 0; i < a->n; ++i) { set[i] = (uint32_t)a->v[i]; if (a->v[i] > 127 && op != OP_subtraction_grundy && op != OP_subtraction_period) { return RM_CGT_INVALID_INPUT; } code[i] = (char)a->v[i]; }
     switch (op) {
@@ -187,7 +186,7 @@ static int32_t game_call(Operation op, const Input *a, uint32_t count) {
 }
 static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32_t count) {
     const size_t offset = op == OP_simplest_between ? 1U : 0U;
-    const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}, y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
+    const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}; const rm_cgt_u128 y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
     rm_cgt_dyadic value = {0}; rm_cgt_options options = {0}; int32_t status = 0; uint64_t birthday = 0;
     if (op != OP_from_sign_expansion && a->n != offset + 2) { return RM_CGT_INVALID_INPUT; }
     if (op == OP_birthday) { status = rm_cgt_birthday(&x, &birthday, NULL); put_integer(birthday, 0); return status; }
@@ -211,16 +210,16 @@ static int32_t graph_call(const Input *a) {
 }
 static int32_t wythoff_call(Operation op, const Input *a, const Input *b) {
     if (a->n != 1 || (op != OP_wythoff_pair && b->n != 1)) { return RM_CGT_INVALID_INPUT; }
-    rm_cgt_pair value = {0}; int32_t flag = 0, status = 0;
+    rm_cgt_pair value = {0}; int32_t flag = 0; int32_t status = 0;
     if (op == OP_wythoff_pair) { status = rm_cgt_wythoff_pair(a->v[0], &value, NULL); }
     else if (op == OP_is_wythoff_p_position) { status = rm_cgt_is_wythoff_p_position(a->v[0], b->v[0], &flag, NULL); put_number(flag); return status; }
     else { status = rm_cgt_wythoff_winning_move(a->v[0], b->v[0], &value, NULL); put_number(value.found); }
     put_integer(value.a, 0); put_integer(value.b, 0); return status;
 }
 static XLOPER12 *dispatch(Operation op, XLOPER12 *first, XLOPER12 *second, double length) {
-    Input a = {0}, b = {0}; uint64_t count = 0; int kind = 1;
+    Input a = {0}; Input b = {0}; uint64_t count = 0; int kind = 1;
     if (op >= OP_octal_grundy && op <= OP_subtraction_period) { kind = op <= OP_hex_grundy ? 5 : 0; }
-    if (op >= OP_birthday && op <= OP_thermograph_of_number) { kind = op == OP_simplest_between ? 4 : (op == OP_from_sign_expansion ? 2 : 3); }
+    if (op >= OP_birthday && op <= OP_thermograph_of_number) { kind = 3; if (op == OP_simplest_between) { kind = 4; } if (op == OP_from_sign_expansion) { kind = 2; } }
     written = 0;
     if (!integer(length, &count) || count > UINT32_MAX || !input_values(first, kind, &a) || (second != NULL && !input_values(second, kind, &b))) { return failure(RM_CGT_INVALID_INPUT); }
     int32_t status = 0;

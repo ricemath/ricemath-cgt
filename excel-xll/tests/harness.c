@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(coercions >= 6); CHECK(frees == coercions + 1);
-    CHECK(replay(library, argv[2]) == 0);
+    CHECK(coverage(library) == 0); CHECK(replay(library, argv[2]) == 0);
     CHECK(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u coercions, %u failures\n", registrations, coercions, failures);
     return failures == 0 ? 0 : 1;
