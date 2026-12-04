@@ -29,7 +29,7 @@ def packers(structs: dict[str, str]) -> list[str]:
                 code += ["    {", "        mxArray *wall = mxCreateCellMatrix(32, 2);",
                          "        for (size_t i = 0; i < 32; ++i) {",
                          "            for (size_t j = 0; j < 2; ++j) {",
-                         f"                mxSetCell(wall, i + 32 * j, {expr});",
+                         f"                mxSetCell(wall, (mwIndex)(i + 32 * j), {expr});",
                          "            }", "        }",
                          f'        mxSetField(result, 0, "{name}", wall);', "    }"]
             else:
