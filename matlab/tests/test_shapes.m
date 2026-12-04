@@ -56,7 +56,7 @@ end
 %! assert(ricemath.cgt.blue_red_string_value([]), struct('num', int64(0), 'exp', uint32(0)));
 %! assert(ricemath.cgt.from_sign_expansion([]), struct('num', int64(0), 'exp', uint32(0)));
 %! assert(size(ricemath.cgt.sign_expansion(struct('num', 0, 'exp', 0))), [0, 1]);
-%! assert(size(ricemath.cgt.subtraction_grundy([], 0)), [0, 1]);
+%! assert(size(ricemath.cgt.subtraction_grundy(1, 0)), [0, 1]);
 %! assert(size(ricemath.cgt.octal_grundy('0.3', 0)), [0, 1]);
 %! assert(ricemath.cgt.misere_nim_is_p_position([]), int32(0));
 %! assert(ricemath.cgt.lasker_nim_is_p_position([]), int32(1));
