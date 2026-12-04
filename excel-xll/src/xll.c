@@ -43,7 +43,7 @@ static XLOPER12 text(const wchar_t *value, XCHAR *buffer) {
 }
 typedef enum { BLUE, TREE, GRAPH } SliceShape;
 static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *values, uint8_t *blue, size_t *length) {
-    if (multi->xltype != xltypeMulti || multi->val.array.rows <= 0 || multi->val.array.columns <= 0 ||
+    if (multi->xltype != xltypeMulti || multi->val.array.rows < 0 || multi->val.array.columns < 0 ||
         multi->val.array.rows > 512 || multi->val.array.columns > 512 || multi->val.array.lparray == NULL) { return RM_CGT_INVALID_INPUT; }
     *length = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
     if (*length > (shape == GRAPH ? 512U : 256U)) { return RM_CGT_INVALID_INPUT; }
