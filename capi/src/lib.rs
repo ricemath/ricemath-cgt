@@ -856,6 +856,23 @@ mod tests {
     }
 
     #[test]
+    fn copy_text_zero_short_and_exact_capacity() {
+        let mut empty = [];
+        copy_text(&mut empty, "é");
+        assert_eq!(empty, []);
+        let mut one = [1; 1];
+        copy_text(&mut one, "a");
+        assert_eq!(one, [0]);
+        let mut short = [1; 2];
+        copy_text(&mut short, "é");
+        assert_eq!(short, [0, 0]);
+        let mut exact = [1; 3];
+        copy_text(&mut exact, "éx");
+        text(&exact, "é");
+        assert_eq!(exact.last(), Some(&0));
+    }
+
+    #[test]
     fn core_faults_and_utf8() {
         const ASCII31: &str = "1234567890123456789012345678901";
         const ASCII32: &str = "12345678901234567890123456789012";
