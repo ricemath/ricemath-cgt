@@ -24,3 +24,4 @@ Gate continues in Go race checks, with no new failures. The documentation implem
 Exact filename handling resolved the second environment blocker. Perl syntax, documentation, critic and tidy checks pass; binding tests are now progressing beyond the earlier stop.
 Perl passed 5191 tests, wasm replay matched 2331 rows, and the existing Python binding gate passed 104 tests. MATLAB lint is green; Excel checks follow.
 All new tests and Excel type/lint/metadata/manifest checks passed in the full gate. An existing dispatch test fails because its nested shell executes appended XLL steps without exported J; checking a build-flags environment workaround before the final gate run.
+Exporting J=-j 2 resolves the existing nested-shell dispatch failure; all six dispatch tests pass. Starting the final full gate with all three environment workarounds and no protected-file edits.
