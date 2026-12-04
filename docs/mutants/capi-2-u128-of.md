@@ -41,3 +41,13 @@ so there is no failing test to add for it. No production code is changed.
 Mutation runs use `-j 2` to obey the repository's CPU limit; all other
 arguments match the requested offline command. The full run includes both
 the equivalent survivor and the nonterminating `copy_text` mutant.
+
+The first run with cargo-mutants 27.1.0 tested 77 mutants: 60 caught,
+15 unviable, one missed and one timeout. The only `MISSED` entry was
+`u128_of` at line 516 (`|` to `^`), proved equivalent above. The only
+`TIMEOUT` entry was `copy_text` at line 99 (`-=` to `/=`); the runner
+stopped its test after 63 seconds. Exit status 3 reflects these expected
+mutation outcomes, rather than a failure of the unmutated baseline.
+
+Focused tests passed: `copy_text_zero_short_and_exact_capacity` in 0.00 s
+and `u128_inputs_preserve_both_halves_through_c_exports` in 0.16 s.
