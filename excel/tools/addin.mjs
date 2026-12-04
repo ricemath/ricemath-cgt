@@ -58,7 +58,6 @@ function metadata(checkOnly) {
     ok(actual.length === lines.length, `${id}: ${path} differs at line ${lines.length + 1}`);
   }
 }
-// Parse the manifest's XML subset; reject declarations of external entities and DTDs.
 function xml(text) {
   const stack = [],
     nodes = [];
