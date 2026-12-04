@@ -59,6 +59,7 @@ static FARPROC symbol(HMODULE library, const char *name) {
 }
 #define RM_CGT_XLL_REPLAY_IMPLEMENTATION
 #include "replay.h"
+#include "docs.c"
 static void check_binary(TwoUdf call, uint64_t expected) {
     const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
     for (SIZE_T i = 0; i < 4; ++i) {
@@ -123,6 +124,7 @@ int main(int argc, char **argv) {
     CHECK(entry.call() == 1); CHECK(coercions >= 6); CHECK(frees == coercions + 1);
     check_integer_text(library);
     CHECK(xll_replay(library, argv[2]) == 0);
+    CHECK(xll_docs(library) == 0);
     CHECK(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u coercions, %u failures\n", registrations, coercions, failures);
     return failures == 0 ? 0 : 1;
