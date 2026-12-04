@@ -52,7 +52,6 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     return 1;
 }
 typedef XLOPER12 *(*SliceUdf)(XLOPER12 *);
-typedef XLOPER12 *(*BinaryUdf)(double, double);
 typedef int (*AutoFunction)(void);
 typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
@@ -83,8 +82,7 @@ static void check_integer_text(HMODULE library) {
     }
     XLOPER12 cell = {.val.num = 9007199254740992.0, .xltype = xltypeNum}; XLOPER12 input = range(&cell, 1);
     CHECK(is_error(call.one(&input), xlerrNum));
-    call.address = symbol(library, "xll_nim_square");
-    CHECK(is_error(call.one(&input), xlerrNum));
+    call.address = symbol(library, "xll_nim_square"); CHECK(is_error(call.one(&input), xlerrNum));
 }
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
