@@ -60,28 +60,59 @@ static int equal_slot(const XLOPER12 *cell, double expected, int raw) {
     char digits[32] = {0}; for (size_t i = 0; i < (size_t)cell->val.str[0]; ++i) { digits[i] = (char)cell->val.str[i + 1]; }
     char *end = NULL; actual = strtoull(digits, &end, 10); return *end == '\0' && actual == wanted;
 }
+static const char *const required[] = {
+#define UDF(name, id, shape, help) #name,
+#include "udf_list.h"
+#undef UDF
+};
+static unsigned valid_rows[36];
+static size_t row_index(const char *name) {
+    for (size_t i = 0; i < 36; ++i) { if (strcmp(name, required[i]) == 0) { return i; } } return 36;
+}
+static int coverage(HMODULE library) {
+    FILE *header = fopen("capi/include/ricemath_cgt.h", "r"); if (header == NULL) { return 1; }
+    char line[1024]; unsigned missing = 0;
+    while (fgets(line, sizeof(line), header) != NULL) {
+        if (strncmp(line, "int32_t rm_cgt_", 15) != 0) { continue; }
+        char *end = strchr(line + 15, '('); if (end == NULL) { ++missing; continue; } *end = '\0';
+        if (strcmp(line + 15, "error_kind") == 0) { continue; }
+        if (row_index(line + 15) == 36) { fprintf(stderr, "missing UDF row: rm_cgt_%s\n", line + 15); ++missing; }
+    }
+    (void)fclose(header);
+    for (size_t i = 0; i < 36; ++i) { char name[128]; (void)snprintf(name, sizeof(name), "xll_%s", required[i]); if (GetProcAddress(library, name) == NULL) { fprintf(stderr, "missing export: %s\n", name); ++missing; } }
+    return missing != 0;
+}
+static int compare_result(const XLOPER12 *result, unsigned id, int32_t status, const double *expected, size_t count) {
+    if (status != 0) { return is_error(result, (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); }
+    if (result->xltype != xltypeMulti) { return count == 1 && equal_slot(result, expected[0], raw_output(id, 0)); }
+    if (result->val.array.rows != 1 || result->val.array.columns != (int32_t)count) { return 0; }
+    if (count != 0 && result->val.array.lparray == NULL) { return 0; }
+    for (size_t i = 0; i < count; ++i) { if (!equal_slot(&result->val.array.lparray[i], expected[i], raw_output(id, i))) { return 0; } } return 1;
+}
+static int replay_row(HMODULE library, char **fields) {
+    static double args[8192]; static double expected[8192];
+    const size_t na = slots(fields[4], args); const size_t ne = slots(fields[5], expected);
+    if (na > 8192 || ne > 8192) { return 0; }
+    const size_t index = row_index(fields[2]); const unsigned id = (unsigned)strtoul(fields[1], NULL, 10);
+    if (index == 36) { return -1; }
+    if (id != index + (index > 32 ? 1U : 0U)) { return 0; }
+    XLOPER12 *result = invoke(library, fields[2], id, args, na); if (result == NULL) { return 0; }
+    const int32_t status = (int32_t)strtol(fields[6], NULL, 10);
+    const int same = compare_result(result, id, status, expected, ne); if (same && status == 0) { ++valid_rows[index]; } return same;
+}
 static int replay(HMODULE library, const char *path) {
     FILE *stream = fopen(path, "r"); if (stream == NULL) { fprintf(stderr, "missing results: %s\n", path); return 1; }
-    static char line[300000]; static double args[8192], expected[8192];
-    unsigned rows = 0, skipped = 0, differences = 0, end_count = 0; int ended = 0;
+    static char line[300000]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0; int ended = 0;
     while (fgets(line, sizeof(line), stream) != NULL) {
-        if (sscanf(line, "END %u", &end_count) == 1) { ended = 1; break; }
-        char *fields[8]; char *next = NULL; size_t n = 0;
-        for (char *part = strtok_r(line, "\t\r\n", &next); part != NULL && n < 8; part = strtok_r(NULL, "\t\r\n", &next)) { fields[n++] = part; }
-        if (n != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
-        ++rows; const size_t na = slots(fields[4], args), ne = slots(fields[5], expected);
-        if (na > 8192 || ne > 8192) { ++differences; continue; }
-        XLOPER12 *result = invoke(library, fields[2], (unsigned)strtoul(fields[1], NULL, 10), args, na);
-        if (result == NULL) { ++skipped; continue; }
-        const int32_t status = (int32_t)strtol(fields[6], NULL, 10); int same = 1;
-        if (status != 0) { same = is_error(result, (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); }
-        else if (result->xltype == xltypeMulti) {
-            same = result->val.array.rows == 1 && result->val.array.columns == (int32_t)ne;
-            for (size_t i = 0; same && i < ne; ++i) { same = equal_slot(&result->val.array.lparray[i], expected[i], raw_output((unsigned)strtoul(fields[1], NULL, 10), i)); }
-        } else { same = ne == 1 && equal_slot(result, expected[0], raw_output((unsigned)strtoul(fields[1], NULL, 10), 0)); }
-        if (!same && ++differences <= 10) { fprintf(stderr, "replay difference: %s %s\n", fields[2], fields[3]); }
+        if (strncmp(line, "END ", 4) == 0) { end_count = (unsigned)strtoul(line + 4, NULL, 10); ended = 1; break; }
+        char *fields[9]; char *next = NULL; size_t n = 0;
+        for (char *part = strtok_r(line, "\t\r\n", &next); part != NULL && n < 9; part = strtok_r(NULL, "\t\r\n", &next)) { fields[n++] = part; }
+        ++rows; const int same = n == 8 && strcmp(fields[0], "R") == 0 ? replay_row(library, fields) : 0;
+        if (same < 0) { ++skipped; continue; }
+        if (!same && ++differences <= 10) { fprintf(stderr, "replay difference at row %u\n", rows); }
     }
     (void)fclose(stream);
+    for (size_t i = 0; i < 36; ++i) { if (valid_rows[i] == 0) { fprintf(stderr, "no valid replay: %s\n", required[i]); ++differences; } }
     printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences);
     return differences != 0 || !ended || rows != end_count;
 }
