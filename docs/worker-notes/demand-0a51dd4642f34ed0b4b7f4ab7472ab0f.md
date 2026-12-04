@@ -5,3 +5,4 @@ The checkout already contains the gateway, wrappers and gate additions; baseline
 Baseline MATLAB style checks pass; direct MEX build and Octave tests now exercise the existing implementation before edits.
 Added a regression for gateway function discovery and the public error identifier on incompatible broadcast shapes; native build and lint checks continue.
 Disk exhaustion was in /tmp; source files survived. Normalize broadcast failures and quote Octave include arguments; rerun with a workspace-local temporary directory.
+Generated-file mutation simulation correctly failed with a unified diff without changing generated files; full gate rerun uses workspace temporary storage.
