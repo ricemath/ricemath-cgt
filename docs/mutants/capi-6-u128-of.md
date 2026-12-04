@@ -40,6 +40,14 @@ findings. The timeout test limits were 144 seconds and 184 seconds.
 The existing focused C-export test passed in 0.19 seconds and the focused
 truncation test passed in 0.00 seconds. Workspace tests passed in the gate.
 All 19 Excel tests and XLL cross-build/lint checks passed on the gate retry.
-The final Wine harness initially could not create its runtime directory on
-the read-only default filesystem; a retry uses a writable process-local
-`XDG_RUNTIME_DIR`. Final gate validation is still in progress.
+The gate then exited 1 at the final XLL Wine harness: `wineserver` could not
+create its server directory under the read-only `/run/user/1000/wine`.
+Process-local runtime and temporary-directory overrides did not change
+Wine's selected path. The gate has not reached `GATE GREEN`; the remaining
+Wine execution requires a writable runtime directory in the test environment.
+No project code is changed to bypass this check.
+
+The gate ran with writable cache paths under `/tmp`, exported `J="-j 2"`
+for its Excel shell-fragment test, and an exported shell function that calls
+`/usr/bin/find` to preserve NUL-separated file lists. These are process-local
+environment settings; no repository configuration is changed.
