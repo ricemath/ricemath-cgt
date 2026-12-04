@@ -19,7 +19,11 @@ function result = ricemath_cgt_call(name, varargin)
             error('ricemath:cgt:invalid_input', 'Expected full real exact numeric inputs');
         end
         args{index} = double(value);
-        shape = bsxfun(@plus, shape, zeros(size(value)));
+        try
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        catch
+            error('ricemath:cgt:invalid_input', 'Input shapes cannot broadcast');
+        end
     end
     for index = 1:numel(args)
         args{index} = bsxfun(@plus, args{index}, shape);
