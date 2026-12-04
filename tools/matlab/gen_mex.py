@@ -1,5 +1,4 @@
 """Generate scalar MEX adapters and namespace wrappers from the public C header."""
-
 import argparse
 import difflib
 import re
