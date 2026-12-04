@@ -3,3 +3,4 @@ I will distinguish equivalent mutations from observable faults using the exporte
 I will add only permitted test/documentation changes and keep production code unchanged.
 I will run focused verification and the configured project gate, recording any limits here.
 Inspection proves OR-to-XOR equivalent on disjoint halves; existing tests already cover exported boundary cases and the infinite-loop timeout case. Added the equivalence/timeout report; the offline mutation run is active with two workers.
+Focused verification passed: all five existing C regression tests in 0.32 seconds and the private UTF-8 capacity test in 0.00 seconds. Mutation baseline passed; next run the project gate while mutation checks continue.
