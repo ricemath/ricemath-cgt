@@ -175,6 +175,139 @@ static mxArray *call_birthday(const mxArray **args, size_t i, int prototype) {
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
+static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t heaps_len = vector_length(args[0]);
+    uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
+    for (size_t j = 0; j < heaps_len; ++j) {
+        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+    }
+    rm_cgt_nim_move out = {0};
+    const int32_t status = rm_cgt_nim_winning_move(heaps, heaps_len, &out, &detail);
+    mxFree(heaps);
+    check_status(status, &detail);
+    return pack_rm_cgt_nim_move(out);
+}
+static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t heaps_len = vector_length(args[0]);
+    uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
+    for (size_t j = 0; j < heaps_len; ++j) {
+        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+    }
+    int32_t out = {0};
+    const int32_t status = rm_cgt_misere_nim_is_p_position(heaps, heaps_len, &out, &detail);
+    mxFree(heaps);
+    check_status(status, &detail);
+    return scalar(mxINT32_CLASS, &out, sizeof(out));
+}
+static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t heaps_len = vector_length(args[0]);
+    uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
+    for (size_t j = 0; j < heaps_len; ++j) {
+        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+    }
+    const uint32_t k = (uint32_t)scalar_number(args[1], 0, UINT32_MAX);
+    int32_t out = {0};
+    const int32_t status = rm_cgt_moore_nim_is_p_position(heaps, heaps_len, k, &out, &detail);
+    mxFree(heaps);
+    check_status(status, &detail);
+    return scalar(mxINT32_CLASS, &out, sizeof(out));
+}
+static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t set_len = vector_length(args[0]);
+    uint32_t *set = mxCalloc(set_len ? set_len : 1, sizeof(*set));
+    for (size_t j = 0; j < set_len; ++j) {
+        set[j] = (uint32_t)number(args[0], j, 0, UINT32_MAX);
+    }
+    const size_t out_len = buffer_length((uint64_t)scalar_number(args[1], 0, EXACT));
+    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxUINT32_CLASS, mxREAL);
+    uint32_t dummy = 0;
+    uint32_t *out = out_len ? mxGetData(result) : &dummy;
+    const int32_t status = rm_cgt_subtraction_grundy(set, set_len, out, out_len, &detail);
+    mxFree(set);
+    check_status(status, &detail);
+    return result;
+}
+static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t set_len = vector_length(args[0]);
+    uint32_t *set = mxCalloc(set_len ? set_len : 1, sizeof(*set));
+    for (size_t j = 0; j < set_len; ++j) {
+        set[j] = (uint32_t)number(args[0], j, 0, UINT32_MAX);
+    }
+    rm_cgt_period out = {0};
+    const int32_t status = rm_cgt_subtraction_period(set, set_len, &out, &detail);
+    mxFree(set);
+    check_status(status, &detail);
+    return pack_rm_cgt_period(out);
+}
+static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    char *code = text(args[0]);
+    const size_t out_len = buffer_length((uint64_t)scalar_number(args[1], 0, EXACT));
+    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxUINT32_CLASS, mxREAL);
+    uint32_t dummy = 0;
+    uint32_t *out = out_len ? mxGetData(result) : &dummy;
+    const int32_t status = rm_cgt_octal_grundy(code, out, out_len, &detail);
+    mxFree(code);
+    check_status(status, &detail);
+    return result;
+}
+static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    char *code = text(args[0]);
+    const size_t out_len = buffer_length((uint64_t)scalar_number(args[1], 0, EXACT));
+    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxUINT32_CLASS, mxREAL);
+    uint32_t dummy = 0;
+    uint32_t *out = out_len ? mxGetData(result) : &dummy;
+    rm_cgt_period period = {0};
+    const int32_t status = rm_cgt_octal_period(code, out, out_len, &period, &detail);
+    mxFree(code);
+    check_status(status, &detail);
+    const char *names[] = {"values", "period"};
+    mxArray *combined = mxCreateStructMatrix(1, 1, 2, names);
+    mxSetField(combined, 0, "values", result);
+    mxSetField(combined, 0, "period", pack_rm_cgt_period(period));
+    return combined;
+}
+static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t blue_len = vector_length(args[0]);
+    uint8_t *blue = mxCalloc(blue_len ? blue_len : 1, sizeof(*blue));
+    for (size_t j = 0; j < blue_len; ++j) {
+        blue[j] = (uint8_t)number(args[0], j, 0, 1);
+    }
+    rm_cgt_dyadic out = {0};
+    const int32_t status = rm_cgt_blue_red_string_value(blue, blue_len, &out, &detail);
+    mxFree(blue);
+    check_status(status, &detail);
+    return pack_rm_cgt_dyadic(out);
+}
+static mxArray *call_green_tree_value(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t parent_len = vector_length(args[0]);
+    uint32_t *parent = mxCalloc(parent_len ? parent_len : 1, sizeof(*parent));
+    for (size_t j = 0; j < parent_len; ++j) {
+        parent[j] = (uint32_t)number(args[0], j, 0, UINT32_MAX);
+    }
+    uint64_t out = {0};
+    const int32_t status = rm_cgt_green_tree_value(parent, parent_len, &out, &detail);
+    mxFree(parent);
+    check_status(status, &detail);
+    return scalar(mxUINT64_CLASS, &out, sizeof(out));
+}
 static mxArray *call_simplest_between(const mxArray **args, size_t i, int prototype) {
     rm_cgt_dyadic out = {0};
     if (!prototype) {
@@ -188,6 +321,37 @@ static mxArray *call_simplest_between(const mxArray **args, size_t i, int protot
         const int32_t status = rm_cgt_simplest_between((int32_t)number(args[0], i, INT32_MIN, INT32_MAX), &lo, (int32_t)number(args[3], i, INT32_MIN, INT32_MAX), &hi, &out, &detail);
         check_status(status, &detail);
     }
+    return pack_rm_cgt_dyadic(out);
+}
+static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    rm_cgt_dyadic x = {
+        (int64_t)scalar_number(args[0], -EXACT, EXACT),
+        (uint32_t)scalar_number(args[1], 0, UINT32_MAX)};
+    uint64_t capacity = 0;
+    check_status(rm_cgt_birthday(&x, &capacity, &detail), &detail);
+    const size_t out_len = buffer_length(capacity);
+    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxINT8_CLASS, mxREAL);
+    int8_t dummy = 0;
+    int8_t *out = out_len ? mxGetData(result) : &dummy;
+    size_t len = {0};
+    const int32_t status = rm_cgt_sign_expansion(&x, out, out_len, &len, &detail);
+    check_status(status, &detail);
+    return result;
+}
+static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t signs_len = vector_length(args[0]);
+    int8_t *signs = mxCalloc(signs_len ? signs_len : 1, sizeof(*signs));
+    for (size_t j = 0; j < signs_len; ++j) {
+        signs[j] = (int8_t)number(args[0], j, -1, 1);
+    }
+    rm_cgt_dyadic out = {0};
+    const int32_t status = rm_cgt_from_sign_expansion(signs, signs_len, &out, &detail);
+    mxFree(signs);
+    check_status(status, &detail);
     return pack_rm_cgt_dyadic(out);
 }
 static mxArray *call_canonical_options(const mxArray **args, size_t i, int prototype) {
@@ -213,6 +377,20 @@ static mxArray *call_thermograph_of_number(const mxArray **args, size_t i, int p
         check_status(status, &detail);
     }
     return pack_rm_cgt_thermograph(out);
+}
+static mxArray *call_green_graph_value(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t edges_len = vector_length(args[0]);
+    uint32_t *edges = mxCalloc(edges_len ? edges_len : 1, sizeof(*edges));
+    for (size_t j = 0; j < edges_len; ++j) {
+        edges[j] = (uint32_t)number(args[0], j, 0, UINT32_MAX);
+    }
+    uint64_t out = {0};
+    const int32_t status = rm_cgt_green_graph_value(edges, edges_len, &out, &detail);
+    mxFree(edges);
+    check_status(status, &detail);
+    return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
 static mxArray *call_nim_discrete_log(const mxArray **args, size_t i, int prototype) {
     uint64_t out = {0};
@@ -268,6 +446,20 @@ static mxArray *call_nim_inverse_128(const mxArray **args, size_t i, int prototy
     }
     return pack_rm_cgt_u128(out);
 }
+static mxArray *call_staircase_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t coins_len = vector_length(args[0]);
+    uint64_t *coins = mxCalloc(coins_len ? coins_len : 1, sizeof(*coins));
+    for (size_t j = 0; j < coins_len; ++j) {
+        coins[j] = (uint64_t)number(args[0], j, 0, EXACT);
+    }
+    rm_cgt_nim_move out = {0};
+    const int32_t status = rm_cgt_staircase_nim_winning_move(coins, coins_len, &out, &detail);
+    mxFree(coins);
+    check_status(status, &detail);
+    return pack_rm_cgt_nim_move(out);
+}
 static mxArray *call_lasker_nim_grundy(const mxArray **args, size_t i, int prototype) {
     uint64_t out = {0};
     if (!prototype) {
@@ -277,26 +469,68 @@ static mxArray *call_lasker_nim_grundy(const mxArray **args, size_t i, int proto
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
+static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    const size_t heaps_len = vector_length(args[0]);
+    uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
+    for (size_t j = 0; j < heaps_len; ++j) {
+        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+    }
+    int32_t out = {0};
+    const int32_t status = rm_cgt_lasker_nim_is_p_position(heaps, heaps_len, &out, &detail);
+    mxFree(heaps);
+    check_status(status, &detail);
+    return scalar(mxINT32_CLASS, &out, sizeof(out));
+}
+static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype) {
+    (void)i; (void)prototype;
+    rm_cgt_error_detail detail = {0};
+    char *code = text(args[0]);
+    const size_t out_len = buffer_length((uint64_t)scalar_number(args[1], 0, EXACT));
+    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxUINT32_CLASS, mxREAL);
+    uint32_t dummy = 0;
+    uint32_t *out = out_len ? mxGetData(result) : &dummy;
+    const int32_t status = rm_cgt_hex_grundy(code, out, out_len, &detail);
+    mxFree(code);
+    check_status(status, &detail);
+    return result;
+}
 static const Entry entries[] = {
-    {"nim_product", 2, call_nim_product},
-    {"nim_square", 1, call_nim_square},
-    {"nim_power", 2, call_nim_power},
-    {"nim_inverse", 1, call_nim_inverse},
-    {"nim_sqrt", 1, call_nim_sqrt},
-    {"nim_trace", 1, call_nim_trace},
-    {"nim_order", 1, call_nim_order},
-    {"wythoff_pair", 1, call_wythoff_pair},
-    {"is_wythoff_p_position", 2, call_is_wythoff_p_position},
-    {"wythoff_winning_move", 2, call_wythoff_winning_move},
-    {"birthday", 2, call_birthday},
-    {"simplest_between", 6, call_simplest_between},
-    {"canonical_options", 2, call_canonical_options},
-    {"thermograph_of_number", 2, call_thermograph_of_number},
-    {"nim_discrete_log", 2, call_nim_discrete_log},
-    {"nim_is_primitive", 1, call_nim_is_primitive},
-    {"nim_product_128", 4, call_nim_product_128},
-    {"nim_square_128", 2, call_nim_square_128},
-    {"nim_power_128", 4, call_nim_power_128},
-    {"nim_inverse_128", 2, call_nim_inverse_128},
-    {"lasker_nim_grundy", 1, call_lasker_nim_grundy},
+    {"nim_product", 2, 0, call_nim_product},
+    {"nim_square", 1, 0, call_nim_square},
+    {"nim_power", 2, 0, call_nim_power},
+    {"nim_inverse", 1, 0, call_nim_inverse},
+    {"nim_sqrt", 1, 0, call_nim_sqrt},
+    {"nim_trace", 1, 0, call_nim_trace},
+    {"nim_order", 1, 0, call_nim_order},
+    {"wythoff_pair", 1, 0, call_wythoff_pair},
+    {"is_wythoff_p_position", 2, 0, call_is_wythoff_p_position},
+    {"wythoff_winning_move", 2, 0, call_wythoff_winning_move},
+    {"birthday", 2, 0, call_birthday},
+    {"nim_winning_move", 1, 1, call_nim_winning_move},
+    {"misere_nim_is_p_position", 1, 1, call_misere_nim_is_p_position},
+    {"moore_nim_is_p_position", 2, 1, call_moore_nim_is_p_position},
+    {"subtraction_grundy", 2, 1, call_subtraction_grundy},
+    {"subtraction_period", 1, 1, call_subtraction_period},
+    {"octal_grundy", 2, 1, call_octal_grundy},
+    {"octal_period", 2, 1, call_octal_period},
+    {"blue_red_string_value", 1, 1, call_blue_red_string_value},
+    {"green_tree_value", 1, 1, call_green_tree_value},
+    {"simplest_between", 6, 0, call_simplest_between},
+    {"sign_expansion", 2, 1, call_sign_expansion},
+    {"from_sign_expansion", 1, 1, call_from_sign_expansion},
+    {"canonical_options", 2, 0, call_canonical_options},
+    {"thermograph_of_number", 2, 0, call_thermograph_of_number},
+    {"green_graph_value", 1, 1, call_green_graph_value},
+    {"nim_discrete_log", 2, 0, call_nim_discrete_log},
+    {"nim_is_primitive", 1, 0, call_nim_is_primitive},
+    {"nim_product_128", 4, 0, call_nim_product_128},
+    {"nim_square_128", 2, 0, call_nim_square_128},
+    {"nim_power_128", 4, 0, call_nim_power_128},
+    {"nim_inverse_128", 2, 0, call_nim_inverse_128},
+    {"staircase_nim_winning_move", 1, 1, call_staircase_nim_winning_move},
+    {"lasker_nim_grundy", 1, 0, call_lasker_nim_grundy},
+    {"lasker_nim_is_p_position", 1, 1, call_lasker_nim_is_p_position},
+    {"hex_grundy", 2, 1, call_hex_grundy},
 };
