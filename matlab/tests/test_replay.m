@@ -7,7 +7,10 @@ function test_replay()
     count = sscanf(lines{end}, 'END %d');
     assert(isscalar(count) && count == numel(lines) - 1, 'END count');
     bound = ricemath_cgt_mex('functions');
-    seen = {}; missing = {}; differences = 0; replayed = 0;
+    seen = {};
+    missing = {};
+    differences = 0;
+    replayed = 0;
     for index = 1:count
         fields = strsplit(lines{index}, '\t');
         assert(numel(fields) == 8 && strcmp(fields{1}, 'R'), 'Invalid R line');
@@ -21,29 +24,39 @@ function test_replay()
         try
             args = arguments(name, slots(fields{5}));
             [result, err] = feval(['ricemath.cgt.', name], args{:});
-            status = 0; field = '-'; actual = uint64([]);
+            status = 0;
+            field = '-';
+            actual = uint64([]);
             if isempty(err)
                 actual = encode_result(name, result);
             else
                 status = double(err.status);
-                if ~isempty(err.field); field = err.field; end
+                if ~isempty(err.field)
+                    field = err.field;
+                end
             end
+            expected = slots(fields{6});
             same = status == str2double(fields{7}) && strcmp(field, fields{8}) && ...
-                   isequal(actual(:), slots(fields{6})(:));
+                   isequal(actual(:), expected(:));
         catch fault
             same = false;
-            if differences < 10; fprintf('%s\n', fault.message); end
+            if differences < 10
+                fprintf('%s\n', fault.message);
+            end
         end
         if ~same
             differences = differences + 1;
-            if differences <= 10; fprintf('line %d: %s\n', index, name); end
+            if differences <= 10
+                fprintf('line %d: %s\n', index, name);
+            end
         end
     end
     without_rows = setdiff(bound, seen);
     fprintf('MATLAB replay: %d native rows, %d replayed, %d unbound, %d differences\n', ...
             count, replayed, count - replayed, differences);
-    assert(isequal(sort(unique(missing)), sort({'nim_product_128', 'nim_square_128', ...
-           'nim_power_128', 'nim_inverse_128', 'thermograph'})), 'Functions without bindings changed');
+    unbound = {'nim_product_128', 'nim_square_128', 'nim_power_128', ...
+               'nim_inverse_128', 'thermograph'};
+    assert(isequal(sort(unique(missing)), sort(unbound)), 'Functions without bindings changed');
     assert(isequal(sort(without_rows), sort({'nim_discrete_log'; 'nim_is_primitive'})), ...
            'Bound functions without native rows changed');
     assert(differences == 0, 'Fixture replay differs');
@@ -52,13 +65,15 @@ end
 function words = slots(text)
     % Parse both halves separately so hexadecimal integers never round.
     words = uint64([]);
-    if strcmp(text, '-'); return; end
+    if strcmp(text, '-')
+        return
+    end
     tokens = strsplit(text, ',');
     for item = tokens
         token = item{1};
         assert(~isempty(regexp(token, '^[0-9a-f]{16}$', 'once')), 'Invalid bit slot');
         words(end + 1) = bitor(bitshift(uint64(hex2dec(token(1:8))), 32), ...
-                              uint64(hex2dec(token(9:16))));
+                               uint64(hex2dec(token(9:16))));
     end
 end
 
