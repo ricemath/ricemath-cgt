@@ -7,3 +7,4 @@ The five integration tests pass in 0.17 seconds and Clippy passes. The baseline 
 The added private text-copy test and integration tests pass; the baseline run confirms the constant graph results were missed before this change. The project gate is running while baseline mutation analysis finishes.
 Baseline analysis also reproduces the conjunction and equality guard survivors; no production change is needed. Waiting for both mutation results and the gate before finalizing verification counts.
 Baseline mutations and gate are being monitored; tests and production scope remain unchanged.
+Baseline mutations and gate are being monitored; tests and production scope remain unchanged.
