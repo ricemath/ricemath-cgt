@@ -60,11 +60,20 @@ await test("Given one changed output line, when checked, then the failure names 
       expected.text,
       expected.text.replace(line + "\n", line + " changed\n"),
     );
-    assert.throws((): void => checkOutput(changed, expected.text), {
-      message: new RegExp(`docs/excel\\.md:${String(expected.line + index)}: output line differs`),
-    });
+    assert.throws(
+      (): void => {
+        checkOutput(changed, expected.text);
+      },
+      {
+        message: new RegExp(
+          `docs/excel\\.md:${String(expected.line + index)}: output line differs`,
+        ),
+      },
+    );
   }
-  assert.throws((): void => block("", "text"), /marker is missing/);
+  assert.throws((): void => {
+    block("", "text");
+  }, /marker is missing/);
 });
 await test("Given the document, when read, then all sections, IDs and owner steps exist without unfinished text", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
