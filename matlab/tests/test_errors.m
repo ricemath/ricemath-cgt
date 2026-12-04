@@ -25,7 +25,7 @@ end
 %!     end
 %!     assert(err.message, expected);
 %!     try
-%!         calls{index}();
+%!         result = calls{index}();
 %!         error('test:missing', 'Expected a C error');
 %!     catch fault
 %!         assert(fault.identifier, ['ricemath:cgt:', kinds{index}]);
