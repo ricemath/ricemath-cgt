@@ -11,8 +11,8 @@ static int same_text(const XLOPER12 *value, const wchar_t *text) {
     return value != NULL && value->xltype == xltypeStr && value->val.str != NULL &&
         (size_t)value->val.str[0] == length && wmemcmp(value->val.str + 1, text, length) == 0;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = L"\007harness";
     if (function == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (function == xlFree) { ++frees; return xlretSuccess; }
