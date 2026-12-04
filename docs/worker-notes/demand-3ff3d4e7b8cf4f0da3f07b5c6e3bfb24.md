@@ -8,3 +8,4 @@ Changed the error-kind test to request one assigned output explicitly; zero-outp
 Native fixture stream generated; full Octave wrapper suite is running. Generator consistency and repeated MATLAB lint checks pass.
 Full Octave suite passed in 43.565 seconds: 2331 native rows, 2301 replayed, 30 unbound thermograph rows, zero differences; all 18 test blocks pass.
 Consolidated exponent coverage with short-buffer coverage to keep handwritten task additions within the 400-line limit; focused errors still pass (4/4 blocks).
+The consolidated error tests pass; the broader gate has passed standard Rust checks and is running the no_std checks. No source changes needed so far.
