@@ -17,6 +17,7 @@ end
 %!     assert(~isfield(err, 'expected') && ~isfield(err, 'found'));
 %!     if index == 1
 %!         assert(err.field, 'a');
+%!         assert(err.reason, 'the nimber 0 has no inverse');
 %!         expected = ['invalid input ', err.field, ': ', err.reason];
 %!     else
 %!         assert(err.field, '');
