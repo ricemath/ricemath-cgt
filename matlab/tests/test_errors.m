@@ -12,7 +12,7 @@ end
 %!     [result, err] = calls{index}();
 %!     assert(isempty(result));
 %!     assert(err.kind_name, kinds{index});
-%!     assert(mod(err.status, 256), index);
+%!     assert(double(mod(err.status, 256)), index);
 %!     assert(isfield(err, 'field') && isfield(err, 'reason'));
 %!     assert(~isfield(err, 'expected') && ~isfield(err, 'found'));
 %!     if index == 1
