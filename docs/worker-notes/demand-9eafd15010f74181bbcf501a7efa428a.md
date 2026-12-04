@@ -28,3 +28,5 @@ Monitoring the unchanged gate with writable caches and the system find utility; 
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
 Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
+Monitoring the unchanged gate with writable caches and the system find utility; the 15 mutant kills and equivalent survivor remain verified.
+Finished: the unchanged project gate exited 0 with GATE GREEN after using writable tool caches and system find. All 15 non-equivalent survivors are caught; one equivalent XOR survivor and the unbounded copy_text mutant are documented. No production code changed.

@@ -44,3 +44,8 @@ repository CPU limit):
 - The five new integration tests completed together in under one second; the
   new private helper test completed in under one hundredth of a second.
 
+- `tools/gate.sh` exited 0 with final line `GATE GREEN`, including workspace,
+  host `no_std`, firmware, C, Go, Perl, WebAssembly and Python checks. The run
+  used `/usr/bin` first in `PATH` to avoid a filename-truncating environment
+  shim, and writable `XDG_CACHE_HOME`, `STATICCHECK_CACHE` and
+  `GOLANGCI_LINT_CACHE` directories under `target/tool-cache`.
