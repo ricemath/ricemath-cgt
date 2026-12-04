@@ -10,7 +10,8 @@ end
 %!     matched = false;
 %!     for row = rows
 %!         fields = strsplit(row{1}, '\t');
-%!         if strcmp(fields{3}, name{1}) && strcmp(fields{7}, '0')
+%!         if strcmp(fields{3}, name{1}) && strcmp(fields{7}, '0') && ...
+%!                 ~strcmp(fields{6}, '0000000000000000')
 %!             words = strsplit(fields{5}, ',');
 %!             args = cellfun(@(s) double(hex2dec(s)), words, 'UniformOutput', false);
 %!             value = feval(['ricemath.cgt.' name{1}], args{:});
@@ -45,4 +46,18 @@ end
 %! assert(status, 0);
 %! for name = strsplit(strtrim(names))
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+cgt', [name{1} '.m']), 'file'), 2);
+%! end
+
+%!test
+%! pair = ricemath.cgt.wythoff_pair([1; 2]);
+%! assert(size(pair), [2, 1]);
+%! assert(ricemath.cgt.is_wythoff_p_position(pair(1).a, pair(1).b), int32(1));
+%! x = struct('num', [1, -1], 'exp', 1);
+%! options = ricemath.cgt.canonical_options(x);
+%! assert(size(options), [1, 2]);
+%! assert(isfield(options, {'has_left', 'has_right', 'left', 'right'}));
+%! for invalid = {NaN, Inf, -1, 0.5, 2 * flintmax, 1i, sparse(1)}
+%!     fail = false;
+%!     try; ricemath.cgt.nim_square(invalid{1}); catch; fail = true; end
+%!     assert(fail);
 %! end
