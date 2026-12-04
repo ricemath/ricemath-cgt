@@ -1,0 +1,723 @@
+{
+  "functions": [
+    {
+      "id": "BLUE_RED_STRING_VALUE",
+      "name": "BLUE_RED_STRING_VALUE",
+      "description": "Evaluate a Blue-Red Hackenbush string from the ground upward.",
+      "parameters": [
+        {
+          "name": "blue",
+          "description": "Edge flags, row by row: 1 blue, 0 red; empty gives zero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GREEN_TREE_VALUE",
+      "name": "GREEN_TREE_VALUE",
+      "description": "Evaluate a rooted Green Hackenbush tree by the colon principle.",
+      "parameters": [
+        {
+          "name": "parent",
+          "description": "Parent vertex indices, row by row, at most 256 edges; entry i-1 is in 0..i-1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GREEN_GRAPH_VALUE",
+      "name": "GREEN_GRAPH_VALUE",
+      "description": "Evaluate a Green Hackenbush graph by fusion.",
+      "parameters": [
+        {
+          "name": "edges",
+          "description": "At most 256 rows of two vertex indices in 0..256; vertex 0 is ground.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_PRODUCT",
+      "name": "NIM_PRODUCT",
+      "description": "Multiply two nimbers in the field below 2^64.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_SQUARE",
+      "name": "NIM_SQUARE",
+      "description": "Square a nimber below 2^64.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_POWER",
+      "name": "NIM_POWER",
+      "description": "Raise a nimber to an integer power; zero to power zero is one.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless exponent, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_INVERSE",
+      "name": "NIM_INVERSE",
+      "description": "Invert a nonzero nimber below 2^64.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 1..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_SQRT",
+      "name": "NIM_SQRT",
+      "description": "Find the unique nim square root below 2^64.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_TRACE",
+      "name": "NIM_TRACE",
+      "description": "Compute the absolute trace from the 64-bit nimber field.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_ORDER",
+      "name": "NIM_ORDER",
+      "description": "Find the multiplicative order of a nonzero nimber.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 1..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_DISCRETE_LOG",
+      "name": "NIM_DISCRETE_LOG",
+      "description": "Find the smallest exponent giving the target in the base subgroup.",
+      "parameters": [
+        {
+          "name": "base",
+          "description": "Dimensionless nimber, whole number in 1..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 1..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_IS_PRIMITIVE",
+      "name": "NIM_IS_PRIMITIVE",
+      "description": "Test whether a nimber generates all nonzero 64-bit nimbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_PRODUCT_128",
+      "name": "NIM_PRODUCT_128",
+      "description": "Multiply two nimbers in the field below 2^128.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_SQUARE_128",
+      "name": "NIM_SQUARE_128",
+      "description": "Square a nimber in the field below 2^128.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_POWER_128",
+      "name": "NIM_POWER_128",
+      "description": "Raise a 128-bit nimber to an integer power; zero to power zero is one.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Dimensionless exponent, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_INVERSE_128",
+      "name": "NIM_INVERSE_128",
+      "description": "Invert a nonzero nimber in the field below 2^128.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless nimber, whole number in 1..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LASKER_NIM_GRUNDY",
+      "name": "LASKER_NIM_GRUNDY",
+      "description": "Find the Grundy nimber of one Lasker nim heap.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Token count, whole number in 0..2^53-1 (exact worksheet input).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NIM_WINNING_MOVE",
+      "name": "NIM_WINNING_MOVE",
+      "description": "Find the first winning heap reduction in normal nim.",
+      "parameters": [
+        {
+          "name": "heaps",
+          "description": "Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MISERE_NIM_IS_P_POSITION",
+      "name": "MISERE_NIM_IS_P_POSITION",
+      "description": "Test whether the player to move loses in last-token-loses nim.",
+      "parameters": [
+        {
+          "name": "heaps",
+          "description": "Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOORE_NIM_IS_P_POSITION",
+      "name": "MOORE_NIM_IS_P_POSITION",
+      "description": "Test whether the player to move loses in Moore's Nim_k.",
+      "parameters": [
+        {
+          "name": "heaps",
+          "description": "Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Maximum heaps changed per move, whole number in 1..2^32-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAIRCASE_NIM_WINNING_MOVE",
+      "name": "STAIRCASE_NIM_WINNING_MOVE",
+      "description": "Find a winning move sending coins from a step to the step below.",
+      "parameters": [
+        {
+          "name": "coins",
+          "description": "Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LASKER_NIM_IS_P_POSITION",
+      "name": "LASKER_NIM_IS_P_POSITION",
+      "description": "Test whether the player to move loses in Lasker nim.",
+      "parameters": [
+        {
+          "name": "heaps",
+          "description": "Token counts, row by row, whole numbers in 0..2^53-1; empty allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OCTAL_GRUNDY",
+      "name": "OCTAL_GRUNDY",
+      "description": "Tabulate octal-game Grundy values starting at the empty heap.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Text 0. followed by 1..32 octal digits, ending nonzero.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Number of heap sizes, whole number in 0..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OCTAL_PERIOD",
+      "name": "OCTAL_PERIOD",
+      "description": "Tabulate octal values and seek the smallest certified period.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Text 0. followed by 1..32 octal digits, ending nonzero.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Number of heap sizes, whole number in 0..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEX_GRUNDY",
+      "name": "HEX_GRUNDY",
+      "description": "Tabulate hexadecimal-game Grundy values starting at the empty heap.",
+      "parameters": [
+        {
+          "name": "code",
+          "description": "Text d0. followed by 1..32 lowercase hex digits; d0 is 0, 4, 8 or c; ending nonzero, or a single 0 when d0 is nonzero.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Number of heap sizes, whole number in 0..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUBTRACTION_GRUNDY",
+      "name": "SUBTRACTION_GRUNDY",
+      "description": "Tabulate subtraction-game Grundy values starting at the empty heap.",
+      "parameters": [
+        {
+          "name": "set",
+          "description": "Removable token counts, row by row, nonempty, strictly increasing integers in 1..64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Number of heap sizes, whole number in 0..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUBTRACTION_PERIOD",
+      "name": "SUBTRACTION_PERIOD",
+      "description": "Find the exact smallest period and preperiod of a subtraction game.",
+      "parameters": [
+        {
+          "name": "set",
+          "description": "Removable token counts, row by row, nonempty, strictly increasing integers in 1..64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BIRTHDAY",
+      "name": "BIRTHDAY",
+      "description": "Count the construction days of a finite surreal number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Two cells: signed whole numerator in -(2^53-1)..2^53-1, exponent in 0..62; value numerator/2^exponent.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIMPLEST_BETWEEN",
+      "name": "SIMPLEST_BETWEEN",
+      "description": "Find the simplest finite surreal strictly between two bounds.",
+      "parameters": [
+        {
+          "name": "lo",
+          "description": "Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; empty means no bound.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hi",
+          "description": "Two cells in the same units and range as lo; empty means no bound; otherwise hi must exceed lo.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGN_EXPANSION",
+      "name": "SIGN_EXPANSION",
+      "description": "Write the sign path of a finite surreal number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Sign capacity, whole number in 0..16777216, at least the birthday.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FROM_SIGN_EXPANSION",
+      "name": "FROM_SIGN_EXPANSION",
+      "description": "Reconstruct a finite surreal from its sign path.",
+      "parameters": [
+        {
+          "name": "signs",
+          "description": "Dimensionless signs -1 or +1, row by row; empty gives zero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CANONICAL_OPTIONS",
+      "name": "CANONICAL_OPTIONS",
+      "description": "Find the canonical left and right options of a finite surreal.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMOGRAPH_OF_NUMBER",
+      "name": "THERMOGRAPH_OF_NUMBER",
+      "description": "Construct the exact thermograph of a finite surreal number.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Two cells: signed whole numerator within 2^53-1 in magnitude, exponent 0..62; value numerator/2^exponent.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THERMOGRAPH",
+      "name": "THERMOGRAPH",
+      "description": "Construct a scaffold thermograph from numeric left and right options.",
+      "parameters": [
+        {
+          "name": "left",
+          "description": "Nonempty rows of signed whole numerators within 2^53-1 in magnitude and exponents 0..62; game values numerator/2^exponent.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "right",
+          "description": "Nonempty rows in the same units and range as left; scaffolds must meet for temperature at least -1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WYTHOFF_PAIR",
+      "name": "WYTHOFF_PAIR",
+      "description": "Find the kth Wythoff losing pair.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Pair index, whole number in 0..2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_WYTHOFF_P_POSITION",
+      "name": "IS_WYTHOFF_P_POSITION",
+      "description": "Test whether two heaps form a losing Wythoff position.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Token count, whole number in 0..2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Token count, whole number in 0..2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WYTHOFF_WINNING_MOVE",
+      "name": "WYTHOFF_WINNING_MOVE",
+      "description": "Find a winning Wythoff move retaining the most tokens.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Token count, whole number in 0..2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Token count, whole number in 0..2^53-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
