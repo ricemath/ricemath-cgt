@@ -57,15 +57,16 @@ typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE library = LoadLibraryW(path);
     if (library == NULL) { fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 2; }
     union { FARPROC address; AutoFunction call; SliceUdf slice; BinaryUdf binary; InfoFunction info; } entry;
     entry.address = symbol(library, "xlAutoOpen"); if (entry.address == NULL) { return 2; }
-    CHECK(entry.call() == 1); CHECK(registrations == 4); CHECK(frees == 1);
+    CHECK(entry.call() == 1); CHECK(registrations == 36); CHECK(frees == 1);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
     const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}; const uint32_t edges[] = {1, 0};
@@ -100,6 +101,7 @@ int main(int argc, char **argv) {
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(coercions >= 6); CHECK(frees == coercions + 1);
+    CHECK(replay(library, argv[2]) == 0);
     CHECK(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u coercions, %u failures\n", registrations, coercions, failures);
     return failures == 0 ? 0 : 1;
