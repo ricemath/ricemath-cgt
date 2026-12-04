@@ -12,7 +12,6 @@
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
 static _Thread_local XLOPER12 output;
-static _Thread_local XLOPER12 pair[2];
 static int Excel12v(int function, XLOPER12 *result, int count, XLOPER12 **args) {
     return callback == NULL ? 1 : callback(function, count, args, result);
 }
@@ -23,6 +22,12 @@ static XLOPER12 *failure(int32_t code) {
     return &output;
 }
 static XLOPER12 *number(uint64_t value) {
+    static _Thread_local XCHAR buffer[24];
+    if (value > UINT64_C(9007199254740991)) {
+        char ascii[24]; const int n = snprintf(ascii, sizeof(ascii), "%" PRIu64, value); buffer[0] = (XCHAR)n;
+        for (int i = 0; i < n; ++i) { buffer[i + 1] = (XCHAR)ascii[i]; }
+        output = (XLOPER12){.val.str = buffer, .xltype = xltypeStr}; return &output;
+    }
     output.xltype = xltypeNum; output.val.num = (double)value; return &output;
 }
 static int integer(double value, uint64_t *out) {
@@ -51,6 +56,9 @@ static int32_t read_cells(const XLOPER12 *multi, SliceShape shape, uint32_t *val
     }
     return RM_CGT_OK;
 }
+static void put_dyadic(rm_cgt_dyadic value);
+static XLOPER12 *finish_result(int32_t status);
+static _Thread_local size_t written;
 static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
     XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
@@ -63,9 +71,7 @@ static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
     if (shape == BLUE) {
         code = rm_cgt_blue_red_string_value(blue, length, &dyadic, NULL);
         if (code != RM_CGT_OK) { return failure(code); }
-        pair[0].xltype = xltypeNum; pair[0].val.num = (double)dyadic.num;
-        pair[1].xltype = xltypeNum; pair[1].val.num = (double)dyadic.exp;
-        output.xltype = xltypeMulti; output.val.array.lparray = pair; output.val.array.rows = 1; output.val.array.columns = 2; return &output;
+        written = 0; put_dyadic(dyadic); return finish_result(code);
     }
     code = shape == TREE ? rm_cgt_green_tree_value(values, length, &nimber, NULL) : rm_cgt_green_graph_value(values, length, &nimber, NULL);
     return code == RM_CGT_OK ? number(nimber) : failure(code);
@@ -78,7 +84,6 @@ typedef enum {
 typedef struct { uint64_t v[8192]; size_t n; } Input;
 static _Thread_local XLOPER12 results[8192];
 static _Thread_local XCHAR digits[8192][24];
-static _Thread_local size_t written;
 /* Kind 1 is unsigned, 2 signed, 3 dyadic, 4 optional dyadic, 0 checked word. */
 static int digit_integer(const XLOPER12 *cell, int signed_value, uint64_t *value) {
     if (cell->xltype == xltypeNum) {
@@ -108,6 +113,13 @@ static int input_values(XLOPER12 *input, int kind, Input *out) {
     out->n = ok ? (size_t)multi.val.array.rows * (size_t)multi.val.array.columns : 0;
     ok = ok && out->n <= 8192 && (out->n == 0 || multi.val.array.lparray != NULL);
     for (size_t i = 0; ok && i < out->n; ++i) {
+        const XLOPER12 *cell = &multi.val.array.lparray[i];
+        if (kind == 5 && cell->xltype == xltypeStr && cell->val.str != NULL) {
+            const size_t n = (size_t)cell->val.str[0];
+            if (out->n != 1 || n > 8192) { ok = 0; break; }
+            for (size_t j = 0; j < n; ++j) { out->v[j] = (uint64_t)cell->val.str[j + 1]; }
+            out->n = n; break;
+        }
         const int sign = kind == 2 || (kind == 3 && i == 0) || (kind == 4 && i == 1);
         ok = digit_integer(&multi.val.array.lparray[i], sign, &out->v[i]);
         if (kind == 0 || (kind == 3 && i != 0) || (kind == 4 && i != 1)) { ok = ok && out->v[i] <= UINT32_MAX; }
@@ -140,10 +152,10 @@ static int32_t nim_call(Operation op, const Input *a, const Input *b) {
         UNARY(nim_square); UNARY(nim_inverse); UNARY(nim_sqrt); UNARY(nim_trace); UNARY(nim_order);
         BINARY(nim_product); BINARY(nim_power); BINARY(nim_discrete_log);
         case OP_nim_is_primitive: status = rm_cgt_nim_is_primitive(a->v[0], &flag, NULL); put_number(flag); return status;
-        case OP_nim_product_128: if (b->n != 2) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_nim_product_128(x, y, &wide, NULL); break;
-        case OP_nim_power_128: if (b->n != 2) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_nim_power_128(x, y, &wide, NULL); break;
-        case OP_nim_square_128: status = rm_cgt_nim_square_128(x, &wide, NULL); break;
-        case OP_nim_inverse_128: status = rm_cgt_nim_inverse_128(x, &wide, NULL); break;
+        case OP_nim_product_128: if (b->n != 2) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_nim_product_128(x.lo, x.hi, y.lo, y.hi, &wide, NULL); break;
+        case OP_nim_power_128: if (b->n != 2) { return RM_CGT_INVALID_INPUT; } status = rm_cgt_nim_power_128(x.lo, x.hi, y.lo, y.hi, &wide, NULL); break;
+        case OP_nim_square_128: status = rm_cgt_nim_square_128(x.lo, x.hi, &wide, NULL); break;
+        case OP_nim_inverse_128: status = rm_cgt_nim_inverse_128(x.lo, x.hi, &wide, NULL); break;
         default: return RM_CGT_UNKNOWN_ERROR;
     }
     if (op >= OP_nim_product_128) { put_integer(wide.lo, 0); put_integer(wide.hi, 0); } else { put_integer(value, 0); } return status;
@@ -207,7 +219,7 @@ static int32_t wythoff_call(Operation op, const Input *a, const Input *b) {
 }
 static XLOPER12 *dispatch(Operation op, XLOPER12 *first, XLOPER12 *second, double length) {
     Input a = {0}, b = {0}; uint64_t count = 0; int kind = 1;
-    if (op >= OP_octal_grundy && op <= OP_subtraction_period) { kind = 0; }
+    if (op >= OP_octal_grundy && op <= OP_subtraction_period) { kind = op <= OP_hex_grundy ? 5 : 0; }
     if (op >= OP_birthday && op <= OP_thermograph_of_number) { kind = op == OP_simplest_between ? 4 : (op == OP_from_sign_expansion ? 2 : 3); }
     written = 0;
     if (!integer(length, &count) || count > UINT32_MAX || !input_values(first, kind, &a) || (second != NULL && !input_values(second, kind, &b))) { return failure(RM_CGT_INVALID_INPUT); }
