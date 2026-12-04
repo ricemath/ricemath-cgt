@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -102,5 +102,34 @@ for (const workflow of [undefined, `steps:\n  - uses: actions/checkout@${'a'.rep
     assert.match(result.output, /workflow actions are pinned by full commit hash/);
     assert.match(result.output, /unexpected cargo invocation/);
     assert.doesNotMatch(result.output, /gate: ERROR:|SKIPPED|GATE GREEN/);
+  });
+}
+
+test('gate shell syntax is valid', () => {
+  const result = spawnSync('/bin/bash', ['-n', new URL('../../tools/gate.sh', import.meta.url).pathname], {
+    encoding: 'utf8', timeout: 2000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('only absent repository files can skip checks', () => {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.equal(skips.length, 5);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+  }
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|CGO_ENABLED=0 go test/);
+  assert.equal(gate.match(/rustup target list/g)?.length, 1);
+});
+
+for (const action of ['actions/checkout@' + 'a'.repeat(39) + ' # v4',
+  'actions/checkout@' + 'a'.repeat(41) + ' # v4',
+  'actions/checkout@' + 'g'.repeat(40) + ' # v4',
+  'actions/checkout@' + 'a'.repeat(40)]) {
+  test(`invalid workflow pin ${action} fails`, (t) => {
+    rejects(runGate(t, { workflow: `steps:\n  - uses: ${action}\n` }),
+      'workflow action must be pinned by full commit hash');
   });
 }

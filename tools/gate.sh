@@ -154,8 +154,8 @@ test ! -e go/go.sum
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
-    out=$("$tool" -l go)
-    if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+  out=$("$tool" -l go)
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 
 step "Go: staticcheck and golangci-lint"
@@ -164,14 +164,13 @@ step "Go: staticcheck and golangci-lint"
 (cd go && golangci-lint run --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-  (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
-
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
