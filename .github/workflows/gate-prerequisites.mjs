@@ -113,6 +113,27 @@ test('gate shell syntax is valid', () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test('XLL harness receives an absolute Windows library path, including spaces', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cgt xll-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'bin'));
+  mkdirSync(join(root, 'target/xll'), { recursive: true });
+  for (const [tool, body] of [['cargo', 'exit 0'], ['wine', 'printf "%s\\n" "$@"']]) {
+    const file = join(root, 'bin', tool);
+    writeFileSync(file, `#!/bin/bash\n${body}\n`);
+    chmodSync(file, 0o755);
+  }
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const script = gate.slice(gate.indexOf('step "XLL: UDF harness under wine"'));
+  const result = spawnSync('/bin/bash', ['-c', `step() { :; }; J='-j 2'; ${script}`], {
+    cwd: root, env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` },
+    encoding: 'utf8', timeout: 2000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.split('\n')[1], `Z:${root.replaceAll('/', '\\')}\\target\\xll\\ricemath_cgt.xll`);
+});
+
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
