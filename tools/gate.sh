@@ -202,19 +202,12 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-# The home cache directory can be unwritable. Keep the analysis output in a
-# writable directory so the checks still run.
-cache_root=${XDG_CACHE_HOME:-$HOME/.cache}
-if [ ! -w "$cache_root/staticcheck" ]; then
-  STATICCHECK_CACHE=${TMPDIR:-/tmp}/ricemath-staticcheck
-  mkdir -p "$STATICCHECK_CACHE"
-  export STATICCHECK_CACHE
-fi
-if [ ! -w "$cache_root/golangci-lint" ]; then
-  GOLANGCI_LINT_CACHE=${TMPDIR:-/tmp}/ricemath-golangci-lint
-  mkdir -p "$GOLANGCI_LINT_CACHE"
-  export GOLANGCI_LINT_CACHE
-fi
+# A home cache can report as writable and still reject new files. Keep the
+# analysis output in a directory this process can create.
+STATICCHECK_CACHE=${TMPDIR:-/tmp}/ricemath-staticcheck
+GOLANGCI_LINT_CACHE=${TMPDIR:-/tmp}/ricemath-golangci-lint
+mkdir -p "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
+export STATICCHECK_CACHE GOLANGCI_LINT_CACHE
 (cd go && staticcheck ./...)
 # Wait for another gate's lint run to release the shared lock.
 (cd go && golangci-lint run --allow-serial-runners ./...)
