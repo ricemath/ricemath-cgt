@@ -6,3 +6,4 @@ Replay test written first; missing results correctly fails rather than skips. Bu
 Implemented all 17 wrappers with integer validation, exact integer cells, and row outputs. Native fixture stream generated; active Rust toolchain lacks wasm target, checking installed alternatives while running TypeScript and lint checks.
 TypeScript passed; fixed the strict lint finding without an exception. An installed alternate Rust toolchain provides wasm, so full replay and gate remain testable without downloads.
 Full native-to-wasm replay passed 1188 bound rows, including 470 wide-input adaptations; 1143 rows are reported as not yet bound. Corrected a staircase edge-test expectation to match step numbering in the Rust contract; added error-field and second-argument validation.
+Focused Node suite is green in about 7 seconds. Strengthened replay to compare reconstructed input slots too; the full project gate is running under the installed wasm-capable toolchain.
