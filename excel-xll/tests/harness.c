@@ -65,6 +65,25 @@ static void check_binary(TwoUdf call, uint64_t expected) {
         const XLOPER12 *result = call(&left, &left); if (i == 0) { CHECK(result->xltype == xltypeNum && result->val.num == (double)expected); } else { CHECK(is_error(result, xlerrNum)); }
     }
 }
+/* Given integer text, when parsed, then preserve limits and reject non-digit input. */
+static void check_integer_text(HMODULE library) {
+    union { FARPROC address; OneUdf one; } call = {.address = symbol(library, "xll_lasker_nim_grundy")};
+    if (call.address == NULL) { return; }
+    const wchar_t *const inputs[] = {L"18446744073709551615", L"18446744073709551616", L"-1", L"1.0", L"+1", L"", L" 1"};
+    for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) {
+        XCHAR buffer[32]; const size_t n = wcslen(inputs[i]); buffer[0] = (XCHAR)n;
+        for (size_t j = 0; j < n; ++j) { buffer[j + 1] = inputs[i][j]; }
+        XLOPER12 cell = {.val.str = buffer, .xltype = xltypeStr}; XLOPER12 input = range(&cell, 1);
+        const XLOPER12 *result = call.one(&input);
+        uint64_t expected = 0; CHECK(rm_cgt_lasker_nim_grundy(UINT64_MAX, &expected, NULL) == 0);
+        double bits = 0; memcpy(&bits, &expected, sizeof(bits));
+        CHECK(i == 0 ? equal_slot(result, bits, 1) : is_error(result, xlerrNum));
+    }
+    XLOPER12 cell = {.val.num = 9007199254740992.0, .xltype = xltypeNum}; XLOPER12 input = range(&cell, 1);
+    CHECK(is_error(call.one(&input), xlerrNum));
+    call.address = symbol(library, "xll_nim_square");
+    CHECK(is_error(call.one(&input), xlerrNum));
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
@@ -106,6 +125,7 @@ int main(int argc, char **argv) {
     input.xltype = xltypeNum; input.val.num = 1; CHECK(same_text(entry.info(&input), L"ricemath cgt"));
     entry.address = symbol(library, "xlAutoClose"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(coercions >= 6); CHECK(frees == coercions + 1);
+    check_integer_text(library);
     CHECK(xll_replay(library, argv[2]) == 0);
     CHECK(FreeLibrary(library) != 0);
     printf("XLL: %u registrations, %u coercions, %u failures\n", registrations, coercions, failures);
