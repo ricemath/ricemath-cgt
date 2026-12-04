@@ -70,17 +70,22 @@ observed in the unmodified implementation; this tests-only row changes none.
 
 ## Validation
 
-- `cargo-mutants 27.1.0` is installed. Both requested full six-file
-  commands were started (the second used an `-after` output directory to
-  preserve the first run); each discovered 498 mutants, but both were
-  interrupted to fit the session budget, so no full-sweep result is claimed.
-- A filtered full-suite run covers the supplied 17 mutations; cargo-mutants
-  additionally selects the neighboring ground `time` and `incoming` field
-  deletions, making 19 generated cases. Results are pending.
-- A separate run restricted to the new integration test file catches the
-  endpoint `||` to `&&` mutation; its expected three misses are the three
-  ground field deletions, because that restricted test file does not cover
-  graph traversal (the supplied full-suite run checks those independently).
+The integration test `graph_rejects_either_invalid_endpoint_before_traversal`
+checks the observable regression: given an endpoint above 256, when the graph
+is evaluated, then the error is `InvalidInput` naming `edges`, including when
+the edge is disconnected. It covers both endpoints, 257, 258 and `u32::MAX`.
+`graph_accepts_the_last_label_in_either_endpoint` checks the other side of the
+boundary with stems, a two-edge path, a grounded loop and a floating component.
+The exact values follow from the available edge cuts and the mex definition.
+`zero_sign_expansion_writes_no_signs` checks the zero-length write contract
+underlying the sign-comparison equivalence, including spare output slots.
+
+- `cargo-mutants 27.1.0` is installed. The requested unrestricted six-file
+  sweep discovered 498 candidates and passed its baseline (23 seconds to build,
+  29 seconds to test); it was interrupted to prioritize completion of the audit.
+- A second six-file sweep is running with `-- --lib --tests` and `--timeout 30`.
+  Both sweeps use `-j 4 --jobserver-tasks 2` to limit shared CPU concurrency.
+  Doctests remain part of the project gate. Final mutation results are pending.
 - `cargo test --offline --locked -j 2 --test mutants_2_wythoff_nimfield`
-  passes all four tests, including two shared-helper checks, in 0.10 seconds.
-- `tools/gate.sh` is running; no final gate result is claimed yet.
+  passes all five tests, including two shared-helper checks, in 0.07 seconds.
+- Focused Clippy passes with warnings denied. The final project gate is pending.
