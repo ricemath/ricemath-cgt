@@ -142,7 +142,7 @@ await test("Excel gate skips absent tools and leaves the package unchanged", asy
     have() { echo "SKIPPED: $1 is not installed"; return 1; }
     ${excelGate}`,
     ],
-    { encoding: "utf8" },
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/dev/null" } },
   );
   assert.equal(result.status, 0, result.stderr);
   for (const tool of ["tsc", "eslint", "prettier", "node"]) {
