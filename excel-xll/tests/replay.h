@@ -1,5 +1,12 @@
 #ifndef RM_CGT_XLL_REPLAY_H
 #define RM_CGT_XLL_REPLAY_H
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <stdio.h>
+#include "xll_abi.h"
+int xll_replay(HMODULE library, const char *path);
+#ifdef RM_CGT_XLL_REPLAY_IMPLEMENTATION
 /* Replay native result slots through exported Excel entry points. */
 #include <inttypes.h>
 #include <stdlib.h>
@@ -90,7 +97,7 @@ static int coverage(HMODULE library) {
     return missing != 0;
 }
 static int compare_result(const XLOPER12 *result, unsigned id, int32_t status, const double *expected, size_t count) {
-    if (status != 0) { return is_error(result, (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue); }
+    if (status != 0) { const int32_t error = (status % 256 == 1 || status % 256 == 2) ? xlerrNum : xlerrValue; return result->xltype == xltypeErr && result->val.err == error; }
     if (result->xltype != xltypeMulti) { return count == 1 && equal_slot(result, expected[0], raw_output(id, 0)); }
     if (result->val.array.rows != 1 || result->val.array.columns != (int32_t)count) { return 0; }
     if (count != 0 && result->val.array.lparray == NULL) { return 0; }
@@ -123,4 +130,6 @@ static int replay(HMODULE library, const char *path) {
     printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences);
     return differences != 0 || !ended || rows != end_count;
 }
+int xll_replay(HMODULE library, const char *path) { const int missing = coverage(library); return replay(library, path) || missing; }
+#endif
 #endif
