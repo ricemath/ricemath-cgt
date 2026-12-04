@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/cgt.js";
+import { cell, setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+type Cell = number | string | boolean;
+const bindings: Record<string, (...args: never[]) => Cell | Cell[][]> = functions;
+const path = process.env.RICEMATH_CGT_WASM;
+assert.ok(path);
+const module = await load(await readFile(path));
+setEngine(module);
+const f = module.f64;
+function flatten(value: unknown): Cell[] {
+  if (typeof value === "bigint") return [cell(value)];
+  if (value === null) return [0, 0];
+  if (typeof value === "object") return Object.values(value).flatMap(flatten);
+  assert.ok(typeof value === "number" || typeof value === "boolean");
+  return [value];
+}
+await test("Given two valid inputs per function, when called, then every wrapper field is exact", (): void => {
+  for (const n of [0, 3]) {
+    const x = { numerator: n - 1, exponent: 1 };
+    const range = [[n - 1, 1]];
+    const left = { number: { numerator: n + 1, exponent: 0 } };
+    const right = { number: { numerator: n - 1, exponent: 0 } };
+    const cases: [string, unknown[], unknown][] = [
+      ["lasker_nim_is_p_position", [[[n], [n]]], f.laskerNimIsPPosition([n, n])],
+      ["octal_grundy", ["0.3", n], f.octalGrundy(n, "0.3")],
+      ["hex_grundy", ["0.f", n], f.hexGrundy(n, "0.f")],
+      ["subtraction_grundy", [[[1], [3]], n], f.subtractionGrundy(n, [1, 3])],
+      ["subtraction_period", [[[1, n + 2]]], f.subtractionPeriod([1, n + 2])],
+      ["birthday", [range], f.birthday(x)],
+      ["simplest_between", [[], range], f.simplestBetween(null, x)],
+      ["sign_expansion", [range, 8], f.signExpansion(x, 8)],
+      ["from_sign_expansion", [n ? [[1], [-1, 1]] : []], f.fromSignExpansion(n ? [1, -1, 1] : [])],
+      ["thermograph_of_number", [range], f.thermographOfNumber(x)],
+      [
+        "thermograph",
+        [[[n + 1, 0]], [[n - 1, 0]]],
+        f.thermograph({ left: [left], right: [right] }),
+      ],
+      ["wythoff_pair", [n], f.wythoffPair(n)],
+      ["is_wythoff_p_position", [n, n + 1], f.isWythoffPPosition(n, n + 1)],
+      ["wythoff_winning_move", [n, n + 1], f.wythoffWinningMove(n, n + 1)],
+    ];
+    const period = f.octalPeriod(n, "0.3");
+    cases.push([
+      "octal_period",
+      ["0.3", n],
+      [period.found, period.start, period.period, ...period.values],
+    ]);
+    const options = f.canonicalOptions(x);
+    cases.push([
+      "canonical_options",
+      [range],
+      [
+        options.left !== null,
+        options.right !== null,
+        ...flatten(options.left),
+        ...flatten(options.right),
+      ],
+    ]);
+    for (const [name, args, value] of cases) {
+      let expected: Cell | Cell[][];
+      if (typeof value === "bigint") expected = cell(value);
+      else if (typeof value === "boolean") expected = value;
+      else if (name.endsWith("grundy") || name === "sign_expansion")
+        expected = flatten(value).map((v) => [v]);
+      else if (name.startsWith("thermograph")) {
+        const graph = value as ReturnType<typeof f.thermograph>;
+        const fields = flatten(graph);
+        fields.splice(4, 0, graph.left_wall.length, graph.right_wall.length);
+        expected = [fields];
+      } else expected = [flatten(value)];
+      const fn = bindings[name];
+      assert.ok(fn, name);
+      assert.deepEqual(fn(...(args as never[])), expected, name);
+    }
+  }
+});
+await test("Given invalid module inputs, when called, then Excel errors identify the input", (): void => {
+  const cases: [string, unknown[], string][] = [
+    ["lasker_nim_is_p_position", [[[NaN]]], "heaps"],
+    ["octal_grundy", ["0.0", 4], "code"],
+    ["subtraction_period", [[[0]]], "set"],
+    ["simplest_between", [[[1, 0]], [[0, 0]]], "hi"],
+    ["thermograph", [[], []], "left"],
+    ["wythoff_pair", [-1], "k"],
+  ];
+  for (const [name, args, input] of cases) {
+    const fn = bindings[name];
+    assert.ok(fn, name);
+    assert.throws(() => fn(...(args as never[])), new RegExp(`#NUM!.*${input}`));
+  }
+});
