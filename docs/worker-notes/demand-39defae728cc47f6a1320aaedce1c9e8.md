@@ -11,3 +11,4 @@ Standalone strict type checks and eslint pass for both new TypeScript files (144
 Verified README against the actual checkout base: exactly the requested Excel bullet was added. Diff whitespace check and prettier pass; only task files plus the required worker notes changed.
 Confirmed README changes exactly one line against checkout base 2262c86. Kept example-path handling portable with fileURLToPath; full gate is completing no_std validation.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable XDG and golangci-lint cache paths under target/.
+The gate retry uses writable cache environment variables only. Final focused docs checks pass, including the portable example path and exact source/output comparison.
