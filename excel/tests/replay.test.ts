@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/cgt.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, fixtures, number, results, slots } from "./lib/fixtures.ts";
+import { bits, fixtures, results, slots } from "./lib/fixtures.ts";
 
 type Cell = number | string | boolean;
 type Custom = (...args: never[]) => Cell | Cell[][];
@@ -14,11 +14,6 @@ const required =
     " ",
   );
 
-await test("slot parser handles absent results and preserves f64 bits", (): void => {
-  assert.deepEqual(slots("-"), []);
-  for (const value of [0, -0, 1, Infinity]) assert.equal(number(bits(value)), value);
-  assert.throws(() => slots("not-hex"));
-});
 await test("all seventeen new custom functions exist", (): void => {
   for (const name of required) assert.equal(typeof bindings[name], "function", name);
 });

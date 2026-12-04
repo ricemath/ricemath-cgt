@@ -7,3 +7,4 @@ Implemented all 17 wrappers with integer validation, exact integer cells, and ro
 TypeScript passed; fixed the strict lint finding without an exception. An installed alternate Rust toolchain provides wasm, so full replay and gate remain testable without downloads.
 Full native-to-wasm replay passed 1188 bound rows, including 470 wide-input adaptations; 1143 rows are reported as not yet bound. Corrected a staircase edge-test expectation to match step numbering in the Rust contract; added error-field and second-argument validation.
 Focused Node suite is green in about 7 seconds. Strengthened replay to compare reconstructed input slots too; the full project gate is running under the installed wasm-capable toolchain.
+Full gate stopped on existing unwrap_used violations in tests/hackenbush.rs:44 and :102, outside authorized Excel paths. Checking the default toolchain gate and finishing all Excel type/lint/replay checks without weakening rules.
