@@ -4,3 +4,4 @@ I will verify that the tests fail under representative mutations, run the worksp
 The baseline mutation run is active with two jobs to obey the CPU limit; the first focused tests cover graph bounds, error details and both integer halves.
 Focused assertions passed initially, but importing the root fixture helpers added tests with the wrong C-package fixture path; replaced that import with local common helpers. Added private text-copy capacity checks and documented all 16 listed mutations plus the unbounded timeout.
 The five integration tests pass in 0.17 seconds and Clippy passes. The baseline run reproduced the copy_text division-by-one timeout; production code stays unchanged and the report identifies its missing loop limit.
+The added private text-copy test and integration tests pass; the baseline run confirms the constant graph results were missed before this change. The project gate is running while baseline mutation analysis finishes.
