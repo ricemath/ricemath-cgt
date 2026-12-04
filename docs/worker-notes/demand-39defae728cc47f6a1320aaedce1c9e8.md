@@ -16,3 +16,5 @@ No source changes remain. Waiting for the full gate retry, which has passed stan
 Writable cache settings resolved the environment failure: Go staticcheck and golangci-lint report zero issues. Gate is now running Go race tests and benchmarks.
 - 2026-12-04T15:28:21Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-39defae728cc47f6a1320aaedce1c9e8.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 Go race tests and benchmark checks passed. Gate continues through cross builds before the remaining language-binding checks.
+The full gate passed Go cross builds, then stopped because its Perl filename list contained output-compression text. Investigating command interception; protected source files remain unchanged.
+Found the cause: the launcher places a compressing find shim on PATH, corrupting the Perl filename array. Retry exports a shell function using /usr/bin/find for exact internal filenames, while retaining rtk for session commands.
