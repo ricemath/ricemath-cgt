@@ -60,3 +60,25 @@ end
 %! assert(size(ricemath.cgt.octal_grundy('0.3', 0)), [0, 1]);
 %! assert(ricemath.cgt.misere_nim_is_p_position([]), int32(0));
 %! assert(ricemath.cgt.lasker_nim_is_p_position([]), int32(1));
+
+%!test
+%! % Given invalid values and text, when converted, then the binding rejects them.
+%! calls = {@() ricemath.cgt.from_sign_expansion([1, 0]), ...
+%!          @() ricemath.cgt.blue_red_string_value([1, 2]), ...
+%!          @() ricemath.cgt.moore_nim_is_p_position([1, 2], [1, 2]), ...
+%!          @() ricemath.cgt.hex_grundy(['0.3'; '0.3'], 8), ...
+%!          @() ricemath.cgt.octal_grundy(['0.3', char(0), '7'], 8), ...
+%!          @() ricemath.cgt.subtraction_grundy([], 0), ...
+%!          @() ricemath.cgt.sign_expansion(struct('num', [1, 2], 'exp', 0))};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('test:missing', 'Expected an error');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:cgt:invalid_input');
+%!     end
+%! end
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(skipped, '');
+%! assert(ricemath.cgt.nim_winning_move([1; 2]), ricemath.cgt.nim_winning_move([1, 2]));
