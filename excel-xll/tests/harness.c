@@ -57,7 +57,7 @@ typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds this single harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
