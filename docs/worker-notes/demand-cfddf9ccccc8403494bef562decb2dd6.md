@@ -8,3 +8,5 @@ The gate has passed fixture/spec/doc checks, formatting and Rust lint checks; it
 Language lint checks passed and the gate reached workspace tests. The mutation runner has reported no additional survivor yet; await its summary before recording counts.
 - 2026-12-04T05:53:33Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/mutants/capi-2-u128-of.md, docs/worker-notes/demand-cfddf9ccccc8403494bef562decb2dd6.md.
 Mutation sweep 1 finished with exit 3.
+Project gate remains active; waiting for the offline verification summary.
+Mutation sweep 2 remains active; waiting for the offline verification summary.
