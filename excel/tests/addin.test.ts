@@ -31,7 +31,7 @@ await test("Given the JSDoc, when checked, then 37 function records and the regi
   });
   assert.equal(ids.length, 37);
   const source = readFileSync("excel/src/register.ts", "utf8");
-  const entries = [...source.matchAll(/^  ([A-Z_]+): functions\.([a-z_0-9]+),$/gm)];
+  const entries = [...source.matchAll(/^  ([A-Z_0-9]+): functions\.([a-z_0-9]+),$/gm)];
   assert.deepEqual(entries.map((m) => m[1]).sort(), ids.sort());
   assert.deepEqual(entries.map((m) => m[2]).sort(), Object.keys(functions).sort());
 });
@@ -40,7 +40,10 @@ await test("Given changed parameter text, when checked, then the function and fi
   const path = join(root, "excel/src/functions.ts");
   const generated = join(root, "excel/generated/functions.json");
   const before = readFileSync(generated, "utf8");
-  writeFileSync(path, readFileSync(path, "utf8").replace("@param blue Edge", "@param blue Changed edge"));
+  writeFileSync(
+    path,
+    readFileSync(path, "utf8").replace("@param blue Edge", "@param blue Changed edge"),
+  );
   const result = run(root, "functions-json", "--check");
   assert.equal(result.status, 1);
   assert.match(String(result.stderr), /BLUE_RED_STRING_VALUE.*line \d+/);
@@ -66,7 +69,7 @@ await test("Given a valid manifest, when checked, then it passes; invalid namesp
   const original = readFileSync(path, "utf8");
   assert.equal(run(root, "check-manifest").status, 0);
   for (const [from, to] of [
-    ["DefaultValue=\"CGT\"", "DefaultValue=\"OTHER\""],
+    ['DefaultValue="CGT"', 'DefaultValue="OTHER"'],
     ["/excel/src/functions.html", "/missing.html"],
     ["</OfficeApp>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
