@@ -10,3 +10,4 @@ Full Octave suite passed in 43.565 seconds: 2331 native rows, 2301 replayed, 30 
 Consolidated exponent coverage with short-buffer coverage to keep handwritten task additions within the 400-line limit; focused errors still pass (4/4 blocks).
 The consolidated error tests pass; the broader gate has passed standard Rust checks and is running the no_std checks. No source changes needed so far.
 Waiting for the remaining cross-language gate checks; the focused MATLAB replay remains green with 2301 bound rows.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp, without repository configuration changes.
