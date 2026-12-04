@@ -73,152 +73,152 @@ static inline mxArray *pack_rm_cgt_thermograph(rm_cgt_thermograph value) {
     }
     return result;
 }
-static mxArray *call_nim_product(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_product(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_product((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_product(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_square(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_square(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_square((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_square(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_power(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_power(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_power((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_power(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_inverse(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_inverse(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_inverse((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_inverse(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_sqrt(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_sqrt(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_sqrt((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_sqrt(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_trace(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_trace(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_trace((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_trace(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_order(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_order(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_order((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_order(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_wythoff_pair(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_wythoff_pair(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_pair out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_wythoff_pair((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_wythoff_pair(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_pair(out);
 }
-static mxArray *call_is_wythoff_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_is_wythoff_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     int32_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_is_wythoff_p_position((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_is_wythoff_p_position(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_wythoff_winning_move(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_wythoff_winning_move(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_pair out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_wythoff_winning_move((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_wythoff_winning_move(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_pair(out);
 }
-static mxArray *call_birthday(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_birthday(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
         rm_cgt_dyadic x = {
-            (int64_t)number(args[0], i, -EXACT, EXACT),
+            signed_integer(args[0], i),
             (uint32_t)number(args[1], i, 0, UINT32_MAX)};
         const int32_t status = rm_cgt_birthday(&x, &out, &detail);
-        check_status(status, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_winning_move(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
     uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
     for (size_t j = 0; j < heaps_len; ++j) {
-        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+        heaps[j] = unsigned_integer(args[0], j);
     }
     rm_cgt_nim_move out = {0};
     const int32_t status = rm_cgt_nim_winning_move(heaps, heaps_len, &out, &detail);
     mxFree(heaps);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_nim_move(out);
 }
-static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_misere_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
     uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
     for (size_t j = 0; j < heaps_len; ++j) {
-        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+        heaps[j] = unsigned_integer(args[0], j);
     }
     int32_t out = {0};
     const int32_t status = rm_cgt_misere_nim_is_p_position(heaps, heaps_len, &out, &detail);
     mxFree(heaps);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_moore_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
     uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
     for (size_t j = 0; j < heaps_len; ++j) {
-        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+        heaps[j] = unsigned_integer(args[0], j);
     }
     const uint32_t k = (uint32_t)scalar_number(args[1], 0, UINT32_MAX);
     int32_t out = {0};
     const int32_t status = rm_cgt_moore_nim_is_p_position(heaps, heaps_len, k, &out, &detail);
     mxFree(heaps);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t set_len = vector_length(args[0]);
@@ -232,10 +232,11 @@ static mxArray *call_subtraction_grundy(const mxArray **args, size_t i, int prot
     uint32_t *out = out_len ? mxGetData(result) : &dummy;
     const int32_t status = rm_cgt_subtraction_grundy(set, set_len, out, out_len, &detail);
     mxFree(set);
-    check_status(status, &detail);
+    if (status) { mxDestroyArray(result); }
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t set_len = vector_length(args[0]);
@@ -246,10 +247,10 @@ static mxArray *call_subtraction_period(const mxArray **args, size_t i, int prot
     rm_cgt_period out = {0};
     const int32_t status = rm_cgt_subtraction_period(set, set_len, &out, &detail);
     mxFree(set);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_period(out);
 }
-static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
@@ -259,10 +260,11 @@ static mxArray *call_octal_grundy(const mxArray **args, size_t i, int prototype)
     uint32_t *out = out_len ? mxGetData(result) : &dummy;
     const int32_t status = rm_cgt_octal_grundy(code, out, out_len, &detail);
     mxFree(code);
-    check_status(status, &detail);
+    if (status) { mxDestroyArray(result); }
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
@@ -273,14 +275,15 @@ static mxArray *call_octal_period(const mxArray **args, size_t i, int prototype)
     rm_cgt_period period = {0};
     const int32_t status = rm_cgt_octal_period(code, out, out_len, &period, &detail);
     mxFree(code);
-    check_status(status, &detail);
+    if (status) { mxDestroyArray(result); }
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     const char *names[] = {"values", "period"};
     mxArray *combined = mxCreateStructMatrix(1, 1, 2, names);
     mxSetField(combined, 0, "values", result);
     mxSetField(combined, 0, "period", pack_rm_cgt_period(period));
     return combined;
 }
-static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t blue_len = vector_length(args[0]);
@@ -291,10 +294,10 @@ static mxArray *call_blue_red_string_value(const mxArray **args, size_t i, int p
     rm_cgt_dyadic out = {0};
     const int32_t status = rm_cgt_blue_red_string_value(blue, blue_len, &out, &detail);
     mxFree(blue);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_dyadic(out);
 }
-static mxArray *call_green_tree_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_green_tree_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t parent_len = vector_length(args[0]);
@@ -305,42 +308,45 @@ static mxArray *call_green_tree_value(const mxArray **args, size_t i, int protot
     uint64_t out = {0};
     const int32_t status = rm_cgt_green_tree_value(parent, parent_len, &out, &detail);
     mxFree(parent);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_simplest_between(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_simplest_between(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_dyadic out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
         rm_cgt_dyadic lo = {
-            (int64_t)number(args[1], i, -EXACT, EXACT),
+            signed_integer(args[1], i),
             (uint32_t)number(args[2], i, 0, UINT32_MAX)};
         rm_cgt_dyadic hi = {
-            (int64_t)number(args[4], i, -EXACT, EXACT),
+            signed_integer(args[4], i),
             (uint32_t)number(args[5], i, 0, UINT32_MAX)};
         const int32_t status = rm_cgt_simplest_between((int32_t)number(args[0], i, INT32_MIN, INT32_MAX), &lo, (int32_t)number(args[3], i, INT32_MIN, INT32_MAX), &hi, &out, &detail);
-        check_status(status, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_dyadic(out);
 }
-static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_sign_expansion(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     rm_cgt_dyadic x = {
-        (int64_t)scalar_number(args[0], -EXACT, EXACT),
+        signed_scalar(args[0]),
         (uint32_t)scalar_number(args[1], 0, UINT32_MAX)};
     uint64_t capacity = 0;
-    check_status(rm_cgt_birthday(&x, &capacity, &detail), &detail);
+    const int32_t birthday_status = rm_cgt_birthday(&x, &capacity, &detail);
+    if (check_status(birthday_status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if (mxGetNumberOfElements(args[2])) { capacity = (uint64_t)scalar_number(args[2], 0, EXACT); }
     const size_t out_len = buffer_length(capacity);
     mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mxINT8_CLASS, mxREAL);
     int8_t dummy = 0;
     int8_t *out = out_len ? mxGetData(result) : &dummy;
     size_t len = {0};
     const int32_t status = rm_cgt_sign_expansion(&x, out, out_len, &len, &detail);
-    check_status(status, &detail);
+    if (status) { mxDestroyArray(result); }
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
-static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t signs_len = vector_length(args[0]);
@@ -351,34 +357,34 @@ static mxArray *call_from_sign_expansion(const mxArray **args, size_t i, int pro
     rm_cgt_dyadic out = {0};
     const int32_t status = rm_cgt_from_sign_expansion(signs, signs_len, &out, &detail);
     mxFree(signs);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_dyadic(out);
 }
-static mxArray *call_canonical_options(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_canonical_options(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_options out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
         rm_cgt_dyadic x = {
-            (int64_t)number(args[0], i, -EXACT, EXACT),
+            signed_integer(args[0], i),
             (uint32_t)number(args[1], i, 0, UINT32_MAX)};
         const int32_t status = rm_cgt_canonical_options(&x, &out, &detail);
-        check_status(status, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_options(out);
 }
-static mxArray *call_thermograph_of_number(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_thermograph_of_number(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_thermograph out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
         rm_cgt_dyadic x = {
-            (int64_t)number(args[0], i, -EXACT, EXACT),
+            signed_integer(args[0], i),
             (uint32_t)number(args[1], i, 0, UINT32_MAX)};
         const int32_t status = rm_cgt_thermograph_of_number(&x, &out, &detail);
-        check_status(status, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_thermograph(out);
 }
-static mxArray *call_green_graph_value(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_green_graph_value(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t edges_len = vector_length(args[0]);
@@ -389,101 +395,101 @@ static mxArray *call_green_graph_value(const mxArray **args, size_t i, int proto
     uint64_t out = {0};
     const int32_t status = rm_cgt_green_graph_value(edges, edges_len, &out, &detail);
     mxFree(edges);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_discrete_log(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_discrete_log(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_discrete_log((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_discrete_log(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_is_primitive(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_is_primitive(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     int32_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_is_primitive((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_is_primitive(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_nim_product_128(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_product_128(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_u128 out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_product_128((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), (uint64_t)number(args[2], i, 0, EXACT), (uint64_t)number(args[3], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_product_128(unsigned_integer(args[0], i), unsigned_integer(args[1], i), unsigned_integer(args[2], i), unsigned_integer(args[3], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_u128(out);
 }
-static mxArray *call_nim_square_128(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_square_128(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_u128 out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_square_128((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_square_128(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_u128(out);
 }
-static mxArray *call_nim_power_128(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_power_128(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_u128 out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_power_128((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), (uint64_t)number(args[2], i, 0, EXACT), (uint64_t)number(args[3], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_power_128(unsigned_integer(args[0], i), unsigned_integer(args[1], i), unsigned_integer(args[2], i), unsigned_integer(args[3], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_u128(out);
 }
-static mxArray *call_nim_inverse_128(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_nim_inverse_128(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     rm_cgt_u128 out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_nim_inverse_128((uint64_t)number(args[0], i, 0, EXACT), (uint64_t)number(args[1], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_nim_inverse_128(unsigned_integer(args[0], i), unsigned_integer(args[1], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return pack_rm_cgt_u128(out);
 }
-static mxArray *call_staircase_nim_winning_move(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_staircase_nim_winning_move(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t coins_len = vector_length(args[0]);
     uint64_t *coins = mxCalloc(coins_len ? coins_len : 1, sizeof(*coins));
     for (size_t j = 0; j < coins_len; ++j) {
-        coins[j] = (uint64_t)number(args[0], j, 0, EXACT);
+        coins[j] = unsigned_integer(args[0], j);
     }
     rm_cgt_nim_move out = {0};
     const int32_t status = rm_cgt_staircase_nim_winning_move(coins, coins_len, &out, &detail);
     mxFree(coins);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return pack_rm_cgt_nim_move(out);
 }
-static mxArray *call_lasker_nim_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_lasker_nim_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     uint64_t out = {0};
     if (!prototype) {
         rm_cgt_error_detail detail = {0};
-        const int32_t status = rm_cgt_lasker_nim_grundy((uint64_t)number(args[0], i, 0, EXACT), &out, &detail);
-        check_status(status, &detail);
+        const int32_t status = rm_cgt_lasker_nim_grundy(unsigned_integer(args[0], i), &out, &detail);
+        if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     }
     return scalar(mxUINT64_CLASS, &out, sizeof(out));
 }
-static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_lasker_nim_is_p_position(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     const size_t heaps_len = vector_length(args[0]);
     uint64_t *heaps = mxCalloc(heaps_len ? heaps_len : 1, sizeof(*heaps));
     for (size_t j = 0; j < heaps_len; ++j) {
-        heaps[j] = (uint64_t)number(args[0], j, 0, EXACT);
+        heaps[j] = unsigned_integer(args[0], j);
     }
     int32_t out = {0};
     const int32_t status = rm_cgt_lasker_nim_is_p_position(heaps, heaps_len, &out, &detail);
     mxFree(heaps);
-    check_status(status, &detail);
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return scalar(mxINT32_CLASS, &out, sizeof(out));
 }
-static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype) {
+static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype, rm_cgt_error_detail *fault) {
     (void)i; (void)prototype;
     rm_cgt_error_detail detail = {0};
     char *code = text(args[0]);
@@ -493,7 +499,8 @@ static mxArray *call_hex_grundy(const mxArray **args, size_t i, int prototype) {
     uint32_t *out = out_len ? mxGetData(result) : &dummy;
     const int32_t status = rm_cgt_hex_grundy(code, out, out_len, &detail);
     mxFree(code);
-    check_status(status, &detail);
+    if (status) { mxDestroyArray(result); }
+    if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
     return result;
 }
 static const Entry entries[] = {
@@ -518,7 +525,7 @@ static const Entry entries[] = {
     {"blue_red_string_value", 1, 1, call_blue_red_string_value},
     {"green_tree_value", 1, 1, call_green_tree_value},
     {"simplest_between", 6, 0, call_simplest_between},
-    {"sign_expansion", 2, 1, call_sign_expansion},
+    {"sign_expansion", 3, 1, call_sign_expansion},
     {"from_sign_expansion", 1, 1, call_from_sign_expansion},
     {"canonical_options", 2, 0, call_canonical_options},
     {"thermograph_of_number", 2, 0, call_thermograph_of_number},

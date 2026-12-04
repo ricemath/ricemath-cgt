@@ -43,7 +43,8 @@ def packers(structs: dict[str, str]) -> list[str]:
 def slice_adapter(name: str, params: list[str], structs: dict[str, str]
                   ) -> tuple[list[str], list[str], int]:
     """Bind a complete slice/buffer call; lengths count elements, not heaps."""
-    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
+    code = [(f"static mxArray *call_{name}(const mxArray **args, size_t i, "
+            "int prototype, rm_cgt_error_detail *fault) {"),
             "    (void)i; (void)prototype;", "    rm_cgt_error_detail detail = {0};"]
     call, inputs, cleanup = [], [], []
     offset, buffer, result_type = 0, False, ""
@@ -55,8 +56,15 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
             buffer = True
             if name == "sign_expansion":
                 code += ["    uint64_t capacity = 0;",
-                         "    check_status(rm_cgt_birthday(&x, &capacity, &detail), &detail);",
+                         ("    const int32_t birthday_status = "
+                          "rm_cgt_birthday(&x, &capacity, &detail);"),
+                         ("    if (check_status(birthday_status, &detail, fault)) {"
+                         " return mxCreateDoubleMatrix(0, 0, mxREAL); }"),
+                         ("    if (mxGetNumberOfElements(args[2])) {"
+                         " capacity = (uint64_t)scalar_number(args[2], 0, EXACT); }"),
                          "    const size_t out_len = buffer_length(capacity);"]
+                inputs.append("out_len")
+                offset += 1
             else:
                 inputs.append("out_len")
                 code += [(f"    const size_t out_len = buffer_length("
@@ -80,7 +88,7 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
         elif kind == "rm_cgt_dyadic":
             inputs.append(arg)
             code += [f"    rm_cgt_dyadic {arg} = {{",
-                     f"        (int64_t)scalar_number(args[{offset}], -EXACT, EXACT),",
+                     f"        signed_scalar(args[{offset}]),",
                      f"        (uint32_t)scalar_number(args[{offset + 1}], 0, UINT32_MAX)}};"]
             call.append(f"&{arg}")
             offset += 2
@@ -91,7 +99,9 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
             code += [f"    const size_t {arg}_len = vector_length(args[{offset}]);",
                      f"    {kind} *{arg} = mxCalloc({arg}_len ? {arg}_len : 1, sizeof(*{arg}));",
                      f"    for (size_t j = 0; j < {arg}_len; ++j) {{",
-                     f"        {arg}[j] = ({kind})number(args[{offset}], j, {low}, {high});",
+                     (f"        {arg}[j] = unsigned_integer(args[{offset}], j);"
+                      if kind == "uint64_t" else
+                      f"        {arg}[j] = ({kind})number(args[{offset}], j, {low}, {high});"),
                      "    }"]
             call += [arg, f"{arg}_len"]
             cleanup.append(f"    mxFree({arg});")
@@ -103,7 +113,10 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]
             call.append(arg)
             offset += 1
     code += [f"    const int32_t status = rm_cgt_{name}({', '.join([*call, '&detail'])});",
-             *cleanup, "    check_status(status, &detail);"]
+             *cleanup,
+             *(["    if (status) { mxDestroyArray(result); }"] if buffer else []),
+             ("    if (check_status(status, &detail, fault)) {"
+             " return mxCreateDoubleMatrix(0, 0, mxREAL); }")]
     code += slice_result(name, buffer=buffer, result_type=result_type, structs=structs)
     return code, inputs, offset
 
@@ -145,7 +158,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         else:
             out_type = params.pop().split()[0]
             code += [(f"static mxArray *call_{name}(const mxArray **args, "
-                     "size_t i, int prototype) {"),
+                     "size_t i, int prototype, rm_cgt_error_detail *fault) {"),
                      f"    {out_type} out = {{0}};", "    if (!prototype) {",
                      "        rm_cgt_error_detail detail = {0};"]
             call, inputs, offset = [], [], 0
@@ -154,7 +167,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 inputs.append(arg)
                 if kind == "rm_cgt_dyadic":
                     code += [f"        rm_cgt_dyadic {arg} = {{",
-                             f"            (int64_t)number(args[{offset}], i, -EXACT, EXACT),",
+                             f"            signed_integer(args[{offset}], i),",
                              (f"            (uint32_t)number(args[{offset + 1}], "
                              "i, 0, UINT32_MAX)};")]
                     call.append(f"&{arg}")
@@ -162,11 +175,13 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 else:
                     high = "INT32_MAX" if kind == "int32_t" else "EXACT"
                     low = "INT32_MIN" if kind == "int32_t" else "0"
-                    call.append(f"({kind})number(args[{offset}], i, {low}, {high})")
+                    call.append(f"unsigned_integer(args[{offset}], i)" if kind == "uint64_t" else
+                                f"({kind})number(args[{offset}], i, {low}, {high})")
                     offset += 1
             joined = ", ".join([*call, "&out", "&detail"])
             code += [f"        const int32_t status = rm_cgt_{name}({joined});",
-                     "        check_status(status, &detail);", "    }"]
+                     ("        if (check_status(status, &detail, fault)) {"
+                     " return mxCreateDoubleMatrix(0, 0, mxREAL); }"), "    }"]
             packed = (f"pack_{out_type}(out)" if out_type in structs else
                       f"scalar(mx{CLASSES[out_type]}_CLASS, &out, sizeof(out))")
             code += [f"    return {packed};", "}"]
@@ -174,15 +189,19 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         args = ", ".join(inputs)
         help_inputs = "; ".join(inputs) or "none"
         files[f"+ricemath/+cgt/{name}.m"] = (
-            f"function result = {name}({args})\n% {name.upper()} C library {name}.\n"
+            f"function varargout = {name}({args})\n% {name.upper()} C library {name}.\n"
             f"% Usage: result = ricemath.cgt.{name}({args})\n"
             f"% Inputs: {help_inputs}; exact integers; slices are real vectors, code is text.\n"
             "% out_len selects the Grundy prefix length; buffers return column vectors.\n"
             "% octal_period returns a struct with values and period fields.\n"
             "% Dyadics: struct with num and exp, representing num / 2^exp.\n"
             "% Outputs: native integer array or struct array with the C field names.\n"
+            "% [result, err] returns C errors as a struct; err is empty on success.\n"
+            "% Integer storage: struct with bits set to an exact uint64 or int64 array.\n"
             "% Errors: ricemath:cgt:<kind>, with the C error detail text.\n"
-            f"% {COPYRIGHT}\n    result = ricemath_cgt_call('{name}', {args});\nend\n")
+            f"% {COPYRIGHT}\n"
+            + ("    if nargin < 2; out_len = []; end\n" if name == "sign_expansion" else "")
+            + f"    [varargout{{1:nargout}}] = ricemath_cgt_call('{name}', {args});\nend\n")
     code += ["static const Entry entries[] = {"]
     code += entries
     code += ["};"]

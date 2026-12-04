@@ -1,4 +1,4 @@
-function result = nim_winning_move(heaps)
+function varargout = nim_winning_move(heaps)
 % NIM_WINNING_MOVE C library nim_winning_move.
 % Usage: result = ricemath.cgt.nim_winning_move(heaps)
 % Inputs: heaps; exact integers; slices are real vectors, code is text.
@@ -6,7 +6,9 @@ function result = nim_winning_move(heaps)
 % octal_period returns a struct with values and period fields.
 % Dyadics: struct with num and exp, representing num / 2^exp.
 % Outputs: native integer array or struct array with the C field names.
+% [result, err] returns C errors as a struct; err is empty on success.
+% Integer storage: struct with bits set to an exact uint64 or int64 array.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('nim_winning_move', heaps);
+    [varargout{1:nargout}] = ricemath_cgt_call('nim_winning_move', heaps);
 end
