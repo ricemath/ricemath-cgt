@@ -389,8 +389,7 @@ cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_r
 # wineserver creates its socket directory under XDG_RUNTIME_DIR. /run/user can
 # reject that mkdir, so keep the directory inside the build tree.
 XLL_RUNTIME="$PWD/target/xll/runtime"
-mkdir -p "$XLL_RUNTIME"
-chmod 700 "$XLL_RUNTIME"
+(umask 077 && mkdir -p "$XLL_RUNTIME")
 WINEPREFIX="$PWD/target/xll/wine" XDG_RUNTIME_DIR="$XLL_RUNTIME" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_cgt.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL harness seconds: $((SECONDS - xll_start))"
 
