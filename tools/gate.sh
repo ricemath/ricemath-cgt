@@ -299,9 +299,9 @@ for path in Path("matlab").rglob("*.m"):
         if "pragma Justify" in line and not re.search(r'Justify\([^,]+, "[^"]+", "\S[^"]*"\);', line):
             raise SystemExit(f"{path}: missing metric justification")
 PYTHON
-mh_style matlab
-mh_lint matlab
-mh_metric --ci matlab
+mh_style --single matlab
+mh_lint --single matlab
+mh_metric --single --ci matlab
 echo "MATLAB miss_hit seconds: $((SECONDS - matlab_start))"
 step "MATLAB: MEX gateway C lint"
 matlab_start=$SECONDS
