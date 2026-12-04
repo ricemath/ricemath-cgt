@@ -40,7 +40,8 @@ def packers(structs: dict[str, str]) -> list[str]:
     return code
 
 
-def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
+def slice_adapter(name: str, params: list[str], structs: dict[str, str]
+                  ) -> tuple[list[str], list[str], int]:
     """Bind a complete slice/buffer call; lengths count elements, not heaps."""
     code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
             "    (void)i; (void)prototype;", "    rm_cgt_error_detail detail = {0};"]
@@ -58,9 +59,11 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
                          "    const size_t out_len = buffer_length(capacity);"]
             else:
                 inputs.append("out_len")
-                code += [f"    const size_t out_len = buffer_length((uint64_t)scalar_number(args[{offset}], 0, EXACT));"]
+                code += [(f"    const size_t out_len = buffer_length("
+                         f"(uint64_t)scalar_number(args[{offset}], 0, EXACT));")]
                 offset += 1
-            code += [f"    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mx{CLASSES[kind]}_CLASS, mxREAL);",
+            code += [(f"    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, "
+                     f"mx{CLASSES[kind]}_CLASS, mxREAL);"),
                      f"    {kind} dummy = 0;",
                      f"    {kind} *out = out_len ? mxGetData(result) : &dummy;"]
             call += ["out", "out_len"]
@@ -83,21 +86,32 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
             offset += 2
         elif "const " in param:
             inputs.append(arg)
-            low, high = ("-1", "1") if kind == "int8_t" else ("0", "UINT32_MAX" if kind == "uint32_t" else "1" if kind == "uint8_t" else "EXACT")
+            low, high = {"int8_t": ("-1", "1"), "uint32_t": ("0", "UINT32_MAX"),
+                         "uint8_t": ("0", "1"), "uint64_t": ("0", "EXACT")}[kind]
             code += [f"    const size_t {arg}_len = vector_length(args[{offset}]);",
                      f"    {kind} *{arg} = mxCalloc({arg}_len ? {arg}_len : 1, sizeof(*{arg}));",
                      f"    for (size_t j = 0; j < {arg}_len; ++j) {{",
-                     f"        {arg}[j] = ({kind})number(args[{offset}], j, {low}, {high});", "    }"]
+                     f"        {arg}[j] = ({kind})number(args[{offset}], j, {low}, {high});",
+                     "    }"]
             call += [arg, f"{arg}_len"]
             cleanup.append(f"    mxFree({arg});")
             offset += 1
         else:
             inputs.append(arg)
-            code += [f"    const {kind} {arg} = ({kind})scalar_number(args[{offset}], 0, UINT32_MAX);"]
+            code += [(f"    const {kind} {arg} = ({kind})scalar_number("
+                     f"args[{offset}], 0, UINT32_MAX);")]
             call.append(arg)
             offset += 1
     code += [f"    const int32_t status = rm_cgt_{name}({', '.join([*call, '&detail'])});",
              *cleanup, "    check_status(status, &detail);"]
+    code += slice_result(name, buffer=buffer, result_type=result_type, structs=structs)
+    return code, inputs, offset
+
+
+def slice_result(name: str, *, buffer: bool, result_type: str,
+                 structs: dict[str, str]) -> list[str]:
+    """Pack a column buffer or one native scalar/struct result."""
+    code = []
     if name == "octal_period":
         code += ['    const char *names[] = {"values", "period"};',
                  "    mxArray *combined = mxCreateStructMatrix(1, 1, 2, names);",
@@ -110,7 +124,7 @@ def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
         packed = (f"pack_{result_type}(out)" if result_type in structs else
                   f"scalar(mx{CLASSES[result_type]}_CLASS, &out, sizeof(out))")
         code += [f"    return {packed};"]
-    return [*code, "}"], inputs, offset
+    return [*code, "}"]
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -130,7 +144,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             code += adapter
         else:
             out_type = params.pop().split()[0]
-            code += [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
+            code += [(f"static mxArray *call_{name}(const mxArray **args, "
+                     "size_t i, int prototype) {"),
                      f"    {out_type} out = {{0}};", "    if (!prototype) {",
                      "        rm_cgt_error_detail detail = {0};"]
             call, inputs, offset = [], [], 0
@@ -140,7 +155,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 if kind == "rm_cgt_dyadic":
                     code += [f"        rm_cgt_dyadic {arg} = {{",
                              f"            (int64_t)number(args[{offset}], i, -EXACT, EXACT),",
-                             f"            (uint32_t)number(args[{offset + 1}], i, 0, UINT32_MAX)}};"]
+                             (f"            (uint32_t)number(args[{offset + 1}], "
+                             "i, 0, UINT32_MAX)};")]
                     call.append(f"&{arg}")
                     offset += 2
                 else:
