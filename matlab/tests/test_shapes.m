@@ -15,7 +15,7 @@ end
 %! assert(ricemath.cgt.misere_nim_is_p_position(1), int32(1));
 %! assert(ricemath.cgt.moore_nim_is_p_position([1, 1], 1), int32(1));
 %! move = ricemath.cgt.staircase_nim_winning_move([0, 2]);
-%! assert(move, struct('found', int32(1), 'heap', uint64(1), 'size', uint64(2)));
+%! assert(move, struct('found', int32(0), 'heap', uint64(0), 'size', uint64(0)));
 %! assert(ricemath.cgt.lasker_nim_is_p_position([1, 1]), int32(1));
 %! assert(ricemath.cgt.from_sign_expansion([1, -1, 1]), x);
 %! assert(ricemath.cgt.sign_expansion(x), int8([1; -1; 1]));

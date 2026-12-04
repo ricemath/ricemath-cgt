@@ -1,4 +1,4 @@
-"""Generate scalar MEX adapters and namespace wrappers from the public C header."""
+"""Generate MEX adapters and namespace wrappers from the public C header."""
 import argparse
 import difflib
 import re
@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 CLASSES = {"uint64_t": "UINT64", "int64_t": "INT64", "uint32_t": "UINT32",
-           "int32_t": "INT32", "size_t": "UINT64"}
+           "int32_t": "INT32", "size_t": "UINT64", "int8_t": "INT8", "uint8_t": "UINT8"}
 
 
 def packers(structs: dict[str, str]) -> list[str]:
@@ -40,60 +40,135 @@ def packers(structs: dict[str, str]) -> list[str]:
     return code
 
 
+def slice_adapter(name: str, params: list[str], structs: dict[str, str]):
+    """Bind a complete slice/buffer call; lengths count elements, not heaps."""
+    code = [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
+            "    (void)i; (void)prototype;", "    rm_cgt_error_detail detail = {0};"]
+    call, inputs, cleanup = [], [], []
+    offset, buffer, result_type = 0, False, ""
+    for param in params:
+        kind, arg = param.replace("const ", "").replace("*", "").split()
+        if arg.endswith("_len"):
+            continue
+        if arg == "out" and "out_len" in ", ".join(params):
+            buffer = True
+            if name == "sign_expansion":
+                code += ["    uint64_t capacity = 0;",
+                         "    check_status(rm_cgt_birthday(&x, &capacity, &detail), &detail);",
+                         "    const size_t out_len = buffer_length(capacity);"]
+            else:
+                inputs.append("out_len")
+                code += [f"    const size_t out_len = buffer_length(number(args[{offset}], 0, 0, EXACT));"]
+                offset += 1
+            code += [f"    mxArray *result = mxCreateNumericMatrix((mwSize)out_len, 1, mx{CLASSES[kind]}_CLASS, mxREAL);",
+                     f"    {kind} dummy = 0;",
+                     f"    {kind} *out = out_len ? mxGetData(result) : &dummy;"]
+            call += ["out", "out_len"]
+        elif arg in ("out", "period", "len"):
+            code += [f"    {kind} {arg} = {{0}};"]
+            call.append(f"&{arg}")
+            result_type = kind
+        elif kind == "char":
+            inputs.append(arg)
+            code += [f"    char *{arg} = text(args[{offset}]);"]
+            call.append(arg)
+            cleanup.append(f"    mxFree({arg});")
+            offset += 1
+        elif kind == "rm_cgt_dyadic":
+            inputs.append(arg)
+            code += [f"    rm_cgt_dyadic {arg} = {{",
+                     f"        (int64_t)number(args[{offset}], 0, -EXACT, EXACT),",
+                     f"        (uint32_t)number(args[{offset + 1}], 0, 0, UINT32_MAX)}};"]
+            call.append(f"&{arg}")
+            offset += 2
+        elif "const " in param:
+            inputs.append(arg)
+            low, high = ("-1", "1") if kind == "int8_t" else ("0", "UINT32_MAX" if kind == "uint32_t" else "1" if kind == "uint8_t" else "EXACT")
+            code += [f"    const size_t {arg}_len = vector_length(args[{offset}]);",
+                     f"    {kind} *{arg} = mxCalloc({arg}_len ? {arg}_len : 1, sizeof(*{arg}));",
+                     f"    for (size_t j = 0; j < {arg}_len; ++j) {{",
+                     f"        {arg}[j] = ({kind})number(args[{offset}], j, {low}, {high});", "    }"]
+            call += [arg, f"{arg}_len"]
+            cleanup.append(f"    mxFree({arg});")
+            offset += 1
+        else:
+            inputs.append(arg)
+            code += [f"    const {kind} {arg} = ({kind})number(args[{offset}], 0, 0, UINT32_MAX);"]
+            call.append(arg)
+            offset += 1
+    code += [f"    const int32_t status = rm_cgt_{name}({', '.join([*call, '&detail'])});",
+             *cleanup, "    check_status(status, &detail);"]
+    if name == "octal_period":
+        code += ['    const char *names[] = {"values", "period"};',
+                 "    mxArray *combined = mxCreateStructMatrix(1, 1, 2, names);",
+                 '    mxSetField(combined, 0, "values", result);',
+                 '    mxSetField(combined, 0, "period", pack_rm_cgt_period(period));',
+                 "    return combined;"]
+    elif buffer:
+        code += ["    return result;"]
+    else:
+        packed = (f"pack_{result_type}(out)" if result_type in structs else
+                  f"scalar(mx{CLASSES[result_type]}_CLASS, &out, sizeof(out))")
+        code += [f"    return {packed};"]
+    return [*code, "}"], inputs, offset
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated files and the bound and skipped function names."""
     header = (ROOT / "capi/include/ricemath_cgt.h").read_text()
     structs = dict(re.findall(r"typedef struct (rm_cgt_\w+) \{(.*?)\}", header, re.DOTALL))
     code = packers(structs)
-    files, bound, skipped = {}, [], []
+    files, bound, skipped, entries = {}, [], [], []
     for name, signature in re.findall(r"int32_t rm_cgt_(\w+)\(([^;]+)\);", header):
         if "detail" not in signature:
             continue
         params = signature.split(", ")[:-1]
-        if any("_len" in p or "char" in p for p in params):
-            skipped.append(name)
-            continue
         bound.append(name)
-        out_type = params.pop().split()[0]
-        code += [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
-                 f"    {out_type} out = {{0}};", "    if (!prototype) {",
-                 "        rm_cgt_error_detail detail = {0};"]
-        call, inputs, offset = [], [], 0
-        for param in params:
-            kind, arg = param.replace("const ", "").replace("*", "").split()
-            inputs.append(arg)
-            if kind == "rm_cgt_dyadic":
-                code += [f"        rm_cgt_dyadic {arg} = {{",
-                         f"            (int64_t)number(args[{offset}], i, -EXACT, EXACT),",
-                         f"            (uint32_t)number(args[{offset + 1}], i, 0, UINT32_MAX)}};"]
-                call.append(f"&{arg}")
-                offset += 2
-            else:
-                high = "INT32_MAX" if kind == "int32_t" else "EXACT"
-                low = "INT32_MIN" if kind == "int32_t" else "0"
-                call.append(f"({kind})number(args[{offset}], i, {low}, {high})")
-                offset += 1
-        joined = ", ".join([*call, "&out", "&detail"])
-        code += [f"        const int32_t status = rm_cgt_{name}({joined});",
-                 "        check_status(status, &detail);", "    }"]
-        packed = (f"pack_{out_type}(out)" if out_type in structs else
-                  f"scalar(mx{CLASSES[out_type]}_CLASS, &out, sizeof(out))")
-        code += [f"    return {packed};", "}"]
+        whole = any("_len" in p or "char" in p for p in params)
+        if whole:
+            adapter, inputs, offset = slice_adapter(name, params, structs)
+            code += adapter
+        else:
+            out_type = params.pop().split()[0]
+            code += [f"static mxArray *call_{name}(const mxArray **args, size_t i, int prototype) {{",
+                     f"    {out_type} out = {{0}};", "    if (!prototype) {",
+                     "        rm_cgt_error_detail detail = {0};"]
+            call, inputs, offset = [], [], 0
+            for param in params:
+                kind, arg = param.replace("const ", "").replace("*", "").split()
+                inputs.append(arg)
+                if kind == "rm_cgt_dyadic":
+                    code += [f"        rm_cgt_dyadic {arg} = {{",
+                             f"            (int64_t)number(args[{offset}], i, -EXACT, EXACT),",
+                             f"            (uint32_t)number(args[{offset + 1}], i, 0, UINT32_MAX)}};"]
+                    call.append(f"&{arg}")
+                    offset += 2
+                else:
+                    high = "INT32_MAX" if kind == "int32_t" else "EXACT"
+                    low = "INT32_MIN" if kind == "int32_t" else "0"
+                    call.append(f"({kind})number(args[{offset}], i, {low}, {high})")
+                    offset += 1
+            joined = ", ".join([*call, "&out", "&detail"])
+            code += [f"        const int32_t status = rm_cgt_{name}({joined});",
+                     "        check_status(status, &detail);", "    }"]
+            packed = (f"pack_{out_type}(out)" if out_type in structs else
+                      f"scalar(mx{CLASSES[out_type]}_CLASS, &out, sizeof(out))")
+            code += [f"    return {packed};", "}"]
+        entries.append(f'    {{"{name}", {offset}, {int(whole)}, call_{name}}},')
         args = ", ".join(inputs)
         help_inputs = "; ".join(inputs) or "none"
         files[f"+ricemath/+cgt/{name}.m"] = (
             f"function result = {name}({args})\n% {name.upper()} C library {name}.\n"
             f"% Usage: result = ricemath.cgt.{name}({args})\n"
-            f"% Inputs: {help_inputs}; exact integers, dimensionless nimbers or token counts.\n"
+            f"% Inputs: {help_inputs}; exact integers; slices are real vectors, code is text.\n"
+            "% out_len selects the Grundy prefix length; buffers return column vectors.\n"
+            "% octal_period returns a struct with values and period fields.\n"
             "% Dyadics: struct with num and exp, representing num / 2^exp.\n"
             "% Outputs: native integer array or struct array with the C field names.\n"
             "% Errors: ricemath:cgt:<kind>, with the C error detail text.\n"
             f"% {COPYRIGHT}\n    result = ricemath_cgt_call('{name}', {args});\nend\n")
     code += ["static const Entry entries[] = {"]
-    for name in bound:
-        signature = re.search(rf"int32_t rm_cgt_{name}\(([^;]+)\);", header)[1]
-        count = len(signature.split(", ")) - 2 + signature.count("const rm_cgt_dyadic")
-        code += [f'    {{"{name}", {count}, call_{name}}},']
+    code += entries
     code += ["};"]
     files["ricemath_cgt_mex_table.h"] = "\n".join(code) + "\n"
     files["miss_hit.cfg"] = "enable: false\n"
@@ -111,7 +186,9 @@ def main() -> int:
     args = parser.parse_args()
     files, bound, skipped = generate()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else bound))
+        names = skipped if args.list_skipped else bound
+        if names:
+            print("\n".join(names))
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     failed = False
