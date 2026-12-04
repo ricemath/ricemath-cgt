@@ -10,6 +10,7 @@ Scope stays `tools/gate.sh` and `.github/workflows/*`. No push, no publish, no P
 19:05Z: `rustup target add` cannot write `/home/kevin/.rustup/downloads` (Permission denied). Toolchain `1.100.1` is the same rustc commit and already contains the Windows target. gate.sh now selects that install when the channel install omits a required target. Next: node prerequisite tests, then the full gate.
 19:10Z: node prerequisite tests 50/50 passed. A 45s gate smoke passed the Windows target check and reached cargo test. Starting the full gate.
 19:14Z: full gate exited 101. `tests/lint_standard.rs` self-test raced a vanishing `.codegraph/codegraph.db-shm` during copytree. The same test passed in the smoke. Re-running the full gate.
+19:20Z: second full gate reached Go staticcheck and died: `~/.cache/staticcheck` is not writable. `STATICCHECK_CACHE` and `GOLANGCI_LINT_CACHE` under TMPDIR pass. Gate now uses those when the home cache is not writable. Re-running the full gate.
 - 2026-12-04T18:55:10Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
 - 2026-12-04T18:57:15Z launcher: no commit for 61 s; 247 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
 - 2026-12-04T18:58:17Z launcher: no commit for 60 s; 309 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-86fadb74aabf4ecd8bc896b57c6ba0e3.md.
