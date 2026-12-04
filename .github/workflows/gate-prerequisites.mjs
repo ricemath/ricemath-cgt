@@ -134,6 +134,26 @@ test('XLL harness receives an absolute Windows library path, including spaces', 
   assert.equal(result.stdout.split('\n')[1], `Z:${root.replaceAll('/', '\\')}\\target\\xll\\ricemath_cgt.xll`);
 });
 
+test('XLL link flags keep GCC unwinding runtime inside the DLL', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'cgt-xll-link-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = join(root, 'unwind.c');
+  const library = join(root, 'unwind.dll');
+  writeFileSync(source, '#include <unwind.h>\n__declspec(dllexport) void resume(struct _Unwind_Exception *error);\nvoid resume(struct _Unwind_Exception *error) { _Unwind_Resume(error); }\n');
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const flags = gate.match(/^XLL_FLAGS="([^"]+)"/m)?.[1];
+  assert.ok(flags);
+  const build = spawnSync('x86_64-w64-mingw32-gcc', [...flags.split(' '), '-shared', source, '-o', library], {
+    encoding: 'utf8', timeout: 10000,
+  });
+  assert.ifError(build.error);
+  assert.equal(build.status, 0, build.stderr);
+  const symbols = spawnSync('nm', ['-g', library], { encoding: 'utf8', timeout: 2000 });
+  assert.ifError(symbols.error);
+  assert.equal(symbols.status, 0, symbols.stderr);
+  assert.doesNotMatch(symbols.stdout, /libgcc_s_.*_dll/);
+});
+
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
