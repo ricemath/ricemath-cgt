@@ -70,4 +70,17 @@ observed in the unmodified implementation; this tests-only row changes none.
 
 ## Validation
 
-Mutation runs and gate results are recorded below after execution.
+- `cargo-mutants 27.1.0` is installed. Both requested full six-file
+  commands were started (the second used an `-after` output directory to
+  preserve the first run); each discovered 498 mutants, but both were
+  interrupted to fit the session budget, so no full-sweep result is claimed.
+- A filtered full-suite run covers the supplied 17 mutations; cargo-mutants
+  additionally selects the neighboring ground `time` and `incoming` field
+  deletions, making 19 generated cases. Results are pending.
+- A separate run restricted to the new integration test file catches the
+  endpoint `||` to `&&` mutation; its expected three misses are the three
+  ground field deletions, because that restricted test file does not cover
+  graph traversal (the supplied full-suite run checks those independently).
+- `cargo test --offline --locked -j 2 --test mutants_2_wythoff_nimfield`
+  passes all four tests, including two shared-helper checks, in 0.10 seconds.
+- `tools/gate.sh` is running; no final gate result is claimed yet.
