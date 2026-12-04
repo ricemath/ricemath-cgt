@@ -60,8 +60,7 @@ static FARPROC symbol(HMODULE library, const char *name) {
 }
 #define RM_CGT_XLL_REPLAY_IMPLEMENTATION
 #include "replay.h"
-// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate compiles only harness.c.
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
 static void check_binary(TwoUdf call, uint64_t expected) {
     const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
     for (SIZE_T i = 0; i < 4; ++i) {
