@@ -23,3 +23,4 @@ Final mutation counts are verified. The gate rerun uses writable caches under ta
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
 Final mutation counts are verified. The gate rerun uses writable caches under target; only the permitted test module differs in capi/src/lib.rs.
+The cache-corrected gate passed Go lint, race tests and cross builds, then failed because the environment's find shim truncates nul-delimited Perl filenames. Confirmed the shim output contains a truncation notice; rerunning the unchanged gate with /usr/bin before that shim in PATH.
