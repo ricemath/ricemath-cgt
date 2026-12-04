@@ -25,3 +25,4 @@ Validation heartbeat: checking the two-worker targeted audit and gate; no produc
 The gate passed Rust/std/no_std and C checks, then staticcheck failed because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; three targeted survivors already match the equivalence proofs.
 Validation heartbeat: targeted mutation verification continues; the gate uses writable target/ caches after the default Go cache permission failure. Recording final verdicts is next.
 Validation heartbeat: targeted mutation verification continues; the gate uses writable target/ caches after the default Go cache permission failure. Recording final verdicts is next.
+Validation heartbeat: targeted mutation verification continues; the gate uses writable target/ caches after the default Go cache permission failure. Recording final verdicts is next.
