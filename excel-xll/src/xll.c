@@ -3,11 +3,11 @@
 #include <string.h>
 #include "xll_abi.h"
 #include "ricemath_cgt.h"
-typedef int (WINAPI *ExcelCallback)(int, XLOPER12 *, int, XLOPER12 **);
+typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback callback;
 static _Thread_local XLOPER12 output, pair[2];
-static int excel(int function, XLOPER12 *result, int count, XLOPER12 **args) {
-    return callback == NULL ? 1 : callback(function, result, count, args);
+static int Excel12v(int function, XLOPER12 *result, int count, XLOPER12 **args) {
+    return callback == NULL ? 1 : callback(function, count, args, result);
 }
 static XLOPER12 *failure(int32_t code) {
     const int32_t kind = rm_cgt_error_kind(code);
@@ -33,7 +33,7 @@ typedef enum { BLUE, TREE, GRAPH } SliceShape;
 static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
     XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
-    if (input == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_CGT_UNKNOWN_ERROR); }
+    if (input == NULL || Excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return failure(RM_CGT_UNKNOWN_ERROR); }
     uint32_t values[512] = {0}; uint8_t blue[512] = {0}; size_t length = 0;
     int32_t code = RM_CGT_INVALID_INPUT;
     if (multi.xltype == xltypeMulti && multi.val.array.rows > 0 && multi.val.array.columns > 0 &&
@@ -48,7 +48,7 @@ static XLOPER12 *slice(XLOPER12 *input, SliceShape shape) {
             }
         }
     }
-    XLOPER12 *to_free[] = {&multi}; (void)excel(xlFree, NULL, 1, to_free);
+    XLOPER12 *to_free[] = {&multi}; (void)Excel12v(xlFree, NULL, 1, to_free);
     if (code != RM_CGT_OK) { return failure(code); }
     uint64_t nimber = 0; rm_cgt_dyadic dyadic = {0};
     if (shape == BLUE) {
@@ -92,19 +92,19 @@ static int registration(const XLOPER12 *module, const wchar_t *procedure, const 
         text(help, buffers[8]), text(help, buffers[9])};
     XLOPER12 *args[12]; for (size_t i = 0; i < 12; ++i) { args[i] = &fields[i]; }
     XLOPER12 result = {0};
-    return excel(xlfRegister, &result, 12, args) == xlretSuccess && result.xltype == xltypeNum;
+    return Excel12v(xlfRegister, &result, 12, args) == xlretSuccess && result.xltype == xltypeNum;
 }
 int xlAutoOpen(void) {
     const HMODULE module = GetModuleHandleW(NULL);
     union { FARPROC address; ExcelCallback call; } entry = {.address = NULL};
     if (module != NULL) { entry.address = GetProcAddress(module, "MdCallBack12"); }
     callback = entry.call; if (callback == NULL) { return 0; }
-    XLOPER12 name = {0}; if (excel(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
+    XLOPER12 name = {0}; if (Excel12v(xlGetName, &name, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(function, id, shape, help) if (!registration(&name, L"xll_" L## #function, TYPE_##shape, L"CGT." L## #id, L##help)) { ok = 0; }
 #include "udf_list.h"
 #undef UDF
-    XLOPER12 *args[] = {&name}; (void)excel(xlFree, NULL, 1, args); return ok;
+    XLOPER12 *args[] = {&name}; (void)Excel12v(xlFree, NULL, 1, args); return ok;
 }
 int xlAutoClose(void) { return 1; }
 XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
