@@ -11,6 +11,8 @@ Read `u128_of` at capi/src/lib.rs:515. `(hi as u128) << 64` and `lo as u128` occ
 cargo-mutants 27.1.0 on `capi/src/lib.rs`: 77 tested, 1 missed (`u128_of` `|` to `^`), 60 caught, 15 unviable, 1 timeout (`copy_text` `-=` to `/=`, auto timeout 71s). Exit 3. Doc written. Next: repeat the mutants command, then `tools/gate.sh`.
 
 Second mutants run: same 77 counts, same two locations, timeout 76s, exit 3. Starting `tools/gate.sh` with caches under `target/task-cache`.
+
+Gate reached MATLAB `mh_style` and died with `PermissionError` on `SemLock` (`/dev/shm` is writable; POSIX semaphores are denied). Retrying miss_hit with `--single`, then the full gate.
 - 2026-12-04T17:49:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:50:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:53:12Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
