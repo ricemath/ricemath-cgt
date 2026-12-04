@@ -32,3 +32,4 @@ Validation heartbeat: targeted mutation verification continues; the gate uses wr
 The targeted audit finished: 19 generated candidates, 16 missed equivalents, 3 caught (the endpoint mutation plus two neighboring deletions), no timeouts. Corrected the Wythoff line 59 timeout explanation: immediate Newton exit followed by a long downward correction, not a reachable fixed-point cycle.
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
+Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
