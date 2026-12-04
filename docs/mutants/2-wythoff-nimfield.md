@@ -85,8 +85,14 @@ Both private tests use only `core` and run in the host `no_std` test mode.
 The unrestricted six-file command discovered 498 mutants and passed its
 unmutated baseline (17 seconds build, 24 seconds test). It was interrupted
 before mutation results to prioritize the assigned 17 locations.
-The final exact-location sweep and project gate results are recorded below
-when they finish. No completed 498-candidate sweep is claimed.
+The completed exact-location sweep used two workers, a shared jobserver
+limit of two tasks, a 120-second timeout, library tests and the nine relevant
+integration binaries. It tested 19 candidates in 13 minutes: **14 missed,
+5 caught, zero timeouts and zero unviable cases**. All 14 misses have entries
+in the equivalence table. Three catches are from the assigned 17; the two
+extra catches delete the neighboring ground `time` and `incoming` fields
+selected with the same struct expression. The project gate result follows
+when it finishes. No completed 498-candidate sweep is claimed.
 
 The focused library and integration tests pass: 13 library tests in 0.03
 seconds and five integration tests in 0.05 seconds. Each added test is below
