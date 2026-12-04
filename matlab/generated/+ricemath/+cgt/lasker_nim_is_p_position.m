@@ -1,4 +1,4 @@
-function result = lasker_nim_is_p_position(heaps)
+function varargout = lasker_nim_is_p_position(heaps)
 % LASKER_NIM_IS_P_POSITION C library lasker_nim_is_p_position.
 % Usage: result = ricemath.cgt.lasker_nim_is_p_position(heaps)
 % Inputs: heaps; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = lasker_nim_is_p_position(heaps)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('lasker_nim_is_p_position', heaps);
+    [varargout{1:nargout}] = ricemath_cgt_call('lasker_nim_is_p_position', heaps);
 end

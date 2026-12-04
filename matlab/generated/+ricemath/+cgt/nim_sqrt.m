@@ -1,4 +1,4 @@
-function result = nim_sqrt(a)
+function varargout = nim_sqrt(a)
 % NIM_SQRT C library nim_sqrt.
 % Usage: result = ricemath.cgt.nim_sqrt(a)
 % Inputs: a; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = nim_sqrt(a)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('nim_sqrt', a);
+    [varargout{1:nargout}] = ricemath_cgt_call('nim_sqrt', a);
 end

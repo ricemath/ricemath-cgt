@@ -1,4 +1,4 @@
-function result = nim_power(a, e)
+function varargout = nim_power(a, e)
 % NIM_POWER C library nim_power.
 % Usage: result = ricemath.cgt.nim_power(a, e)
 % Inputs: a; e; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = nim_power(a, e)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('nim_power', a, e);
+    [varargout{1:nargout}] = ricemath_cgt_call('nim_power', a, e);
 end

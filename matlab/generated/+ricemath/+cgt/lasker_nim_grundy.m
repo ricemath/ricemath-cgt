@@ -1,4 +1,4 @@
-function result = lasker_nim_grundy(n)
+function varargout = lasker_nim_grundy(n)
 % LASKER_NIM_GRUNDY C library lasker_nim_grundy.
 % Usage: result = ricemath.cgt.lasker_nim_grundy(n)
 % Inputs: n; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = lasker_nim_grundy(n)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('lasker_nim_grundy', n);
+    [varargout{1:nargout}] = ricemath_cgt_call('lasker_nim_grundy', n);
 end

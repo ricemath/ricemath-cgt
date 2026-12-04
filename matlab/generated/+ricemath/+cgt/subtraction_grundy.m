@@ -1,4 +1,4 @@
-function result = subtraction_grundy(set, out_len)
+function varargout = subtraction_grundy(set, out_len)
 % SUBTRACTION_GRUNDY C library subtraction_grundy.
 % Usage: result = ricemath.cgt.subtraction_grundy(set, out_len)
 % Inputs: set; out_len; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = subtraction_grundy(set, out_len)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('subtraction_grundy', set, out_len);
+    [varargout{1:nargout}] = ricemath_cgt_call('subtraction_grundy', set, out_len);
 end

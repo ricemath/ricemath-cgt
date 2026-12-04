@@ -1,12 +1,16 @@
-function result = ricemath_cgt_call(name, varargin)
+function [result, err] = ricemath_cgt_call(name, varargin)
     % RICEMATH_CGT_CALL Convert and broadcast real inputs for the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
     args = {};
     for item = varargin
         value = item{1};
-        if isstruct(value) && isscalar(value) && all(isfield(value, {'num', 'exp'}))
+        if isstruct(value) && isscalar(value) && isfield(value, 'bits')
+            % Explicit integer storage avoids double rounding in native ABI replay.
+            args{end + 1} = value.bits;
+        elseif isstruct(value) && isscalar(value) && all(isfield(value, {'num', 'exp'}))
             args = [args, {value.num, value.exp}];
         else
+            if ~ischar(value); validate_numeric(value); end
             args{end + 1} = value;
         end
     end
@@ -24,8 +28,10 @@ function result = ricemath_cgt_call(name, varargin)
         if whole && ischar(value)
             continue
         end
-        validate_numeric(value);
-        args{index} = double(value);
+        if ~isa(value, 'uint64') && ~isa(value, 'int64')
+            validate_numeric(value);
+            args{index} = double(value);
+        end
         if whole
             continue
         end
@@ -35,14 +41,22 @@ function result = ricemath_cgt_call(name, varargin)
             error('ricemath:cgt:invalid_input', 'Input shapes cannot broadcast');
         end
     end
-    if whole
-        result = ricemath_cgt_mex(name, args{:});
-        return
+    if ~whole
+        for index = 1:numel(args)
+            args{index} = bsxfun(@plus, args{index}, zeros(size(shape), class(args{index})));
+        end
     end
-    for index = 1:numel(args)
-        args{index} = bsxfun(@plus, args{index}, shape);
+    [result, err] = ricemath_cgt_mex(name, args{:});
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = ['invalid input ', err.field, ': ', err.reason];
+        else
+            err.message = [strrep(err.kind_name, '_', ' '), ': ', err.reason];
+        end
+        if nargout < 2
+            error(['ricemath:cgt:', err.kind_name], '%s', err.message);
+        end
     end
-    result = ricemath_cgt_mex(name, args{:});
 end
 
 function validate_numeric(value)

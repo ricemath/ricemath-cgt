@@ -1,4 +1,4 @@
-function result = wythoff_pair(k)
+function varargout = wythoff_pair(k)
 % WYTHOFF_PAIR C library wythoff_pair.
 % Usage: result = ricemath.cgt.wythoff_pair(k)
 % Inputs: k; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = wythoff_pair(k)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('wythoff_pair', k);
+    [varargout{1:nargout}] = ricemath_cgt_call('wythoff_pair', k);
 end

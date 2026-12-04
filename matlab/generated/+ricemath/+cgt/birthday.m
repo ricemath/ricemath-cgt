@@ -1,4 +1,4 @@
-function result = birthday(x)
+function varargout = birthday(x)
 % BIRTHDAY C library birthday.
 % Usage: result = ricemath.cgt.birthday(x)
 % Inputs: x; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = birthday(x)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('birthday', x);
+    [varargout{1:nargout}] = ricemath_cgt_call('birthday', x);
 end

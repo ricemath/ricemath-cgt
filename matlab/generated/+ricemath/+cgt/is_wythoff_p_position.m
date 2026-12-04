@@ -1,4 +1,4 @@
-function result = is_wythoff_p_position(a, b)
+function varargout = is_wythoff_p_position(a, b)
 % IS_WYTHOFF_P_POSITION C library is_wythoff_p_position.
 % Usage: result = ricemath.cgt.is_wythoff_p_position(a, b)
 % Inputs: a; b; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = is_wythoff_p_position(a, b)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('is_wythoff_p_position', a, b);
+    [varargout{1:nargout}] = ricemath_cgt_call('is_wythoff_p_position', a, b);
 end

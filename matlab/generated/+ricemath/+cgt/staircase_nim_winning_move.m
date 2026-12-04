@@ -1,4 +1,4 @@
-function result = staircase_nim_winning_move(coins)
+function varargout = staircase_nim_winning_move(coins)
 % STAIRCASE_NIM_WINNING_MOVE C library staircase_nim_winning_move.
 % Usage: result = ricemath.cgt.staircase_nim_winning_move(coins)
 % Inputs: coins; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = staircase_nim_winning_move(coins)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('staircase_nim_winning_move', coins);
+    [varargout{1:nargout}] = ricemath_cgt_call('staircase_nim_winning_move', coins);
 end

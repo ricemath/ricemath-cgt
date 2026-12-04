@@ -1,4 +1,4 @@
-function result = nim_product_128(a_lo, a_hi, b_lo, b_hi)
+function varargout = nim_product_128(a_lo, a_hi, b_lo, b_hi)
 % NIM_PRODUCT_128 C library nim_product_128.
 % Usage: result = ricemath.cgt.nim_product_128(a_lo, a_hi, b_lo, b_hi)
 % Inputs: a_lo; a_hi; b_lo; b_hi; exact integers; slices are real vectors, code is text.
@@ -8,5 +8,5 @@ function result = nim_product_128(a_lo, a_hi, b_lo, b_hi)
 % Outputs: native integer array or struct array with the C field names.
 % Errors: ricemath:cgt:<kind>, with the C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_cgt_call('nim_product_128', a_lo, a_hi, b_lo, b_hi);
+    [varargout{1:nargout}] = ricemath_cgt_call('nim_product_128', a_lo, a_hi, b_lo, b_hi);
 end
