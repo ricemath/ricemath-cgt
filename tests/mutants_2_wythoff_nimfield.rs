@@ -9,13 +9,40 @@ use ricemath_cgt::hackenbush::green_graph_value;
 fn graph_rejects_either_invalid_endpoint_before_traversal() {
     // Given one invalid label, when evaluated, then validation names `edges`,
     // including an invalid label in a component disconnected from ground.
-    for edges in [&[(0, 257)][..], &[(257, 0)], &[(1, 257)], &[(257, 1)]] {
-        assert!(matches!(
-            green_graph_value(edges),
-            Err(Error::InvalidInput { name: "edges", .. })
-        ));
+    for invalid in [257, 258, u32::MAX] {
+        for edges in [
+            &[(0, invalid)][..],
+            &[(invalid, 0)],
+            &[(1, invalid)],
+            &[(invalid, 1)],
+            &[(invalid, invalid)],
+            &[(0, 256), (1, invalid)],
+        ] {
+            assert!(matches!(
+                green_graph_value(edges),
+                Err(Error::InvalidInput { name: "edges", .. })
+            ));
+        }
     }
-    assert_eq!(green_graph_value(&[(0, 256)]), Ok(1));
+}
+
+#[test]
+fn graph_accepts_the_last_label_in_either_endpoint() {
+    // Given a boundary-labelled stem and loop, when either edge is cut,
+    // then the options have values 0 and 1, so the graph has mex 2.
+    for edges in [
+        &[(0, 256)][..],
+        &[(256, 0)],
+        &[(0, 256), (1, 256)],
+        &[(256, 1), (256, 0)],
+    ] {
+        assert_eq!(
+            green_graph_value(edges),
+            Ok(u64::try_from(edges.len()).unwrap())
+        );
+    }
+    assert_eq!(green_graph_value(&[(256, 256), (256, 0)]), Ok(2));
+    assert_eq!(green_graph_value(&[(1, 256), (256, 256)]), Ok(0));
 }
 
 #[test]

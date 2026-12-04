@@ -2,3 +2,4 @@ I will check the merged mutation tests and report against the assigned 17 missed
 I will preserve production code and fixture files, and add tests only where the evidence shows a coverage gap.
 I will run focused tests, mutation verification when available, and the declared project gate.
 The merged report has pending validation; cargo-mutants 27.1.0 is available and the focused integration tests pass. Starting the full six-file sweep with two shared jobserver tokens to respect the CPU limit.
+Generated diffs confirm operator replacement preserves token precedence. The prime-log and octal decoding mutations preserve public behavior; checking the private decoder's exact-byte contract could still provide a meaningful direct regression.
