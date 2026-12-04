@@ -14,3 +14,4 @@ cargo-mutants 27.1.0 on `capi/src/lib.rs`: 77 tested, 1 missed (`u128_of` `|` to
 - 2026-12-04T17:53:12Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:54:13Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
 - 2026-12-04T17:55:15Z launcher: no commit for 61 s; 426 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
+- 2026-12-04T17:56:48Z launcher: no commit for 60 s; 519 s elapsed. Files changed so far: docs/mutants/capi-5-u128-of.md, docs/worker-notes/demand-5b1a127dc32b451fbc6c06ee89fee4cb.md.
