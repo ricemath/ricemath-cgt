@@ -195,7 +195,7 @@ static int signs_values(const Input *a, int8_t *signs) {
 }
 static int32_t surreal_call(Operation op, const Input *a, const Input *b, uint32_t count) {
     const size_t offset = op == OP_simplest_between ? 1U : 0U;
-    const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}; const rm_cgt_u128 y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
+    const rm_cgt_dyadic x = {(int64_t)a->v[offset], (uint32_t)a->v[offset + 1]}; const rm_cgt_dyadic y = {(int64_t)b->v[1], (uint32_t)b->v[2]};
     rm_cgt_dyadic value = {0}; rm_cgt_options options = {0}; int32_t status = 0; uint64_t birthday = 0;
     if (op != OP_from_sign_expansion && a->n != offset + 2) { return RM_CGT_INVALID_INPUT; }
     if (op == OP_birthday) { status = rm_cgt_birthday(&x, &birthday, NULL); put_integer(birthday, 0); return status; }
