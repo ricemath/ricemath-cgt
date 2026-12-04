@@ -51,3 +51,7 @@ mutation outcomes, rather than a failure of the unmutated baseline.
 
 Focused tests passed: `copy_text_zero_short_and_exact_capacity` in 0.00 s
 and `u128_inputs_preserve_both_halves_through_c_exports` in 0.16 s.
+
+The repeat sweep produced the same 77-mutant counts and the same two
+reported locations; its automatic timeout was 109 seconds. Both unmutated
+baselines passed. No additional `MISSED` mutant needs an equivalence entry.
