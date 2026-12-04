@@ -57,7 +57,7 @@ end
 %! options = ricemath.cgt.canonical_options(x);
 %! assert(size(options), [1, 2]);
 %! assert(isfield(options, {'has_left', 'has_right', 'left', 'right'}));
-%! for invalid = {NaN, Inf, -1, 0.5, 2 * flintmax, 1i, sparse(1)}
+%! for invalid = {NaN, Inf, -1, 0.5, 2 * flintmax, 1i, sparse(1), uint64(flintmax) + uint64(1)}
 %!     fail = false;
 %!     try; ricemath.cgt.nim_square(invalid{1}); catch; fail = true; end
 %!     assert(fail);
