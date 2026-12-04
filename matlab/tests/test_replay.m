@@ -30,6 +30,8 @@ function test_replay()
             if isempty(err)
                 actual = encode_result(name, result);
             else
+                assert(isempty(result), 'Error returned a partial result');
+                assert(err.set == 0, 'Unexpected numeric error detail');
                 status = double(err.status);
                 if ~isempty(err.field)
                     field = err.field;
