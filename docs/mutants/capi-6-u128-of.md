@@ -30,12 +30,13 @@ Existing observable checks:
   `copy_text` runs, then its bytes preserve UTF-8 and the final nul:
   `capi/src/lib.rs`, `tests::copy_text_zero_short_and_exact_capacity`.
 
-Validation uses cargo-mutants 27.1.0 offline with the requested package,
+Validation reran cargo-mutants 27.1.0 offline with the requested package,
 file, ordering and output directory, and `-j 2` to follow the repository CPU
-limit. Both sweeps tested 77 mutants each: 60 caught, 15 unviable, one missed
-(the equivalent `u128_of` mutation above) and one timeout (`copy_text` above).
-Both unmutated baselines passed; both sweeps exited 3 for these documented
-findings. The timeout test limits were 144 seconds and 184 seconds.
+limit. The sweep tested 77 mutants in six minutes: 60 caught, 15 unviable,
+one missed (the equivalent `u128_of` mutation above) and one timeout
+(`copy_text` above). The unmutated baseline passed; the sweep exited 3 for
+these documented findings, with a 263-second test timeout. Every reported
+`MISSED` and `TIMEOUT` has an entry above.
 
 The existing focused C-export test passed again in 0.17 seconds and the
 focused truncation test passed in 0.00 seconds. The current workspace tests
