@@ -1,0 +1,27 @@
+Previously not caught: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Equivalence reason |
+|---|---|---|
+| `capi/src/lib.rs:516`, `u128_of` | `\|` to `^` | Widening `hi: u64` and shifting it left by 64 sets only bits 64 through 127, while widening `lo: u64` sets only bits 0 through 63, so the operands never overlap and OR equals XOR for every input. |
+
+This is an equivalence proof over the full input domain, including zero,
+`u64::MAX` and every combination of the two halves; no exported caller or
+private helper test can distinguish this mutation. No new test is added for
+an unobservable change. Existing tests in
+`capi/tests/mutants_1_green_graph.rs` compare the C 128-bit exports with the
+core crate at the half boundary and the maximum value, and verify exact status
+codes, kind names, detail reset and preserved outputs on failures.
+
+The reported timeout at `capi/src/lib.rs:99`, `copy_text`, changes `end -= 1`
+to `end /= 1`. The mutated loop has no limit: division by one preserves an
+`end` inside a UTF-8 character, so `is_char_boundary(end)` remains false.
+For example, a two-byte buffer and the text `é` start with `end = 1` and
+never advance under the mutation. The real loop strictly decreases `end`
+and reaches a character boundary after at most three decrements for valid
+UTF-8. The existing private test
+`copy_text_zero_short_and_exact_capacity` exercises this case along with zero
+capacity, a one-byte buffer, exact capacity and the final nul. The mutation
+runner must enforce its external timeout; production code stays unchanged.
+
+Verification results will be recorded below after the offline mutation runs
+and the project gate complete.
