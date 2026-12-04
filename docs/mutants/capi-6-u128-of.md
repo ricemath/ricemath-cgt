@@ -43,6 +43,20 @@ focused truncation test passed in 0.00 seconds. The current workspace tests
 passed, including the threaded C fixture replay and all doctests.
 The first current gate run passed through the Go cross builds, then exited
 2 at Perl filename enumeration: the environment's `find` wrapper did not
-preserve the NUL-separated file list. A retry selects `/usr/bin/find` with
-an exported shell function for this process. No repository configuration or
-checks are changed.
+preserve the NUL-separated file list. The retry used this process-local
+selection, with no repository configuration or check changes:
+
+```sh
+find() { /usr/bin/find "$@"; }
+export -f find
+nice -n 10 tools/gate.sh
+```
+
+The retry passed all checks before the final Wine harness, including all
+5,191 Perl checks, 104 Python tests, 19 Excel tests, and XLL cross-build and
+lint checks. It exited 1 when `wineserver` could not create its server
+directory under read-only `/run/user/1000/wine`, despite the gate's writable
+`XDG_RUNTIME_DIR` override. Wine failed before the harness ran. The gate did
+not reach `GATE GREEN`; the remaining check needs a writable Wine server
+runtime directory in the validation environment. No check is bypassed and
+no production code is changed.
