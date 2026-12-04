@@ -1,0 +1,10 @@
+function result = nim_is_primitive(a)
+% NIM_IS_PRIMITIVE C library nim_is_primitive.
+% Usage: result = ricemath.cgt.nim_is_primitive(a)
+% Inputs: a; exact integers, dimensionless nimbers or token counts.
+% Dyadics: struct with num and exp, representing num / 2^exp.
+% Outputs: native integer array or struct array with the C field names.
+% Errors: ricemath:cgt:<kind>, with the C error detail text.
+% Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_cgt_call('nim_is_primitive', a);
+end
