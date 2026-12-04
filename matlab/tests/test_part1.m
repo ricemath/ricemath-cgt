@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Check native results, broadcasting, errors, and generated names.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Expected bits come from one native Rust fixture_results run, not typed values.
 %! rows = strsplit(strtrim(fileread(getenv('RICEMATH_CGT_RESULTS'))), '\n');
