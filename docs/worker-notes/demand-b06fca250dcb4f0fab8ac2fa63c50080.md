@@ -33,3 +33,5 @@ The targeted audit finished: 19 generated candidates, 16 missed equivalents, 3 c
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
 Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
+Validation heartbeat: the completed audit results are recorded and the base comparison shows no src/ changes. Waiting for the unchanged gate to finish its remaining language checks.
+The cache-adjusted gate passed Go lint, race tests, benchmarks and cross builds, then Perl received a truncation marker as a filename. Investigating command resolution and NUL-delimited enumeration without changing protected gate code.
