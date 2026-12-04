@@ -57,13 +57,13 @@ loss of progress from eventual arithmetic termination.
 | `src/wythoff.rs:43:13`, `quotient` | `/` to `*` | No iteration limit: the wrong quotient can force an enormous upward correction until checked arithmetic fails, rather than giving a practical bound. |
 | `src/wythoff.rs:45:54`, `quotient` | `/` to `*` | No iteration limit: quotient arithmetic and root correction lose the mathematical progress proof, with arithmetic checks or overflow providing only a numeric bound. |
 | `src/wythoff.rs:58:63`, `sqrt_five_square` | `/` to `*` | No iteration limit: Newton exits above the root and the downward correction may take a number of unit steps proportional to `v`. |
-| `src/wythoff.rs:59:17`, `sqrt_five_square` | `>=` to `<` | No iteration limit: an equal Newton iterate no longer exits and repeats indefinitely. |
+| `src/wythoff.rs:59:17`, `sqrt_five_square` | `>=` to `<` | No iteration limit: for positive `v`, the first Newton step is below `3*v`, so the changed exit immediately leaves a downward unit-step correction proportional to `v`. |
 | `src/wythoff.rs:69:17`, `sqrt_five_square` | `>` to `<` | No iteration limit: upward correction passes the answer and keeps increasing until checked arithmetic fails. |
 | `src/wythoff.rs:69:17`, `sqrt_five_square` | `>` to `==` | No iteration limit: upward correction starts strictly above the root, cannot reach quotient equality, and increases until checked arithmetic fails. |
 
 The five definite fixed-point loops are at `hackenbush.rs:199`,
 `hackenbush.rs:230`, `nimfield.rs:133`, `nimfield.rs:193`, and
-`nimfield.rs:295`; Newton's changed exit at `wythoff.rs:59` can also cycle.
+`nimfield.rs:295`.
 The other Wythoff mutations have no explicit iteration limit either, even
 where arithmetic eventually stops them. These are mutations, not defects
 observed in the unmodified implementation; this tests-only row changes none.
@@ -87,9 +87,23 @@ underlying the sign-comparison equivalence, including spare output slots.
   stopped because the unmutated baseline exceeded the test timeout. No mutant
   result is inferred from this harness failure. Both sweeps use
   `-j 4 --jobserver-tasks 2` to limit shared CPU concurrency.
-- A full-suite run with a 120-second test timeout is checking the supplied
-  locations. It selects 19 candidates: the assigned 17 plus the neighboring
-  ground `time` and `incoming` field deletions. Final results are pending.
+- The assigned full-suite run passed baseline (47 seconds to build, 92 seconds
+  to test), but two candidates exceeded its 120-second limit under contention;
+  that run was interrupted. Those timeouts are inconclusive.
+- The completed location-filtered run used two workers, a 300-second timeout,
+  and nine integration binaries: `mutants_2_wythoff_nimfield`, `green_graph`,
+  `nim_log`, `nim128`, `nim_variants`, `octal`, `hex_games`, `surreal`, `wythoff`.
+  Its baseline passed (60 seconds to build, 30 seconds to test); 19 candidates
+  finished in 9 minutes: **16 missed, 3 caught, zero timeouts or unviable cases**.
+  All 16 misses have equivalence entries above. The caught cases are the
+  endpoint regression and the neighboring ground `time` and `incoming` field
+  deletions selected at the same struct location. Thus the assigned 17 account
+  for one killed mutant and 16 equivalent mutants; the two extra catches do
+  not enter the first-line counts. No completed 498-candidate sweep is claimed.
 - `cargo test --offline --locked -j 2 --test mutants_2_wythoff_nimfield`
   passes all five tests, including two shared-helper checks, in 0.07 seconds.
-- Focused Clippy passes with warnings denied. The final project gate is running.
+  The gate also passes these tests in both standard and `no_std` configurations.
+- Focused Clippy passes with warnings denied. The initial gate stopped at a
+  read-only default Staticcheck cache after passing Rust and C checks. The
+  unchanged gate is running with `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE`
+  under `target/gate-cache`; its final result is pending.
