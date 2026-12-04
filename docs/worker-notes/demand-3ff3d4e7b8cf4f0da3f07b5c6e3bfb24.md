@@ -20,3 +20,4 @@ Gate rerun remains in progress with writable temporary caches; awaiting final ch
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
 Gate rerun remains in progress with writable temporary caches; awaiting final checks.
 Gate reached Perl after all Rust/C/Go checks passed. The launcher find shim truncated the NUL-separated file list. Rerunning with an exported function selecting /usr/bin/find and temporary writable caches.
+Gate rerun continues with the system find implementation and writable caches; awaiting completion.
