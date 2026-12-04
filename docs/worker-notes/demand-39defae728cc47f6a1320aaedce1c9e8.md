@@ -6,3 +6,4 @@ CodeGraph status matched this checkout but its index has no files; used direct s
 The new Node tests fail on the missing document as required. Added the example; building the wasm engine to generate its documented output.
 - 2026-12-04T15:21:16Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-39defae728cc47f6a1320aaedce1c9e8.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 Generated the complete function table from existing metadata and Rust declarations, then captured real example output. All three focused documentation tests pass, including per-line mutation checks.
+Corrected explicit-void callback bodies after strict TypeScript and eslint checks. Full gate is running; standalone example lint also uses the existing rules with the example added to the in-memory TypeScript program.
