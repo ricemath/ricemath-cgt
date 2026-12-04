@@ -58,8 +58,7 @@ typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
     FARPROC address = GetProcAddress(library, name); CHECK(address != NULL); return address;
 }
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include <../tests/replay.c>
 static void check_binary(TwoUdf call, uint64_t expected) {
     const double inputs[] = {16, -1, 0.5, 18446744073709551616.0};
     for (SIZE_T i = 0; i < 4; ++i) {
