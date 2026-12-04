@@ -31,3 +31,5 @@ Still waiting for Go race checks in the final full gate; no failures reported. S
 Final retry passed Go race/cross builds, Perl tests, and wasm equal-bit replay. Waiting for MATLAB, Excel and XLL tail checks.
 Final MATLAB replay and shape/error tests passed. Gate is now running the Excel type, lint and Node checks with the verified nested-shell environment.
 All 19 Excel Node tests passed, including all new documentation checks and the existing dispatch test. Excel add-in build passed. Only final XLL lint and harness steps remain.
+All Excel and XLL build/lint checks passed; final Wine harness hit read-only /run/user. Checking XDG_RUNTIME_DIR under target/ to finish without touching protected files or host services.
+Final result: implementation complete; all 19 Excel tests, strict types, eslint, prettier, metadata, manifest and build passed. Full gate reached its last Wine harness step, then failed because wineserver requires read-only /run/user/1001; XDG_RUNTIME_DIR override did not resolve it. No protected-file fix or host-service change attempted. The Wine harness remains to be run in a writable host runtime; the gate did not print GATE GREEN.
