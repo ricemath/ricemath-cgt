@@ -21,3 +21,14 @@ character, and stays there under the mutation. The original decrement reaches
 the character boundary at 0 and terminates; the original loop is bounded by
 its initial `end`. The existing `tests::core_faults_and_utf8` also exercises
 truncation inside a multibyte character. Production code is unchanged.
+
+Validation uses cargo-mutants 27.1.0, run twice with:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-cgt-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-3
+```
+
+The first run tested 77 mutants: 60 caught, 15 unviable, the one equivalent
+`u128_of` survivor above and the one `copy_text` timeout above (61-second
+automatic timeout). `cargo test --offline --locked -j 2 --workspace` passed,
+including both existing UTF-8 truncation tests.
