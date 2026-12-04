@@ -1,4 +1,5 @@
 /* Documentation checks included by harness.c so the gate uses the same build. */
+typedef struct { char lines[4][256]; } DocsExample;
 static int docs_format(const XLOPER12 *value, const char *label, char *line, size_t capacity) {
     if (value == NULL) { return 0; }
     int used = snprintf(line, capacity, "%s:", label);
@@ -20,21 +21,21 @@ static int docs_format(const XLOPER12 *value, const char *label, char *line, siz
     }
     return 1;
 }
-static int docs_examples(HMODULE library, char lines[4][256]) {
+static int docs_examples(HMODULE library, DocsExample *example) {
     union { FARPROC address; OneUdf one; TwoUdf two; } call;
     XLOPER12 cells[] = {{.val.num = 16, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 input = range(cells, 1);
     call.address = symbol(library, "xll_nim_product");
-    if (call.address == NULL || !docs_format(call.two(&input, &input), "CGT.NIM_PRODUCT(16, 16)", lines[0], 256)) { return 0; }
+    if (call.address == NULL || !docs_format(call.two(&input, &input), "CGT.NIM_PRODUCT(16, 16)", example->lines[0], 256)) { return 0; }
     input = range(cells + 1, 2);
     call.address = symbol(library, "xll_birthday");
-    if (call.address == NULL || !docs_format(call.one(&input), "CGT.BIRTHDAY([3, 2])", lines[1], 256)) { return 0; }
+    if (call.address == NULL || !docs_format(call.one(&input), "CGT.BIRTHDAY([3, 2])", example->lines[1], 256)) { return 0; }
     cells[0].val.num = 10; input = range(cells, 1);
     call.address = symbol(library, "xll_wythoff_pair");
-    if (call.address == NULL || !docs_format(call.one(&input), "CGT.WYTHOFF_PAIR(10)", lines[2], 256)) { return 0; }
+    if (call.address == NULL || !docs_format(call.one(&input), "CGT.WYTHOFF_PAIR(10)", example->lines[2], 256)) { return 0; }
     cells[0].val.num = 0;
     call.address = symbol(library, "xll_nim_inverse");
-    return call.address != NULL && docs_format(call.one(&input), "CGT.NIM_INVERSE(0)", lines[3], 256);
+    return call.address != NULL && docs_format(call.one(&input), "CGT.NIM_INVERSE(0)", example->lines[3], 256);
 }
 static int docs_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
@@ -60,7 +61,7 @@ static int docs_functions(FILE *file) {
     return !ferror(file);
 }
 /* Given an edited example, when compared, then report the first differing line. */
-static int docs_compare(FILE *file, char lines[4][256]) {
+static int docs_compare(FILE *file, const DocsExample *example) {
     const char *marker = "<!-- expected output of the XLL harness example -->";
     char line[2048] = {0};
     while (docs_line(file, line, sizeof(line)) && strcmp(line, marker) != 0) { }
@@ -69,8 +70,8 @@ static int docs_compare(FILE *file, char lines[4][256]) {
     }
     for (size_t i = 0; i < 4; ++i) {
         if (!docs_line(file, line, sizeof(line))) { line[0] = '\0'; }
-        if (strcmp(line, lines[i]) != 0) {
-            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned)i + 1, line, lines[i]); return 0;
+        if (strcmp(line, example->lines[i]) != 0) {
+            fprintf(stderr, "XLL docs example line %u differs:\n  document: %s\n  harness:  %s\n", (unsigned)i + 1, line, example->lines[i]); return 0;
         }
     }
     if (!docs_line(file, line, sizeof(line)) || strcmp(line, "```") != 0) {
@@ -80,13 +81,13 @@ static int docs_compare(FILE *file, char lines[4][256]) {
 }
 /* Given the repository root, when the harness runs, then the guide matches the XLL. */
 static int xll_docs(HMODULE library) {
-    char lines[4][256] = {{0}};
-    if (!docs_examples(library, lines)) { fprintf(stderr, "XLL docs: example UDF failed\n"); return 1; }
-    for (size_t i = 0; i < 4; ++i) { puts(lines[i]); }
+    DocsExample example = {0};
+    if (!docs_examples(library, &example)) { fprintf(stderr, "XLL docs: example UDF failed\n"); return 1; }
+    for (size_t i = 0; i < 4; ++i) { puts(example.lines[i]); }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 1; }
     const int functions_ok = docs_functions(file);
-    const int example_ok = fseek(file, 0, SEEK_SET) == 0 && docs_compare(file, lines);
+    const int example_ok = fseek(file, 0, SEEK_SET) == 0 && docs_compare(file, &example);
     const int close_ok = fclose(file) == 0;
     return functions_ok && example_ok && close_ok ? 0 : 1;
 }
