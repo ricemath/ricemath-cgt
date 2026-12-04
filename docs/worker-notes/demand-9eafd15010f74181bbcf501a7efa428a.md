@@ -14,3 +14,5 @@ Baseline verified: 16 missed, 45 caught, 15 unviable and one timeout. Monitoring
 Baseline verified: 16 missed, 45 caught, 15 unviable and one timeout. Monitoring the second mutation run and gate; all new tests have passed.
 Baseline verified: 16 missed, 45 caught, 15 unviable and one timeout. Monitoring the second mutation run and gate; all new tests have passed.
 Baseline verified: 16 missed, 45 caught, 15 unviable and one timeout. Monitoring the second mutation run and gate; all new tests have passed.
+Final mutation run: 77 tested, 60 caught, 15 unviable, one equivalent XOR survivor and the known text-copy timeout. All 15 non-equivalent original survivors are killed; the report records both runs. Gate has passed Rust, no_std and C smoke checks and is checking language ports.
+The gate stopped at Staticcheck because its default cache is read-only. Rerunning with XDG, Staticcheck and golangci-lint caches under target; no source or gate configuration changes are needed.

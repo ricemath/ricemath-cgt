@@ -34,4 +34,13 @@ Production code is unchanged; the mutation runner must impose its timeout.
 `copy_text_zero_short_and_exact_capacity` checks lengths zero and one,
 a truncated multibyte character, and the final nul at exact capacity.
 
-Mutation runs and gate results are recorded below after verification.
+Verification with `cargo-mutants 27.1.0` (offline, `-j 2` to follow the
+repository CPU limit):
+
+- Before the tests: 77 tested; 16 missed, 45 caught, 15 unviable, one timeout.
+- After the tests: 77 tested; one missed, 60 caught, 15 unviable, one timeout.
+- The only remaining missed mutant is the equivalent `u128_of` OR-to-XOR
+  mutation listed above; all 15 other original survivors are now caught.
+- The five new integration tests completed together in under one second; the
+  new private helper test completed in under one hundredth of a second.
+
