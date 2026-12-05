@@ -22,3 +22,4 @@ Configured Go cross builds continue without reported errors. All scoped lint che
 The gate stopped at Perl because the environment find shim inserted a truncation notice into its NUL-separated file list. Confirmed tools/gate.sh is unchanged; rerunning it with an exported find function calling /usr/bin/find preserves its checks and avoids corrupted file names.
 The rerun with system find passed prerequisites and lint checks and is progressing through cached Rust workspace tests. No repository gate or unrelated source file was changed.
 The rerun passed Rust workspace tests and doctests and again confirmed the report output unchanged. It is repeating the required no-default-features and wrapper checks.
+The rerun passed no-default-features tests, docs, target builds, and C validation. Go static checks are green again; its uncached race tests are running.
