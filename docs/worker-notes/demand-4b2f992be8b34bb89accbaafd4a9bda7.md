@@ -15,3 +15,4 @@ Go formatting and static checks passed; gate is running Go race tests and benchm
 Gate remains active in Go cross-platform builds with no reported failure. Mutation analysis and all Rust/C checks are complete; waiting for the declared gate to finish.
 Gate exited during the pre-existing Perl syntax/POD stage after Go cross builds. Reproducing that exact stage to identify the blocker without changing protected paths.
 Reproduced gate failure: the environment find wrapper inserts truncation text into null-delimited filenames, causing Perl to receive a nonexistent script path. Started the unchanged gate with an exported find function delegating to /usr/bin/find to preserve exact filenames.
+- 2026-12-05T00:57:27Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: capi/tests/mutants_7_u128_of.rs, docs/mutants/capi-7-u128-of.md, docs/worker-notes/demand-4b2f992be8b34bb89accbaafd4a9bda7.md.
