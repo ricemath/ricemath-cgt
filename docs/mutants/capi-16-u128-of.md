@@ -42,4 +42,9 @@ The first gate run passed Rust, C and Go checks, then stopped in the Perl
 checks because the environment's `find` wrapper returned a truncated filename.
 A retry uses an exported shell function calling `/usr/bin/find` with the
 original arguments; no gate check or repository source is changed.
-The retry result will be recorded here.
+The retry passed all checks through XLL compilation and lint, including Perl,
+WebAssembly, Python, MATLAB/Octave and Excel tests. The final XLL UDF harness
+could not start because Wine could not create its server directory under
+read-only `/run/user/1000`. The retry exited 1 without `GATE GREEN`.
+The XLL runtime harness remains unverified in this environment; no check was
+skipped or weakened.
