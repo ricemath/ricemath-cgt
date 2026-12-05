@@ -29,3 +29,6 @@ was the equivalent `u128_of` OR-to-XOR mutant above. The only `TIMEOUT`
 entry was the unbounded `copy_text` division-assignment mutant above; the
 scan automatically selected a 70-second test timeout and returned status 3.
 All 30 existing C API tests passed, including boundary and threaded replay tests.
+
+The second full scan produced the same totals and the same two reported
+locations, with a 63-second automatic timeout. It also returned status 3.
