@@ -26,4 +26,16 @@ the original implementation was found. Production code is unchanged.
 
 ## Validation
 
-Validation results will be recorded after both mutation scans and the gate.
+Both full scans used cargo-mutants 27.1.0 offline with the requested
+`--no-shuffle -j 4` arguments and `CARGO_BUILD_JOBS=2`. Each tested 77
+mutants and exited 3. The first reported 60 caught, 15 unviable, one missed
+and one timeout; the second reported 55 caught, 20 unviable, one missed
+and one timeout. Both scans reported exactly the equivalent `u128_of`
+mutation as `MISSED` and the division-by-one `copy_text` mutation as
+`TIMEOUT`. Their automatic test limits were 35 and 76 seconds.
+
+The focused test passed in 0.21 seconds. Workspace tests, doctests,
+formatting and workspace Clippy with warnings denied passed in the gate.
+The first gate attempt stopped during Go race-test compilation because its
+temporary directory exceeded a disk quota. A retry uses a checkout-local
+`TMPDIR` without changing the gate or skipping checks; its result is pending.
