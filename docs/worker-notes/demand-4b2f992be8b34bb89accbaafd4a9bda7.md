@@ -19,3 +19,5 @@ Reproduced gate failure: the environment find wrapper inserts truncation text in
 Unchanged gate rerun with system find is still passing Rust and C checks; the ordinary retry will confirm the filename-shim failure independently. No protected source files changed.
 Ordinary gate retry reproduced the truncated nonexistent Perl filename. System-find gate passed that stage and is now checking Perl lint, confirming the environment workaround preserves the intended checks.
 - 2026-12-05T00:59:59Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: capi/tests/mutants_7_u128_of.rs, docs/mutants/capi-7-u128-of.md, docs/worker-notes/demand-4b2f992be8b34bb89accbaafd4a9bda7.md.
+System-find gate passed Perl, WebAssembly, Python and MATLAB checks and reached Excel custom functions. Waiting for remaining Excel/XLL checks and the final gate marker.
+System-find gate passed through Excel and XLL builds/lint, then Wine failed creating a socket in read-only /run/user/1001. Restarted the unchanged gate with XDG_RUNTIME_DIR under target/runtime plus system find; no repository configuration changed.
