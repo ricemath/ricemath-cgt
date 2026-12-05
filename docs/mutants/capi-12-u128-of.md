@@ -34,7 +34,14 @@ were 129 seconds and 210 seconds respectively.
 The first gate passed Rust, C and Go checks, then stopped at Perl because the
 environment's `find` wrapper returned truncated filenames. A second invocation,
 after both scans, uses a process-local shell function calling `/usr/bin/find`
-to preserve filenames; the gate itself is unchanged. This run is in progress.
+to preserve filenames; the gate itself is unchanged.
+
+The second gate passed every stage through XLL lint, including Rust, C, Go,
+Perl, WebAssembly, Python, MATLAB/Octave and Excel checks. The final XLL UDF
+harness could not start: Wine could not create its server directory under
+read-only `/run/user/1000`. The gate returned status 1 without `GATE GREEN`.
+The XLL runtime harness remains unverified in this environment; no gate checks
+were skipped or weakened.
 
 `cargo test --offline --locked --workspace -j 2` passed, including doctests.
 The new test took 0.39 seconds in its focused run and 0.50 seconds in the
