@@ -29,3 +29,4 @@ System find resolved the environment failure: all Perl syntax, POD, critic, form
 WebAssembly replay passed all 2,331 rows with equal bits; the documented JS example and 104 Python package tests passed. MATLAB generation and source lint checks passed; gateway C lint is running.
 MATLAB gateway checks and Octave tests passed, including 2,301 bound replay rows with zero differences. Excel generated metadata and TypeScript checks passed; Excel lint is running next.
 Excel lint, manifest, build, and all 19 Node tests passed, including 2,331 equal-bit/error replay rows. XLL static and cross builds passed; its analyzers and harness checks remain.
+The rerun reached XLL after all other checks passed, then Wine failed creating its server directory under read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR in a private writable /tmp directory and system find.
