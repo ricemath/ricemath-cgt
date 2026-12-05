@@ -16,3 +16,4 @@ The retry passed Go cross builds but failed when the environment's find wrapper 
 The gate retry continues with checkout-local temporary storage and the system find command; no checks are skipped, and production code is unchanged.
 The gate retry continues with checkout-local temporary storage and the system find command; no checks are skipped, and production code is unchanged.
 The gate retry continues with checkout-local temporary storage and the system find command; no checks are skipped, and production code is unchanged.
+Final gate retry passed through XLL build/lint but Wine could not create its server directory under read-only /run/user/1000. All requested test/document changes are written; the XLL runtime test is environmentally blocked and GATE GREEN was not reached. No production code changed.
