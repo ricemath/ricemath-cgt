@@ -38,3 +38,14 @@ The focused test passed in 0.00 seconds, and focused Clippy passed with
 warnings denied. The gate is invoked with a process-local shell function
 calling `/usr/bin/find` so the environment's output-shortening wrapper does
 not truncate filenames; no gate checks are changed or skipped.
+
+The gate passed Rust, C, Go, Perl, WebAssembly, Python, MATLAB/Octave,
+Excel and XLL build/lint stages. Its final XLL runtime harness could not
+start: Wine attempted to create `/run/user/1000/wine/server-2d-6dc0f28`
+on a read-only filesystem, despite the gate's private runtime directory.
+The gate exited 1 without `GATE GREEN`; the XLL runtime test remains
+unverified in this environment. No checks were skipped or weakened.
+
+`cargo test --offline --locked --workspace -j 2` passed, including doctests.
+The new test took 0.00 seconds in both focused and workspace runs.
+Final scope checks found no production-code changes.
