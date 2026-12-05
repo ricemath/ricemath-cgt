@@ -4,3 +4,4 @@ I will verify the equivalence or observable fault, then run focused tests and th
 Inspection proves OR-to-XOR equivalent because the halves have disjoint bits; the timeout mutation has no loop progress. Added a C product boundary test and analysis; first scan is running after creating its missing output parent.
 Focused test passed in 0.21 seconds; formatting needed a single array compaction and is corrected. First scan reproduced the copy_text timeout; the full gate is running.
 The full gate passed formatting, workspace Clippy, fixture integrity, specs and lint-baseline checks. Mutation scan continues; production files remain unchanged.
+- 2026-12-05T13:50:20Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: capi/tests/mutants_14_u128_of.rs, docs/mutants/capi-14-u128-of.md, docs/worker-notes/demand-cdc87ed499ce456b91490fc08cda5e5d.md.
