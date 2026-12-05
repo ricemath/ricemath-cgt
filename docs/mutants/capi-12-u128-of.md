@@ -31,7 +31,10 @@ and two workers instead of four to honor the repository CPU limit. Each tested
 The only `MISSED` entry was the equivalent OR-to-XOR mutation above; the only
 `TIMEOUT` entry was division by one in `copy_text`. The automatic test limits
 were 129 seconds and 210 seconds respectively.
-The declared gate is in progress.
+The first gate passed Rust, C and Go checks, then stopped at Perl because the
+environment's `find` wrapper returned truncated filenames. A second invocation,
+after both scans, uses a process-local shell function calling `/usr/bin/find`
+to preserve filenames; the gate itself is unchanged. This run is in progress.
 
 `cargo test --offline --locked --workspace -j 2` passed, including doctests.
 The new test took 0.39 seconds in its focused run and 0.50 seconds in the
