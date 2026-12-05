@@ -32,3 +32,11 @@ The second full scan, including the new boundary test, produced the same totals:
 entry was the equivalent OR-to-XOR mutation above; its only `TIMEOUT` entry was
 the unbounded division-assignment loop above. Both scans returned status 3
 because of those reported outcomes.
+
+The focused test, workspace tests, formatting and Clippy passed; the new test
+finished in 0.00 seconds. The full project gate passed through XLL build and
+lint checks, but the final Wine harness could not start: Wine tried to create
+server state under read-only `/run/user/1000`, despite the gate's writable
+`XDG_RUNTIME_DIR`. Therefore this environment did not produce `GATE GREEN`.
+The gate was run with system `find` selected through an exported shell function
+because the environment's output wrapper corrupts NUL-separated file lists.
