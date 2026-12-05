@@ -9,3 +9,4 @@ First full scan completed: 77 mutants, 60 caught, 15 unviable, one equivalent OR
 The repeated mutation scan and remaining cross-language gate checks continue; the only survivor in the first scan is documented with its disjoint-bit proof.
 The gate stopped in Go race-test compilation with disk quota exceeded in its temporary build directory. Rust checks passed; I am checking whether a checkout-local temporary directory can complete the unchanged gate.
 The checkout filesystem has ample space, so the gate retry uses target/gate-tmp via TMPDIR without changing checks or repository configuration. The second mutation scan continues.
+Second scan completed: 77 tested, 55 caught, 20 unviable, the same equivalent survivor and known timeout. Recorded both summaries; the gate retry passed the new test in 0.05 seconds and is continuing.
