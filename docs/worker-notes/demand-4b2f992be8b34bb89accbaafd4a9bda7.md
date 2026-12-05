@@ -21,3 +21,4 @@ Ordinary gate retry reproduced the truncated nonexistent Perl filename. System-f
 - 2026-12-05T00:59:59Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: capi/tests/mutants_7_u128_of.rs, docs/mutants/capi-7-u128-of.md, docs/worker-notes/demand-4b2f992be8b34bb89accbaafd4a9bda7.md.
 System-find gate passed Perl, WebAssembly, Python and MATLAB checks and reached Excel custom functions. Waiting for remaining Excel/XLL checks and the final gate marker.
 System-find gate passed through Excel and XLL builds/lint, then Wine failed creating a socket in read-only /run/user/1001. Restarted the unchanged gate with XDG_RUNTIME_DIR under target/runtime plus system find; no repository configuration changed.
+Wine still selects /run/user/1001 despite the gate and retry setting XDG_RUNTIME_DIR inside target; investigating a process-environment route without changing any protected file. Final gate retry remains active.
