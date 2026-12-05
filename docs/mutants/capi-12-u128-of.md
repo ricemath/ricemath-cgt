@@ -25,12 +25,13 @@ production code is unchanged.
 
 ## Validation
 
-The first full scan used cargo-mutants 27.1.0 offline with `--no-shuffle`
-and two workers instead of four to honor the repository CPU limit. It tested
+Both full scans used cargo-mutants 27.1.0 offline with `--no-shuffle`
+and two workers instead of four to honor the repository CPU limit. Each tested
 77 mutants: 60 caught, 15 unviable, one missed and one timeout (exit status 3).
-The only `MISSED` entry was the equivalent OR-to-XOR mutation above, and the
-only `TIMEOUT` entry was division by one in `copy_text`, with a 129-second limit.
-The second scan and declared gate are in progress.
+The only `MISSED` entry was the equivalent OR-to-XOR mutation above; the only
+`TIMEOUT` entry was division by one in `copy_text`. The automatic test limits
+were 129 seconds and 210 seconds respectively.
+The declared gate is in progress.
 
 `cargo test --offline --locked --workspace -j 2` passed, including doctests.
 The new test took 0.39 seconds in its focused run and 0.50 seconds in the
