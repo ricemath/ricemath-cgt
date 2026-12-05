@@ -40,4 +40,13 @@ status 3, as expected for these reported outcomes.
 The two new tests passed in 0.04 seconds total in the focused run and 0.07
 seconds in the workspace run. Focused Clippy passed with warnings denied.
 
-The project gate result will be recorded when it finishes.
+`tools/gate.sh` passed all stages through XLL lint, including Rust, C, Go,
+Perl, WebAssembly, Python, MATLAB/Octave and Excel checks. It stopped at the
+final XLL UDF harness: Wine could not create its server directory under
+read-only `/run/user/1000`. The gate returned status 1 and did not reach
+`GATE GREEN`; the XLL runtime harness remains unverified in this environment.
+
+The gate used a process-local shell function calling `/usr/bin/find` to avoid
+the environment wrapper's truncated filename lists. A writable build-tree
+`XDG_RUNTIME_DIR` and a direct invocation of the native Wine binaries did not
+resolve the Wine failure. No gate or production code was changed.
