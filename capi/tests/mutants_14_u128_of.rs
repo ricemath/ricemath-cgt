@@ -38,12 +38,7 @@ fn product_preserves_each_input_bit_and_half_boundaries() {
     // Given each bit and values around 2^64, when either C product input carries
     // that value, then both output halves match the core and all status fields
     // report success, including clearing a previously populated error detail.
-    let boundaries = [
-        0,
-        u128::from(u64::MAX),
-        (1_u128 << 64) + 1,
-        u128::MAX,
-    ];
+    let boundaries = [0, u128::from(u64::MAX), (1_u128 << 64) + 1, u128::MAX];
     for value in (0..128).map(|bit| 1_u128 << bit).chain(boundaries) {
         for (a, b) in [(value, 1), (1, value)] {
             let left = common::halves(a);
