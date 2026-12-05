@@ -15,3 +15,4 @@ The no-default-features build is still running without errors. No code changes a
 The no-default-features build completed in 1m44s and its replay tests are passing. Waiting for documentation, target builds, and wrapper validation.
 No-default-features tests, rustdoc, the microcontroller core build, generated C header checks, exported symbols, and the C99 smoke test passed. The gate is proceeding through C target and language-port checks.
 C target builds and documented C examples passed. Go build, formatting, vet, and static analysis passed with zero issues; race tests and benchmarks are running.
+Go race tests and benchmarks continue without errors or new output. Waiting for the unchanged project-wide gate; the scoped implementation remains complete.
