@@ -1,0 +1,24 @@
+Not caught before this row: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:516`, `u128_of` | `\|` to `^` | Converting `hi: u64` to `u128` and shifting left by 64 leaves its low 64 bits zero, while converting `lo: u64` leaves its high 64 bits zero, so the operands are disjoint and OR and XOR produce the same value for every input. |
+
+The equivalent mutant cannot be killed by a test. The supporting tests in
+`capi/tests/mutants_7_u128_of.rs` compare the exported C square for every input
+bit and the exported C product at half boundaries and equal populated halves
+with the core crate, including exact output halves and cleared error details.
+
+## Timeout analysis
+
+| Location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:99`, `copy_text` | `end -= 1` to `end /= 1` | No limit stops the mutated loop when truncation splits a UTF-8 character, because division by one leaves `end` unchanged and the boundary condition remains false. |
+
+For example, `copy_text` with a two-byte output buffer and text `é` starts
+with `end = 1`, inside the two-byte character. The original loop decrements
+to zero and terminates; the mutant repeats forever. The existing unit test
+`tests::copy_text_zero_short_and_exact_capacity` exercises this exact case.
+The original loop is bounded by its initial `end`, since each iteration
+decrements it and zero is always a character boundary. No production code
+change is needed or made in this row.
