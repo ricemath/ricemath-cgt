@@ -75,7 +75,7 @@ fn call(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
         "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(arg(a, 0))?))),
         "misere_nim_is_p_position" => Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(
             arg(a, 0),
-        )))]),
+        )?))]),
         "moore_nim_is_p_position" => {
             moore_nim_is_p_position(&list::<u64>(arg(a, 0))?, int(arg(a, 1))?)
                 .map(|b| vec![boolean(b)])
@@ -393,4 +393,57 @@ fn show_opt(value: Option<Dyadic>) -> String {
 
 fn boolean(value: bool) -> String {
     value.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{GameTree, Table, call, game};
+    use ricemath_cgt::Dyadic;
+
+    #[test]
+    fn malformed_tables_return_errors() {
+        assert!(Table::parse("# comment only").is_err());
+        assert!(Table::parse("function\tcase\nnim_square").is_err());
+        let table = Table::parse("# comment\nfunction\tcase\nnim_square\tzero");
+        assert!(table.is_ok());
+        if let Ok(table) = table {
+            assert_eq!(table.col("case"), Ok(1));
+            assert!(table.col("args").is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_arguments_return_errors() {
+        assert!(call("nim_square", &["invalid"]).is_err());
+        assert!(call("nim_winning_move", &["1,invalid"]).is_err());
+        assert!(call("birthday", &["1/0"]).is_err());
+        assert!(call("simplest_between", &["none", "invalid"]).is_err());
+        assert!(call("nim_square", &[]).is_err());
+        assert!(matches!(call("unknown", &[]), Ok(None)));
+    }
+
+    #[test]
+    fn game_parser_handles_nested_and_empty_options() {
+        let tree = game("{2,{|}|-3}");
+        assert!(tree.is_ok());
+        if let Ok(GameTree::Node(left, right)) = tree {
+            assert_eq!(left.len(), 2);
+            assert!(matches!(left.first(), Some(GameTree::Number(n)) if *n == Dyadic::from_int(2)));
+            assert!(
+                matches!(left.get(1), Some(GameTree::Node(l, r)) if l.is_empty() && r.is_empty())
+            );
+            assert!(
+                matches!(right.first(), Some(GameTree::Number(n)) if *n == Dyadic::from_int(-3))
+            );
+        } else {
+            assert!(false, "expected a game node");
+        }
+    }
+
+    #[test]
+    fn malformed_games_return_errors() {
+        for text in ["", "{", "{1|", "{1|2", "1}", "{1|2}tail", "é", "{é|}"] {
+            assert!(game(text).is_err(), "{text:?}");
+        }
+    }
 }

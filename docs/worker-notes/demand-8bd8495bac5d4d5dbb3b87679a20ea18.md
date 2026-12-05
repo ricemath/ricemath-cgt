@@ -2,3 +2,4 @@ I will inspect the validation report lint exceptions and the repository validati
 I will remove the listed exceptions with behavior-preserving changes and lower their baseline counts.
 I will run focused validation and the configured gate, keeping the public API and fixtures unchanged.
 Baseline clippy passes with five exceptions; all originate in the shared test-helper import. I will replace that production import with checked, fallible fixture parsing inside the example.
+Removed the import exceptions and baseline entry; added fallible local parsing. The first compile found one multiline parser call needing propagation; fixing it before focused checks.
