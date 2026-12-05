@@ -10,3 +10,4 @@ Full offline workspace tests passed, including both new tests (0.10 seconds tota
 All workspace tests passed; initial source comparison with the supplied mutation base confirms no capi/src changes. Added measured validation results to the report; repeat mutation and gate checks continue.
 Required repeat mutation run completed with the same 77-mutant totals: 60 caught, 15 unviable, 1 equivalent missed, 1 copy_text timeout. All reported misses are documented; full gate continues in no_std tests.
 Gate passed Rust tests, no_std tests, documentation, microcontroller builds, generated C header checks and C smoke/example checks. Continuing the declared gate through language ports.
+- 2026-12-05T00:54:56Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: capi/tests/mutants_7_u128_of.rs, docs/mutants/capi-7-u128-of.md, docs/worker-notes/demand-4b2f992be8b34bb89accbaafd4a9bda7.md.
