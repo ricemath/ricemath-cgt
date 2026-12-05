@@ -37,5 +37,14 @@ mutation as `MISSED` and the division-by-one `copy_text` mutation as
 The focused test passed in 0.21 seconds. Workspace tests, doctests,
 formatting and workspace Clippy with warnings denied passed in the gate.
 The first gate attempt stopped during Go race-test compilation because its
-temporary directory exceeded a disk quota. A retry uses a checkout-local
-`TMPDIR` without changing the gate or skipping checks; its result is pending.
+temporary directory exceeded a disk quota. A retry used a checkout-local
+`TMPDIR`; the environment's output-shortening `find` wrapper then corrupted
+the Perl filename list. The final run also used a process-local shell
+function calling `/usr/bin/find`, preserving every gate check.
+
+The final run passed Rust, C, Go, Perl, WebAssembly, Python, MATLAB/Octave,
+Excel, and XLL build/lint checks. Its XLL runtime harness could not start:
+Wine's server attempted to create its directory under `/run/user/1000/wine`
+on a read-only filesystem. The gate exited 1 without `GATE GREEN`; the
+XLL runtime test remains unverified in this environment. No gate checks
+were changed or skipped. Production source files are unchanged.
