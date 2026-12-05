@@ -32,3 +32,15 @@ All 30 existing C API tests passed, including boundary and threaded replay tests
 
 The second full scan produced the same totals and the same two reported
 locations, with a 63-second automatic timeout. It also returned status 3.
+
+`cargo test --offline --locked --workspace -j 2` passed. No new tests
+were added, because the only survivor is equivalent.
+
+The first gate attempt stopped when the environment wrapper for `find`
+shortened a filename list used by the Perl checks. The second attempt used
+a process-local shell function calling `/usr/bin/find`, without changing
+repository tooling. It passed the Rust, C, Go, Perl, WebAssembly, Python,
+MATLAB/Octave and Excel checks, plus the XLL cross build and lint checks.
+The final XLL UDF harness could not run: Wine tried to create server state
+under read-only `/run/user/1001`. The gate returned status 1 and did not
+reach `GATE GREEN`; the Wine harness remains unverified in this environment.
