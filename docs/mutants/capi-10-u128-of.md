@@ -28,4 +28,16 @@ two-byte case and zero, short and exact-capacity buffers.
 
 ## Validation
 
-Validation results will be recorded after both mutation scans and the gate finish.
+Both full scans used `cargo-mutants 27.1.0`, offline, with `--no-shuffle`
+and `-j 2` to honor the repository CPU limit instead of the packet's `-j 4`.
+Each tested 77 mutants: 60 caught, 15 unviable, one missed and one timeout.
+The only `MISSED` entry was the equivalent OR-to-XOR mutant above; the only
+`TIMEOUT` entry was the division-assignment mutant above. The automatic test
+timeouts were 134 seconds and 226 seconds respectively. Both scans returned
+status 3, as expected for these reported outcomes.
+
+`cargo test --offline --locked --workspace -j 2` passed, including all doctests.
+The two new tests passed in 0.04 seconds total in the focused run and 0.07
+seconds in the workspace run. Focused Clippy passed with warnings denied.
+
+The project gate result will be recorded when it finishes.
