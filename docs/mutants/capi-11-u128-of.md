@@ -25,5 +25,18 @@ Production code is unchanged.
 
 ## Validation
 
-Validation results will be recorded after the mutation scans and gate finish.
-Mutation scans use two workers instead of four to obey the repository CPU limit.
+Both full scans used `cargo-mutants 27.1.0`, offline, with `--no-shuffle`
+and two workers instead of four to obey the repository CPU limit. Each tested
+77 mutants: 60 caught, 15 unviable, one missed and one timeout. The only
+`MISSED` entry was the equivalent OR-to-XOR mutant above; the only `TIMEOUT`
+entry was division by one in `copy_text`. The automatic timeout was 112 seconds
+in the first scan and 241 seconds in the second. Both returned status 3.
+
+`cargo test --offline --locked --workspace -j 2` passed, including doctests.
+The new test took 0.30 seconds in its focused run and 0.17 seconds in the
+workspace run. Focused Clippy passed with warnings denied.
+
+The first gate run passed Rust, C and Go checks, then stopped at Perl because
+the environment's `find` wrapper truncated filenames. The second invocation
+uses an exported shell function calling `/usr/bin/find` to preserve complete
+filename lists, with no gate or production code changes.
