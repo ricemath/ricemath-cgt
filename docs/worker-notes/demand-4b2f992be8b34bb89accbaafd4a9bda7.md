@@ -22,3 +22,4 @@ Ordinary gate retry reproduced the truncated nonexistent Perl filename. System-f
 System-find gate passed Perl, WebAssembly, Python and MATLAB checks and reached Excel custom functions. Waiting for remaining Excel/XLL checks and the final gate marker.
 System-find gate passed through Excel and XLL builds/lint, then Wine failed creating a socket in read-only /run/user/1001. Restarted the unchanged gate with XDG_RUNTIME_DIR under target/runtime plus system find; no repository configuration changed.
 Wine still selects /run/user/1001 despite the gate and retry setting XDG_RUNTIME_DIR inside target; investigating a process-environment route without changing any protected file. Final gate retry remains active.
+Recorded full gate limitation in the mutation report: after system-find correction, only the Wine harness is blocked by its read-only runtime directory. Final retry continues; all requested code/tests and mutation analysis are written.

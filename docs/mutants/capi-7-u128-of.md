@@ -33,3 +33,12 @@ nonzero exit status for these documented outcomes.
 `cargo test --offline --locked --workspace -j 2` passed. The two new tests
 passed in 0.12 seconds total in the focused run and 0.10 seconds total in
 the workspace run. Focused clippy with `-D warnings` also passed.
+
+The full gate was attempted. An environment `find` shim truncates its
+null-delimited filenames, so the unchanged gate was rerun with an exported
+`find` function calling `/usr/bin/find`. That run passed through Excel tests,
+XLL cross compilation and XLL lint, but the Wine harness could not create
+its server directory under read-only `/run/user/1001`. Setting
+`XDG_RUNTIME_DIR` and `TMPDIR` inside `target/` did not resolve that failure.
+The gate did not reach `GATE GREEN`; no protected file was changed to bypass
+the check.
