@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::process::ExitCode;
 
-use common::{GameTree, boolean, colors, dyadic, game, int, list, one, opt_dyadic, show_list};
-use common::{show_opt, signs};
+use core::fmt::Display;
+use core::str::FromStr;
 use ricemath_cgt::{
     Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
     from_sign_expansion, green_tree_value, is_wythoff_p_position, misere_nim_is_p_position,
@@ -62,45 +62,45 @@ fn thermo_fields(t: &Thermograph) -> Vec<String> {
     ]
 }
 
-fn call(function: &str, a: &[&str]) -> Option<Out> {
-    let size = |i: usize| vec![0_u32; int::<usize>(arg(a, i))];
-    Some(match function {
-        "nim_product" => Ok(one(nim_product(int(arg(a, 0)), int(arg(a, 1))))),
-        "nim_square" => Ok(one(nim_square(int(arg(a, 0))))),
-        "nim_power" => Ok(one(nim_power(int(arg(a, 0)), int(arg(a, 1))))),
-        "nim_inverse" => nim_inverse(int(arg(a, 0))).map(one),
-        "nim_sqrt" => Ok(one(nim_sqrt(int(arg(a, 0))))),
-        "nim_trace" => Ok(one(nim_trace(int(arg(a, 0))))),
-        "nim_order" => nim_order(int(arg(a, 0))).map(one),
-        "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(arg(a, 0))))),
+fn call(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
+    let size = |i: usize| int::<usize>(arg(a, i)).map(|n| vec![0_u32; n]);
+    Ok(Some(match function {
+        "nim_product" => Ok(one(nim_product(int(arg(a, 0))?, int(arg(a, 1))?))),
+        "nim_square" => Ok(one(nim_square(int(arg(a, 0))?))),
+        "nim_power" => Ok(one(nim_power(int(arg(a, 0))?, int(arg(a, 1))?))),
+        "nim_inverse" => nim_inverse(int(arg(a, 0))?).map(one),
+        "nim_sqrt" => Ok(one(nim_sqrt(int(arg(a, 0))?))),
+        "nim_trace" => Ok(one(nim_trace(int(arg(a, 0))?))),
+        "nim_order" => nim_order(int(arg(a, 0))?).map(one),
+        "nim_winning_move" => Ok(pair(nim_winning_move(&list::<u64>(arg(a, 0))?))),
         "misere_nim_is_p_position" => Ok(vec![boolean(misere_nim_is_p_position(&list::<u64>(
             arg(a, 0),
         )))]),
         "moore_nim_is_p_position" => {
-            moore_nim_is_p_position(&list::<u64>(arg(a, 0)), int(arg(a, 1)))
+            moore_nim_is_p_position(&list::<u64>(arg(a, 0))?, int(arg(a, 1))?)
                 .map(|b| vec![boolean(b)])
         }
         "subtraction_grundy" => {
-            let mut out = size(1);
-            subtraction_grundy(&list::<u32>(arg(a, 0)), &mut out).map(|()| vec![show_list(&out)])
+            let mut out = size(1)?;
+            subtraction_grundy(&list::<u32>(arg(a, 0))?, &mut out).map(|()| vec![show_list(&out)])
         }
-        "subtraction_period" => subtraction_period(&list::<u32>(arg(a, 0)))
+        "subtraction_period" => subtraction_period(&list::<u32>(arg(a, 0))?)
             .map(|(m, l)| vec![m.to_string(), l.to_string()]),
         "octal_grundy" => {
-            let mut out = size(1);
+            let mut out = size(1)?;
             octal_grundy(arg(a, 0), &mut out).map(|()| vec![show_list(&out)])
         }
         "octal_period" => {
-            let mut out = size(1);
+            let mut out = size(1)?;
             octal_period(arg(a, 0), &mut out).map(pair)
         }
-        "birthday" => Ok(one(birthday(dyadic(arg(a, 0))))),
+        "birthday" => Ok(one(birthday(dyadic(arg(a, 0))?))),
         "simplest_between" => {
-            simplest_between(opt_dyadic(arg(a, 0)), opt_dyadic(arg(a, 1))).map(one)
+            simplest_between(opt_dyadic(arg(a, 0))?, opt_dyadic(arg(a, 1))?).map(one)
         }
         "sign_expansion" => {
-            let mut out = vec![0_i8; int::<usize>(arg(a, 1))];
-            sign_expansion(dyadic(arg(a, 0)), &mut out).map(|n| {
+            let mut out = vec![0_i8; int::<usize>(arg(a, 1))?];
+            sign_expansion(dyadic(arg(a, 0))?, &mut out).map(|n| {
                 let s: String = out
                     .iter()
                     .take(n)
@@ -116,23 +116,23 @@ fn call(function: &str, a: &[&str]) -> Option<Out> {
             from_sign_expansion(&signs(a.first().copied().unwrap_or("-"))).map(one)
         }
         "canonical_options" => {
-            let (l, r) = canonical_options(dyadic(arg(a, 0)));
+            let (l, r) = canonical_options(dyadic(arg(a, 0))?);
             Ok(vec![show_opt(l), show_opt(r)])
         }
         "blue_red_string_value" => blue_red_string_value(&colors(arg(a, 0))).map(one),
-        "green_tree_value" => green_tree_value(&list::<u32>(arg(a, 0))).map(one),
-        "wythoff_pair" => wythoff_pair(int(arg(a, 0))).map(|p| pair(Some(p))),
+        "green_tree_value" => green_tree_value(&list::<u32>(arg(a, 0))?).map(one),
+        "wythoff_pair" => wythoff_pair(int(arg(a, 0))?).map(|p| pair(Some(p))),
         "is_wythoff_p_position" => Ok(vec![boolean(is_wythoff_p_position(
-            int(arg(a, 0)),
-            int(arg(a, 1)),
+            int(arg(a, 0))?,
+            int(arg(a, 1))?,
         ))]),
-        "wythoff_winning_move" => Ok(pair(wythoff_winning_move(int(arg(a, 0)), int(arg(a, 1))))),
+        "wythoff_winning_move" => Ok(pair(wythoff_winning_move(int(arg(a, 0))?, int(arg(a, 1))?))),
         "thermograph_of_number" => {
-            thermograph_of_number(dyadic(arg(a, 0))).map(|t| thermo_fields(&t))
+            thermograph_of_number(dyadic(arg(a, 0))?).map(|t| thermo_fields(&t))
         }
-        "thermograph" => build(&game(arg(a, 0))).map(|t| thermo_fields(&t)),
-        _ => return None,
-    })
+        "thermograph" => build(&game(arg(a, 0))?).map(|t| thermo_fields(&t)),
+        _ => return Ok(None),
+    }))
 }
 
 fn error_ok(want: &str, got: &Out) -> bool {
@@ -150,16 +150,16 @@ struct Count {
     x_rows: usize,
 }
 
-fn main() -> ExitCode {
-    let t = common::Table::read();
-    let (cf, cc, ca) = (t.col("function"), t.col("case"), t.col("args"));
-    let (ce, co, cx) = (t.col("error"), t.col("o"), t.col("x"));
+fn report() -> Result<ExitCode, String> {
+    let t = Table::read()?;
+    let (cf, cc, ca) = (t.col("function")?, t.col("case")?, t.col("args")?);
+    let (ce, co, cx) = (t.col("error")?, t.col("o")?, t.col("x")?);
     let mut counts: BTreeMap<String, Count> = BTreeMap::new();
     let mut bad = 0_usize;
     let mut out = String::new();
     for r in &t.rows {
         let function = cell(r, cf);
-        let Some(got) = call(function, &common::fields(cell(r, ca))) else {
+        let Some(got) = call(function, &fields(cell(r, ca)))? else {
             writeln!(out, "unknown function {function}").ok();
             bad += 1;
             continue;
@@ -180,14 +180,14 @@ fn main() -> ExitCode {
             bad += 1;
             continue;
         };
-        if y == common::fields(cell(r, co)) {
+        if y == fields(cell(r, co)) {
             c.o_rows += 1;
         } else {
             writeln!(out, "{at}: got {y:?}, oracle {}", cell(r, co)).ok();
             bad += 1;
         }
         if cell(r, cx) != "-" {
-            if y == common::fields(cell(r, cx)) {
+            if y == fields(cell(r, cx)) {
                 c.x_rows += 1;
             } else {
                 writeln!(out, "{at}: got {y:?}, x {}", cell(r, cx)).ok();
@@ -212,8 +212,185 @@ fn main() -> ExitCode {
     writeln!(out, "}}").ok();
     std::io::stdout().write_all(out.as_bytes()).ok();
     if bad == 0 && counts.len() == 26 {
-        ExitCode::SUCCESS
+        Ok(ExitCode::SUCCESS)
     } else {
-        ExitCode::from(1)
+        Ok(ExitCode::from(1))
     }
+}
+
+fn main() -> ExitCode {
+    match report() {
+        Ok(code) => code,
+        Err(error) => {
+            writeln!(std::io::stderr(), "{error}").ok();
+            ExitCode::from(1)
+        }
+    }
+}
+
+struct Table {
+    columns: Vec<String>,
+    rows: Vec<Vec<String>>,
+}
+
+impl Table {
+    fn read() -> Result<Self, String> {
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/exact.tsv");
+        let text = std::fs::read_to_string(&path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        Self::parse(&text)
+    }
+
+    fn parse(text: &str) -> Result<Self, String> {
+        let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+        let columns: Vec<String> = lines
+            .next()
+            .ok_or("exact.tsv: no column line")?
+            .split('\t')
+            .map(str::to_string)
+            .collect();
+        let rows = lines
+            .map(|line| {
+                let row: Vec<String> = line.split('\t').map(str::to_string).collect();
+                if row.len() == columns.len() {
+                    Ok(row)
+                } else {
+                    Err(format!("exact.tsv: bad row {line:?}"))
+                }
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(Self { columns, rows })
+    }
+
+    fn col(&self, name: &str) -> Result<usize, String> {
+        self.columns
+            .iter()
+            .position(|column| column == name)
+            .ok_or_else(|| format!("exact.tsv: no column {name}"))
+    }
+}
+
+fn fields(field: &str) -> Vec<&str> {
+    if field == "-" {
+        Vec::new()
+    } else {
+        field.split(';').collect()
+    }
+}
+
+fn int<T: FromStr>(field: &str) -> Result<T, String> {
+    field.parse().map_err(|_| format!("bad integer {field:?}"))
+}
+
+fn list<T: FromStr>(field: &str) -> Result<Vec<T>, String> {
+    if field == "empty" {
+        Ok(Vec::new())
+    } else {
+        field.split(',').map(int).collect()
+    }
+}
+
+fn dyadic(field: &str) -> Result<Dyadic, String> {
+    field
+        .parse()
+        .map_err(|error| format!("bad dyadic {field:?}: {error}"))
+}
+
+fn opt_dyadic(field: &str) -> Result<Option<Dyadic>, String> {
+    if field == "none" {
+        Ok(None)
+    } else {
+        dyadic(field).map(Some)
+    }
+}
+
+fn signs(field: &str) -> Vec<i8> {
+    if field == "empty" {
+        return Vec::new();
+    }
+    field
+        .chars()
+        .map(|c| match c {
+            '+' => 1,
+            '-' => -1,
+            _ => 0,
+        })
+        .collect()
+}
+
+fn colors(field: &str) -> Vec<bool> {
+    if field == "empty" {
+        Vec::new()
+    } else {
+        field.chars().map(|c| c == 'B').collect()
+    }
+}
+
+enum GameTree {
+    Number(Dyadic),
+    Node(Vec<Self>, Vec<Self>),
+}
+
+fn game(field: &str) -> Result<GameTree, String> {
+    let mut rest = field;
+    let tree = game_node(&mut rest)?;
+    if rest.is_empty() {
+        Ok(tree)
+    } else {
+        Err(format!("bad game {field:?}"))
+    }
+}
+
+fn game_node(rest: &mut &str) -> Result<GameTree, String> {
+    if let Some(tail) = rest.strip_prefix('{') {
+        *rest = tail;
+        let (mut left, mut right, mut right_side) = (Vec::new(), Vec::new(), false);
+        loop {
+            match rest.as_bytes().first() {
+                Some(b'}') => {
+                    *rest = rest.get(1..).ok_or("bad game terminator")?;
+                    return Ok(GameTree::Node(left, right));
+                }
+                Some(b'|') => {
+                    right_side = true;
+                    *rest = rest.get(1..).ok_or("bad game separator")?;
+                }
+                Some(b',') => *rest = rest.get(1..).ok_or("bad game separator")?,
+                Some(_) => {
+                    let child = game_node(rest)?;
+                    if right_side { &mut right } else { &mut left }.push(child);
+                }
+                None => return Err("unterminated game".to_string()),
+            }
+        }
+    }
+    let end = rest.find([',', '|', '}']).unwrap_or(rest.len());
+    let number = dyadic(rest.get(..end).ok_or("bad game number")?)?;
+    *rest = rest.get(end..).ok_or("bad game number")?;
+    Ok(GameTree::Number(number))
+}
+
+fn one(value: impl Display) -> Vec<String> {
+    vec![value.to_string()]
+}
+
+fn show_list(values: &[impl Display]) -> String {
+    if values.is_empty() {
+        "empty".to_string()
+    } else {
+        values
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(",")
+    }
+}
+
+fn show_opt(value: Option<Dyadic>) -> String {
+    value.map_or_else(|| "none".to_string(), |x| x.to_string())
+}
+
+fn boolean(value: bool) -> String {
+    value.to_string()
 }
