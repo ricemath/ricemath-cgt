@@ -30,3 +30,4 @@ WebAssembly replay passed all 2,331 rows with equal bits; the documented JS exam
 MATLAB gateway checks and Octave tests passed, including 2,301 bound replay rows with zero differences. Excel generated metadata and TypeScript checks passed; Excel lint is running next.
 Excel lint, manifest, build, and all 19 Node tests passed, including 2,331 equal-bit/error replay rows. XLL static and cross builds passed; its analyzers and harness checks remain.
 The rerun reached XLL after all other checks passed, then Wine failed creating its server directory under read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR in a private writable /tmp directory and system find.
+The run with writable XDG_RUNTIME_DIR is passing lint and Rust/C tests. Only the test environment differs; implementation, fixture data, public APIs, and the gate script remain unchanged.
