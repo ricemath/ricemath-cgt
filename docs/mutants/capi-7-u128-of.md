@@ -22,3 +22,14 @@ to zero and terminates; the mutant repeats forever. The existing unit test
 The original loop is bounded by its initial `end`, since each iteration
 decrements it and zero is always a character boundary. No production code
 change is needed or made in this row.
+
+## Validation
+
+The initial full run with cargo-mutants 27.1.0 tested 77 mutants: 60 caught,
+15 unviable, one missed (the equivalent `u128_of` mutation above), and one
+timeout (the `copy_text` mutation above). The mutation runner reports a
+nonzero exit status for these documented outcomes.
+
+`cargo test --offline --locked --workspace -j 2` passed. The two new tests
+passed in 0.12 seconds total in the focused run and 0.10 seconds total in
+the workspace run. Focused clippy with `-D warnings` also passed.
