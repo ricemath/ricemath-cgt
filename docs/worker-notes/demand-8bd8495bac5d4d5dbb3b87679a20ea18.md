@@ -12,3 +12,4 @@ The full gate continues without additional output or errors during Rust workspac
 The workspace build finished successfully in 3m14s. Rust unit, fixture, documentation, lint, and initial replay tests are passing; the remaining gate checks are still running.
 The complete Rust workspace tests and doctests passed, and the gate confirmed the validation report is current. The no-default-features build and tests are next.
 The no-default-features build is still running without errors. No code changes are needed; waiting for its tests and the remaining wrapper checks.
+The no-default-features build completed in 1m44s and its replay tests are passing. Waiting for documentation, target builds, and wrapper validation.
