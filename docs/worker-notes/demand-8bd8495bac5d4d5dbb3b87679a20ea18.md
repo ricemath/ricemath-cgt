@@ -23,3 +23,4 @@ The gate stopped at Perl because the environment find shim inserted a truncation
 The rerun with system find passed prerequisites and lint checks and is progressing through cached Rust workspace tests. No repository gate or unrelated source file was changed.
 The rerun passed Rust workspace tests and doctests and again confirmed the report output unchanged. It is repeating the required no-default-features and wrapper checks.
 The rerun passed no-default-features tests, docs, target builds, and C validation. Go static checks are green again; its uncached race tests are running.
+The second Go race run continues without reported errors. The required full gate remains the only outstanding validation; the example and baseline are unchanged.
