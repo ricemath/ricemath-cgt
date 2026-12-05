@@ -58,8 +58,7 @@ fn square_byte_patterns_and_half_boundaries_match_core() {
             &["sentinel"],
         )
         .detail();
-        let code =
-            capi::rm_cgt_nim_square_128(input.lo, input.hi, &raw mut out, &raw mut detail);
+        let code = capi::rm_cgt_nim_square_128(input.lo, input.hi, &raw mut out, &raw mut detail);
         common::success(code, &detail);
         assert_eq!(out, common::halves(nimfield::nim_square_128(value)));
     }
