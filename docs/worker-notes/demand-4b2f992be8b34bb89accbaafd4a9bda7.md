@@ -8,3 +8,5 @@ Initial full mutation run completed: 77 tested; 60 caught, 15 unviable, 1 equiva
 Verified exact production-source diff is empty and focused tests cover every 128-bit input bit plus populated-half boundaries. Gate lint checks passed; workspace suites and repeat mutation run remain active.
 Full offline workspace tests passed, including both new tests (0.10 seconds total in workspace mode). Repeat mutation run and full gate remain active; no source corrections were needed.
 All workspace tests passed; initial source comparison with the supplied mutation base confirms no capi/src changes. Added measured validation results to the report; repeat mutation and gate checks continue.
+Required repeat mutation run completed with the same 77-mutant totals: 60 caught, 15 unviable, 1 equivalent missed, 1 copy_text timeout. All reported misses are documented; full gate continues in no_std tests.
+Gate passed Rust tests, no_std tests, documentation, microcontroller builds, generated C header checks and C smoke/example checks. Continuing the declared gate through language ports.
