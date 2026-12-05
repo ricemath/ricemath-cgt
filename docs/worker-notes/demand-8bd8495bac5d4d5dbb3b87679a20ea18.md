@@ -27,3 +27,4 @@ The second Go race run continues without reported errors. The required full gate
 Go race tests and benchmarks passed again. The rerun has reached cross builds and will then retry the Perl file enumeration with the system find fix.
 System find resolved the environment failure: all Perl syntax, POD, critic, formatting, and 5,191 test assertions passed. The gate is now building WebAssembly for Node fixture replay.
 WebAssembly replay passed all 2,331 rows with equal bits; the documented JS example and 104 Python package tests passed. MATLAB generation and source lint checks passed; gateway C lint is running.
+MATLAB gateway checks and Octave tests passed, including 2,301 bound replay rows with zero differences. Excel generated metadata and TypeScript checks passed; Excel lint is running next.
