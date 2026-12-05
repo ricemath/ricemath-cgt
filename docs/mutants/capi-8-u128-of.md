@@ -19,3 +19,10 @@ bit and the largest 128-bit input; it also passes with XOR.
 For example, copying a string of repeated two-byte characters into the 32-byte
 field starts at byte 31, inside a character. The original loop reaches byte 30;
 the mutated loop stays at byte 31. No production code is changed by this row.
+
+## Validation
+
+The initial full scan with `cargo-mutants 27.1.0` tested 77 mutations:
+60 caught, 15 unviable, one missed (`u128_of`, OR to XOR) and one timeout
+(`copy_text`, subtraction assignment to division assignment).
+The scan uses `-j 2` to follow the repository's CPU limit.
