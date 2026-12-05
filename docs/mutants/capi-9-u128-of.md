@@ -20,3 +20,12 @@ For example, a string of sixteen repeated two-byte characters copied to the
 loop reaches byte 30; the mutated loop stays at byte 31 forever. The loop has
 no independent iteration limit. This is a defect introduced by the mutation,
 not a defect in the production code; production code is unchanged.
+
+## Validation
+
+The first full scan with `cargo-mutants 27.1.0` tested 77 mutants:
+60 caught, 15 unviable, one missed and one timeout. The only `MISSED` entry
+was the equivalent `u128_of` OR-to-XOR mutant above. The only `TIMEOUT`
+entry was the unbounded `copy_text` division-assignment mutant above; the
+scan automatically selected a 70-second test timeout and returned status 3.
+All 30 existing C API tests passed, including boundary and threaded replay tests.
