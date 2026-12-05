@@ -24,3 +24,17 @@ character: the original reaches index 0, whereas the mutant remains at 1
 forever. The existing `copy_text_zero_short_and_exact_capacity` unit test
 covers this input. Production code is unchanged; this is mutation-induced
 nontermination, not a defect found in the original implementation.
+
+## Validation
+
+Both full scans used cargo-mutants 27.1.0 offline with `--no-shuffle` and
+two workers instead of four to honor the repository CPU limit. Each tested
+77 mutants: 60 caught, 15 unviable, one missed and one timeout (exit status 3).
+The only `MISSED` entry was the equivalent OR-to-XOR mutation above; the only
+`TIMEOUT` entry was division by one in `copy_text`. The automatic test limits
+were 39 seconds and 35 seconds respectively.
+
+The focused test passed in 0.00 seconds, and focused Clippy passed with
+warnings denied. The gate is invoked with a process-local shell function
+calling `/usr/bin/find` so the environment's output-shortening wrapper does
+not truncate filenames; no gate checks are changed or skipped.
