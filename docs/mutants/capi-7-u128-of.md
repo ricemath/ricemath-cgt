@@ -25,7 +25,7 @@ change is needed or made in this row.
 
 ## Validation
 
-The initial full run with cargo-mutants 27.1.0 tested 77 mutants: 60 caught,
+Both full runs with cargo-mutants 27.1.0 tested 77 mutants each: 60 caught,
 15 unviable, one missed (the equivalent `u128_of` mutation above), and one
 timeout (the `copy_text` mutation above). The mutation runner reports a
 nonzero exit status for these documented outcomes.
