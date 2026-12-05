@@ -5,3 +5,4 @@ Baseline clippy passes with five exceptions; all originate in the shared test-he
 Removed the import exceptions and baseline entry; added fallible local parsing. The first compile found one multiline parser call needing propagation; fixing it before focused checks.
 Focused validation passes: report output matches docs/validation-report.json byte-for-byte; four parser tests pass in 0.01 s; workspace clippy and baseline check pass. The first gate encountered a concurrent formatting edit; rerunning after edits have settled.
 Final scope review confirms only the example, its baseline entry, and these required notes changed; fixtures and public APIs are untouched. The settled gate has passed formatting, clippy, lint self-tests, and C lint and is continuing through the language checks.
+The gate is compiling and running the Rust workspace; no new failure has appeared. The focused example tests and report comparison already pass, and no further code edit is planned.
