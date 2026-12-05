@@ -32,3 +32,4 @@ Excel lint, manifest, build, and all 19 Node tests passed, including 2,331 equal
 The rerun reached XLL after all other checks passed, then Wine failed creating its server directory under read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR in a private writable /tmp directory and system find.
 The run with writable XDG_RUNTIME_DIR is passing lint and Rust/C tests. Only the test environment differs; implementation, fixture data, public APIs, and the gate script remain unchanged.
 The latest run passed the complete workspace tests and report comparison again; no-default-features tests are progressing successfully. Waiting for the remaining unchanged gate sections.
+The latest run passed no-default-features, docs, microcontroller builds, and C checks; Go race tests are running again. Awaiting the final XLL harness with the writable runtime directory.
