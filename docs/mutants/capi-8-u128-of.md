@@ -1,0 +1,21 @@
+Previously not caught: 1; killed by this row: 0; equivalent: 1.
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `capi/src/lib.rs:516`, `u128_of` | `\|` to `^` | `u128::from(hi) << 64` has only upper-half bits and `u128::from(lo)` has only lower-half bits, so their intersection is zero and OR equals XOR for every pair of `u64` inputs. |
+
+The equivalent mutation cannot be killed by a test. In
+`capi/tests/mutants_8_u128_of.rs`,
+`half_boundaries_match_core_through_exported_product` checks the exported
+product against the core at zero, the largest lower half, the first upper-half
+bit and the largest 128-bit input; it also passes with XOR.
+
+## Timeout analysis
+
+| Location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:99`, `copy_text` | `-=` to `/=` | The original loop decreases `end` until a UTF-8 boundary (at most three decrements for a valid string), but division by one leaves a nonboundary index unchanged, so the mutated loop has no iteration limit and can run forever. |
+
+For example, copying a string of repeated two-byte characters into the 32-byte
+field starts at byte 31, inside a character. The original loop reaches byte 30;
+the mutated loop stays at byte 31. No production code is changed by this row.
