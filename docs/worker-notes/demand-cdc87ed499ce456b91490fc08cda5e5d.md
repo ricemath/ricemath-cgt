@@ -3,3 +3,4 @@ I will add only the permitted tests and mutation analysis, leaving production co
 I will verify the equivalence or observable fault, then run focused tests and the project gate.
 Inspection proves OR-to-XOR equivalent because the halves have disjoint bits; the timeout mutation has no loop progress. Added a C product boundary test and analysis; first scan is running after creating its missing output parent.
 Focused test passed in 0.21 seconds; formatting needed a single array compaction and is corrected. First scan reproduced the copy_text timeout; the full gate is running.
+The full gate passed formatting, workspace Clippy, fixture integrity, specs and lint-baseline checks. Mutation scan continues; production files remain unchanged.
