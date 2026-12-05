@@ -40,3 +40,12 @@ The first gate run passed Rust, C and Go checks, then stopped at Perl because
 the environment's `find` wrapper truncated filenames. The second invocation
 uses an exported shell function calling `/usr/bin/find` to preserve complete
 filename lists, with no gate or production code changes.
+
+The second gate run passed all checks through XLL lint, including Rust, C,
+Go, Perl, WebAssembly, Python, MATLAB/Octave and Excel checks. The final XLL
+UDF harness could not start: Wine failed to create its server directory under
+read-only `/run/user/1000`, despite the gate setting a writable runtime
+directory in `target/xll/runtime`. The gate returned status 1 and did not print
+`GATE GREEN`. A direct native Wine retry could not run because the native
+binary was absent at `/usr/lib/wine/wine64`. The XLL runtime harness remains
+unverified in this environment; no checks were skipped or weakened.
