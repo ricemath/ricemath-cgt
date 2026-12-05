@@ -34,3 +34,4 @@ The run with writable XDG_RUNTIME_DIR is passing lint and Rust/C tests. Only the
 The latest run passed the complete workspace tests and report comparison again; no-default-features tests are progressing successfully. Waiting for the remaining unchanged gate sections.
 The latest run passed no-default-features, docs, microcontroller builds, and C checks; Go race tests are running again. Awaiting the final XLL harness with the writable runtime directory.
 Go race tests, benchmarks, and cross builds passed on the latest run. Perl syntax and static checks passed; the gate is continuing through the wrapper sections.
+Latest Perl tests passed all 5,191 assertions and WebAssembly replay again matched 2,331 fixture rows. Python package tests are running before MATLAB, Excel, and XLL.
