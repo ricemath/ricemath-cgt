@@ -24,3 +24,4 @@ System-find gate passed through Excel and XLL builds/lint, then Wine failed crea
 Wine still selects /run/user/1001 despite the gate and retry setting XDG_RUNTIME_DIR inside target; investigating a process-environment route without changing any protected file. Final gate retry remains active.
 Recorded full gate limitation in the mutation report: after system-find correction, only the Wine harness is blocked by its read-only runtime directory. Final retry continues; all requested code/tests and mutation analysis are written.
 - 2026-12-05T01:03:01Z launcher: no commit for 60 s; 942 s elapsed. Files changed so far: capi/tests/mutants_7_u128_of.rs, docs/mutants/capi-7-u128-of.md, docs/worker-notes/demand-4b2f992be8b34bb89accbaafd4a9bda7.md.
+Final retry passed Go, Perl, WebAssembly and Python checks and is traversing MATLAB/Excel/XLL again. Report and source-scope checks remain clean; awaiting the final harness result.
