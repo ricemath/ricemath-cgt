@@ -2,17 +2,6 @@
 //! the rows equal to `o` and the rows equal to `x`. The output has sorted keys and a fixed layout.
 //! A value that differs from its fixture makes the example print the row and exit with code 1.
 
-#[path = "../tests/common/mod.rs"]
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    clippy::unwrap_used,
-    dead_code,
-    reason = "shared test helper reused by the validation report example"
-)]
-mod common;
-
 use core::fmt::Write as _;
 use std::collections::BTreeMap;
 use std::io::Write as _;
