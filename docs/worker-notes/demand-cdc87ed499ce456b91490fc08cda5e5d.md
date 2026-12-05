@@ -11,3 +11,5 @@ The gate stopped in Go race-test compilation with disk quota exceeded in its tem
 The checkout filesystem has ample space, so the gate retry uses target/gate-tmp via TMPDIR without changing checks or repository configuration. The second mutation scan continues.
 Second scan completed: 77 tested, 55 caught, 20 unviable, the same equivalent survivor and known timeout. Recorded both summaries; the gate retry passed the new test in 0.05 seconds and is continuing.
 Both scans are complete and documented. The retry has reached Go race tests with checkout-local temporary storage; no production files or gate checks have been edited.
+The unchanged gate retry passed Go race tests and benchmarks; cross-platform Go builds are running. Remaining verification is gate execution, with all task files written.
+The retry passed Go cross builds but failed when the environment's find wrapper shortened the Perl filename list. Retrying with a process-local find function calling /usr/bin/find; this preserves all checks and bypasses only output shortening.
