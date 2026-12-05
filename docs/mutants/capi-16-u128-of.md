@@ -26,5 +26,16 @@ code is unchanged; no production defect was found.
 
 ## Validation
 
-Validation results will be recorded after the scans and gate complete.
-The scans use two workers to obey the repository CPU limit.
+Both full scans used `cargo-mutants 27.1.0`, offline, with `--no-shuffle`
+and two workers to obey the repository CPU limit. Each tested 77 mutants:
+60 caught, 15 unviable, one missed and one timeout. The only `MISSED` entry
+was the equivalent OR-to-XOR mutation above; the only `TIMEOUT` entry was
+division by one in `copy_text`. Both scans selected a 143-second test timeout
+and returned status 3; the first took six minutes and the second five minutes.
+
+`cargo test --offline --locked --workspace -j 2` passed, including doctests.
+The new test passed in 0.01 seconds in the focused run and below the displayed
+0.01-second resolution in the workspace run. Focused Clippy passed with
+warnings denied. Production sources were not edited.
+
+The repository gate is running; its result will be recorded here.
