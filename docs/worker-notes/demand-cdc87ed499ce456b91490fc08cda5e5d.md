@@ -14,3 +14,4 @@ Both scans are complete and documented. The retry has reached Go race tests with
 The unchanged gate retry passed Go race tests and benchmarks; cross-platform Go builds are running. Remaining verification is gate execution, with all task files written.
 The retry passed Go cross builds but failed when the environment's find wrapper shortened the Perl filename list. Retrying with a process-local find function calling /usr/bin/find; this preserves all checks and bypasses only output shortening.
 The gate retry continues with checkout-local temporary storage and the system find command; no checks are skipped, and production code is unchanged.
+The gate retry continues with checkout-local temporary storage and the system find command; no checks are skipped, and production code is unchanged.
