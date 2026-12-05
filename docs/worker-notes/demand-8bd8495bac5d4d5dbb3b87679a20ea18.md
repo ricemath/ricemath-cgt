@@ -11,3 +11,4 @@ The full gate continues without additional output or errors during Rust workspac
 - 2026-12-05T19:07:06Z launcher: no commit for 64 s; 377 s elapsed. Files changed so far: docs/worker-notes/demand-8bd8495bac5d4d5dbb3b87679a20ea18.md, examples/validation_report.rs, tools/lint/baseline.txt.
 The workspace build finished successfully in 3m14s. Rust unit, fixture, documentation, lint, and initial replay tests are passing; the remaining gate checks are still running.
 The complete Rust workspace tests and doctests passed, and the gate confirmed the validation report is current. The no-default-features build and tests are next.
+The no-default-features build is still running without errors. No code changes are needed; waiting for its tests and the remaining wrapper checks.
