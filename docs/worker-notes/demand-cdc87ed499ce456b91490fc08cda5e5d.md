@@ -8,3 +8,4 @@ The full gate passed formatting, workspace Clippy, fixture integrity, specs and 
 First full scan completed: 77 mutants, 60 caught, 15 unviable, one equivalent OR-to-XOR survivor and the known division-by-one timeout. The gate passed workspace tests, doctests, no_std checks and C smoke tests; starting the second scan.
 The repeated mutation scan and remaining cross-language gate checks continue; the only survivor in the first scan is documented with its disjoint-bit proof.
 The gate stopped in Go race-test compilation with disk quota exceeded in its temporary build directory. Rust checks passed; I am checking whether a checkout-local temporary directory can complete the unchanged gate.
+The checkout filesystem has ample space, so the gate retry uses target/gate-tmp via TMPDIR without changing checks or repository configuration. The second mutation scan continues.
