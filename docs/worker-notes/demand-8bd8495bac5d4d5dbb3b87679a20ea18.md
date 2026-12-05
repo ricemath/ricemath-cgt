@@ -17,3 +17,4 @@ No-default-features tests, rustdoc, the microcontroller core build, generated C 
 C target builds and documented C examples passed. Go build, formatting, vet, and static analysis passed with zero issues; race tests and benchmarks are running.
 Go race tests and benchmarks continue without errors or new output. Waiting for the unchanged project-wide gate; the scoped implementation remains complete.
 The gate remains in Go race tests and benchmarks with no failures reported. Continuing to wait for full validation rather than rerunning checks or editing unrelated files.
+Go race tests and one-pass benchmarks passed, including cgo. Go cross builds are now running for the configured platforms.
