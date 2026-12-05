@@ -38,4 +38,8 @@ The new test passed in 0.01 seconds in the focused run and below the displayed
 0.01-second resolution in the workspace run. Focused Clippy passed with
 warnings denied. Production sources were not edited.
 
-The repository gate is running; its result will be recorded here.
+The first gate run passed Rust, C and Go checks, then stopped in the Perl
+checks because the environment's `find` wrapper returned a truncated filename.
+A retry uses an exported shell function calling `/usr/bin/find` with the
+original arguments; no gate check or repository source is changed.
+The retry result will be recorded here.
