@@ -5,3 +5,4 @@ Confirmed OR/XOR equivalence from disjoint halves; copy_text division mutation c
 Added two C export boundary tests and the equivalence/timeout analysis; production code unchanged. Focused tests are running while the initial full mutation run completes.
 Focused tests passed (2 tests, 0.12 seconds total), and focused clippy passed. Initial mutation run reproduced the copy_text division timeout at line 99; full mutation, workspace tests and gate continue.
 Initial full mutation run completed: 77 tested; 60 caught, 15 unviable, 1 equivalent missed (u128_of OR to XOR), 1 timeout (copy_text division). Started the required repeat with the new tests included.
+Verified exact production-source diff is empty and focused tests cover every 128-bit input bit plus populated-half boundaries. Gate lint checks passed; workspace suites and repeat mutation run remain active.
