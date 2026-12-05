@@ -25,3 +25,4 @@ The rerun passed Rust workspace tests and doctests and again confirmed the repor
 The rerun passed no-default-features tests, docs, target builds, and C validation. Go static checks are green again; its uncached race tests are running.
 The second Go race run continues without reported errors. The required full gate remains the only outstanding validation; the example and baseline are unchanged.
 Go race tests and benchmarks passed again. The rerun has reached cross builds and will then retry the Perl file enumeration with the system find fix.
+System find resolved the environment failure: all Perl syntax, POD, critic, formatting, and 5,191 test assertions passed. The gate is now building WebAssembly for Node fixture replay.
