@@ -7,3 +7,4 @@ The full gate passed formatting, workspace Clippy, fixture integrity, specs and 
 - 2026-12-05T13:50:20Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: capi/tests/mutants_14_u128_of.rs, docs/mutants/capi-14-u128-of.md, docs/worker-notes/demand-cdc87ed499ce456b91490fc08cda5e5d.md.
 First full scan completed: 77 mutants, 60 caught, 15 unviable, one equivalent OR-to-XOR survivor and the known division-by-one timeout. The gate passed workspace tests, doctests, no_std checks and C smoke tests; starting the second scan.
 The repeated mutation scan and remaining cross-language gate checks continue; the only survivor in the first scan is documented with its disjoint-bit proof.
+The gate stopped in Go race-test compilation with disk quota exceeded in its temporary build directory. Rust checks passed; I am checking whether a checkout-local temporary directory can complete the unchanged gate.
