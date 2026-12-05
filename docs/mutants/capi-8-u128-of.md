@@ -26,3 +26,9 @@ The initial full scan with `cargo-mutants 27.1.0` tested 77 mutations:
 60 caught, 15 unviable, one missed (`u128_of`, OR to XOR) and one timeout
 (`copy_text`, subtraction assignment to division assignment).
 The scan uses `-j 2` to follow the repository's CPU limit.
+
+The second full scan, including the new boundary test, produced the same totals:
+77 tested, 60 caught, 15 unviable, one missed and one timeout. Its only `MISSED`
+entry was the equivalent OR-to-XOR mutation above; its only `TIMEOUT` entry was
+the unbounded division-assignment loop above. Both scans returned status 3
+because of those reported outcomes.
