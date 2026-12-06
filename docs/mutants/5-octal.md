@@ -14,3 +14,7 @@ Validation with `cargo-mutants 27.1.0` completed all 102 candidates:
 68 caught, 33 unviable, one missed (the equivalent mutation above), and no
 timeouts. The run used `CARGO_NET_OFFLINE=true` and two workers (`-j 2`)
 to follow the repository CPU limit.
+
+A repeat run with `--iterate` excluded the 101 caught or unviable candidates
+and tested the remaining mutation again; it reported the same single miss.
+Both runs passed their unmutated baselines.
