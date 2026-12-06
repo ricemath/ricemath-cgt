@@ -25,3 +25,4 @@ Gate Rust tests and doctests passed; validation report matches. The no_std and l
 Gate no_std host tests are progressing without failures. Continuing to wait for cross-target and binding checks.
 Gate passed no_std host tests, docs, microcontroller builds, C header/symbol checks, C smoke tests and C examples. Language-port checks are running.
 Go lint reports zero issues; race-detector tests are running. No validation failure has required changes.
+Go race-detector tests passed for both pure Go and C interop. Continuing the unchanged project gate.
