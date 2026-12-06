@@ -91,6 +91,9 @@ The 29-case focused run completed with 10 caught, 18 missed and one
 are the thirteen equivalents in the main table and the five overlapping
 128-bit substitutions in the additional table. Those five prompted the
 final identity and squaring-law assertions and a separate seven-case rerun.
+That rerun completed with five caught and two missed: every overlapping
+substitution was caught, and only the two documented disjoint outer joins
+survived. Its unmutated baseline passed.
 An earlier five-second-cap attempt was inconclusive (28 unviable, one
 documented equivalent missed), so it supplies no kill evidence.
 
