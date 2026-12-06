@@ -106,6 +106,13 @@ unchanged gate was restarted with an exported shell function delegating
 find to `/usr/bin/find`; the full rerun passed core Rust, no_std, clippy, documentation, C, Go,
 Perl and WebAssembly checks, but failed the pre-existing Python thread
 test timing threshold (22.35 seconds versus 20); its result equality
-assertion passed, as did the other 103 Python tests. The failed stage and
-unchanged remaining gate stages are being retried separately. A full
-`GATE GREEN` run has not yet been obtained.
+assertion passed, as did the other 103 Python tests. The Python retry again passed result equality but took 24.63 seconds;
+a single-CPU retry took 33.63 seconds, also above the unchanged threshold.
+No Python test or implementation was changed. MATLAB-and-later stages
+were started separately for supplemental coverage. A full `GATE GREEN`
+run was not obtained within the session.
+
+All requested test and report changes are written; the remaining
+verification requires enough runtime for the two full mutation sweeps
+and an environment that meets the existing Python thread timing limit.
+No production correctness defect was identified.
