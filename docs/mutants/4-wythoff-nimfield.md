@@ -82,7 +82,10 @@ are outside the packet list.
 
 The initial broad run discovered 444 mutations and passed its unmutated
 baseline (20 seconds build, 42 seconds tests), but was interrupted.
-Two complete broad sweeps have not been completed within this session.
+The second broad attempt also passed its baseline (29 seconds build,
+74 seconds tests), but was interrupted to leave time for the gate; its
+automatic per-test timeout was 371 seconds. Two complete 444-case sweeps
+could not fit the 40-minute session, so their full results remain unverified.
 The additional focused run was interrupted after finding the `incoming`
 miss, which the completed isolated rerun then caught.
 
