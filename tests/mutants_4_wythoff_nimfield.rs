@@ -50,3 +50,32 @@ fn logarithm_wraps_the_small_prime_cycle() {
         assert_eq!(nim_discrete_log(2, target), Ok(exponent));
     }
 }
+
+#[test]
+fn wythoff_moves_match_finite_game_tree() {
+    // Given all heaps below sixteen, when labeling positions by their legal
+    // moves, then the public result selects the largest losing destination.
+    let mut losing = [[false; 16]; 16];
+    for a in 0..16 {
+        for b in 0..16 {
+            let mut best = None;
+            for (x, row) in losing.iter().enumerate().take(a + 1) {
+                for (y, &is_losing) in row.iter().enumerate().take(b + 1) {
+                    let legal = (x, y) != (a, b) && (x == a || y == b || a - x == b - y);
+                    if legal && is_losing && best.is_none_or(|(u, v)| (x + y, x) > (u + v, u)) {
+                        best = Some((x, y));
+                    }
+                }
+            }
+            losing[a][b] = best.is_none();
+            let heaps =
+                |(x, y): (usize, usize)| (u64::try_from(x).unwrap(), u64::try_from(y).unwrap());
+            let (first, second) = heaps((a, b));
+            assert_eq!(
+                ricemath_cgt::wythoff_winning_move(first, second),
+                best.map(heaps),
+                "heaps ({a}, {b})"
+            );
+        }
+    }
+}
