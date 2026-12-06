@@ -103,5 +103,9 @@ documented equivalent missed), so it supplies no kill evidence.
 The first gate attempt stopped in Perl path enumeration because the
 environment find shim inserted a truncation marker into its output. The
 unchanged gate was restarted with an exported shell function delegating
-find to `/usr/bin/find`; the full rerun is still in progress. Core Rust,
-no_std, clippy, documentation, C and Go checks have passed in that rerun.
+find to `/usr/bin/find`; the full rerun passed core Rust, no_std, clippy, documentation, C, Go,
+Perl and WebAssembly checks, but failed the pre-existing Python thread
+test timing threshold (22.35 seconds versus 20); its result equality
+assertion passed, as did the other 103 Python tests. The failed stage and
+unchanged remaining gate stages are being retried separately. A full
+`GATE GREEN` run has not yet been obtained.
