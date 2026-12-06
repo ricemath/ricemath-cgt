@@ -138,6 +138,7 @@ def main() -> None:
         "# oracle: tools/oracle/formulas.py route O; error:NoValue where the pair leaves u64",
     ]
     lines += ["\t".join(r) for r in sorted(set(kept))]
+    pathlib.Path(ns.out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(ns.out).write_text("\n".join(lines) + "\n")
     print(len(kept), "rows")
 
