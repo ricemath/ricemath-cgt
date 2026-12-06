@@ -15,6 +15,12 @@ fn zero_sign_path_and_invalid_zero_sign() {
     assert_eq!(sign_expansion(Dyadic::ZERO, &mut out), Ok(0));
     assert_eq!(out, [7]);
     assert_eq!(from_sign_expansion(&[]), Ok(Dyadic::ZERO));
+    for sign in [-1, 1] {
+        let value = Dyadic::from_int(i64::from(sign));
+        assert_eq!(sign_expansion(value, &mut out), Ok(1));
+        assert_eq!(out, [sign]);
+        assert_eq!(from_sign_expansion(&[sign]), Ok(value));
+    }
     assert!(matches!(
         from_sign_expansion(&[1, 0, -1]),
         Err(Error::InvalidInput { name: "signs", .. })
