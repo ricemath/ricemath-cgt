@@ -35,3 +35,6 @@ to obey the repository CPU limit.
 
 The new test passed in 0.00 seconds. Focused Clippy with warnings denied and
 `cargo fmt --all --check` passed.
+
+The second full scan produced the same counts and the same two findings,
+returning status 3 after five minutes with a 141-second test timeout.
