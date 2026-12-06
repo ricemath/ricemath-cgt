@@ -24,3 +24,14 @@ character. The original reaches 0; the mutant stays at 1 forever. The existing
 unit test `copy_text_zero_short_and_exact_capacity` exercises this input.
 The mutation therefore introduces an unbounded loop. Production code is
 unchanged, and no defect in the original code was found.
+
+## Validation
+
+The first full offline scan with `cargo-mutants 27.1.0` tested 77 mutants:
+60 caught, 15 unviable, one missed (the equivalent mutation above), and one
+timeout (`copy_text` division by one). It returned status 3 after five minutes,
+with an automatically selected 130-second test timeout. Two workers were used
+to obey the repository CPU limit.
+
+The new test passed in 0.00 seconds. Focused Clippy with warnings denied and
+`cargo fmt --all --check` passed.

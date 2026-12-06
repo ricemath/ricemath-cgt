@@ -9,3 +9,4 @@ Focused Clippy passed with warnings denied. Full mutation scan continues; no pro
 The first scan reproduced the copy_text division-by-one TIMEOUT at 130 seconds; other mutations are still being processed.
 Mutation scan remains active after the expected timeout. The equivalent-mutant proof and focused test are complete; next steps are the repeat scan and full gate.
 The first scan reports exactly the expected OR-to-XOR MISSED so far, consistent with disjoint-bit equivalence. Waiting for its final summary.
+First scan finished: 77 tested, 60 caught, 15 unviable, one equivalent MISSED and one TIMEOUT. Started the required second scan with two workers.
