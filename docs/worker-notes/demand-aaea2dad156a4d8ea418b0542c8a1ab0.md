@@ -23,3 +23,4 @@ Workspace tests finished and gate passed prerequisite regressions, fixture integ
 Gate passed full-workspace Clippy, lint-baseline self-tests, C/JavaScript/Python/shell lint, and is progressing through its Rust test suites.
 Gate Rust tests and doctests passed; validation report matches. The no_std and language-binding checks are next.
 Gate no_std host tests are progressing without failures. Continuing to wait for cross-target and binding checks.
+Gate passed no_std host tests, docs, microcontroller builds, C header/symbol checks, C smoke tests and C examples. Language-port checks are running.
