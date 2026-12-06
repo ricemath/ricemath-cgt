@@ -3,3 +3,4 @@ I will document any equivalent mutation and check the timeout loop's termination
 I will add only tests needed to expose observable faults, then run focused tests and the gate.
 Confirmed disjoint halves make OR-to-XOR equivalent; copy_text division by one removes loop progress. Starting offline mutation scan with two workers per CPU guardrail.
 Added mixed-half exported product checks and the equivalence/timeout report. Focused tests are compiling; the first mutation scan is running.
+- 2026-12-06T04:56:40Z launcher: no commit for 61 s; 185 s elapsed. Files changed so far: capi/tests/mutants_17_u128_of.rs, docs/mutants/capi-17-u128-of.md, docs/worker-notes/demand-aaea2dad156a4d8ea418b0542c8a1ab0.md.
