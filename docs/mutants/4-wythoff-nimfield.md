@@ -30,7 +30,7 @@ index. No test supplies non-P-position candidates to `consider`.
 
 `tests/mutants_4_wythoff_nimfield.rs` also checks the zero sign path and invalid
 zero signs, the zero nim-sum guard and exact staircase transfers, reduced
-logarithms in the four-element field, and cancellation of low field bits.
+logarithms in the four-element field, cancellation of low field bits, and Wythoff choices against a finite game tree.
 Expected values follow from mex, field distributivity and the sign definitions;
 no fixture file was edited or populated by hand.
 
@@ -49,7 +49,7 @@ The facts below concern the changed program, not an observed flaw in the real co
 | `nimfield::modular_power:193` | `>` to `>=` | No limit: exponent zero remains zero under right shift. |
 | `nimfield::nim_power_128:295` | `!=` to `==` | No limit for exponent zero: squaring and shifting leave the zero exponent unchanged. |
 | `wythoff::quotient:43` | First `/` to `*` | No iteration budget in callers: increasing roots can keep the corrupted quotient above them; checked arithmetic or overflow may eventually abort. |
-| `wythoff::quotient:45` | Remainder `/` to `*` | No iteration budget in callers: the enlarged remainder term invalidates Newton descent and the upward exit proof; arithmetic checks may abort. |
+| `wythoff::quotient:45` | Remainder `/` to `*` | No iteration budget in callers: the enlarged remainder term invalidates the root estimate and the upward exit proof; arithmetic checks may abort. |
 | `wythoff::sqrt_five_square:58` | Newton `/` to `*` | No fixed budget, but the first Newton comparison exits since twice the sum exceeds root, and unchanged correction loops then monotonically reach the floor root. |
 | `wythoff::sqrt_five_square:59` | `>=` to `<` | No limit: a descending first iterate exits early, while equality at a fixed point no longer exits. |
 | `wythoff::sqrt_five_square:69` | `>` to `<` | No practical limit: above the floor root the quotient is smaller, so upward iteration continues until checked arithmetic aborts. |
