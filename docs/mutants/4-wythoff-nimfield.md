@@ -1,0 +1,60 @@
+Previously uncaught: 14; killed by this row: 1; equivalent: 13.
+
+Locations below use the packet's original line numbers; function and operator
+identify each mutation. Equivalence is for calls satisfying the helper's
+invariants, including the actual public callers. No production code changes.
+
+| Location | Mutation | Result and code fact |
+| --- | --- | --- |
+| `hackenbush::graph_bridges:176` | Delete ground `low: 1` | Killed by `ground_low_link_starts_at_its_discovery_time`: the returned ground vertex must have low link equal to its discovery time, even for an empty graph. |
+| `nim::product:33:23` | Outer `^` to `\|` | Equivalent: the shifted term occupies bits at least `h`, while both remaining products are below `2^h`, so OR and XOR agree at this join. |
+| `nimfield::prime_log:213:46` | `%` to `+` | Equivalent: every supplied prime is at least three and `width = ceil(sqrt(prime)) < prime`, so the new exponent `2*prime-width` differs from `prime-width` by one order of the prime-order base. |
+| `nimfield::nim_product_128:265:34` | Outer `^` to `\|` | Equivalent: a shifted high half and a converted `u64` low half have no overlapping bits. |
+| `nimfield::nim_square_128:281:28` | Outer `^` to `\|` | Equivalent: a shifted high half and a converted `u64` low half have no overlapping bits. |
+| `nimpos::staircase_nim_winning_move:169` | `<` to `<=` | Equivalent: the early return excludes zero nim sum, so `c xor s` cannot equal `c`. |
+| `nimpos::staircase_nim_winning_move:174` | `>` to `>=` | Equivalent: the early return excludes zero nim sum, so `prev xor s` cannot equal `prev`. |
+| `surreal::sign_expansion:181` | `<` to `<=` | Equivalent: only zero changes sign selection and zero has an empty output prefix, so the selected sign is never written. |
+| `surreal::from_sign_expansion:242` | `>` to `>=` | Equivalent: validation restricts every sign to minus one or plus one, excluding equality with zero. |
+| `wythoff::sqrt_five_square:64` | `>` to `==` | Equivalent: Newton exits at the floor root; decrementing it on quotient equality is undone by the final upward correction. |
+| `wythoff::sqrt_five_square:64` | `>` to `>=` | Equivalent: quotient equality causes one extra decrement from the floor root, which the final upward correction restores. |
+| `wythoff::sqrt_five_square:69` | `>` to `>=` | Equivalent: after downward correction `next` exceeds the floor root, so `next*next > 5*v*v` and its quotient is strictly smaller than `next`. |
+| `wythoff::consider:149` | Rank `+` to `*` | Equivalent: callers supply only Wythoff pairs, whose sums and products both strictly increase with positive pair index; swapping a pair preserves both and the first-heap tie breaker. |
+| `wythoff::consider:150` | `>` to `>=` | Equivalent: equal tuple ranks determine identical heap pairs, so replacing the stored pair changes no value. |
+
+The ground low-link test observes the private walk's returned invariant;
+removing its initialization does not change the public graph nimber because
+ground's low link is never used to classify an incoming bridge.
+For the sum/product ranking proof, index zero has sum and product zero, and
+every positive pair has two positive coordinates that strictly increase with
+index. No test supplies non-P-position candidates to `consider`.
+
+`tests/mutants_4_wythoff_nimfield.rs` also checks the zero sign path and invalid
+zero signs, the zero nim-sum guard and exact staircase transfers, reduced
+logarithms in the four-element field, and cancellation of low field bits.
+Expected values follow from mex, field distributivity and the sign definitions;
+no fixture file was edited or populated by hand.
+
+## Timeout analysis
+
+None of these loops has a fixed iteration budget. Checked arithmetic can end
+some corrupted walks with an error or panic; this is not a practical step cap.
+The facts below concern the changed program, not an observed flaw in the real code.
+
+| Location | Mutation | Iteration limit and termination fact |
+| --- | --- | --- |
+| `hackenbush::graph_bridges:199` | Cursor `+` to `*` | No limit: `edge * 1` revisits the same edge instead of advancing past it. |
+| `hackenbush::graph_class:230` | `==` to `!=` | No limit: a representative with `parent == vertex` repeats forever. |
+| `nim::nim_power:119` | `>` to `>=` | No limit: after shifting to zero the exponent stays zero and still satisfies the loop guard. |
+| `nimfield::nim_order:133` | `/=` to `%=` | No limit: a successful reduction sets order to zero and subsequent zero-order power tests remain one. |
+| `nimfield::modular_power:193` | `>` to `>=` | No limit: exponent zero remains zero under right shift. |
+| `nimfield::nim_power_128:295` | `!=` to `==` | No limit for exponent zero: squaring and shifting leave the zero exponent unchanged. |
+| `wythoff::quotient:43` | First `/` to `*` | No iteration budget in callers: increasing roots can keep the corrupted quotient above them; checked arithmetic or overflow may eventually abort. |
+| `wythoff::quotient:45` | Remainder `/` to `*` | No iteration budget in callers: the enlarged remainder term invalidates Newton descent and the upward exit proof; arithmetic checks may abort. |
+| `wythoff::sqrt_five_square:58` | Newton `/` to `*` | No fixed budget, but the first Newton comparison exits since twice the sum exceeds root, and unchanged correction loops then monotonically reach the floor root. |
+| `wythoff::sqrt_five_square:59` | `>=` to `<` | No limit: a descending first iterate exits early, while equality at a fixed point no longer exits. |
+| `wythoff::sqrt_five_square:69` | `>` to `<` | No practical limit: above the floor root the quotient is smaller, so upward iteration continues until checked arithmetic aborts. |
+| `wythoff::sqrt_five_square:69` | `>` to `==` | No practical limit: above the floor root equality is impossible, so upward iteration continues until checked arithmetic aborts. |
+
+## Validation
+
+Mutation execution and gate results are recorded below after verification.
