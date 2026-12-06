@@ -1,4 +1,4 @@
-//! SVERIF check: the crate against the fresh oracle points of tests/sverif/generated/fresh_points.tsv.
+//! SVERIF check: the crate against the fresh oracle points of `tests/sverif/generated/fresh_points.tsv`.
 //! The crate is exact integer arithmetic, so each comparison is an equality of exact text.
 
 use ricemath_cgt::{
@@ -9,7 +9,9 @@ use ricemath_cgt::{
 const POINTS: &str = include_str!("sverif/generated/fresh_points.tsv");
 
 fn nums(s: &str) -> Vec<u64> {
-    s.split(|c| c == ';' || c == ',').map(|x| x.parse().expect("integer")).collect()
+    s.split([';', ','])
+        .map(|x| x.parse().expect("integer"))
+        .collect()
 }
 
 fn pair(p: Option<(u64, u64)>) -> String {
@@ -26,12 +28,12 @@ fn got(function: &str, args: &str) -> String {
         "nim_sqrt" => nim_sqrt(n[0]).to_string(),
         "nim_trace" => nim_trace(n[0]).to_string(),
         "nim_order" => nim_order(n[0]).map_or("error".into(), |v| v.to_string()),
-        "wythoff_pair" => wythoff_pair(n[0]).map_or("error:NoValue".into(), |(a, b)| format!("{a};{b}")),
+        "wythoff_pair" => {
+            wythoff_pair(n[0]).map_or("error:NoValue".into(), |(a, b)| format!("{a};{b}"))
+        }
         "is_wythoff_p_position" => is_wythoff_p_position(n[0], n[1]).to_string(),
         "wythoff_winning_move" => pair(wythoff_winning_move(n[0], n[1])),
-        "nim_winning_move" => {
-            pair(nim_winning_move(&n).map(|(i, v)| (i as u64, v)))
-        }
+        "nim_winning_move" => pair(nim_winning_move(&n).map(|(i, v)| (i as u64, v))),
         other => panic!("unknown function {other}"),
     }
 }
@@ -63,14 +65,26 @@ fn header_names_generator_and_mpmath() {
 
 #[test]
 fn fresh_nim_functions_match_oracle() {
-    for f in ["nim_product", "nim_square", "nim_power", "nim_inverse", "nim_sqrt", "nim_trace", "nim_order"] {
+    for f in [
+        "nim_product",
+        "nim_square",
+        "nim_power",
+        "nim_inverse",
+        "nim_sqrt",
+        "nim_trace",
+        "nim_order",
+    ] {
         assert!(run(f) >= 3, "{f}: fewer than 3 fresh points");
     }
 }
 
 #[test]
 fn fresh_wythoff_functions_match_oracle() {
-    for f in ["wythoff_pair", "is_wythoff_p_position", "wythoff_winning_move"] {
+    for f in [
+        "wythoff_pair",
+        "is_wythoff_p_position",
+        "wythoff_winning_move",
+    ] {
         assert!(run(f) >= 3, "{f}: fewer than 3 fresh points");
     }
 }
