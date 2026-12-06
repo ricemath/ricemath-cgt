@@ -20,3 +20,4 @@ Second scan finished with identical counts and findings. Starting full workspace
 Workspace and gate validation are running; gate uses /usr/bin/find through an exported function to preserve NUL-delimited filenames from the installed wrapper.
 Full workspace tests are progressing successfully, including the core integer and boundary suites. Waiting for gate completion.
 Workspace tests finished and gate passed prerequisite regressions, fixture integrity, specs, rustdoc and formatting; remaining gate checks are running.
+Gate passed full-workspace Clippy, lint-baseline self-tests, C/JavaScript/Python/shell lint, and is progressing through its Rust test suites.
