@@ -305,3 +305,23 @@ pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
         .copied()
         .ok_or_else(overflow)
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn ground_low_link_starts_at_its_discovery_time() -> Result<(), crate::Error> {
+        // Given isolated ground or a bridge or cycle at ground, when walking
+        // the graph, then ground's low link is its discovery time, one.
+        for edges in [
+            &[][..],
+            &[(0, 1)][..],
+            &[(0, 1), (1, 2), (2, 0)][..],
+        ] {
+            let (nodes, _) = super::graph_bridges(edges)?;
+            let ground = nodes.first().ok_or_else(crate::error::overflow)?;
+            assert_eq!(ground.time, 1);
+            assert_eq!(ground.low, ground.time);
+        }
+        Ok(())
+    }
+}
