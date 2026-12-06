@@ -9,3 +9,8 @@ The original conversion produces values 0 through 9; the mutation produces
 errors, or output writes. The initial digit and the alphabetic-digit branch
 are unchanged. Thus no test through the public API can distinguish this
 mutation, and no regression test is added for it.
+
+Validation with `cargo-mutants 27.1.0` completed all 102 candidates:
+68 caught, 33 unviable, one missed (the equivalent mutation above), and no
+timeouts. The run used `CARGO_NET_OFFLINE=true` and two workers (`-j 2`)
+to follow the repository CPU limit.
