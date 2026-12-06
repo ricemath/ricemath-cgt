@@ -57,4 +57,9 @@ The facts below concern the changed program, not an observed flaw in the real co
 
 ## Validation
 
+The focused run additionally exposed deletion of `GraphVertex.incoming` at
+`hackenbush::graph_bridges:177`; the bridge-count assertion now checks that
+the ground walk visits edge zero instead of treating it as an incoming edge.
+This additional mutation is outside the fourteen in the headline count.
+
 Mutation execution and gate results are recorded below after verification.
