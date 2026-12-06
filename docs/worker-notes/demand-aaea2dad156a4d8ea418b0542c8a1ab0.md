@@ -28,3 +28,4 @@ Go lint reports zero issues; race-detector tests are running. No validation fail
 Go race-detector tests passed for both pure Go and C interop. Continuing the unchanged project gate.
 Go tests and benchmarks passed. Cross-platform builds are now running, including WebAssembly and a big-endian target.
 Go cross-builds and all 5,191 Perl assertions passed. WebAssembly build and type checks passed; fixture replay is running.
+WebAssembly replay matched 2,331 rows; all 104 Python binding tests passed. MATLAB generation and lint passed; compiled gateway tests are running.
