@@ -18,3 +18,9 @@ to follow the repository CPU limit.
 A repeat run with `--iterate` excluded the 101 caught or unviable candidates
 and tested the remaining mutation again; it reported the same single miss.
 Both runs passed their unmutated baselines.
+
+The focused octal and hexadecimal tests, workspace tests, and `no_std` tests
+passed. The full gate reached the XLL Wine harness after all preceding
+checks passed, then stopped because Wine tried to create its server directory
+under read-only `/run/user/1000`, even with `XDG_RUNTIME_DIR` set to a private,
+writable build directory. The gate script and production code are unchanged.
