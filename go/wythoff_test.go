@@ -56,7 +56,10 @@ func TestWythoffPairComplementaryPairs(t *testing.T) {
 			}
 		}
 	}
-	limit, _, _ := WythoffPair(2000)
+	limit, _, err := WythoffPair(2000)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for v, count := range counts {
 		if v > 0 && ((v <= 3000 && count > 1) || (uint64(v) < limit && count != 1)) {
 			t.Fatal(v, count)
