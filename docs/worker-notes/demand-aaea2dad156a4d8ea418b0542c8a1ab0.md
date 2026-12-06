@@ -13,3 +13,4 @@ First scan finished: 77 tested, 60 caught, 15 unviable, one equivalent MISSED an
 - 2026-12-06T05:01:46Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: capi/tests/mutants_17_u128_of.rs, docs/mutants/capi-17-u128-of.md, docs/worker-notes/demand-aaea2dad156a4d8ea418b0542c8a1ab0.md.
 Second mutation baseline passed; auto-selected timeout is 141 seconds. Gate already uses a writable Wine runtime directory, so no repository workaround is needed.
 Second scan continues without additional findings so far. Production sources remain untouched; validation is the remaining work.
+Waiting for the second scan, including its deliberately bounded timeout run; focused test, format and Clippy checks remain green.
