@@ -21,3 +21,4 @@ Workspace and gate validation are running; gate uses /usr/bin/find through an ex
 Full workspace tests are progressing successfully, including the core integer and boundary suites. Waiting for gate completion.
 Workspace tests finished and gate passed prerequisite regressions, fixture integrity, specs, rustdoc and formatting; remaining gate checks are running.
 Gate passed full-workspace Clippy, lint-baseline self-tests, C/JavaScript/Python/shell lint, and is progressing through its Rust test suites.
+Gate Rust tests and doctests passed; validation report matches. The no_std and language-binding checks are next.
