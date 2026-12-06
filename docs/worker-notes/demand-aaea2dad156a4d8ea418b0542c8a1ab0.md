@@ -32,3 +32,5 @@ WebAssembly replay matched 2,331 rows; all 104 Python binding tests passed. MATL
 MATLAB tests and replay passed with zero differences; all 19 Excel tests passed. Final XLL compilation, lint and runtime harness remain.
 Gate passed through XLL lint but Wine could not create its server directory under read-only /run/user/1000 despite the gate's runtime override. Checking executable resolution for a test-environment fix.
 TMPDIR override did not fix Wine startup. The resolved wine command is a shell wrapper; trying the installed native Wine loader and server directly without reading external source.
+Native Wine loader/server also fails at the same read-only runtime directory. All gate stages through XLL lint passed; the XLL harness remains blocked by the environment.
+Finished: test and report complete; both mutation scans agree; workspace tests, formatting and Clippy pass. Gate passed through XLL lint but cannot run the final Wine harness because its runtime directory is read-only; documented the limitation, with production sources unchanged.
