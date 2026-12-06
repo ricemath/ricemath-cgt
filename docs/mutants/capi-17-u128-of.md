@@ -38,3 +38,15 @@ The new test passed in 0.00 seconds. Focused Clippy with warnings denied and
 
 The second full scan produced the same counts and the same two findings,
 returning status 3 after five minutes with a 141-second test timeout.
+
+`cargo test --offline --locked --workspace -j 2` passed, including doctests.
+The project gate passed all stages through XLL compilation and lint, including
+Rust, C, Go, Perl, WebAssembly, Python, MATLAB/Octave and Excel checks.
+It exited 1 at the final XLL Wine harness: Wine could not create
+`/run/user/1000/wine/server-fc02-136f0109` on the read-only filesystem.
+The gate's writable `XDG_RUNTIME_DIR`, an additional writable `TMPDIR`, and
+the native Wine loader/server did not resolve the environment restriction.
+The XLL runtime harness remains unverified, and the gate did not reach
+`GATE GREEN`. No check was skipped or weakened. An exported shell function
+used `/usr/bin/find` to preserve NUL-delimited paths instead of the installed
+output-truncating wrapper; repository validation code was unchanged.
