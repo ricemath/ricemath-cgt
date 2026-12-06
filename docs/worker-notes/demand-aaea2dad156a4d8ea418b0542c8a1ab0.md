@@ -29,3 +29,5 @@ Go race-detector tests passed for both pure Go and C interop. Continuing the unc
 Go tests and benchmarks passed. Cross-platform builds are now running, including WebAssembly and a big-endian target.
 Go cross-builds and all 5,191 Perl assertions passed. WebAssembly build and type checks passed; fixture replay is running.
 WebAssembly replay matched 2,331 rows; all 104 Python binding tests passed. MATLAB generation and lint passed; compiled gateway tests are running.
+MATLAB tests and replay passed with zero differences; all 19 Excel tests passed. Final XLL compilation, lint and runtime harness remain.
+Gate passed through XLL lint but Wine could not create its server directory under read-only /run/user/1000 despite the gate's runtime override. Checking executable resolution for a test-environment fix.
