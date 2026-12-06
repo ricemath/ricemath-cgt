@@ -9,7 +9,6 @@ tools/oracle/formulas.py (route O). No value is typed here.
 import argparse
 import importlib
 import pathlib
-import random
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -19,7 +18,37 @@ mp = importlib.import_module("mpmath")
 
 DATE = "2026-12-06"
 M64 = 2**64
-rng = random.Random(20261206)  # noqa: S311 (test-point draw, not cryptography)
+
+
+class Draw:
+    """A small seeded splitmix64 stream, so the draw is the same on every run."""
+
+    def __init__(self, seed: int) -> None:
+        """Start the stream at seed."""
+        self.s = seed % M64
+
+    def next64(self) -> int:
+        """Return the next 64 bit word."""
+        self.s = (self.s + 0x9E3779B97F4A7C15) % M64
+        z = self.s
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) % M64
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) % M64
+        return z ^ (z >> 31)
+
+    def randrange(self, lo: int, hi: int | None = None) -> int:
+        """Return an integer in [lo, hi), or in [0, lo) when hi is None."""
+        if hi is None:
+            lo, hi = 0, lo
+        n = hi - lo
+        wide = (self.next64() << 64) | self.next64()
+        return lo + wide % n
+
+    def choice(self, items: tuple) -> int:
+        """Return one of the items."""
+        return items[self.randrange(len(items))]
+
+
+rng = Draw(20261206)
 
 
 def fixture_args() -> set[tuple[str, str]]:
