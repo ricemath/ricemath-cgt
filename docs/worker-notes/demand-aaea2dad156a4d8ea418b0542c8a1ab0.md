@@ -18,3 +18,4 @@ Second scan reproduced the same copy_text TIMEOUT at its 141-second limit. No or
 Checked file scope and line count: only the new test, report and required worker notes are present, well below 400 lines. Awaiting final repeat-scan summary.
 Second scan finished with identical counts and findings. Starting full workspace tests, then the declared project gate.
 Workspace and gate validation are running; gate uses /usr/bin/find through an exported function to preserve NUL-delimited filenames from the installed wrapper.
+Full workspace tests are progressing successfully, including the core integer and boundary suites. Waiting for gate completion.
