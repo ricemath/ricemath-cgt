@@ -27,3 +27,4 @@ Gate passed no_std host tests, docs, microcontroller builds, C header/symbol che
 Go lint reports zero issues; race-detector tests are running. No validation failure has required changes.
 Go race-detector tests passed for both pure Go and C interop. Continuing the unchanged project gate.
 Go tests and benchmarks passed. Cross-platform builds are now running, including WebAssembly and a big-endian target.
+Go cross-builds and all 5,191 Perl assertions passed. WebAssembly build and type checks passed; fixture replay is running.
