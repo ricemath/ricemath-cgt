@@ -86,4 +86,12 @@ Two complete broad sweeps have not been completed within this session.
 The additional focused run was interrupted after finding the `incoming`
 miss, which the completed isolated rerun then caught.
 
+The 29-case focused run completed with 10 caught, 18 missed and one
+120-second timeout (`sqrt_five_square:69`, `>` to `==`). The 18 misses
+are the thirteen equivalents in the main table and the five overlapping
+128-bit substitutions in the additional table. Those five prompted the
+final identity and squaring-law assertions and a separate seven-case rerun.
+An earlier five-second-cap attempt was inconclusive (28 unviable, one
+documented equivalent missed), so it supplies no kill evidence.
+
 Gate result will be recorded after completion.
