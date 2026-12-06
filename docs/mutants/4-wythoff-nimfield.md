@@ -62,6 +62,18 @@ The focused run additionally exposed deletion of `GraphVertex.incoming` at
 the ground walk visits edge zero instead of treating it as an incoming edge.
 This additional mutation is outside the fourteen in the headline count.
 
+The focused test subset also exposed these additional OR substitutions,
+which the full existing fixture tests already cover; the new tests now
+exercise their overlap directly.
+
+| Location | Mutation | Regression assertion |
+| --- | --- | --- |
+| `nimfield::nim_product_128:264:30` | Input-half `^` to `\|` | Multiplication of `2^64 xor 1` by one must preserve every bit. |
+| `nimfield::nim_product_128:264:39` | Input-half `^` to `\|` | Multiplication of one by `2^64 xor 1` must preserve every bit. |
+| `nimfield::nim_product_128:265:21` | Cross-term `^` to `\|` | Multiplication of one by one must give one without setting bit 64. |
+| `nimfield::nim_product_128:265:50` | Low correction `^` to `\|` | Squaring by multiplication must equal the square operation even when low bits cancel. |
+| `nimfield::nim_square_128:281:56` | Low correction `^` to `\|` | Squaring must distribute over XOR even when the two low results overlap. |
+
 With cargo-mutants 27.1.0, the isolated ground-struct run completed with
 three caught mutations: deletion of `time`, `low`, and `incoming`; its
 unmutated baseline passed, and all changed programs failed the unit tests.

@@ -43,6 +43,7 @@ fn field_products_cancel_overlapping_low_bits() {
     let f = 1_u128 << 64;
     let half = 1_u128 << 63;
     assert_eq!(nim_product(2, 3), 1); // mex{0, 2, 3}.
+    assert_eq!(nim_product_128(1, 1), 1);
     assert_eq!(nim_product_128(f ^ 1, 1), f ^ 1);
     assert_eq!(nim_product_128(1, f ^ 1), f ^ 1);
     assert_eq!(nim_product_128(f ^ half, f), f ^ half ^ (half << 64));
