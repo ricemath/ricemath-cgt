@@ -313,8 +313,9 @@ mod tests {
         // Given isolated ground or a bridge or cycle at ground, when walking
         // the graph, then ground's low link is its discovery time, one.
         let empty: &[(usize, usize)] = &[];
-        for edges in [empty, &[(0, 1)], &[(0, 1), (1, 2), (2, 0)]] {
-            let (nodes, _) = super::graph_bridges(edges)?;
+        for (edges, count) in [(empty, 0), (&[(0, 1)], 1), (&[(0, 1), (1, 2), (2, 0)], 0)] {
+            let (nodes, bridges) = super::graph_bridges(edges)?;
+            assert_eq!(bridges.iter().filter(|&&bridge| bridge).count(), count);
             let ground = nodes.first().ok_or_else(crate::error::overflow)?;
             assert_eq!(ground.time, 1);
             assert_eq!(ground.low, ground.time);
