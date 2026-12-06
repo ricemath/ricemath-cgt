@@ -7,3 +7,5 @@ Added mixed-half exported product checks and the equivalence/timeout report. Foc
 Focused test passed in 0.00 seconds and rustfmt passed. Mutation baseline passed; waiting for the scan before the complete gate.
 Focused Clippy passed with warnings denied. Full mutation scan continues; no production source changes are needed.
 The first scan reproduced the copy_text division-by-one TIMEOUT at 130 seconds; other mutations are still being processed.
+Mutation scan remains active after the expected timeout. The equivalent-mutant proof and focused test are complete; next steps are the repeat scan and full gate.
+The first scan reports exactly the expected OR-to-XOR MISSED so far, consistent with disjoint-bit equivalence. Waiting for its final summary.
