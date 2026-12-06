@@ -11,3 +11,4 @@ Mutation scan remains active after the expected timeout. The equivalent-mutant p
 The first scan reports exactly the expected OR-to-XOR MISSED so far, consistent with disjoint-bit equivalence. Waiting for its final summary.
 First scan finished: 77 tested, 60 caught, 15 unviable, one equivalent MISSED and one TIMEOUT. Started the required second scan with two workers.
 - 2026-12-06T05:01:46Z launcher: no commit for 60 s; 490 s elapsed. Files changed so far: capi/tests/mutants_17_u128_of.rs, docs/mutants/capi-17-u128-of.md, docs/worker-notes/demand-aaea2dad156a4d8ea418b0542c8a1ab0.md.
+Second mutation baseline passed; auto-selected timeout is 141 seconds. Gate already uses a writable Wine runtime directory, so no repository workaround is needed.
