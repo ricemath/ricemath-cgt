@@ -109,7 +109,11 @@ test timing threshold (22.35 seconds versus 20); its result equality
 assertion passed, as did the other 103 Python tests. The Python retry again passed result equality but took 24.63 seconds;
 a single-CPU retry took 33.63 seconds, also above the unchanged threshold.
 No Python test or implementation was changed. MATLAB-and-later stages
-were started separately for supplemental coverage. A full `GATE GREEN`
+were started separately for supplemental coverage: generation, style,
+lint, metrics, MEX C lint and all Octave tests passed (2,331 native
+rows, 2,301 bound rows replayed, zero differences). Excel metadata
+validation passed; execution was interrupted during Excel type checks
+at the session deadline, leaving later stages unverified. A full `GATE GREEN`
 run was not obtained within the session.
 
 All requested test and report changes are written; the remaining
