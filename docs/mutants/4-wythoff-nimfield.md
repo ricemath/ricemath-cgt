@@ -51,7 +51,7 @@ The facts below concern the changed program, not an observed flaw in the real co
 | `wythoff::quotient:43` | First `/` to `*` | No iteration budget in callers: increasing roots can keep the corrupted quotient above them; checked arithmetic or overflow may eventually abort. |
 | `wythoff::quotient:45` | Remainder `/` to `*` | No iteration budget in callers: the enlarged remainder term invalidates the root estimate and the upward exit proof; arithmetic checks may abort. |
 | `wythoff::sqrt_five_square:58` | Newton `/` to `*` | No fixed budget, but the first Newton comparison exits since twice the sum exceeds root, and unchanged correction loops then monotonically reach the floor root. |
-| `wythoff::sqrt_five_square:59` | `>=` to `<` | No limit: a descending first iterate exits early, while equality at a fixed point no longer exits. |
+| `wythoff::sqrt_five_square:59` | `>=` to `<` | No fixed budget, but for every nonzero input the first descending iterate exits early at `3*v`, leaving up to order `v` unit downward corrections; zero returns before the loop. |
 | `wythoff::sqrt_five_square:69` | `>` to `<` | No practical limit: above the floor root the quotient is smaller, so upward iteration continues until checked arithmetic aborts. |
 | `wythoff::sqrt_five_square:69` | `>` to `==` | No practical limit: above the floor root equality is impossible, so upward iteration continues until checked arithmetic aborts. |
 
