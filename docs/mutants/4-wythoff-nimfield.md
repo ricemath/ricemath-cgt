@@ -62,4 +62,16 @@ The focused run additionally exposed deletion of `GraphVertex.incoming` at
 the ground walk visits edge zero instead of treating it as an incoming edge.
 This additional mutation is outside the fourteen in the headline count.
 
-Mutation execution and gate results are recorded below after verification.
+With cargo-mutants 27.1.0, the isolated ground-struct run completed with
+three caught mutations: deletion of `time`, `low`, and `incoming`; its
+unmutated baseline passed, and all changed programs failed the unit tests.
+The original `low` deletion accounts for the headline kill; the other two
+are outside the packet list.
+
+The initial broad run discovered 444 mutations and passed its unmutated
+baseline (20 seconds build, 42 seconds tests), but was interrupted.
+Two complete broad sweeps have not been completed within this session.
+The additional focused run was interrupted after finding the `incoming`
+miss, which the completed isolated rerun then caught.
+
+Gate result will be recorded after completion.
