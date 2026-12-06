@@ -15,3 +15,5 @@ Second mutation baseline passed; auto-selected timeout is 141 seconds. Gate alre
 Second scan continues without additional findings so far. Production sources remain untouched; validation is the remaining work.
 Waiting for the second scan, including its deliberately bounded timeout run; focused test, format and Clippy checks remain green.
 Second scan reproduced the same copy_text TIMEOUT at its 141-second limit. No original-code bug has been identified.
+Checked file scope and line count: only the new test, report and required worker notes are present, well below 400 lines. Awaiting final repeat-scan summary.
+Second scan finished with identical counts and findings. Starting full workspace tests, then the declared project gate.
