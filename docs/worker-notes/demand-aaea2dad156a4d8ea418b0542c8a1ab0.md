@@ -5,3 +5,4 @@ Confirmed disjoint halves make OR-to-XOR equivalent; copy_text division by one r
 Added mixed-half exported product checks and the equivalence/timeout report. Focused tests are compiling; the first mutation scan is running.
 - 2026-12-06T04:56:40Z launcher: no commit for 61 s; 185 s elapsed. Files changed so far: capi/tests/mutants_17_u128_of.rs, docs/mutants/capi-17-u128-of.md, docs/worker-notes/demand-aaea2dad156a4d8ea418b0542c8a1ab0.md.
 Focused test passed in 0.00 seconds and rustfmt passed. Mutation baseline passed; waiting for the scan before the complete gate.
+Focused Clippy passed with warnings denied. Full mutation scan continues; no production source changes are needed.
