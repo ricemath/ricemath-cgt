@@ -100,4 +100,8 @@ survived. Its unmutated baseline passed.
 An earlier five-second-cap attempt was inconclusive (28 unviable, one
 documented equivalent missed), so it supplies no kill evidence.
 
-Gate result will be recorded after completion.
+The first gate attempt stopped in Perl path enumeration because the
+environment find shim inserted a truncation marker into its output. The
+unchanged gate was restarted with an exported shell function delegating
+find to `/usr/bin/find`; the full rerun is still in progress. Core Rust,
+no_std, clippy, documentation, C and Go checks have passed in that rerun.
