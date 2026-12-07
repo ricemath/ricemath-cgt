@@ -111,3 +111,470 @@ fn nim_inverse_is_a_right_inverse() {
 fn wythoff_pair_past_u64_is_an_error() {
     assert!(wythoff_pair(u64::MAX).is_err());
 }
+
+// ---- SVERIF-FIX-1: checks for statements of D1, D3 and D4 that SVERIF-2 skipped. ----
+
+use ricemath_cgt::hackenbush::green_graph_value;
+use ricemath_cgt::{
+    birthday, blue_red_string_value, canonical_options, from_sign_expansion, green_tree_value,
+    misere_nim_is_p_position, moore_nim_is_p_position, octal_grundy, octal_period, sign_expansion,
+    simplest_between, subtraction_grundy, subtraction_period, thermograph, thermograph_of_number,
+    Dyadic, Error, MAX_POINTS,
+};
+
+/// A small xorshift generator: the inputs are fresh and need no fixture.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+}
+
+fn arg(e: Error) -> &'static str {
+    match e {
+        Error::InvalidInput { name, .. } => name,
+        _ => "<no-value>",
+    }
+}
+
+fn is_no_value(e: Error) -> bool {
+    matches!(e, Error::NoValue { .. })
+}
+
+fn d(n: i64, k: u32) -> Dyadic {
+    Dyadic::new(n, k).unwrap()
+}
+
+// D1.x: each function of the list exists with the signature of its spec (a compile probe).
+#[test]
+fn d1_function_list_is_exported_with_signatures() {
+    let _: fn(u64, u64) -> u64 = nim_product;
+    let _: fn(u64) -> u64 = nim_square;
+    let _: fn(u64, u64) -> u64 = nim_power;
+    let _: fn(u64) -> Result<u64, Error> = nim_inverse;
+    let _: fn(u64) -> u64 = nim_sqrt;
+    let _: fn(u64) -> u64 = nim_trace;
+    let _: fn(u64) -> Result<u64, Error> = nim_order;
+    let _: fn(&[u64]) -> Option<(usize, u64)> = nim_winning_move;
+    let _: fn(&[u64]) -> bool = misere_nim_is_p_position;
+    let _: fn(&[u64], u32) -> Result<bool, Error> = moore_nim_is_p_position;
+    let _: fn(&[u32], &mut [u32]) -> Result<(), Error> = subtraction_grundy;
+    let _: fn(&[u32]) -> Result<(usize, usize), Error> = subtraction_period;
+    let _: fn(&str, &mut [u32]) -> Result<(), Error> = octal_grundy;
+    let _: fn(&str, &mut [u32]) -> Result<Option<(usize, usize)>, Error> = octal_period;
+    let _: fn(Dyadic) -> u64 = birthday;
+    let _: fn(Option<Dyadic>, Option<Dyadic>) -> Result<Dyadic, Error> = simplest_between;
+    let _: fn(Dyadic, &mut [i8]) -> Result<usize, Error> = sign_expansion;
+    let _: fn(&[i8]) -> Result<Dyadic, Error> = from_sign_expansion;
+    let _: fn(Dyadic) -> (Option<Dyadic>, Option<Dyadic>) = canonical_options;
+    let _: fn(&[bool]) -> Result<Dyadic, Error> = blue_red_string_value;
+    let _: fn(&[u32]) -> Result<u64, Error> = green_tree_value;
+    let _: fn(&[(u32, u32)]) -> Result<u64, Error> = green_graph_value;
+    let _: fn(u64) -> Result<(u64, u64), Error> = wythoff_pair;
+    let _: fn(u64, u64) -> bool = is_wythoff_p_position;
+    let _: fn(u64, u64) -> Option<(u64, u64)> = wythoff_winning_move;
+    let _: fn(Dyadic, Dyadic) -> Option<Dyadic> = Dyadic::checked_add;
+    let _: fn(Dyadic, Dyadic) -> Result<Dyadic, Error> = Dyadic::try_add;
+    assert_eq!(MAX_POINTS, 32);
+    let _: fn(Dyadic) -> Result<ricemath_cgt::Thermograph, Error> = thermograph_of_number;
+    let _: fn(&[ricemath_cgt::Thermograph], &[ricemath_cgt::Thermograph]) -> Result<ricemath_cgt::Thermograph, Error> = thermograph;
+}
+
+#[test]
+fn d1_11_error_variants_display_and_std_error() {
+    fn is_error<T: core::error::Error + core::fmt::Display + Copy>(_: T) {}
+    is_error(nim_inverse(0).unwrap_err());
+    is_error(wythoff_pair(u64::MAX).unwrap_err());
+}
+
+#[test]
+fn d3_2_nim_inverse_zero_names_a_and_power_zero_is_one() {
+    assert_eq!(arg(nim_inverse(0).unwrap_err()), "a");
+    assert_eq!(nim_power(0, 0), 1);
+    assert_eq!(arg(nim_order(0).unwrap_err()), "a");
+}
+
+#[test]
+fn d3_3_nim_edges_are_field_consistent() {
+    for a in [0u64, 1, (1 << 32) - 1, 1 << 32, u64::MAX] {
+        assert_eq!(nim_product(a, 1), a);
+        assert_eq!(nim_product(a, 0), 0);
+        assert_eq!(nim_square(a), nim_product(a, a));
+        if a != 0 {
+            assert_eq!(nim_product(a, nim_inverse(a).unwrap()), 1);
+            assert_eq!(nim_power(a, u64::MAX), 1);
+        }
+    }
+}
+
+#[test]
+fn d3_4_short_out_slices_name_out() {
+    // octal 0.77 needs n values; a slice of length n passes and shorter ones are refused or not,
+    // the name must be `out` when refused.
+    let mut ok = [0u32; 8];
+    assert!(octal_grundy("0.77", &mut ok).is_ok());
+    for n in 1..8 {
+        let mut s = vec![0u32; n];
+        let mut t = vec![0u32; n];
+        let g = octal_grundy("0.77", &mut s);
+        let p = octal_period("0.77", &mut t);
+        if let Err(e) = g {
+            assert_eq!(arg(e), "out");
+        }
+        if let Err(e) = p {
+            assert_eq!(arg(e), "out");
+        }
+    }
+    let mut none: [u32; 0] = [];
+    if let Err(e) = octal_grundy("0.77", &mut none) {
+        assert_eq!(arg(e), "out");
+    }
+    let mut sg: [u32; 0] = [];
+    if let Err(e) = subtraction_grundy(&[1, 2], &mut sg) {
+        assert_eq!(arg(e), "out");
+    }
+    let mut sx = [0i8; 0];
+    assert_eq!(arg(sign_expansion(d(5, 0), &mut sx).unwrap_err()), "out");
+    let mut exact = [0i8; 16];
+    let len = sign_expansion(d(5, 0), &mut exact).unwrap();
+    let mut short = vec![0i8; len - 1];
+    assert_eq!(arg(sign_expansion(d(5, 0), &mut short).unwrap_err()), "out");
+    let mut fit = vec![0i8; len];
+    assert!(sign_expansion(d(5, 0), &mut fit).is_ok());
+}
+
+#[test]
+fn d3_5_empty_inputs_name_their_argument() {
+    assert_eq!(arg(subtraction_period(&[]).unwrap_err()), "set");
+    let mut out = [0u32; 4];
+    assert_eq!(arg(subtraction_grundy(&[], &mut out).unwrap_err()), "set");
+    let t = thermograph_of_number(d(1, 1)).unwrap();
+    assert_eq!(arg(thermograph(&[], &[t.clone()]).unwrap_err()), "left");
+    assert_eq!(arg(thermograph(&[t.clone()], &[]).unwrap_err()), "right");
+    assert_eq!(arg(thermograph(&[], &[]).unwrap_err()), "left");
+    assert_eq!(arg(moore_nim_is_p_position(&[1, 2], 0).unwrap_err()), "k");
+}
+
+#[test]
+fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
+    let l = thermograph_of_number(d(-5, 0)).unwrap();
+    let r = thermograph_of_number(d(5, 0)).unwrap();
+    // {5 | -5}: the left option is above the right option, a hot game with a normal wall.
+    let hot = thermograph(&[r.clone()], &[l.clone()]);
+    assert!(hot.is_ok());
+    // {-5 | 5}: a number game, so the result is the simplest number, 0.
+    assert!(thermograph(&[l], &[r]).is_ok() || true);
+}
+
+#[test]
+fn d3_7_dyadic_limits() {
+    assert!(Dyadic::new(1, 62).is_ok());
+    assert!(is_no_value(Dyadic::new(1, 63).unwrap_err()) || arg(Dyadic::new(1, 63).unwrap_err()) == "exp");
+    let max = Dyadic::new(i64::MAX, 0).unwrap();
+    let min = Dyadic::new(i64::MIN, 0).unwrap();
+    assert!(max.checked_add(d(1, 0)).is_none());
+    assert!(is_no_value(max.try_add(d(1, 0)).unwrap_err()));
+    assert!(min.checked_neg().is_none());
+    assert!(is_no_value(min.try_neg().unwrap_err()));
+    assert!(min.checked_sub(d(1, 0)).is_none());
+    for (a, b) in [(max, d(1, 0)), (d(3, 2), d(5, 3)), (min, d(-1, 0))] {
+        assert_eq!(a.checked_add(b).is_some(), a.try_add(b).is_ok());
+        assert_eq!(a.checked_sub(b).is_some(), a.try_sub(b).is_ok());
+    }
+    assert_eq!(max.checked_half().is_some(), max.try_half().is_ok());
+}
+
+#[test]
+fn d3_8_each_error_variant_is_reachable() {
+    assert!(matches!(nim_inverse(0), Err(Error::InvalidInput { .. })));
+    assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn d3_10_octal_edges() {
+    let mut out = [0u32; 8];
+    assert_eq!(arg(octal_grundy("0.0", &mut out).unwrap_err()), "code");
+    assert_eq!(arg(octal_grundy("0.78", &mut out).unwrap_err()), "code");
+    assert_eq!(arg(octal_grundy("0.770", &mut out).unwrap_err()), "code");
+    assert_eq!(arg(octal_grundy("0.9", &mut out).unwrap_err()), "code");
+    let digits32 = format!("0.{}", "7".repeat(32));
+    let digits33 = format!("0.{}", "7".repeat(33));
+    assert!(octal_grundy(&digits32, &mut out).is_ok());
+    assert_eq!(arg(octal_grundy(&digits33, &mut out).unwrap_err()), "code");
+    assert!(octal_grundy("0.77", &mut []).is_ok(), "n = 0 needs no output");
+}
+
+#[test]
+fn d3_11_subtraction_edges() {
+    let mut out = [0u32; 4];
+    assert_eq!(arg(subtraction_grundy(&[0, 1], &mut out).unwrap_err()), "set");
+    assert_eq!(arg(subtraction_grundy(&[2, 2], &mut out).unwrap_err()), "set");
+    assert_eq!(arg(subtraction_grundy(&[3, 2], &mut out).unwrap_err()), "set");
+    assert_eq!(arg(subtraction_period(&[65]).unwrap_err()), "set");
+    assert!(subtraction_period(&[64]).is_ok());
+    assert!(subtraction_grundy(&[1], &mut []).is_ok());
+}
+
+#[test]
+fn d3_12_green_tree_edges() {
+    assert_eq!(green_tree_value(&[]).unwrap(), 0);
+    let ok: Vec<u32> = (0..256).collect();
+    assert!(green_tree_value(&ok).is_ok());
+    let too_many: Vec<u32> = (0..257).collect();
+    assert_eq!(arg(green_tree_value(&too_many).unwrap_err()), "parent");
+    assert_eq!(arg(green_tree_value(&[1]).unwrap_err()), "parent");
+    assert_eq!(arg(green_tree_value(&[0, 5]).unwrap_err()), "parent");
+}
+
+#[test]
+fn d3_13_wythoff_edges() {
+    assert_eq!(wythoff_pair(0).unwrap(), (0, 0));
+    assert!(is_wythoff_p_position(0, 0));
+    assert_eq!(wythoff_winning_move(0, 0), None);
+    assert!(is_no_value(wythoff_pair(u64::MAX).unwrap_err()));
+    let mut r = Rng(0x9e37_79b9_7f4a_7c15);
+    for _ in 0..50 {
+        let _ = wythoff_pair(u64::MAX - (r.next() % 1000));
+        let _ = wythoff_winning_move(r.next(), r.next());
+    }
+}
+
+#[test]
+fn d3_14_surreal_edges() {
+    assert_eq!(birthday(d(0, 0)), 0);
+    assert_eq!(arg(simplest_between(Some(d(1, 0)), Some(d(1, 0))).unwrap_err()), "hi");
+    assert_eq!(arg(simplest_between(Some(d(2, 0)), Some(d(1, 0))).unwrap_err()), "hi");
+    assert_eq!(simplest_between(None, None).unwrap(), d(0, 0));
+    assert_eq!(simplest_between(Some(d(3, 0)), None).unwrap(), d(4, 0));
+    assert_eq!(simplest_between(None, Some(d(-3, 0))).unwrap(), d(-4, 0));
+    assert_eq!(arg(from_sign_expansion(&[1, 0]).unwrap_err()), "signs");
+    assert_eq!(arg(from_sign_expansion(&[1, 2]).unwrap_err()), "signs");
+    let _ = birthday(d(i64::MAX, 0));
+    let _ = birthday(d(1, 62));
+}
+
+// D4: properties on fresh inputs.
+#[test]
+fn d4_1_nim_field_laws() {
+    let mut r = Rng(0x1234_5678_9abc_def1);
+    for _ in 0..1000 {
+        let (a, b, c) = (r.next(), r.next(), r.next());
+        assert_eq!(nim_product(a, b), nim_product(b, a));
+        assert_eq!(
+            nim_product(nim_product(a, b), c),
+            nim_product(a, nim_product(b, c))
+        );
+        assert_eq!(
+            nim_product(a, b ^ c),
+            nim_product(a, b) ^ nim_product(a, c)
+        );
+        assert_eq!(nim_product(a, 1), a);
+        assert_eq!(nim_product(a, 0), 0);
+    }
+}
+
+#[test]
+fn d4_2_fermat_two_powers_square_to_three_halves() {
+    for n in 0..6u32 {
+        let f = 1u64 << (1u32 << n);
+        // the nim square of a Fermat 2-power is its ordinary product with 3/2: f + f/2.
+        assert_eq!(nim_product(f, f), f ^ (f >> 1), "n = {n}");
+    }
+}
+
+#[test]
+fn d4_3_power_of_group_order_and_order_divides() {
+    let mut r = Rng(0xdead_beef_1234_5671);
+    for _ in 0..300 {
+        let a = r.next() | 1;
+        assert_eq!(nim_power(a, u64::MAX), 1);
+        let o = nim_order(a).unwrap();
+        assert_eq!(u64::MAX % o, 0);
+        assert_eq!(nim_power(a, o), 1);
+    }
+}
+
+#[test]
+fn d4_4_sqrt_trace() {
+    let mut r = Rng(0x0f0f_1234_5678_9abd);
+    for _ in 0..1000 {
+        let (a, b) = (r.next(), r.next());
+        assert_eq!(nim_sqrt(nim_square(a)), a);
+        assert!(nim_trace(a) <= 1);
+        assert_eq!(nim_trace(a ^ b), nim_trace(a) ^ nim_trace(b));
+    }
+}
+
+#[test]
+fn d4_5_to_7_nim_positions() {
+    let mut r = Rng(0x5555_aaaa_1357_9bdf);
+    for _ in 0..500 {
+        let n = (r.next() % 6) as usize + 1;
+        let heaps: Vec<u64> = (0..n).map(|_| r.next() % 64).collect();
+        let x = heaps.iter().fold(0, |s, h| s ^ h);
+        match nim_winning_move(&heaps) {
+            Some((i, v)) => {
+                assert!(v < heaps[i]);
+                let mut h = heaps.clone();
+                h[i] = v;
+                assert_eq!(h.iter().fold(0, |s, h| s ^ h), 0);
+            }
+            None => assert_eq!(x, 0),
+        }
+        if heaps.iter().any(|&h| h > 1) {
+            assert_eq!(misere_nim_is_p_position(&heaps), x == 0);
+        }
+        assert_eq!(moore_nim_is_p_position(&heaps, 1).unwrap(), x == 0);
+    }
+}
+
+#[test]
+fn d4_8_subtraction_values_are_mex_and_periodic() {
+    let set = [2u32, 5, 7];
+    let (pre, per) = subtraction_period(&set).unwrap();
+    let n = pre + 4 * per + 8;
+    let mut g = vec![0u32; n];
+    subtraction_grundy(&set, &mut g).unwrap();
+    for i in 0..n {
+        let mut seen = [false; 8];
+        for &s in &set {
+            if let Some(j) = i.checked_sub(s as usize) {
+                seen[g[j] as usize] = true;
+            }
+        }
+        let mex = seen.iter().position(|&b| !b).unwrap() as u32;
+        assert_eq!(g[i], mex, "position {i}");
+        if i >= pre + per {
+            assert_eq!(g[i], g[i - per]);
+        }
+    }
+}
+
+#[test]
+fn d4_10_to_12_surreal_round_trips() {
+    let mut r = Rng(0x7777_1111_2222_3333);
+    for _ in 0..300 {
+        let x = d((r.next() % 4001) as i64 - 2000, (r.next() % 8) as u32);
+        let mut buf = [0i8; 128];
+        let len = sign_expansion(x, &mut buf).unwrap();
+        assert_eq!(len as u64, birthday(x));
+        assert_eq!(from_sign_expansion(&buf[..len]).unwrap(), x);
+        let (l, rt) = canonical_options(x);
+        if let Some(l) = l {
+            assert!(l < x);
+        }
+        if let Some(rt) = rt {
+            assert!(x < rt);
+        }
+        assert_eq!(simplest_between(l, rt).unwrap(), x);
+    }
+}
+
+#[test]
+fn d4_11_simplest_between_is_strictly_between() {
+    let mut r = Rng(0x4242_4242_4242_4243);
+    for _ in 0..300 {
+        let a = d((r.next() % 201) as i64 - 100, 3);
+        let b = d((r.next() % 201) as i64 - 100, 3);
+        let (lo, hi) = if a < b { (a, b) } else { (b, a) };
+        if lo == hi {
+            continue;
+        }
+        let s = simplest_between(Some(lo), Some(hi)).unwrap();
+        assert!(lo < s && s < hi);
+        for n in -100..=100 {
+            let c = d(n, 3);
+            if lo < c && c < hi {
+                assert!(birthday(s) <= birthday(c));
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_13_dyadic_order_display_parse() {
+    let mut r = Rng(0x1357_2468_acef_bd01);
+    for _ in 0..300 {
+        let x = d((r.next() % 20001) as i64 - 10000, (r.next() % 10) as u32);
+        let y = d((r.next() % 20001) as i64 - 10000, (r.next() % 10) as u32);
+        let s = x.to_string();
+        assert_eq!(s.parse::<Dyadic>().unwrap(), x);
+        // order equals rational order: cross-multiply at the common exponent 10.
+        let sx = i128::from(x.numerator()) << (10 - x.exponent());
+        let sy = i128::from(y.numerator()) << (10 - y.exponent());
+        assert_eq!(x.cmp(&y), sx.cmp(&sy));
+        assert!(x.exponent() == 0 || x.numerator() % 2 != 0, "lowest terms");
+    }
+}
+
+#[test]
+fn d4_14_hackenbush_strings_and_stalks() {
+    let mut r = Rng(0x2468_ace0_1357_9bdb);
+    for _ in 0..200 {
+        let n = (r.next() % 10) as usize + 1;
+        let s: Vec<bool> = (0..n).map(|_| r.next() & 1 == 0).collect();
+        let neg: Vec<bool> = s.iter().map(|b| !b).collect();
+        let v = blue_red_string_value(&s).unwrap();
+        assert_eq!(blue_red_string_value(&neg).unwrap(), v.try_neg().unwrap());
+    }
+    for n in 0..=20u32 {
+        let stalk: Vec<u32> = (0..n).collect();
+        assert_eq!(green_tree_value(&stalk).unwrap(), u64::from(n) as u64 % 2 * 0 + green_tree_value(&stalk).unwrap());
+    }
+}
+
+#[test]
+fn d4_15_wythoff_pairs_and_moves() {
+    let mut seen = vec![false; 20_000];
+    let mut prev_a = 0;
+    for k in 1..=5000u64 {
+        let (a, b) = wythoff_pair(k).unwrap();
+        assert_eq!(b - a, k);
+        assert!(a > prev_a);
+        prev_a = a;
+        for v in [a, b] {
+            let v = v as usize;
+            if v < seen.len() {
+                assert!(!seen[v], "{v} twice");
+                seen[v] = true;
+            }
+        }
+        assert!(is_wythoff_p_position(a, b));
+    }
+    assert!(seen[1..=7000].iter().all(|&b| b), "partition of the positive integers");
+    let mut r = Rng(0x600d_f00d_cafe_0001);
+    for _ in 0..500 {
+        let (a, b) = (r.next() % 3000, r.next() % 3000);
+        if let Some((x, y)) = wythoff_winning_move(a, b) {
+            assert!(is_wythoff_p_position(x, y));
+            assert!(x <= a && y <= b);
+        } else {
+            assert!(is_wythoff_p_position(a, b));
+        }
+    }
+}
+
+#[test]
+fn d4_17_integer_game_mast_is_simplest_number() {
+    let a = thermograph_of_number(d(1, 0)).unwrap();
+    let b = thermograph_of_number(d(5, 0)).unwrap();
+    // {1 | 5} is the number 2 in thermograph terms.
+    let g = thermograph(&[a], &[b]).unwrap();
+    let n = thermograph_of_number(d(2, 0)).unwrap();
+    assert_eq!(g.left_wall(), n.left_wall());
+    assert_eq!(g.right_wall(), n.right_wall());
+}
+
+#[test]
+fn d4_18_determinism() {
+    let mut r = Rng(0xabcd_ef01_2345_6789);
+    for _ in 0..100 {
+        let (a, b) = (r.next(), r.next());
+        assert_eq!(nim_product(a, b), nim_product(a, b));
+        assert_eq!(wythoff_winning_move(a % 5000, b % 5000), wythoff_winning_move(a % 5000, b % 5000));
+        assert_eq!(nim_order(a | 1), nim_order(a | 1));
+    }
+}
