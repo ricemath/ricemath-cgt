@@ -476,6 +476,8 @@ func freshText(name string, args []string, c bool) string {
 	switch {
 	case errors.Is(err, cgt.ErrNoValue):
 		return "error:NoValue"
+	case errors.Is(err, cgt.ErrInvalidInput):
+		return "error:InvalidInput"
 	case err != nil:
 		return "error:" + errKind(err)
 	}
