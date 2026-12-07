@@ -1,6 +1,6 @@
 """Fresh oracle points for the SVERIF check (rows not in tests/fixtures/exact.tsv).
 
-Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
+Usage: python3 tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE] [--check]
 
 The crate is exact integer arithmetic, so a point is an integer input and the oracle value is an
 exact text (integers print in full, which is more than 17 significant digits). Values come from
@@ -121,16 +121,38 @@ def rows() -> list[tuple[str, str, str, str]]:
 
 
 def main() -> None:
-    """Write the tsv file."""
+    """Write or verify the tsv file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src")
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
+    ap.add_argument("--check", action="store_true")
     ns = ap.parse_args()
     upstream = "none"
     if ns.upstream_src:
         upstream = pathlib.Path(ns.upstream_src).name  # route X: the code is named, no call is made
     seen = fixture_args()
     kept = [r for r in rows() if (r[0], r[1]) not in seen]
+    if ns.check:
+        saved = [tuple(line.split("\t")) for line in pathlib.Path(ns.out).read_text().splitlines()
+                 if not line.startswith("#")]
+        if saved != sorted(set(kept)):
+            message = "fresh oracle rows differ"
+            raise SystemExit(message)
+        count = 0
+        with mp.workdps(60):
+            for fn, args, oracle, _ in kept:
+                if fn != "wythoff_pair":
+                    continue
+                k = int(args)
+                a = int(mp.floor(k * (1 + mp.sqrt(5)) / 2))
+                b = a + k
+                expected = "error:NoValue" if b >= M64 else f"{a};{b}"
+                if expected != oracle:
+                    message = "mpmath Wythoff comparison differs"
+                    raise SystemExit(message)
+                count += 1
+        print(f"{len(kept)} fresh rows match; {count} mpmath checks at 60 digits")
+        return
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mp.__version__}"
     lines = [
         f"{head} upstream {upstream}",
