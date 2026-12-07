@@ -169,7 +169,8 @@ def nim_variant_rows(r: Draw, out: Rows) -> None:
     for _ in range(12):
         c = heaps(r, 9, r.choice((4, 30, 500)))
         mv = nv.stair_move(c)
-        add(out, "staircase_nim_winning_move", (lst(c),), "none" if mv is None else f"{mv[0]};{mv[1]}")
+        res = "none" if mv is None else f"{mv[0]};{mv[1]}"
+        add(out, "staircase_nim_winning_move", (lst(c),), res)
         h = heaps(r, 6, r.choice((8, 1000, 2**40)))
         add(out, "lasker_nim_is_p_position", (lst(h),), str(nv.lasker_p(h)).lower())
         n = r.randrange(0, 2**r.choice((4, 30, 62)))
@@ -210,7 +211,8 @@ def octal_rows(r: Draw, out: Rows) -> None:
     for a, b in ((20, 14), (7, 33), (12, 12), (25, 31)):
         for code in ("0.77", "0.137"):
             digits = tuple(f.parse_octal(code))
-            add(out, "octal_sum_grundy", (code, f"{a},{b}"), f.octal_position_grundy_s(digits, (a, b)))
+            g = f.octal_position_grundy_s(digits, (a, b))
+            add(out, "octal_sum_grundy", (code, f"{a},{b}"), g)
 
 
 def hex_rows(r: Draw, out: Rows) -> None:
