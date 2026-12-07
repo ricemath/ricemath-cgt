@@ -339,7 +339,9 @@ cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_r
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+# setuptools and wheel are required, like pytest: the gate skips a check only for an absent file.
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+{
   wheel_start=$SECONDS
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
@@ -375,9 +377,7 @@ PY
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
   echo "wheel seconds: $((SECONDS - wheel_start))"
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
