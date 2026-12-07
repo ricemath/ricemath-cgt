@@ -405,7 +405,11 @@ mod tests {
         let wide = include_str!("../../tests/data/nim128.tsv");
         let mut checked = 0;
         let mut seen = [0_usize; 3];
-        for line in log.lines().chain(wide.lines()).filter(|l| !l.starts_with('#')) {
+        for line in log
+            .lines()
+            .chain(wide.lines())
+            .filter(|l| !l.starts_with('#'))
+        {
             let c: Vec<&str> = line.split('\t').collect();
             let which = match c[0] {
                 "nim_discrete_log" => 0,
@@ -414,23 +418,36 @@ mod tests {
                 _ => continue,
             };
             let a: Vec<&str> = c[2].split(';').collect();
-            let expected = if c[3] == "-" { corrupt(c[4]) } else { c[4].to_string() };
+            let expected = if c[3] == "-" {
+                corrupt(c[4])
+            } else {
+                c[4].to_string()
+            };
             let code;
             let got = match which {
                 0 => {
-                    let (r, o) = output(42_u64, |o| rm_cgt_nim_discrete_log(int(a[0]), int(a[1]), o, null_mut()));
+                    let (r, o) = output(42_u64, |o| {
+                        rm_cgt_nim_discrete_log(int(a[0]), int(a[1]), o, null_mut())
+                    });
                     code = r;
                     o.first().map(ToString::to_string)
                 }
                 1 => {
-                    let (r, o) = output(-7_i32, |o| rm_cgt_nim_is_primitive(int(a[0]), o, null_mut()));
+                    let (r, o) = output(-7_i32, |o| {
+                        rm_cgt_nim_is_primitive(int(a[0]), o, null_mut())
+                    });
                     code = r;
                     o.first().map(|v| (*v == 1).to_string())
                 }
                 _ => {
                     let x: u128 = int(a[0]);
                     let mut out = RmCgtU128 { lo: 11, hi: 13 };
-                    code = rm_cgt_nim_inverse_128(u64::try_from(x & u128::from(u64::MAX)).unwrap(), u64::try_from(x >> 64).unwrap(), &raw mut out, null_mut());
+                    code = rm_cgt_nim_inverse_128(
+                        u64::try_from(x & u128::from(u64::MAX)).unwrap(),
+                        u64::try_from(x >> 64).unwrap(),
+                        &raw mut out,
+                        null_mut(),
+                    );
                     Some((u128::from(out.hi) << 64 | u128::from(out.lo)).to_string())
                 }
             };
@@ -438,7 +455,9 @@ mod tests {
             checked += 1;
             if c[3] == "-" {
                 if code != 0 || got.as_deref() != Some(expected.as_str()) {
-                    return Err(format!("mismatch {line}: code {code} got {got:?} want {expected}"));
+                    return Err(format!(
+                        "mismatch {line}: code {code} got {got:?} want {expected}"
+                    ));
                 }
             } else if code != oracle_error_code(which, c[3]) {
                 return Err(format!("error code {code} for {line}"));
@@ -504,17 +523,33 @@ mod tests {
         let mut names: Vec<&str> = header
             .lines()
             .filter(|l| l.starts_with("int32_t rm_cgt_") || l.starts_with("const char * rm_cgt_"))
-            .filter_map(|l| l.split('(').next()?.rsplit(' ').next()?.strip_prefix("rm_cgt_"))
+            .filter_map(|l| {
+                l.split('(')
+                    .next()?
+                    .rsplit(' ')
+                    .next()?
+                    .strip_prefix("rm_cgt_")
+            })
             .collect();
         names.sort_unstable();
         let mut audited: Vec<&str> = AUDIT.iter().map(|(n, _)| *n).collect();
         audited.sort_unstable();
         assert_eq!(names.len(), 39);
         assert_eq!(names, audited);
-        let sources = [include_str!("replay.rs"), include_str!("smoke.c"), include_str!("mutants_1_green_graph.rs"), include_str!("mutants_10_u128_of.rs"), include_str!("mutants_11_u128_of.rs"), include_str!("mutants_13_u128_of.rs")];
+        let sources = [
+            include_str!("replay.rs"),
+            include_str!("smoke.c"),
+            include_str!("mutants_1_green_graph.rs"),
+            include_str!("mutants_10_u128_of.rs"),
+            include_str!("mutants_11_u128_of.rs"),
+            include_str!("mutants_13_u128_of.rs"),
+        ];
         for (name, _) in AUDIT {
             let call = format!("rm_cgt_{name}(");
-            assert!(sources.iter().any(|s| s.contains(&call)), "{name}: no call in a test");
+            assert!(
+                sources.iter().any(|s| s.contains(&call)),
+                "{name}: no call in a test"
+            );
         }
     }
 }
