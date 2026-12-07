@@ -1230,10 +1230,12 @@ fn root_functions() -> Vec<String> {
             }
         }
     }
+    // The text after the module path of each `pub use` names the re-exported items.
     let mut names: Vec<String> = uses
-        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .split("pub use ")
+        .filter_map(|u| u.split_once("::").map(|(_, items)| items))
+        .flat_map(|items| items.split(|c: char| !(c.is_alphanumeric() || c == '_')))
         .filter(|w| w.chars().next().is_some_and(|c| c.is_ascii_lowercase()))
-        .filter(|w| !["pub", "use"].contains(w) && !SOURCES.iter().any(|(m, _)| m == w))
         .map(str::to_owned)
         .collect();
     names.sort_unstable();
