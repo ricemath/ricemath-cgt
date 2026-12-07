@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
-import ricemath_cgt as cgt
+import pyrmcgt as cgt
 from test_part2 import test_error_detail as check_error_detail
 
 # Function, raw integer argument positions (None means every position), output layout.

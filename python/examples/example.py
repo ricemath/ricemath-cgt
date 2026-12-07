@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_cgt as cgt
+import pyrmcgt as cgt
 
 sys.stdout.write(f"nim_product(16, 16): {cgt.nim_product(16, 16)}\n")
 sys.stdout.write(f"nim_inverse(2): {cgt.nim_inverse(2)}\n")

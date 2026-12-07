@@ -2,7 +2,7 @@
 
 ## Status
 
-The local package `ricemath_cgt` in `python/` wraps the 36 computing functions
+The local package `pyrmcgt` in `python/` wraps the 36 computing functions
 of the C library. It is not published, and there is no wheel. General game
 `thermograph` construction is absent; `thermograph_of_number` is available.
 Python 3.10 or later is required. Runtime imports use only the standard library.
@@ -38,10 +38,10 @@ library immediately, so set the environment before importing the package.
 
 ## API
 
-Import with `import ricemath_cgt as cgt`. The table lists every name in
+Import with `import pyrmcgt as cgt`. The table lists every name in
 `__all__`. Each computing function calls the C function shown. Argument names
 and order are the same as Python's type declarations in
-[the package stub](../python/ricemath_cgt/__init__.pyi).
+[the package stub](../python/pyrmcgt/__init__.pyi).
 
 `D` below means `Dyadic`, `Pair` means `tuple[int, int]`, and `Wall` means
 `tuple[tuple[Dyadic, Dyadic], ...]`, whose points are `(temperature, value)`.
