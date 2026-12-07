@@ -1,53 +1,80 @@
-"""Combinatorial game theory over the C library of `ricemath-cgt`, with ctypes only."""
+"""Combinatorial game theory over `ricemath-cgt`.
 
-from ._errors import (
-    CgtError,
-    ErrorKind,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+The public functions come from the pyo3 module `pyrmcgt._native_pyo3` when it is importable, else
+from the ctypes layer over the C library. The error classes come from the same source as the
+functions, so that `except pyrmcgt.InvalidInputError` catches the errors of the functions.
+"""
+
+import importlib
+from collections.abc import Callable
+from types import ModuleType
+
+from . import _errors
+from ._errors import ErrorKind
 from ._functions import FUNCTIONS, Dyadic
 from ._native import LIB, LibraryNotFoundError
 
-birthday = FUNCTIONS["birthday"]
-blue_red_string_value = FUNCTIONS["blue_red_string_value"]
-canonical_options = FUNCTIONS["canonical_options"]
-from_sign_expansion = FUNCTIONS["from_sign_expansion"]
-green_graph_value = FUNCTIONS["green_graph_value"]
-green_tree_value = FUNCTIONS["green_tree_value"]
-hex_grundy = FUNCTIONS["hex_grundy"]
-is_wythoff_p_position = FUNCTIONS["is_wythoff_p_position"]
-lasker_nim_grundy = FUNCTIONS["lasker_nim_grundy"]
-lasker_nim_is_p_position = FUNCTIONS["lasker_nim_is_p_position"]
-misere_nim_is_p_position = FUNCTIONS["misere_nim_is_p_position"]
-moore_nim_is_p_position = FUNCTIONS["moore_nim_is_p_position"]
-nim_discrete_log = FUNCTIONS["nim_discrete_log"]
-nim_inverse = FUNCTIONS["nim_inverse"]
-nim_inverse_128 = FUNCTIONS["nim_inverse_128"]
-nim_is_primitive = FUNCTIONS["nim_is_primitive"]
-nim_order = FUNCTIONS["nim_order"]
-nim_power = FUNCTIONS["nim_power"]
-nim_power_128 = FUNCTIONS["nim_power_128"]
-nim_product = FUNCTIONS["nim_product"]
-nim_product_128 = FUNCTIONS["nim_product_128"]
-nim_sqrt = FUNCTIONS["nim_sqrt"]
-nim_square = FUNCTIONS["nim_square"]
-nim_square_128 = FUNCTIONS["nim_square_128"]
-nim_trace = FUNCTIONS["nim_trace"]
-nim_winning_move = FUNCTIONS["nim_winning_move"]
-octal_grundy = FUNCTIONS["octal_grundy"]
-octal_period = FUNCTIONS["octal_period"]
-sign_expansion = FUNCTIONS["sign_expansion"]
-simplest_between = FUNCTIONS["simplest_between"]
-staircase_nim_winning_move = FUNCTIONS["staircase_nim_winning_move"]
-subtraction_grundy = FUNCTIONS["subtraction_grundy"]
-subtraction_period = FUNCTIONS["subtraction_period"]
-thermograph_of_number = FUNCTIONS["thermograph_of_number"]
-wythoff_pair = FUNCTIONS["wythoff_pair"]
-wythoff_winning_move = FUNCTIONS["wythoff_winning_move"]
+
+def _load_pyo3() -> ModuleType | None:
+    """Return the pyo3 module, or None when it is not importable."""
+    try:
+        return importlib.import_module(f"{__name__}._native_pyo3")
+    except ImportError:
+        return None
+
+
+_PYO3 = _load_pyo3()
+_SOURCE: ModuleType = _errors if _PYO3 is None else _PYO3
+
+
+def _pick(name: str) -> Callable[..., object]:
+    """Return the public function `name` of the pyo3 module, else of the ctypes layer."""
+    return FUNCTIONS[name] if _PYO3 is None else getattr(_PYO3, name)
+
+
+CgtError = _SOURCE.CgtError
+InvalidInputError = _SOURCE.InvalidInputError
+NoValueError = _SOURCE.NoValueError
+NullPointerError = _SOURCE.NullPointerError
+PanicError = _SOURCE.PanicError
+UnknownError = _SOURCE.UnknownError
+
+birthday = _pick("birthday")
+blue_red_string_value = _pick("blue_red_string_value")
+canonical_options = _pick("canonical_options")
+from_sign_expansion = _pick("from_sign_expansion")
+green_graph_value = _pick("green_graph_value")
+green_tree_value = _pick("green_tree_value")
+hex_grundy = _pick("hex_grundy")
+is_wythoff_p_position = _pick("is_wythoff_p_position")
+lasker_nim_grundy = _pick("lasker_nim_grundy")
+lasker_nim_is_p_position = _pick("lasker_nim_is_p_position")
+misere_nim_is_p_position = _pick("misere_nim_is_p_position")
+moore_nim_is_p_position = _pick("moore_nim_is_p_position")
+nim_discrete_log = _pick("nim_discrete_log")
+nim_inverse = _pick("nim_inverse")
+nim_inverse_128 = _pick("nim_inverse_128")
+nim_is_primitive = _pick("nim_is_primitive")
+nim_order = _pick("nim_order")
+nim_power = _pick("nim_power")
+nim_power_128 = _pick("nim_power_128")
+nim_product = _pick("nim_product")
+nim_product_128 = _pick("nim_product_128")
+nim_sqrt = _pick("nim_sqrt")
+nim_square = _pick("nim_square")
+nim_square_128 = _pick("nim_square_128")
+nim_trace = _pick("nim_trace")
+nim_winning_move = _pick("nim_winning_move")
+octal_grundy = _pick("octal_grundy")
+octal_period = _pick("octal_period")
+sign_expansion = _pick("sign_expansion")
+simplest_between = _pick("simplest_between")
+staircase_nim_winning_move = _pick("staircase_nim_winning_move")
+subtraction_grundy = _pick("subtraction_grundy")
+subtraction_period = _pick("subtraction_period")
+thermograph_of_number = _pick("thermograph_of_number")
+wythoff_pair = _pick("wythoff_pair")
+wythoff_winning_move = _pick("wythoff_winning_move")
 
 __version__ = LIB.rm_cgt_version().decode()
 __all__ = [

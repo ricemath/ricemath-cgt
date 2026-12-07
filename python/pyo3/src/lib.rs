@@ -8,6 +8,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_cgt::Error;
 
+mod functions;
+
 /// The module name, as the `__module__` of each class.
 const MODULE: &str = "pyrmcgt._native_pyo3";
 
@@ -89,8 +91,42 @@ fn class_of_kind<'py>(module: &Bound<'py, PyModule>, kind: i32) -> PyResult<Boun
 
 /// The exception of a Rust error, with the fields of `CgtError` in `_errors.py`.
 fn to_exception(module: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
-    let (status, name, reason) = parts(e);
-    let kind = status & 255;
+    from_core(module, e, &[])
+}
+
+/// The exception of a core error for a function with the C parameter names `params`.
+///
+/// The status code is that of the C library: an invalid input has the position of its argument.
+pub(crate) fn from_core(
+    module: &Bound<'_, PyModule>,
+    e: &Error,
+    params: &[&str],
+) -> PyResult<PyErr> {
+    let (kind, name, reason) = parts(e);
+    exception(module, kind, name, name, reason, params)
+}
+
+/// The status code of the kind `kind` for the argument `argument` of the C parameters `params`.
+///
+/// A 128-bit argument is found by its first C half `<name>_lo`; without the argument, the kind.
+fn status_of(kind: i32, argument: &str, params: &[&str]) -> i32 {
+    params
+        .iter()
+        .position(|p| *p == argument || p.strip_suffix("_lo") == Some(argument))
+        .and_then(|i| i32::try_from(i + 1).ok())
+        .map_or(kind, |n| kind + 256 * n)
+}
+
+/// The exception of the kind `kind` for the argument `argument`, with the core `name` and `reason`.
+pub(crate) fn exception(
+    module: &Bound<'_, PyModule>,
+    kind: i32,
+    argument: &str,
+    name: &str,
+    reason: &str,
+    params: &[&str],
+) -> PyResult<PyErr> {
+    let status = status_of(kind, argument, params);
     let kind_text = kind_name(kind);
     let class = class_of_kind(module, kind)?;
     let exception = class.call1((format!("{kind_text}: {name}: {reason}"),))?;
@@ -99,7 +135,11 @@ fn to_exception(module: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
     exception.setattr("kind_name", kind_text)?;
     exception.setattr("name", name)?;
     exception.setattr("reason", reason)?;
-    exception.setattr("position", module.py().None())?;
+    if status >= 256 {
+        exception.setattr("position", (status >> 8) - 1)?;
+    } else {
+        exception.setattr("position", module.py().None())?;
+    }
     for field in NUMBER_FIELDS {
         exception.setattr(field, module.py().None())?;
     }
@@ -161,5 +201,5 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     module.add_function(wrap_pyfunction!(class_of_kind, module)?)?;
     module.add_function(wrap_pyfunction!(raise_test_error, module)?)?;
-    Ok(())
+    functions::register(module)
 }
