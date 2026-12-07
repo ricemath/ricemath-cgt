@@ -24,8 +24,10 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader finds `target/release/libricemath_cgt_capi.so` on Linux,
-`libricemath_cgt_capi.dylib` on macOS, or `libricemath_cgt_capi.dll` on Windows.
+The loader looks in three places, in this order: the path in `RICEMATH_CGT_LIB`,
+the folder `_lib/` of the installed package (a wheel), and `target/release/` of the
+checkout. The library is `libricemath_cgt_capi.so` on Linux,
+`libricemath_cgt_capi.dylib` on macOS, or `ricemath_cgt_capi.dll` on Windows.
 To select another build, set `RICEMATH_CGT_LIB` to its shared-library path:
 
 ```sh
@@ -35,6 +37,26 @@ PYTHONPATH=python RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so"
 `PYTHONPATH` makes the source package importable; `RICEMATH_CGT_LIB` selects the
 native library and does not replace the Python import path. Import loads the
 library immediately, so set the environment before importing the package.
+
+## Install
+
+The PyPI package `pyrmcgt` is a platform wheel with the C library inside, so it
+needs no Rust toolchain and no environment variable:
+
+```sh
+pip install pyrmcgt
+```
+
+```python
+import pyrmcgt
+```
+
+To build the wheel from the checkout (it runs `cargo build --release` for the C
+library and copies it into `pyrmcgt/_lib/`):
+
+```sh
+python3 -m pip wheel --no-deps -w target/wheels python
+```
 
 ## API
 

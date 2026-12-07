@@ -9,7 +9,7 @@ ENV = "RICEMATH_CGT_LIB"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` looks."""
+    """The C library is in none of the three places that `load` looks."""
 
 
 class ErrorDetail(c.Structure):
@@ -100,19 +100,31 @@ FIXED: dict[str, tuple[object, tuple[object, ...]]] = {
 }
 
 
-def _suffix() -> str:
-    """Return the shared-library suffix of this platform."""
-    return {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
+def library_name() -> str:
+    """Return the file name of the C library on this platform."""
+    if sys.platform == "win32":
+        return "ricemath_cgt_capi.dll"
+    suffix = ".dylib" if sys.platform == "darwin" else ".so"
+    return f"libricemath_cgt_capi{suffix}"
 
 
 def load() -> c.CDLL:
-    """Open the library named by `RICEMATH_CGT_LIB`, else the one under `target/release`."""
-    root = Path(__file__).resolve().parents[2]
-    default = root / "target" / "release" / f"libricemath_cgt_capi{_suffix()}"
+    """Open the library of `RICEMATH_CGT_LIB`, else `_lib/` of the package, else `target/release`."""
+    name = library_name()
+    bundled = Path(__file__).resolve().parent / "_lib" / name
+    default = Path(__file__).resolve().parents[2] / "target" / "release" / name
     given = os.environ.get(ENV)
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        message = f"library not found: {ENV}={given!r} or default {default}"
+        message = (
+            f"library not found: {ENV}={given!r}, package library {bundled}"
+            f" or default {default}"
+        )
         raise LibraryNotFoundError(message)
     lib = c.CDLL(str(path))
     for name, args in PROTOTYPES.items():
