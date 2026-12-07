@@ -133,6 +133,21 @@ fn report_rows_d5_d6_d7_have_result_and_evidence() {
         assert!(!evidence.is_empty(), "{id}: no evidence");
     }
     assert_eq!(seen, 23, "rows D5.1-11, D6.1-6, D7.1-6");
+    let last = report.lines().last().unwrap();
+    let fields: Vec<&str> = last.split_whitespace().collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "SVERIF:");
+    assert!(["A", "B", "C", "D", "F"].contains(&fields[1]));
+    assert_eq!(fields[2].len(), 10);
+    assert!(fields[3].len() >= 7 && fields[3].chars().all(|c| c.is_ascii_hexdigit()));
+    let followups = include_str!("../docs/sverif/followups.md");
+    if fields[1] == "A" {
+        assert_eq!(followups.trim(), "No follow-up rows: grade A.");
+    } else {
+        let keys: Vec<_> = followups.lines().filter(|l| l.starts_with("KEY_TAIL:")).collect();
+        assert!((1..=6).contains(&keys.len()));
+        assert!(keys.iter().all(|k| k.starts_with("KEY_TAIL: SVERIF-FIX-R2-")));
+    }
 }
 
 // ---- SVERIF-FIX-1: checks for statements of D1, D3 and D4 that SVERIF-2 skipped. ----
