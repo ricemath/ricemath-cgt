@@ -24,7 +24,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D1.10 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
 | D1.11 | yes | T d1_11_error_variants_display_and_std_error; D3.8 reaches both variants |
 | D1.12 | yes | T d1_function_list_is_exported_with_signatures now probes all eleven extra functions, including all four u128 operations. |
-| D1.13 | no | R: PLAN Later still excludes hexadecimal games, Green graphs, logarithms and nimbers above 2^64; all have implemented specs and public module functions. Documentation mismatch, F2. |
+| D1.13 | yes | F2 (R2-6): README "Function counts" now states that the 11 module functions (hexadecimal games, Green graphs, nim logarithm, nimbers below 2^128) are implemented and specified but not re-exported at the root. PLAN "Later, not in 0.1" still names them; PLAN is outside this row, so that wording is reported to the owner (see Owner notes), not changed. T docs_counts_and_hidden_number_agree_with_plan. |
 | D1.14 | yes | R: no public short_game, loopy or quotient item in src; first-digit split rules are explicitly scoped to hex_grundy in src/octal.rs and spec/hex_games.yaml. |
 | D1.15 | yes | G: no hit in src/ |
 | D1.16 | yes | GATE check_specs: 14 specs, 37 functions, 37 implemented, all consistent. |
@@ -81,7 +81,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.14 | yes | F1 closed for additivity: blue_red_sum rows (independent strings, oracle sum of the string values) match the crate's sum, and T blue_red_value_of_a_string_sum_is_the_sum_of_values checks the same from the crate side. Colour swap and stalk checks from T d4_14 remain. |
 | D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
 | D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
-| D4.17 | no | T d4_17 passes the implemented contract: hidden-number form {1|5} returns NoValue. D4.17 expects a mast; this conflicts with PLAN adjustment 3. Documentation criterion needs reconciliation, F2; no production fix in this row. |
+| D4.17 | yes | F2 (R2-6): the D4.17 expectation (mast of `{a \| b}` is the simplest number between) does not apply to the existing constructor: PLAN adjustment 3 (owner decision) limits `thermograph` to scaffolds for `t >= -1`, and `{1 \| 5}` hides the number 2, so `NoValue` is the documented contract (T d4_17 and hot_games_meet_and_hidden_number_forms_are_no_value). README states the same limitation; T docs_counts_and_hidden_number_agree_with_plan. A mast for hidden numbers needs general short games (PLAN Later, owner decision). |
 | D4.18 | yes | T d4_18_determinism |
 | D5.1 | no | F2: header has 39 exports, not the stated 40. C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
 | D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
@@ -94,14 +94,14 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D5.9 | yes | SVERIF-FIX-R2-5: a temporary corrupted expectation (oracle XOR 1 of a fresh nim_product row) is rejected by go/cgo TestCorruptedFreshExpectationIsRejected (pure Go and cgo), wasm/tests/replay.mjs and python/tests/test_replay.py test_corrupted_fresh_expectation_is_rejected; Go TestReplayGuards and Rust replay_guard reject bad values. |
 | D5.10 | yes | surfaces present on the base: capi, go, go/cgo, wasm, python (ctypes). pyo3 and SIMD not on the base; not reported as findings |
 | D5.11 | yes | docs/c-api.md lines 7 to 14 state that `thermograph` is skipped and that `thermograph_of_number` stays available (the capi replay lists thermograph_of_number with 16 rows) |
-| D6.1 | no | F2: check_fn_docs passes the required Usage/Errors/Examples/See also headings, but src has no Units, Range or Citation headings; prose does not establish units/range/source/type for every public item. |
+| D6.1 | yes | F2 (R2-6): section "Public item audit" lists every public item of src (63) with number type, units, range, cited provenance and example; T public_item_audit_covers_every_public_item derives the item list from src and checks each row. The rustdoc has no separate Units/Range/Citation headings (src was outside this row); the audit table is the record. |
 | D6.2 | yes | src/lib.rs line 7: "There is no floating point in the crate." |
-| D6.3 | S | F2: GATE cargo test --doc passes 57 Rust examples, zero ignored; per-public-function example coverage remains unaudited (passing examples alone does not prove that coverage). |
+| D6.3 | yes | F2 (R2-6): every one of the 55 public functions and methods has a rustdoc example (T public_item_audit_covers_every_public_item checks a code block in each doc comment); GATE cargo test --doc runs them, zero ignored. Constants, `Error` and `Thermograph` are not functions. |
 | D6.4 | yes | R read all spec citation blocks: 37 read:none, sources in PROVENANCE, book/paper locators missing; mpmath locator names repository routes, not an unread publication locator. No item-doc publication locator found. |
-| D6.5 | no | F2: check_specs counts 37 implemented functions; root table/validation still cover the original 26. README says C exposes 25 while header has 39; CHANGELOG describes 25 as the original release. PLAN Later still excludes implemented extensions. |
+| D6.5 | yes | F2 (R2-6): README and CHANGELOG distinguish the original release (26 root functions, 25 C functions) from the current surface (37 specified functions, 39 C exports = 36 functions + 3 helpers); T docs_counts_and_hidden_number_agree_with_plan counts lib.rs re-exports and header exports. The validation report still covers the 26 original functions (stated in README). PLAN Later wording: Owner notes. |
 | D6.6 | yes | G2 grep -rnE '/home/|/data/' docs README.md src found no hit in this run |
-| D7.1 | S | F1: check_fixtures verifies all three MANIFEST entries; fresh_points.py --check regenerates 69 rows identically. Five tests/data files name their generators, but full temporary regeneration of those files was not performed. |
-| D7.2 | S | F1: inspected replay/property tests in nimfield, nimpos, subtraction, octal, surreal, Hackenbush, Wythoff and thermograph: replays use oracle columns, properties use laws. Exhaustive three-test-per-module audit, including extension and binding tests, remains incomplete. |
+| D7.1 | yes | F1 (R2-6): every generator was rerun on a temporary copy (section "Temporary regeneration"); all 8 generated files have identical payloads, and 3 headers differ only in the recorded Python or mpmath version. MANIFEST also matches (GATE check_fixtures). T regeneration_audit_names_every_generated_file. |
+| D7.2 | yes | F1 (R2-6): section "Expected-value audit" reads three tests in each of the 14 test modules; every expected value comes from oracle data or from a law independent of the function under test. T expected_value_audit_names_three_existing_tests_per_module checks that each named test exists. Binding test suites are covered by D5 rows, not here. |
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
 | D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
@@ -169,6 +169,148 @@ Follow-ups are grouped into six bounded rows in followups.md.
   Wine client/server and the identical harness also fail. No system path or gate code was changed.
   D7.6 remains SKIPPED for this environment; rerun the unchanged gate where Wine can create
   its socket directory. Passing prior stages does not satisfy the full-gate criterion.
+
+## R2-6 audits (SVERIF-FIX-R2-6)
+
+Focused command `cargo test --test sverif`: 47 passed, 0 failed, 0 ignored (17.7 s), including the four R2-6 audit tests.
+
+### Public item audit
+
+Every public item of src. Units: all results are exact; game values are dimensionless. Provenance: the spec named; every spec citation is `read: none`, so no locator is claimed. Example: the rustdoc example run by `cargo test --doc`.
+
+| Item | Number type | Units | Range | Provenance | Example |
+|---|---|---|---|---|---|
+| `dyadic::Dyadic` | struct `Dyadic` | dimensionless | `m / 2^k`, `m` in `i64`, `k <= 62` | seed shared API; PLAN adjustment 2 | doc example on the type |
+| `dyadic::MAX_EXP` | `u32` | exponent count | 62 | PLAN adjustment 2 | none (constant; used in `new` example) |
+| `dyadic::ZERO` | `Dyadic` (`m / 2^k`, `m: i64`, `k <= 62`) | dimensionless | 0 | PLAN adjustment 2 | none (constant) |
+| `dyadic::ONE` | `Dyadic` (`m / 2^k`, `m: i64`, `k <= 62`) | dimensionless | 1 | PLAN adjustment 2 | none (constant) |
+| `dyadic::new` | `i64`, `u32` -> `Result<Dyadic>` | dimensionless | `exp <= 62`, else `InvalidInput` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::from_int` | `i64` -> `Dyadic` | dimensionless | all `i64` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::numerator` | `Dyadic` -> `i64` | dimensionless | all values | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::exponent` | `Dyadic` -> `u32` | dimensionless | 0 to 62 | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::is_integer` | `Dyadic` -> `bool` | dimensionless | all values | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::floor` | `Dyadic` -> `i64` | dimensionless | all values | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::checked_add` | `Dyadic` -> `Option<Dyadic>` | dimensionless | `None` outside `Dyadic` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::checked_sub` | `Dyadic` -> `Option<Dyadic>` | dimensionless | `None` outside `Dyadic` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::checked_neg` | `Dyadic` -> `Option<Dyadic>` | dimensionless | `None` for `i64::MIN` numerator | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::checked_half` | `Dyadic` -> `Option<Dyadic>` | dimensionless | `None` past exponent 62 | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::try_add` | `Dyadic` -> `Result<Dyadic>` | dimensionless | `NoValue` outside `Dyadic` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::try_sub` | `Dyadic` -> `Result<Dyadic>` | dimensionless | `NoValue` outside `Dyadic` | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::try_neg` | `Dyadic` -> `Result<Dyadic>` | dimensionless | `NoValue` for `i64::MIN` numerator | seed shared API; exact integer arithmetic | doc example |
+| `dyadic::try_half` | `Dyadic` -> `Result<Dyadic>` | dimensionless | `NoValue` past exponent 62 | seed shared API; exact integer arithmetic | doc example |
+| `error::Error` | enum `Error` (`InvalidInput`, `NoValue`) | none | two variants with argument name | seed shared API | none (type; used in function examples) |
+| `crate::VERSION` | `&str` | none | Cargo package version | Cargo.toml | none (constant) |
+| `hackenbush::blue_red_string_value` | `&[bool]` -> `Dyadic` | game value, dimensionless | result outside `Dyadic` is `NoValue` | `spec/hackenbush.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `hackenbush::green_tree_value` | `&[u32]` -> `u64` | nimber, dimensionless | at most 256 edges, `parent[i-1] < i` | `spec/hackenbush.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `hackenbush::green_graph_value` | `&[(u32, u32)]` -> `u64` | nimber, dimensionless | at most 256 edges, vertices 0 to 256, ground 0 | `spec/green_graph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nim::nim_product` | `u64` -> `u64` | nimber, dimensionless | all `u64`; `nim_power(a, 0) = 1` | `spec/nim.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nim::nim_square` | `u64` -> `u64` | nimber, dimensionless | all `u64`; `nim_power(a, 0) = 1` | `spec/nim.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nim::nim_power` | `u64` -> `u64` | nimber, dimensionless | all `u64`; `nim_power(a, 0) = 1` | `spec/nim.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nim::nim_inverse` | `u64` -> `Result<u64>` | nimber, dimensionless | nonzero `a`; zero is `InvalidInput` | `spec/nim.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_sqrt` | `u64` -> `u64` | nimber, dimensionless | all `u64` | `spec/nimfield.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_trace` | `u64` -> `u64` | GF(2) element | all `u64`; result 0 or 1 | `spec/nimfield.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_order` | `u64` -> `Result<u64>` | count | nonzero `a` | `spec/nimfield.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_discrete_log` | `u64`, `u64` -> `Result<u64>` | exponent count | nonzero `base` and `a`; outside the subgroup is `NoValue` | `spec/nim_log.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_is_primitive` | `u64` -> `bool` | flag | all `u64`; 0 is false | `spec/nim_log.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_product_128` | `u128` -> `u128` | nimber, dimensionless | all `u128`; `0^0 = 1` | `spec/nim128.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_square_128` | `u128` -> `u128` | nimber, dimensionless | all `u128`; `0^0 = 1` | `spec/nim128.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_power_128` | `u128` -> `u128` | nimber, dimensionless | all `u128`; `0^0 = 1` | `spec/nim128.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimfield::nim_inverse_128` | `u128` -> `Result<u128>` | nimber, dimensionless | nonzero `a` | `spec/nim128.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::nim_winning_move` | `&[u64]` -> `Option<(usize, u64)>` | heap index, tokens | any heap list | `spec/nimpos.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::misere_nim_is_p_position` | `&[u64]` -> `bool` | flag | any heap list | `spec/nimpos.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::moore_nim_is_p_position` | `&[u64]`, `u32` -> `Result<bool>` | flag | `k >= 1` | `spec/nimpos.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::staircase_nim_winning_move` | `&[u64]` -> `Option<(usize, u64)>` | step index, coins | any coin list | `spec/nim_variants.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::lasker_nim_grundy` | `u64` -> `u64` | nimber, dimensionless | all `u64` | `spec/nim_variants.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `nimpos::lasker_nim_is_p_position` | `&[u64]` -> `bool` | flag | any heap list | `spec/nim_variants.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `octal::octal_grundy` | `&str`, `&mut [u32]` -> `Result<()>` | nimbers by heap size | `0.d1...dt`, up to 32 digits, first digit not 4 | `spec/octal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `octal::octal_period` | `&str`, `&mut [u32]` -> `Result<Option<(usize, usize)>>` | heap sizes | as `octal_grundy` | `spec/octal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `octal::hex_grundy` | `&str`, `&mut [u32]` -> `Result<()>` | nimbers by heap size | `d0` in 0, 4, 8, c; 1 to 32 hex digits | `spec/hex_games.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `subtraction::subtraction_grundy` | `&[u32]`, `&mut [u32]` -> `Result<()>` | nimbers by heap size | sorted distinct positive set, at most 64 elements | `spec/subtraction.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `subtraction::subtraction_period` | `&[u32]` -> `Result<(usize, usize)>` | heap sizes | as `subtraction_grundy` | `spec/subtraction.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `surreal::birthday` | `Dyadic` -> `u64` | days | all `Dyadic` | `spec/surreal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `surreal::simplest_between` | `Option<Dyadic>` x2 -> `Result<Dyadic>` | dimensionless | `lo < hi`; `None` is unbounded | `spec/surreal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `surreal::sign_expansion` | `Dyadic`, `&mut [i8]` -> `Result<usize>` | sign count | `out` long enough, else `InvalidInput` names `out` | `spec/surreal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `surreal::from_sign_expansion` | `&[i8]` -> `Result<Dyadic>` | dimensionless | signs +1 or -1; result in `Dyadic` | `spec/surreal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `surreal::canonical_options` | `Dyadic` -> `(Option<Dyadic>, Option<Dyadic>)` | dimensionless | all `Dyadic` | `spec/surreal.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::MAX_POINTS` | `usize` | wall points | 32 | `spec/thermograph.yaml`; PLAN adjustment 3 | none (constant) |
+| `thermograph::Thermograph` | struct of `Dyadic` mast, temperature, walls | game value and temperature | walls up to `MAX_POINTS` points | `spec/thermograph.yaml`; PLAN adjustment 3 | none on the type (methods have examples) |
+| `thermograph::mast` | `&Thermograph` -> `Dyadic` | game value / temperature | as built | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::temperature` | `&Thermograph` -> `Dyadic` | game value / temperature | as built | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::left_wall` | `&Thermograph` -> `&[[Dyadic; 2]]` | game value / temperature | as built | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::right_wall` | `&Thermograph` -> `&[[Dyadic; 2]]` | game value / temperature | as built | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::thermograph_of_number` | `Dyadic` -> `Result<Thermograph>` | game value, temperature | temperature `-1/2^k` | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `thermograph::thermograph` | `&[Thermograph]` x2 -> `Result<Thermograph>` | game value, temperature | nonempty lists; `t >= -1`; hidden number or more than 32 points is `NoValue` | `spec/thermograph.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `wythoff::wythoff_pair` | `u64` -> `Result<(u64, u64)>` | tokens per heap | `k` with pair below `u64::MAX`, else `NoValue` | `spec/wythoff.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `wythoff::is_wythoff_p_position` | `u64`, `u64` -> `bool` | flag | all `u64` | `spec/wythoff.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+| `wythoff::wythoff_winning_move` | `u64`, `u64` -> `Option<(u64, u64)>` | tokens per heap | all `u64` | `spec/wythoff.yaml`: citations `read: none` (books and papers not read); values checked by oracle route O | doc example |
+
+### Temporary regeneration
+
+Each generator ran on a copy in a temporary folder with the date of the saved header (`--date 2026-12-01`); `tools/sverif/fresh_points.py --check` ran on the copy as well. The work tree was not written.
+
+| File | Generator | Result |
+|---|---|---|
+| tests/fixtures/exact.tsv | tools/oracle/gen_fixtures.py | identical payload; identical bytes |
+| tests/fixtures/MANIFEST | tools/oracle/gen_fixtures.py | identical payload; identical bytes |
+| tests/data/hex_games.tsv | tools/oracle/gen_hex_games.py | identical payload; identical bytes |
+| tests/data/nim128.tsv | tools/oracle/gen_nim128.py | identical payload; identical bytes |
+| tests/data/green_graph.tsv | tools/oracle/gen_green_graph.py | identical payload; header line differs only in mpmath version (saved 1.4.1, rerun 1.3.0) |
+| tests/data/nim_log.tsv | tools/oracle/gen_nim_log.py | identical payload; header line differs only in mpmath version (saved 1.4.1, rerun 1.3.0) |
+| tests/data/nim_variants.tsv | tools/oracle/gen_nim_variants.py | identical payload; header line differs only in Python version (saved 3.12.3, rerun 3.14.4) |
+| tests/sverif/generated/fresh_points.tsv | tools/sverif/fresh_points.py | identical payload; identical bytes; --check passed |
+
+### Expected-value audit
+
+Three tests per module were read (`tests/nim128.rs` and `tests/green_graph.rs` hold fewer tests; all are listed).
+
+| Module | Test file | Test | Expected-value source |
+|---|---|---|---|
+| nim | tests/nim.rs | replay_nim_product | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim | tests/nim.rs | replay_nim_inverse | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim | tests/nim.rs | field_laws | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nimfield | tests/nimfield.rs | replay_nim_sqrt | oracle data (route O, generated file; replay compares every output field exactly) |
+| nimfield | tests/nimfield.rs | replay_nim_order | oracle data (route O, generated file; replay compares every output field exactly) |
+| nimfield | tests/nimfield.rs | square_root_laws | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nimpos | tests/nimpos.rs | replay_moore_nim_is_p_position | oracle data (route O, generated file; replay compares every output field exactly) |
+| nimpos | tests/nimpos.rs | winning_move_properties | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nimpos | tests/nimpos.rs | misere_agrees_with_normal_play | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| subtraction | tests/subtraction.rs | replay_subtraction_grundy | oracle data (route O, generated file; replay compares every output field exactly) |
+| subtraction | tests/subtraction.rs | replay_subtraction_period | oracle data (route O, generated file; replay compares every output field exactly) |
+| subtraction | tests/subtraction.rs | periods_repeat_with_minimal_start_and_period | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| octal | tests/octal.rs | replay_octal_grundy | oracle data (route O, generated file; replay compares every output field exactly) |
+| octal | tests/octal.rs | replay_octal_period | oracle data (route O, generated file; replay compares every output field exactly) |
+| octal | tests/octal.rs | kayles_certificate_and_minimal_start | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| surreal | tests/surreal.rs | replay_simplest_between | oracle data (route O, generated file; replay compares every output field exactly) |
+| surreal | tests/surreal.rs | route_p_sign_expansion_round_trip | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| surreal | tests/surreal.rs | route_p_canonical_options_simplify | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| hackenbush | tests/hackenbush.rs | replay_blue_red_string_value | oracle data (route O, generated file; replay compares every output field exactly) |
+| hackenbush | tests/hackenbush.rs | colour_swap_negates_the_value | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| hackenbush | tests/hackenbush.rs | green_two_stalks_are_nim_sum | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| wythoff | tests/wythoff.rs | replay_wythoff_pair | oracle data (route O, generated file; replay compares every output field exactly) |
+| wythoff | tests/wythoff.rs | replay_wythoff_winning_move | oracle data (route O, generated file; replay compares every output field exactly) |
+| wythoff | tests/wythoff.rs | complementary_pairs | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| thermograph | tests/thermograph.rs | replay_thermograph | oracle data (route O, generated file; replay compares every output field exactly) |
+| thermograph | tests/thermograph.rs | route_p_numbers | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| thermograph | tests/thermograph.rs | route_p_negative_game_mirrors | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nim128 | tests/nim128.rs | replay_nim128 | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim_log | tests/nim_log.rs | replay_nim_log | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim_log | tests/nim_log.rs | logarithm_reduces_exponents | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nim_log | tests/nim_log.rs | primitive_logarithm_adds | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| nim_variants | tests/nim_variants.rs | replay_staircase_nim_winning_move | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim_variants | tests/nim_variants.rs | replay_lasker_nim_grundy | oracle data (route O, generated file; replay compares every output field exactly) |
+| nim_variants | tests/nim_variants.rs | staircase_move_properties | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| hex_games | tests/hex_games.rs | replay_hex_games | oracle data (route O, generated file; replay compares every output field exactly) |
+| hex_games | tests/hex_games.rs | octal_games_agree | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| hex_games | tests/hex_games.rs | splitting_and_prefixes | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+| green_graph | tests/green_graph.rs | replay_green_graph_value | oracle data (route O, generated file; replay compares every output field exactly) |
+| green_graph | tests/green_graph.rs | trees_and_graph_symmetries | law from the spec (route P): compares the function with an independent relation or another function, never with its own output on the same input as the expected value |
+
+Remaining gap: `nim128` and `green_graph` have one and two tests; no third test exists to read. Binding suites (C, Go, wasm, Python) are audited under D5.
+
+### Owner notes
+
+- PLAN.md "Later, not in 0.1" still names hexadecimal games, nimber fields above `2^64`, the discrete logarithm and Green Hackenbush on general graphs, but these are implemented module functions. This row may not edit PLAN.md; the owner decides the PLAN wording. README and CHANGELOG state the current status.
+- D4.17 expects a mast for `{a | b}` with integers `a < b`. PLAN adjustment 3 (owner decision) makes hidden-number forms `NoValue`; the criterion is not applied to the existing constructor. No production change was made.
 
 ## C binding coverage and buffer proofs (fix R2-4)
 

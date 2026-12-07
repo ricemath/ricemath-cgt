@@ -4,7 +4,10 @@
 
 - Local Python ctypes package, with exact fixture replay, concurrent calls and an example checked against docs/python.md; not published.
 - WebAssembly module and private JavaScript wrapper, with build instructions and a Node example checked against docs/wasm.md by the gate.
-- C library `capi/` (static and shared, 25 functions, not `thermograph`, stateless status codes and error details; generated header `capi/include/ricemath_cgt.h`; not published).
+- C library `capi/` (static and shared; its original release had 25 functions, not `thermograph`, stateless status codes and error details; generated header `capi/include/ricemath_cgt.h`; not published).
+- Module functions beyond the original 26 root functions: 11 functions (`nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy`, `green_graph_value`), so 37 specified functions in all; they are not re-exported at the root.
+- The current C header declares 39 exports: 36 functions (all 37 except `thermograph`) and 3 helpers (`rm_cgt_error_kind`, `rm_cgt_error_kind_name`, `rm_cgt_version`).
+- Documentation: the hidden-number limitation of `thermograph` (PLAN.md adjustment 3: a form such as `{-5 | 5}` gives `NoValue`) is stated in the README.
 
 ## 0.1.0
 
