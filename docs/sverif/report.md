@@ -48,14 +48,14 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D2.16 | S | F1: green_tree_o/green_tree_s and gen_green_graph.py fusion/search exist; GATE replays old rows. Fresh tree and cyclic graph O comparisons remain absent. |
 | D2.17 | yes | R fresh_points.py --check: all five fresh Wythoff rows agree with mpmath 1.4.1 at 60 digits, including both sides of the last representable pair; T replays them exactly. |
 | D2.18 | yes | T fresh_wythoff_functions_match_oracle |
-| D2.19 | S | F1: thermo_game_o and Pointwise exist in formulas.py; the previous claim of no pointwise route was wrong. No fresh game O stream was replayed against Rust. |
+| D2.19 | yes | F1 (R2-3): tools/sverif/fresh_points.py draws fresh nested games and writes route O (thermograph_o) walls and independent Pointwise values to fresh_points.tsv; T fresh_thermograph_rows_match_route_o and fresh_thermograph_walls_match_pointwise_evaluation compare mast, temperature and every wall point exactly. |
 | D2.20 | yes | T compares exact text, no tolerance |
 | D3.1 | yes | T d3_2, d3_4, d3_5, d3_10, d3_11, d3_12, d3_14: one call per range_note rule, the argument name is compared; thermograph, hex_games and green_graph names not all covered |
 | D3.2 | yes | T d3_2_nim_inverse_zero_names_a_and_power_zero_is_one (name `a`, nim_power(0,0) == 1, nim_order(0) name `a`) |
 | D3.3 | yes | T d3_3_nim_edges_are_field_consistent (0, 1, 2^32-1, 2^32, u64::MAX: laws, not typed values) |
 | D3.4 | yes | T d3_4_short_out_slices_name_out (octal_grundy, octal_period, subtraction_grundy, sign_expansion; hex_grundy not called) |
 | D3.5 | yes | T d3_5_empty_inputs_name_their_argument (set, left, right, k) |
-| D3.6 | S | F1: T d3_6 passes the hot and hidden-number forms. A 33-point wall witness is still absent; MAX_POINTS=32 alone does not test the limit. |
+| D3.6 | yes | F1 (R2-3): T thermograph_needing_more_than_max_points_is_no_value builds a game with 16 hot left options (oracle wall size 33, above MAX_POINTS=32) through public constructors and gets NoValue; the 15-option game (31 points) builds. T hot_games_meet_and_hidden_number_forms_are_no_value proves the minimal scaffold meeting and the hidden-number NoValue; d3_6 now requires NoValue for {-5\|5}. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
 | D3.9 | S | F1: wasm transports integer bit slots in f64 storage, not numeric f64 integers; Python uses integer ctypes conversion. GATE checks bit replay and Python range rejection, but the full NaN/infinity/fraction matrix was not exercised. |
@@ -80,7 +80,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.13 | yes | T d4_13_dyadic_order_display_parse |
 | D4.14 | S | F1: T d4_14_hackenbush_strings_and_stalks passes colour swap and stalk checks; independent-string additivity remains untested. |
 | D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
-| D4.16 | S | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; fresh pointwise checks against Rust remain missing. |
+| D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
 | D4.17 | no | T d4_17 passes the implemented contract: hidden-number form {1|5} returns NoValue. D4.17 expects a mast; this conflicts with PLAN adjustment 3. Documentation criterion needs reconciliation, F2; no production fix in this row. |
 | D4.18 | yes | T d4_18_determinism |
 | D5.1 | no | F2: header has 39 exports, not the stated 40. C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |

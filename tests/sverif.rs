@@ -822,8 +822,18 @@ fn fresh_thermograph_walls_match_pointwise_evaluation() {
         for cell in oracle.split(' ') {
             let f: Vec<&str> = cell.split(':').collect();
             let t = Q::parse(f[0]);
-            assert_eq!(Q::parse(f[1]), wall_value(th.left_wall(), t), "{g} left at {}", f[0]);
-            assert_eq!(Q::parse(f[2]), wall_value(th.right_wall(), t), "{g} right at {}", f[0]);
+            assert_eq!(
+                Q::parse(f[1]),
+                wall_value(th.left_wall(), t),
+                "{g} left at {}",
+                f[0]
+            );
+            assert_eq!(
+                Q::parse(f[2]),
+                wall_value(th.right_wall(), t),
+                "{g} right at {}",
+                f[0]
+            );
         }
     }
 }
