@@ -3,7 +3,7 @@
 Rechecked base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
 Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
 The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
-35 tests, zero failed and zero ignored (20.04 seconds before the recheck edits).
+35 tests, zero failed and zero ignored (16.36 seconds after the recheck edits).
 The existing API probe now also covers all eleven functions of the five extra specs.
 
 Evidence keys: T = tests/sverif.rs test; R = recheck commands below; GATE = the configured gate;
@@ -78,7 +78,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
 | D4.13 | yes | T d4_13_dyadic_order_display_parse |
-| D4.14 | yes | T d4_14_hackenbush_strings_and_stalks (colour swap negates; stalk of n edges is n); additivity not tested |
+| D4.14 | S | F1: T d4_14_hackenbush_strings_and_stalks passes colour swap and stalk checks; independent-string additivity remains untested. |
 | D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
 | D4.16 | S | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; fresh pointwise checks against Rust remain missing. |
 | D4.17 | no | T d4_17 passes the implemented contract: hidden-number form {1|5} returns NoValue. D4.17 expects a mast; this conflicts with PLAN adjustment 3. Documentation criterion needs reconciliation, F2; no production fix in this row. |
@@ -104,7 +104,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.2 | S | F1: inspected replay/property tests in nimfield, nimpos, subtraction, octal, surreal, Hackenbush, Wythoff and thermograph: replays use oracle columns, properties use laws. Exhaustive three-test-per-module audit, including extension and binding tests, remains incomplete. |
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
-| D7.5 | S | F1: cargo-mutants 27.1.0 is available; the targeted two-mutant nim_square experiment is in progress. No all-module mutation claim is made. |
+| D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
 | D7.6 | S | R configured gate is running with run-local temporary/cache folders; final result pending. |
 
 ## Findings
@@ -147,7 +147,10 @@ Follow-ups are grouped into six bounded rows in followups.md.
   an exhaustive public-api diff remains SKIPPED, F1.
 - `cargo llvm-cov --version`: 0.9.1 available; coverage collection not run. Coverage is optional
   diagnostic evidence and does not substitute for exact comparisons.
-- `cargo mutants --version`: 27.1.0; targeted experiment result pending below.
+- `CARGO_NET_OFFLINE=true cargo mutants --file src/nim.rs --re 'replace nim_square'
+  --output target/sverif-mutation --jobs 1 --jobserver-tasks 2 --timeout 30
+  --build-timeout 120 -C=--offline -C=--locked -C=-j2 -- --test nim`: baseline passes;
+  2 mutants tested in 60 seconds, 2 caught, none surviving. Temporary copies only, no in-place mutation.
 - No external game-engine source was supplied or fetched. The generated upstream column stays
   `-`; route X is now checked for Wythoff via mpmath, and remains unavailable for other functions.
 - Configured GATE result pending; no skipped step is being treated as a pass.

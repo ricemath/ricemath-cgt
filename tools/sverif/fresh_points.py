@@ -136,7 +136,8 @@ def main() -> None:
         saved = [tuple(line.split("\t")) for line in pathlib.Path(ns.out).read_text().splitlines()
                  if not line.startswith("#")]
         if saved != sorted(set(kept)):
-            raise SystemExit("fresh oracle rows differ")
+            message = "fresh oracle rows differ"
+            raise SystemExit(message)
         count = 0
         with mp.workdps(60):
             for fn, args, oracle, _ in kept:
@@ -147,7 +148,8 @@ def main() -> None:
                 b = a + k
                 expected = "error:NoValue" if b >= M64 else f"{a};{b}"
                 if expected != oracle:
-                    raise SystemExit("mpmath Wythoff comparison differs")
+                    message = "mpmath Wythoff comparison differs"
+                    raise SystemExit(message)
                 count += 1
         print(f"{len(kept)} fresh rows match; {count} mpmath checks at 60 digits")
         return
