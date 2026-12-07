@@ -6,6 +6,10 @@ Tool: cargo-mutants 27.1.0. Each of the 14 MISSED mutants was checked against th
 No test can tell any of them from the real code. `tests/mutants_6_wythoff_nimfield.rs` checks the
 code facts that the reasons below use, through the public API.
 
+Run on the head (the 31 mutants at the 14 listed locations, `--timeout 90`, on a loaded machine): 17
+caught; the 14 listed mutants survive (1 MISSED, 13 TIMEOUT because one test run of the whole suite
+took longer than 90 seconds under load). Each of the 14 has a line in the table below.
+
 ## Equivalent mutants
 
 | Location | Mutation | Why the result is equal |

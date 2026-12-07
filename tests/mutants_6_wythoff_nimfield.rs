@@ -64,7 +64,15 @@ fn sign_expansions_round_trip() {
 fn product_128_halves_do_not_overlap() {
     // Given nimbers below 2^64, when multiplied in the 128-bit field, then the
     // product stays below 2^64 (a subfield), and a square equals a self product.
-    let samples = [1_u128, 2, 3, 0xdead_beef, u128::from(u64::MAX), 1 << 64, (1 << 64) | 5];
+    let samples = [
+        1_u128,
+        2,
+        3,
+        0xdead_beef,
+        u128::from(u64::MAX),
+        1 << 64,
+        (1 << 64) | 5,
+    ];
     for &a in &samples {
         assert_eq!(nim_square_128(a), nim_product_128(a, a), "{a:#x}");
         for &b in &samples {
