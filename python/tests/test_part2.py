@@ -162,7 +162,11 @@ def test_input_does_not_wrap(name: str, args: tuple) -> None:
         ("is_wythoff_p_position", (1.5, 2), (TypeError, ValueError)),
     ],
 )
-def test_invalid_numbers_fail_without_rounding(name: str, args: tuple, error: object) -> None:
+def test_invalid_numbers_fail_without_rounding(
+    name: str,
+    args: tuple,
+    error: type[Exception] | tuple[type[Exception], ...],
+) -> None:
     """Given NaN, infinity, a fraction or a value outside the type, then the call fails."""
     with pytest.raises(error):
         getattr(cgt, name)(*args)
