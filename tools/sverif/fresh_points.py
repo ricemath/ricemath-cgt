@@ -124,7 +124,8 @@ def rows128(out: list[tuple[str, str, str, str]]) -> None:
         a, b = rng.randrange(2**64, M128), rng.randrange(2, M128)
         add(out, "nim_product_128", (a, b), mul128(a, b))
         add(out, "nim_square_128", (a,), mul128(a, a))
-        add(out, "nim_power_128", (a, rng.randrange(2, 2**20)), pow128(a, rng.randrange(2, 2**20)))
+        e = rng.randrange(2, 2**20)
+        add(out, "nim_power_128", (a, e), pow128(a, e))
         add(out, "nim_inverse_128", (a,), pow128(a, M128 - 2))
     add(out, "nim_inverse_128", (0,), "error")
 
@@ -143,7 +144,7 @@ def rows_log(out: list[tuple[str, str, str, str]]) -> None:
         t = rng.randrange(2, M64)
         try:
             v = str(g.logarithm(base, t))
-        except f.NoValueError:
+        except g.F.NoValueError:
             v = "error"
         add(out, "nim_discrete_log", (base, t), v)
     add(out, "nim_is_primitive", (0,), "false")
