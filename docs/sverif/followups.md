@@ -44,7 +44,7 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the 39 current C exports, when capi/tests/replay.rs and C regression tests run, then each export has an identified executed test and the three missing arithmetic calls agree with independent oracle values.
 2. Given short, exact and empty caller buffers with sentinels, when capi/tests/smoke.c runs under address/undefined sanitizers, then sentinels survive and statuses, output preservation and length fields match the header contract.
-3. Given a fresh oracle stream and a temporary wrong expected result, when capi replay tests run, then the correct stream passes and the corrupted stream fails.
+3. Given a fresh oracle stream and a temporary wrong expected result, when capi/tests/replay.rs runs, then the correct stream passes and the corrupted stream fails.
 
 KEY_TAIL: SVERIF-FIX-R2-5-LANGUAGE-BINDINGS
 TITLE: SVERIF recheck fix 5: complete Go wasm and Python binding proofs
@@ -54,9 +54,9 @@ TEXT: F2 and D3.9: close D5.5 to D5.9 for pure Go, the intentionally 25-function
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the declared wrapper surfaces and C status kinds, when Go tests, wasm/tests/replay.mjs and Python binding tests run, then a named executed check covers every scoped function and documented error mapping.
-2. Given fresh generated oracle points absent from exact.tsv, when each language replay runs, then every output field agrees exactly and a corrupted temporary expectation is rejected.
-3. Given invalid numerical Python inputs and wasm integer-bit payloads, when binding transport tests run, then range/type errors and exact full-width transport follow the documented contract without silent rounding.
+1. Given the declared wrapper surfaces and C status kinds, when go/cgo/cgtcgo_test.go, wasm/tests/replay.mjs and python/tests/test_part1.py run, then a named executed check covers every scoped function and documented error mapping.
+2. Given fresh generated oracle points absent from exact.tsv, when go/replay_test.go, go/cgo/cgtcgo_test.go, wasm/tests/replay.mjs and python/tests/test_replay.py run, then every output field agrees exactly and a corrupted temporary expectation is rejected.
+3. Given invalid numerical Python inputs and wasm integer-bit payloads, when wasm/tests/replay.mjs and python/tests/test_part2.py run, then range/type errors and exact full-width transport follow the documented contract without silent rounding.
 
 KEY_TAIL: SVERIF-FIX-R2-6-DOCS-AND-AUDIT
 TITLE: SVERIF recheck fix 6: reconcile documentation and finish validation audits
@@ -65,6 +65,6 @@ DEPENDS_ON: none
 TEXT: F1/F2: close D1.13, D6.1, D6.3, D6.5 and remaining D7.1 and D7.2 scope. Preserve PLAN adjustment 3 and all owner decisions; explicitly explain why D4.17's hidden-number expectation does not apply to the existing constructor. Reconcile the 26 root functions, 37 specified functions and 39 C exports. Audit every public item's units/range/source/type and example, then regenerate fixtures only in temporary destinations and complete the expected-value audit. The targeted nim-square mutation experiment already closes D7.5; preserve its evidence. No ignored test exists to turn on. Files it may change: src/ rustdoc only, README.md, CHANGELOG.md, docs/, tests/sverif.rs. It may read PLAN.md, spec/, tools/oracle/ and fixtures but may not edit them; unresolved PLAN wording is reported to the owner, never silently countermanded.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given every public item, when rustdoc builds and examples run, then each item's units, range, cited provenance, number type and passing example are identified in docs/sverif/report.md.
+1. Given every public item, when rustdoc examples run and tests/sverif.rs audits the public items, then each item's units, range, cited provenance, number type and passing example are identified in docs/sverif/report.md.
 2. Given README, CHANGELOG and PLAN, when documentation checks run in tests/sverif.rs, then counts distinguish original-release and current surfaces, and the hidden-number limitation is stated consistently with PLAN.
-3. Given all oracle-generated data, when temporary regeneration and three-tests-per-module audits run, then generated payloads match and each numerical replay expectation has an independent source; any remaining gap stays open with evidence.
+3. Given all oracle-generated data, when tests/sverif.rs audits temporary regeneration and three tests per module, then generated payloads match and each numerical replay expectation has an independent source; any remaining gap stays open with evidence.
