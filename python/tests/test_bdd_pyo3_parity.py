@@ -183,7 +183,7 @@ def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
 
 def run_import(preload: str | None) -> str:
     """Import `pyrmcgt` in a new process; give the modules of a function and an error class."""
-    env = dict(os.environ) | {"PYTHONPATH": str(ROOT / "python"), "PRELOAD": preload or ""}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "PRELOAD": preload or ""}
     done = subprocess.run(
         [
             sys.executable,
