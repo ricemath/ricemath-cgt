@@ -13,9 +13,9 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Files outside these paths that a test reads (docs/release-checklist-0.1.md lists them).
-    "/PLAN.md", "/docs/metadata.toml", "/docs/guide/*.md",
-    "/docs/sverif/report.md", "/docs/sverif/followups.md", "/tools/lint/**",
+    # Tests that check the repository, not the crate (docs/release-checklist-0.1.md names why).
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/sverif.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false

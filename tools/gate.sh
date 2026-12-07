@@ -167,8 +167,7 @@ FIXED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", 
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
 # Extra include paths of Cargo.toml that a test reads; a path ending in "/" is a folder.
-EXTRA = ("PLAN.md", "docs/metadata.toml", "docs/guide/", "docs/sverif/report.md",
-         "docs/sverif/followups.md", "tools/lint/")
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
