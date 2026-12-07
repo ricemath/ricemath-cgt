@@ -118,6 +118,67 @@ static void invalid_calls(void)
     CHECK(rm_cgt_simplest_between(0, &three, 0, &three, NULL, NULL) == 1283);
 }
 
+/* Buffer contract. For sign_expansion, out_len must be at least birthday(x); a shorter buffer
+ * (including length 0) gives status 513 (InvalidInput, position of out), writes nothing, and leaves
+ * len unchanged. For the Grundy calls out_len is the count of values wanted: any count (including
+ * 0) succeeds and exactly out_len entries are written. A longer buffer is never written past the
+ * length written. Canaries around each caller buffer must survive. */
+#define PAD 4
+#define CANARY32 0xA5A5A5A5u
+#define CANARY8 ((int8_t)0x5A)
+
+static int guard32(const uint32_t *raw, size_t n, size_t used)
+{
+    size_t i;
+    for (i = 0; i < PAD; ++i) { if (raw[i] != CANARY32) return 0; }
+    for (i = PAD + used; i < PAD + n + PAD; ++i) { if (raw[i] != CANARY32) return 0; }
+    return 1;
+}
+
+static void buffer_contract(void)
+{
+    const rm_cgt_dyadic number = {-39, 3};
+    const uint32_t set[] = {1, 2};
+    uint32_t raw[PAD + 8 + PAD];
+    int8_t sraw[PAD + 12 + PAD];
+    size_t len, n, i;
+    rm_cgt_period period;
+    for (n = 0; n <= 8; n += 4) {
+        for (i = 0; i < PAD + 8 + PAD; ++i) raw[i] = CANARY32;
+        CHECK(rm_cgt_subtraction_grundy(set, 2, raw + PAD, n, NULL) == 0);
+        CHECK(guard32(raw, 8, n));
+        for (i = 0; i < PAD + 8 + PAD; ++i) raw[i] = CANARY32;
+        CHECK(rm_cgt_octal_grundy("0.77", raw + PAD, n, NULL) == 0);
+        CHECK(guard32(raw, 8, n));
+        for (i = 0; i < PAD + 8 + PAD; ++i) raw[i] = CANARY32;
+        CHECK(rm_cgt_hex_grundy("0.1", raw + PAD, n, NULL) == 0);
+        CHECK(guard32(raw, 8, n));
+        for (i = 0; i < PAD + 8 + PAD; ++i) raw[i] = CANARY32;
+        period.found = -7; period.start = 13; period.period = 17;
+        CHECK(rm_cgt_octal_period("0.77", raw + PAD, n, &period, NULL) != 99);
+        CHECK(guard32(raw, 8, n));
+    }
+    /* length fields: exact (8), longer (12) and short (7, 0) buffers */
+    {
+        static const size_t lens[] = {8, 12, 7, 0};
+        for (n = 0; n < 4; ++n) {
+            size_t L = lens[n];
+            int32_t code;
+            for (i = 0; i < PAD + 12 + PAD; ++i) sraw[i] = CANARY8;
+            len = 42;
+            code = rm_cgt_sign_expansion(&number, sraw + PAD, L, &len, NULL);
+            for (i = 0; i < PAD; ++i) CHECK(sraw[i] == CANARY8);
+            for (i = PAD + (L < 8 ? 0 : 8); i < PAD + 12 + PAD; ++i) CHECK(sraw[i] == CANARY8);
+            if (L >= 8) {
+                CHECK(code == 0); CHECK(len == 8);
+                for (i = 0; i < 8; ++i) CHECK(sraw[PAD + i] == 1 || sraw[PAD + i] == -1);
+            } else {
+                CHECK(code == 513); CHECK(len == 42);
+            }
+        }
+    }
+}
+
 static void error_details(void)
 {
     rm_cgt_error_detail detail;
@@ -155,6 +216,7 @@ int main(void)
     if (failures == 0) { valid_calls(); }
     invalid_calls();
     error_details();
+    buffer_contract();
     CHECK(rm_cgt_error_kind(769) == 1);
     CHECK(strcmp(rm_cgt_error_kind_name(0), "ok") == 0);
     CHECK(strcmp(rm_cgt_error_kind_name(769), "invalid_input") == 0);
