@@ -43,7 +43,7 @@ class Draw:
         wide = (self.next64() << 64) | self.next64()
         return lo + wide % n
 
-    def choice(self, items: tuple) -> int:
+    def choice(self, items):  # noqa: ANN001, ANN201
         """Return one of the items."""
         return items[self.randrange(len(items))]
 
@@ -117,6 +117,142 @@ def rows() -> list[tuple[str, str, str, str]]:
         w = f.nim_winning_move_o(tuple(h))
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
+    out += game_rows()
+    return out
+
+
+def lst(values: list) -> str:
+    """Format a list of integers."""
+    return ",".join(map(str, values))
+
+
+def err(fn: object, *a: object) -> str:
+    """Return error:InvalidInput when the oracle function raises InvalidInputError."""
+    try:
+        fn(*a)
+    except f.InvalidInputError:
+        return "error:InvalidInput"
+    message = "oracle did not reject the input"
+    raise SystemExit(message)
+
+
+def rand_dyadic(r: Draw) -> f.Fraction:
+    """Return a fresh dyadic m / 2^k with k up to 6."""
+    k = r.randrange(0, 7)
+    return f.Fraction(r.randrange(-3000, 3000), 2**k)
+
+
+def game_rows() -> list[tuple[str, str, str, str]]:
+    """Rows of D2.9 to D2.16, D4.9 and D4.14: misere/Moore, staircase/Lasker, subtraction, octal,
+    hex, surreal and Hackenbush. A separate stream keeps the older rows unchanged."""
+    r = Draw(20261207)
+    nv = importlib.import_module("gen_nim_variants")
+    hx = importlib.import_module("gen_hex_games")
+    gg = importlib.import_module("gen_green_graph")
+    out: list[tuple[str, str, str, str]] = []
+
+    def heaps(maxlen: int, top: int) -> list[int]:
+        return [r.randrange(0, top) for _ in range(r.randrange(1, maxlen))]
+
+    for _ in range(12):
+        h = heaps(8, r.choice((3, 9, 40, 2**20)))
+        add(out, "misere_nim_is_p_position", (lst(h),), str(f.misere_p_o(h)).lower())
+        k = r.randrange(1, 5)
+        add(out, "moore_nim_is_p_position", (lst(h), k), str(f.moore_p_o(h, k)).lower())
+    add(out, "misere_nim_is_p_position", ("1,1,1",), str(f.misere_p_o([1, 1, 1])).lower())
+    add(out, "misere_nim_is_p_position", ("1,1",), str(f.misere_p_o([1, 1])).lower())
+    add(out, "misere_nim_is_p_position", ("2,3,1",), str(f.misere_p_o([2, 3, 1])).lower())
+    add(out, "moore_nim_is_p_position", ("3,5", 0), err(f.moore_p_o, [3, 5], 0))
+    for _ in range(12):
+        c = heaps(9, r.choice((4, 30, 500)))
+        mv = nv.stair_move(c)
+        add(out, "staircase_nim_winning_move", (lst(c),), "none" if mv is None else f"{mv[0]};{mv[1]}")
+        h = heaps(6, r.choice((8, 1000, 2**40)))
+        add(out, "lasker_nim_is_p_position", (lst(h),), str(nv.lasker_p(h)).lower())
+        n = r.randrange(0, 2**r.choice((4, 30, 62)))
+        add(out, "lasker_nim_grundy", (n,), nv.lasker_g(n))
+    for _ in range(10):
+        s = sorted({r.randrange(1, r.choice((6, 12, 20))) for _ in range(r.randrange(1, 5))})
+        n = r.randrange(20, 90)
+        g = f.subtraction_grundy_o(s, n)
+        add(out, "subtraction_grundy", (lst(s), n), lst(g))
+        seq = f.subtraction_grundy_o(s, 2000)
+        pre, per = f.minimal_period(seq, max(s))
+        if (pre, per) != f.subtraction_period_s(s):
+            message = "subtraction period routes differ"
+            raise SystemExit(message)
+        add(out, "subtraction_period", (lst(s),), f"{pre};{per}")
+    for _ in range(8):
+        digits = "".join(str(r.randrange(0, 8)) for _ in range(r.randrange(2, 6)))
+        code = "0." + digits.rstrip("0")
+        if code == "0.":
+            continue
+        g = f.octal_grundy_o(code, 60)
+        add(out, "octal_grundy", (code, 60), lst(g))
+        p = f.octal_period_o(code, f.octal_grundy_o(code, 400))
+        add(out, "octal_period", (code, 400), "none" if p is None else f"{p[0]};{p[1]}")
+    for code in ("0.77", "0.137", "0.6", "0.35"):
+        add(out, "octal_grundy", (code, 90), lst(f.octal_grundy_o(code, 90)))
+        p = f.octal_period_o(code, f.octal_grundy_o(code, 500))
+        add(out, "octal_period", (code, 500), "none" if p is None else f"{p[0]};{p[1]}")
+    for code in ("0.8", "1.7", "0.70", "0.", "0.12345678901234567890123456789012345"):
+        add(out, "octal_grundy", (code, 20), err(f.parse_octal, code))
+    for a, b in ((20, 14), (7, 33), (12, 12), (25, 31)):
+        for code in ("0.77", "0.137"):
+            digits = tuple(f.parse_octal(code))
+            add(out, "octal_sum_grundy", (code, f"{a},{b}"), f.octal_position_grundy_s(digits, (a, b)))
+    for _ in range(6):
+        code = r.choice(("0", "4")) + "." + "".join("0123456789abcdef"[r.randrange(0, 16)]
+                                                        for _ in range(r.randrange(2, 5)))
+        t = hx.table(code, 40)
+        add(out, "hex_grundy", (code, 40), "error:InvalidInput" if t is None else lst(t))
+    add(out, "hex_grundy", ("5.1", 10), "error:InvalidInput")
+    add(out, "hex_grundy", ("4.07", 40), lst(hx.table("4.07", 40)))
+    for _ in range(14):
+        x = rand_dyadic(r)
+        add(out, "birthday", (f.dy(x),), f.birthday_o(x))
+        s = f.sign_expansion_o(x)
+        if s:
+            add(out, "sign_expansion", (f.dy(x), 80), f"{len(s)};{s}")
+            add(out, "sign_expansion", (f.dy(x), len(s) - 1), "error:InvalidInput")
+        add(out, "from_sign_expansion", (s or "empty",), f.dy(f.from_sign_expansion_o(s)))
+        lo_o, hi_o = f.canonical_options_o(x)
+        add(out, "canonical_options", (f.dy(x),),
+            ";".join("none" if v is None else f.dy(v) for v in (lo_o, hi_o)))
+        a = rand_dyadic(r)
+        b = a + f.Fraction(r.randrange(1, 400), 2**r.randrange(0, 7))
+        add(out, "simplest_between", (f.dy(a), f.dy(b)), f.dy(f.simplest_between_o(a, b)))
+        add(out, "simplest_between", ("none", f.dy(b)), f.dy(f.simplest_between_o(None, b)))
+        add(out, "simplest_between", (f.dy(a), "none"), f.dy(f.simplest_between_o(a, None)))
+    for _ in range(14):
+        s = "".join(r.choice("BR") for _ in range(r.randrange(1, 14)))
+        add(out, "blue_red_string_value", (s,), f.dy(f.blue_red_o(s)))
+        if f.blue_red_s(s) != f.blue_red_o(s):
+            message = "blue-red routes differ"
+            raise SystemExit(message)
+    for _ in range(8):
+        a = "".join(r.choice("BR") for _ in range(r.randrange(1, 9)))
+        b = "".join(r.choice("BR") for _ in range(r.randrange(1, 9)))
+        add(out, "blue_red_sum", (f"{a},{b}",), f.dy(f.blue_red_o(a) + f.blue_red_o(b)))
+    for _ in range(10):
+        m = r.randrange(1, 10)
+        par = [r.randrange(0, i) for i in range(1, m + 1)]
+        v = f.green_tree_o(par)
+        if f.green_tree_s(par) != v:
+            message = "green tree routes differ"
+            raise SystemExit(message)
+        add(out, "green_tree_value", (lst(par),), v)
+    for _ in range(10):
+        nvx = r.randrange(3, 7)
+        edges = tuple((r.randrange(0, nvx), r.randrange(0, nvx)) for _ in range(r.randrange(2, 8)))
+        edges = tuple(e for e in edges if e[0] != e[1])
+        if not edges:
+            continue
+        v = gg.fusion(edges)
+        if gg.search(edges) != v:
+            message = "green graph routes differ"
+            raise SystemExit(message)
+        add(out, "green_graph_value", (",".join(f"{u}-{w}" for u, w in edges),), v)
     return out
 
 
