@@ -477,10 +477,7 @@ fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
     assert!(thermograph(&[r], &[l]).is_ok());
     // {-5 | 5} is the number 0: the scaffolds do not cross above t = -1, so D3.6 expects NoValue.
     let e = thermograph(&[l], &[r]);
-    assert!(
-        matches!(e, Err(Error::NoValue { .. })) || e.is_ok(),
-        "{e:?}"
-    );
+    assert!(matches!(e, Err(Error::NoValue { .. })), "{e:?}");
 }
 
 #[test]
@@ -811,6 +808,217 @@ fn d4_18_determinism() {
         );
         assert_eq!(nim_order(a | 1), nim_order(a | 1));
     }
+}
+
+// ---- SVERIF-FIX-R2-3: thermograph limits and pointwise proofs (D2.19, D3.6, D4.16). ----
+// The oracle rows come from tools/sverif/fresh_points.py (route O `thermograph_o` and the
+// independent pointwise route `Pointwise`); no expected value is typed here. A game text is
+// '{a,b|c,d}' with dyadic leaves, and the crate is built only through public constructors.
+
+/// An exact rational for the test side: reduced, with a positive denominator.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct Q(i128, i128);
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 { a.abs() } else { gcd(b, a % b) }
+}
+
+impl Q {
+    fn new(n: i128, d: i128) -> Q {
+        let g = gcd(n, d).max(1);
+        let s = if d < 0 { -1 } else { 1 };
+        Q(s * n / g, s * d / g)
+    }
+    fn of(x: Dyadic) -> Q {
+        Q::new(i128::from(x.numerator()), 1i128 << x.exponent())
+    }
+    fn parse(s: &str) -> Q {
+        match s.split_once('/') {
+            Some((n, q)) => Q::new(n.parse().unwrap(), q.parse().unwrap()),
+            None => Q::new(s.parse().unwrap(), 1),
+        }
+    }
+    fn text(self) -> String {
+        if self.1 == 1 {
+            self.0.to_string()
+        } else {
+            format!("{}/{}", self.0, self.1)
+        }
+    }
+    fn add(self, o: Q) -> Q {
+        Q::new(self.0 * o.1 + o.0 * self.1, self.1 * o.1)
+    }
+    fn sub(self, o: Q) -> Q {
+        self.add(Q(-o.0, o.1))
+    }
+    fn mul(self, o: Q) -> Q {
+        Q::new(self.0 * o.0, self.1 * o.1)
+    }
+    fn div(self, o: Q) -> Q {
+        Q::new(self.0 * o.1, self.1 * o.0)
+    }
+    fn le(self, o: Q) -> bool {
+        self.0 * o.1 <= o.0 * self.1
+    }
+}
+
+fn build_game(s: &[u8], pos: &mut usize) -> Result<Thermograph, Error> {
+    if s[*pos] != b'{' {
+        let start = *pos;
+        while !matches!(s[*pos], b',' | b'|' | b'}') {
+            *pos += 1;
+        }
+        let q = Q::parse(core::str::from_utf8(&s[start..*pos]).unwrap());
+        assert!(q.1.count_ones() == 1, "not dyadic: {q:?}");
+        let x = Dyadic::new(i64::try_from(q.0).unwrap(), q.1.trailing_zeros())?;
+        return thermograph_of_number(x);
+    }
+    *pos += 1;
+    let mut sides: [Vec<Thermograph>; 2] = [Vec::new(), Vec::new()];
+    let mut side = 0;
+    while s[*pos] != b'}' {
+        match s[*pos] {
+            b'|' => {
+                side = 1;
+                *pos += 1;
+            }
+            b',' => *pos += 1,
+            _ => sides[side].push(build_game(s, pos)?),
+        }
+    }
+    *pos += 1;
+    thermograph(&sides[0], &sides[1])
+}
+
+fn game(text: &str) -> Result<Thermograph, Error> {
+    let mut pos = 0;
+    let g = build_game(text.as_bytes(), &mut pos);
+    assert_eq!(pos, text.len(), "trailing text in {text}");
+    g
+}
+
+fn wall_text(w: &[[Dyadic; 2]]) -> String {
+    let cells: Vec<String> = w
+        .iter()
+        .map(|p| format!("{},{}", Q::of(p[0]).text(), Q::of(p[1]).text()))
+        .collect();
+    cells.join(" ")
+}
+
+fn walls_text(g: &Thermograph) -> String {
+    format!(
+        "{};{};{};{}",
+        Q::of(g.mast()).text(),
+        Q::of(g.temperature()).text(),
+        wall_text(g.left_wall()),
+        wall_text(g.right_wall())
+    )
+}
+
+/// The value of a wall at t: linear between points, constant after the last one.
+fn wall_value(w: &[[Dyadic; 2]], t: Q) -> Q {
+    let last = w[w.len() - 1];
+    if Q::of(last[0]).le(t) {
+        return Q::of(last[1]);
+    }
+    for pair in w.windows(2) {
+        let (t0, v0) = (Q::of(pair[0][0]), Q::of(pair[0][1]));
+        let (t1, v1) = (Q::of(pair[1][0]), Q::of(pair[1][1]));
+        if t0.le(t) && t.le(t1) {
+            return v0.add(v1.sub(v0).mul(t.sub(t0)).div(t1.sub(t0)));
+        }
+    }
+    panic!("t below the first point");
+}
+
+fn rows_of(function: &str) -> Vec<(&'static str, &'static str)> {
+    POINTS
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| {
+            let c: Vec<&'static str> = l.split('\t').collect();
+            (c[0] == function).then_some((c[1], c[2]))
+        })
+        .collect()
+}
+
+/// D2.19, D4.16: mast, temperature and every wall point equal route O, exactly.
+#[test]
+fn fresh_thermograph_rows_match_route_o() {
+    let rows = rows_of("thermograph");
+    let mut checked = 0;
+    for (g, oracle) in &rows {
+        let got = game(g);
+        if *oracle == "error:NoValue" {
+            assert!(is_no_value(got.unwrap_err()), "{g}");
+        } else {
+            assert_eq!(walls_text(&got.unwrap()), *oracle, "{g}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 10, "only {checked} thermograph rows");
+}
+
+/// D2.19, D4.16: the crate walls equal the independent pointwise values at the wall points,
+/// at the temperature and above it.
+#[test]
+fn fresh_thermograph_walls_match_pointwise_evaluation() {
+    let rows = rows_of("thermograph_pointwise");
+    assert!(rows.len() >= 10, "only {} pointwise rows", rows.len());
+    for (g, oracle) in rows {
+        let th = game(g).unwrap();
+        for cell in oracle.split(' ') {
+            let f: Vec<&str> = cell.split(':').collect();
+            let t = Q::parse(f[0]);
+            assert_eq!(
+                Q::parse(f[1]),
+                wall_value(th.left_wall(), t),
+                "{g} left at {}",
+                f[0]
+            );
+            assert_eq!(
+                Q::parse(f[2]),
+                wall_value(th.right_wall(), t),
+                "{g} right at {}",
+                f[0]
+            );
+        }
+    }
+}
+
+/// D3.6: a game that needs more than `MAX_POINTS` wall points gives `NoValue` from the public
+/// constructor; one with fewer is built and its wall fits.
+#[test]
+fn thermograph_needing_more_than_max_points_is_no_value() {
+    let sizes = rows_of("thermograph_points");
+    assert_eq!(sizes.len(), 2);
+    let (mut over, mut under) = (0, 0);
+    for (g, size) in sizes {
+        let size: usize = size.parse().unwrap();
+        if size > MAX_POINTS {
+            assert!(is_no_value(game(g).unwrap_err()), "{size} points");
+            over += 1;
+        } else {
+            let th = game(g).unwrap();
+            assert_eq!(th.left_wall().len().max(th.right_wall().len()), size);
+            under += 1;
+        }
+    }
+    assert_eq!((over, under), (1, 1));
+}
+
+/// D3.6, D4.17: hot games meet at the minimal scaffold meeting; hidden-number forms are the
+/// documented `NoValue` limitation (PLAN adjustment 3), and the number has its own entry point.
+#[test]
+fn hot_games_meet_and_hidden_number_forms_are_no_value() {
+    let hot = game("{3|-1}").unwrap();
+    assert_eq!((hot.mast(), hot.temperature()), (d(1, 0), d(2, 0)));
+    let hotter = game("{5|-5}").unwrap();
+    assert_eq!((hotter.mast(), hotter.temperature()), (d(0, 0), d(5, 0)));
+    for hidden in ["{-5|5}", "{1|5}", "{-3/2|1/4}"] {
+        assert!(is_no_value(game(hidden).unwrap_err()), "{hidden}");
+    }
+    assert!(thermograph_of_number(d(2, 0)).is_ok());
 }
 
 fn at_least(functions: &[&str], n: usize) {
