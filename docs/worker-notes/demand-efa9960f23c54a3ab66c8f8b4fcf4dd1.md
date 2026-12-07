@@ -2,3 +2,4 @@ Plan: read tests/sverif.rs fresh_points replay, add D2.19/D3.6/D4.16 tests.
 Work already present; running gate.
 - 2026-12-07T04:25:55Z launcher: no commit for 60 s; 124 s elapsed. Files changed so far: docs/worker-notes/demand-efa9960f23c54a3ab66c8f8b4fcf4dd1.md, tools/sverif/fresh_points.py.
 - 2026-12-07T04:26:57Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: docs/worker-notes/demand-efa9960f23c54a3ab66c8f8b4fcf4dd1.md, tools/sverif/fresh_points.py.
+- 2026-12-07T04:27:58Z launcher: no commit for 60 s; 248 s elapsed. Files changed so far: docs/worker-notes/demand-efa9960f23c54a3ab66c8f8b4fcf4dd1.md, tools/sverif/fresh_points.py.
