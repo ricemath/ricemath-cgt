@@ -170,4 +170,21 @@ Follow-ups are grouped into six bounded rows in followups.md.
   D7.6 remains SKIPPED for this environment; rerun the unchanged gate where Wine can create
   its socket directory. Passing prior stages does not satisfy the full-gate criterion.
 
+## C binding coverage and buffer proofs (fix R2-4)
+
+- **Export audit.** `every_header_export_has_an_executed_test` in `capi/tests/replay.rs` parses the 39 exports of
+  `capi/include/ricemath_cgt.h` and names, for each one, the executed test that calls it (the replay, the
+  `mutants_*` tests or `smoke.c`).
+- **Oracle values.** `oracle_three_arithmetic_exports` checks `rm_cgt_nim_discrete_log`, `rm_cgt_nim_is_primitive` and
+  `rm_cgt_nim_inverse_128` against the generated rows of `tests/data/nim_log.tsv` and `tests/data/nim128.tsv`,
+  including the error status codes.
+- **Replay rejection.** `oracle_replay_rejects_a_corrupted_stream` changes the expected value in memory only (the
+  data files are never edited). The correct stream passes and the corrupted stream fails.
+- **Buffer contract (as the code behaves).** `rm_cgt_sign_expansion` needs `out_len` of at least the birthday of `x`.
+  A shorter buffer, including length 0, gives status 513, writes nothing and leaves `*len` unchanged. The Grundy
+  calls (`subtraction_grundy`, `octal_grundy`, `hex_grundy`, `octal_period`) take `out_len` as the count of values
+  wanted; any count, including 0, is valid and exactly `out_len` entries are written. `buffer_contract` in
+  `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
+  address and undefined-behaviour sanitizers.
+
 SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
