@@ -86,6 +86,16 @@ Rows returning a fallible value use `Result<_, Error>`; see the error rules belo
 The root also exports `Dyadic`, `Error`, `Thermograph`, `MAX_POINTS` and `VERSION`.
 `Thermograph` exposes `mast()`, `temperature()`, `left_wall()` and `right_wall()`.
 
+Function counts. The table above lists the 26 functions of the original release 0.1.0; they are re-exported at the crate root.
+The current crate has 37 specified functions (`spec/`, all implemented): the 26 root functions and 11 module functions that are not re-exported at the root:
+`nimfield::{nim_discrete_log, nim_is_primitive, nim_product_128, nim_square_128, nim_power_128, nim_inverse_128}`,
+`nimpos::{staircase_nim_winning_move, lasker_nim_grundy, lasker_nim_is_p_position}`, `octal::hex_grundy` and `hackenbush::green_graph_value`.
+These module functions cover hexadecimal games, Green Hackenbush on general graphs, the nim discrete logarithm and nimbers below `2^128`.
+The "Later, not in 0.1" list of [PLAN.md](PLAN.md) still names these subjects; that PLAN wording is reported to the owner and is not changed here.
+
+Hidden-number limitation. As PLAN.md adjustment 3 states, `thermograph` builds scaffolds for temperatures `t >= -1` only.
+A form whose scaffolds do not meet at `t = -1` hides a number (for example `{-5 | 5} = 0` or `{1 | 5} = 2`) and gives `NoValue`; it does not return the mast of the hidden number.
+
 ## Handle errors and exact inputs
 
 `Error` is non-exhaustive and implements `Display` and `core::error::Error`.
@@ -119,7 +129,7 @@ Thermographs validate the scaffold definition; no independent game engine checke
 
 ## C library
 
-The C library exposes 25 functions with the exact results of the Rust crate; `thermograph` is not included.
+The C library header `capi/include/ricemath_cgt.h` declares 39 exports: 36 of the 37 specified functions (all except `thermograph`) and the 3 helpers `rm_cgt_error_kind`, `rm_cgt_error_kind_name` and `rm_cgt_version`. The original C release had 25 functions (the 26 root functions except `thermograph`); the 11 module functions were added later.
 `unsafe` is only at the C boundary, and the library is not published.
 See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
