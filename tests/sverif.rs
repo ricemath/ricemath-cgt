@@ -111,3 +111,26 @@ fn nim_inverse_is_a_right_inverse() {
 fn wythoff_pair_past_u64_is_an_error() {
     assert!(wythoff_pair(u64::MAX).is_err());
 }
+
+/// Every D5, D6 and D7 row of the report holds a result and a non-empty evidence text.
+#[test]
+fn report_rows_d5_d6_d7_have_result_and_evidence() {
+    let report = include_str!("../docs/sverif/report.md");
+    let mut seen = 0;
+    for line in report.lines() {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        let id = cells.get(1).copied().unwrap_or("");
+        if !(id.starts_with("D5.") || id.starts_with("D6.") || id.starts_with("D7.")) {
+            continue;
+        }
+        seen += 1;
+        let result = cells.get(2).copied().unwrap_or("");
+        let evidence = cells.get(3).copied().unwrap_or("");
+        assert!(
+            ["yes", "no", "S"].contains(&result),
+            "{id}: result {result}"
+        );
+        assert!(!evidence.is_empty(), "{id}: no evidence");
+    }
+    assert_eq!(seen, 23, "rows D5.1-11, D6.1-6, D7.1-6");
+}
