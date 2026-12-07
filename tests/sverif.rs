@@ -205,6 +205,16 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(&[bool]) -> Result<Dyadic, Error> = blue_red_string_value;
     let _: fn(&[u32]) -> Result<u64, Error> = green_tree_value;
     let _: fn(&Edges) -> Result<u64, Error> = green_graph_value;
+    let _: fn(u128, u128) -> u128 = ricemath_cgt::nimfield::nim_product_128;
+    let _: fn(u128) -> u128 = ricemath_cgt::nimfield::nim_square_128;
+    let _: fn(u128, u128) -> u128 = ricemath_cgt::nimfield::nim_power_128;
+    let _: fn(u128) -> Result<u128, Error> = ricemath_cgt::nimfield::nim_inverse_128;
+    let _: fn(u64, u64) -> Result<u64, Error> = ricemath_cgt::nimfield::nim_discrete_log;
+    let _: fn(u64) -> bool = ricemath_cgt::nimfield::nim_is_primitive;
+    let _: fn(&[u64]) -> Move = ricemath_cgt::nimpos::staircase_nim_winning_move;
+    let _: fn(u64) -> u64 = ricemath_cgt::nimpos::lasker_nim_grundy;
+    let _: fn(&[u64]) -> bool = ricemath_cgt::nimpos::lasker_nim_is_p_position;
+    let _: fn(&str, &mut [u32]) -> Result<(), Error> = ricemath_cgt::octal::hex_grundy;
     let _: fn(u64) -> Result<(u64, u64), Error> = wythoff_pair;
     let _: fn(u64, u64) -> bool = is_wythoff_p_position;
     let _: fn(u64, u64) -> Option<(u64, u64)> = wythoff_winning_move;
