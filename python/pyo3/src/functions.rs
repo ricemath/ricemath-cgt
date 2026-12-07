@@ -25,13 +25,17 @@ type Params = &'static [&'static str];
 const DYADIC_MESSAGE: &str = "expected a Dyadic with a signed 64-bit numerator";
 
 /// The result of a core call, or its exception with the status code of the C library.
-fn finish<T>(module: &Bound<'_, PyModule>, result: Result<T, Error>, params: Params) -> PyResult<T> {
+fn finish<T>(
+    module: &Bound<'_, PyModule>,
+    result: Result<T, Error>,
+    params: Params,
+) -> PyResult<T> {
     result.map_err(|e| from_core(module, &e, params).unwrap_or_else(|err| err))
 }
 
 /// An unsigned integer of the width of `T`, with the check and message of `_scalar`.
 fn scalar<T: TryFrom<u128>>(value: &Bound<'_, PyAny>) -> PyResult<T> {
-    let bits = 8 * core::mem::size_of::<T>();
+    let bits = 8 * size_of::<T>();
     let checked = value
         .cast::<PyInt>()
         .ok()
@@ -60,26 +64,31 @@ fn items<T: Element + Copy>(
 fn low_bits(item: &Bound<'_, PyAny>, mask: u32) -> PyResult<u32> {
     if item.cast::<PyInt>().is_err() {
         let name = item.get_type().name()?;
-        return Err(PyTypeError::new_err(format!("int expected instead of {name}")));
+        return Err(PyTypeError::new_err(format!(
+            "int expected instead of {name}"
+        )));
     }
     item.call_method1("__and__", (mask,))?.extract()
 }
 
 /// An array of 64-bit heaps (`heaps` kind of the ctypes layer).
-fn heaps(value: &Bound<'_, PyAny>) -> PyResult<Vec<u64>> {
-    items(value, |v| scalar::<u64>(v))
+fn read_heaps(value: &Bound<'_, PyAny>) -> PyResult<Vec<u64>> {
+    items(value, scalar::<u64>)
 }
 
 /// An array of 32-bit numbers (`u32s` kind of the ctypes layer).
-fn u32s(value: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
-    items(value, |v| scalar::<u32>(v))
+fn read_u32s(value: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
+    items(value, scalar::<u32>)
 }
 
 /// An array of signed bytes (`signs` kind of the ctypes layer).
-fn signs(value: &Bound<'_, PyAny>) -> PyResult<Vec<i8>> {
+fn read_signs(value: &Bound<'_, PyAny>) -> PyResult<Vec<i8>> {
     let message = || PyValueError::new_err("expected signed bytes");
     items(value, |v| {
-        v.cast::<PyInt>().map_err(|_| message())?.extract::<i8>().map_err(|_| message())
+        v.cast::<PyInt>()
+            .map_err(|_| message())?
+            .extract::<i8>()
+            .map_err(|_| message())
     })
 }
 
@@ -122,7 +131,11 @@ fn write_back<T: for<'py> IntoPyObject<'py> + Copy>(
 /// Text without a NUL character (`text` kind).
 fn text(value: &Bound<'_, PyAny>) -> PyResult<String> {
     let message = || PyValueError::new_err("expected text without a NUL character");
-    let text = value.cast::<PyString>().map_err(|_| message())?.to_str()?.to_owned();
+    let text = value
+        .cast::<PyString>()
+        .map_err(|_| message())?
+        .to_str()?
+        .to_owned();
     if text.contains('\0') {
         return Err(message());
     }
@@ -140,7 +153,10 @@ fn dyadic_parts(value: &Bound<'_, PyAny>) -> PyResult<(i64, u32)> {
     if !value.is_instance(&dyadic_class(value.py())?)? {
         return Err(message());
     }
-    let num = value.getattr("num")?.extract::<i64>().map_err(|_| message())?;
+    let num = value
+        .getattr("num")?
+        .extract::<i64>()
+        .map_err(|_| message())?;
     let exp = scalar::<u32>(&value.getattr("exp")?)?;
     Ok((num, exp))
 }
@@ -163,7 +179,7 @@ fn dyadic_of(
 }
 
 /// A Python `Dyadic` of a core dyadic.
-fn dyadic_out<'py>(py: Python<'py>, x: Dyadic) -> PyResult<Bound<'py, PyAny>> {
+fn dyadic_out(py: Python<'_>, x: Dyadic) -> PyResult<Bound<'_, PyAny>> {
     dyadic_class(py)?.call1((x.numerator(), x.exponent()))
 }
 
@@ -197,38 +213,158 @@ macro_rules! slice_fn {
 }
 
 // Source module `nim`.
-scalar_fn!("The nim product of two nimbers.", nim_product(a: u64, b: u64) -> u64, &["a", "b", "out"], Ok(nim::nim_product(a, b)));
-scalar_fn!("The nim square of a nimber.", nim_square(a: u64) -> u64, &["a", "out"], Ok(nim::nim_square(a)));
-scalar_fn!("The nimber `a` to the power `e`.", nim_power(a: u64, e: u64) -> u64, &["a", "e", "out"], Ok(nim::nim_power(a, e)));
-scalar_fn!("The nim inverse of a nonzero nimber.", nim_inverse(a: u64) -> u64, &["a", "out"], nim::nim_inverse(a));
+scalar_fn!(
+    "The nim product of two nimbers.",
+    nim_product(a: u64, b: u64) -> u64,
+    &["a", "b", "out"],
+    Ok(nim::nim_product(a, b))
+);
+scalar_fn!(
+    "The nim square of a nimber.",
+    nim_square(a: u64) -> u64,
+    &["a", "out"],
+    Ok(nim::nim_square(a))
+);
+scalar_fn!(
+    "The nimber `a` to the power `e`.",
+    nim_power(a: u64, e: u64) -> u64,
+    &["a", "e", "out"],
+    Ok(nim::nim_power(a, e))
+);
+scalar_fn!(
+    "The nim inverse of a nonzero nimber.",
+    nim_inverse(a: u64) -> u64,
+    &["a", "out"],
+    nim::nim_inverse(a)
+);
 
 // Source module `nimfield`.
-scalar_fn!("The nim square root.", nim_sqrt(a: u64) -> u64, &["a", "out"], Ok(nimfield::nim_sqrt(a)));
-scalar_fn!("The trace of a nimber over the field of 2.", nim_trace(a: u64) -> u64, &["a", "out"], Ok(nimfield::nim_trace(a)));
-scalar_fn!("The multiplicative order of a nonzero nimber.", nim_order(a: u64) -> u64, &["a", "out"], nimfield::nim_order(a));
-scalar_fn!("The discrete logarithm.", nim_discrete_log(base: u64, a: u64) -> u64, &["base", "a", "out"], nimfield::nim_discrete_log(base, a));
-scalar_fn!("Whether the nimber generates the group.", nim_is_primitive(a: u64) -> bool, &["a", "out"], Ok(nimfield::nim_is_primitive(a)));
-scalar_fn!("The 128-bit nim product.", nim_product_128(a: u128, b: u128) -> u128, &["a_lo", "a_hi", "b_lo", "b_hi", "out"], Ok(nimfield::nim_product_128(a, b)));
-scalar_fn!("The 128-bit nim square.", nim_square_128(a: u128) -> u128, &["a_lo", "a_hi", "out"], Ok(nimfield::nim_square_128(a)));
-scalar_fn!("The 128-bit nim power.", nim_power_128(a: u128, e: u128) -> u128, &["a_lo", "a_hi", "e_lo", "e_hi", "out"], Ok(nimfield::nim_power_128(a, e)));
-scalar_fn!("The 128-bit nim inverse.", nim_inverse_128(a: u128) -> u128, &["a_lo", "a_hi", "out"], nimfield::nim_inverse_128(a));
+scalar_fn!(
+    "The nim square root.",
+    nim_sqrt(a: u64) -> u64,
+    &["a", "out"],
+    Ok(nimfield::nim_sqrt(a))
+);
+scalar_fn!(
+    "The trace of a nimber over the field of 2.",
+    nim_trace(a: u64) -> u64,
+    &["a", "out"],
+    Ok(nimfield::nim_trace(a))
+);
+scalar_fn!(
+    "The multiplicative order of a nonzero nimber.",
+    nim_order(a: u64) -> u64,
+    &["a", "out"],
+    nimfield::nim_order(a)
+);
+scalar_fn!(
+    "The discrete logarithm.",
+    nim_discrete_log(base: u64, a: u64) -> u64,
+    &["base", "a", "out"],
+    nimfield::nim_discrete_log(base, a)
+);
+scalar_fn!(
+    "Whether the nimber generates the group.",
+    nim_is_primitive(a: u64) -> bool,
+    &["a", "out"],
+    Ok(nimfield::nim_is_primitive(a))
+);
+scalar_fn!(
+    "The 128-bit nim product.",
+    nim_product_128(a: u128, b: u128) -> u128,
+    &["a_lo", "a_hi", "b_lo", "b_hi", "out"],
+    Ok(nimfield::nim_product_128(a, b))
+);
+scalar_fn!(
+    "The 128-bit nim square.",
+    nim_square_128(a: u128) -> u128,
+    &["a_lo", "a_hi", "out"],
+    Ok(nimfield::nim_square_128(a))
+);
+scalar_fn!(
+    "The 128-bit nim power.",
+    nim_power_128(a: u128, e: u128) -> u128,
+    &["a_lo", "a_hi", "e_lo", "e_hi", "out"],
+    Ok(nimfield::nim_power_128(a, e))
+);
+scalar_fn!(
+    "The 128-bit nim inverse.",
+    nim_inverse_128(a: u128) -> u128,
+    &["a_lo", "a_hi", "out"],
+    nimfield::nim_inverse_128(a)
+);
 
 // Source module `wythoff`.
-scalar_fn!("Wythoff P-position at index k.", wythoff_pair(k: u64) -> Option<(u64, u64)>, &["k", "out"], Ok(Some(wythoff::wythoff_pair(k)?)));
-scalar_fn!("Wythoff P-position.", is_wythoff_p_position(a: u64, b: u64) -> bool, &["a", "b", "out"], Ok(wythoff::is_wythoff_p_position(a, b)));
-scalar_fn!("Winning destination.", wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)>, &["a", "b", "out"], Ok(wythoff::wythoff_winning_move(a, b)));
+scalar_fn!(
+    "Wythoff P-position at index k.",
+    wythoff_pair(k: u64) -> Option<(u64, u64)>,
+    &["k", "out"],
+    Ok(Some(wythoff::wythoff_pair(k)?))
+);
+scalar_fn!(
+    "Wythoff P-position.",
+    is_wythoff_p_position(a: u64, b: u64) -> bool,
+    &["a", "b", "out"],
+    Ok(wythoff::is_wythoff_p_position(a, b))
+);
+scalar_fn!(
+    "Winning destination.",
+    wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)>,
+    &["a", "b", "out"],
+    Ok(wythoff::wythoff_winning_move(a, b))
+);
 
 // Source module `nimpos`.
-slice_fn!("Winning heap and size.", nim_winning_move(heaps: heaps) -> Option<(usize, u64)>, &["heaps", "heaps_len", "out"], Ok(nimpos::nim_winning_move(heaps)));
-slice_fn!("Misere P-position.", misere_nim_is_p_position(heaps: heaps) -> bool, &["heaps", "heaps_len", "out"], Ok(nimpos::misere_nim_is_p_position(heaps)));
-slice_fn!("Moore P-position.", moore_nim_is_p_position(heaps: heaps, k: u32) -> bool, &["heaps", "heaps_len", "k", "out"], nimpos::moore_nim_is_p_position(heaps, k));
-slice_fn!("Step and coins moved.", staircase_nim_winning_move(coins: heaps) -> Option<(usize, u64)>, &["coins", "coins_len", "out"], Ok(nimpos::staircase_nim_winning_move(coins)));
-scalar_fn!("Saturating heap Grundy value.", lasker_nim_grundy(n: u64) -> u64, &["n", "out"], Ok(nimpos::lasker_nim_grundy(n)));
-slice_fn!("Lasker P-position.", lasker_nim_is_p_position(heaps: heaps) -> bool, &["heaps", "heaps_len", "out"], Ok(nimpos::lasker_nim_is_p_position(heaps)));
+slice_fn!(
+    "Winning heap and size.",
+    nim_winning_move(heaps: read_heaps) -> Option<(usize, u64)>,
+    &["heaps", "heaps_len", "out"],
+    Ok(nimpos::nim_winning_move(heaps))
+);
+slice_fn!(
+    "Misere P-position.",
+    misere_nim_is_p_position(heaps: read_heaps) -> bool,
+    &["heaps", "heaps_len", "out"],
+    Ok(nimpos::misere_nim_is_p_position(heaps))
+);
+slice_fn!(
+    "Moore P-position.",
+    moore_nim_is_p_position(heaps: read_heaps, k: u32) -> bool,
+    &["heaps", "heaps_len", "k", "out"],
+    nimpos::moore_nim_is_p_position(heaps, k)
+);
+slice_fn!(
+    "Step and coins moved.",
+    staircase_nim_winning_move(coins: read_heaps) -> Option<(usize, u64)>,
+    &["coins", "coins_len", "out"],
+    Ok(nimpos::staircase_nim_winning_move(coins))
+);
+scalar_fn!(
+    "Saturating heap Grundy value.",
+    lasker_nim_grundy(n: u64) -> u64,
+    &["n", "out"],
+    Ok(nimpos::lasker_nim_grundy(n))
+);
+slice_fn!(
+    "Lasker P-position.",
+    lasker_nim_is_p_position(heaps: read_heaps) -> bool,
+    &["heaps", "heaps_len", "out"],
+    Ok(nimpos::lasker_nim_is_p_position(heaps))
+);
 
 // Source module `hackenbush`.
-slice_fn!("The nimber of a Green Hackenbush tree.", green_tree_value(parent: u32s) -> u64, &["parent", "parent_len", "out"], hackenbush::green_tree_value(parent));
-slice_fn!("The nimber of a Green graph (flat pairs).", green_graph_value(edges: u32s) -> u64, &["edges", "edges_len", "out"], green_graph_from_flat(edges));
+slice_fn!(
+    "The nimber of a Green Hackenbush tree.",
+    green_tree_value(parent: read_u32s) -> u64,
+    &["parent", "parent_len", "out"],
+    hackenbush::green_tree_value(parent)
+);
+slice_fn!(
+    "The nimber of a Green graph (flat pairs).",
+    green_graph_value(edges: read_u32s) -> u64,
+    &["edges", "edges_len", "out"],
+    green_graph_from_flat(edges)
+);
 
 /// The C parameter names of `blue_red_string_value`.
 const BLUE_PARAMS: Params = &["blue", "blue_len", "out"];
@@ -281,10 +417,16 @@ fn green_graph_from_flat(edges: &[u32]) -> Result<u64, Error> {
 /// The Grundy values of an octal game, written into `out`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn octal_grundy(module: &Bound<'_, PyModule>, code: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<()> {
+fn octal_grundy(
+    module: &Bound<'_, PyModule>,
+    code: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
     let code = text(code)?;
     let mut values = out32(out)?;
-    let result = module.py().detach(|| octal::octal_grundy(&code, &mut values));
+    let result = module
+        .py()
+        .detach(|| octal::octal_grundy(&code, &mut values));
     finish(module, result, &["code", "out", "out_len"])?;
     write_back(out, &values)
 }
@@ -299,7 +441,9 @@ fn octal_period(
 ) -> PyResult<Option<(usize, usize)>> {
     let code = text(code)?;
     let mut values = out32(out)?;
-    let result = module.py().detach(|| octal::octal_period(&code, &mut values));
+    let result = module
+        .py()
+        .detach(|| octal::octal_period(&code, &mut values));
     let period = finish(module, result, &["code", "out", "out_len", "period"])?;
     write_back(out, &values)?;
     Ok(period)
@@ -308,7 +452,11 @@ fn octal_period(
 /// The Grundy values of a hexadecimal game, written into `out`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn hex_grundy(module: &Bound<'_, PyModule>, code: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<()> {
+fn hex_grundy(
+    module: &Bound<'_, PyModule>,
+    code: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
     let code = text(code)?;
     let mut values = out32(out)?;
     let result = module.py().detach(|| octal::hex_grundy(&code, &mut values));
@@ -321,15 +469,26 @@ fn hex_grundy(module: &Bound<'_, PyModule>, code: &Bound<'_, PyAny>, out: &Bound
 /// The Grundy values of a subtraction game, written into `out`.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn subtraction_grundy(module: &Bound<'_, PyModule>, set_: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<()> {
-    let set = u32s(set_)?;
+fn subtraction_grundy(
+    module: &Bound<'_, PyModule>,
+    set_: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let set = read_u32s(set_)?;
     let mut values = out32(out)?;
-    let result = module.py().detach(|| subtraction::subtraction_grundy(&set, &mut values));
+    let result = module
+        .py()
+        .detach(|| subtraction::subtraction_grundy(&set, &mut values));
     finish(module, result, &["set", "set_len", "out", "out_len"])?;
     write_back(out, &values)
 }
 
-slice_fn!("Preperiod and period.", subtraction_period(set_: u32s) -> Option<(usize, usize)>, &["set", "set_len", "out"], Ok(Some(subtraction::subtraction_period(set_)?)));
+slice_fn!(
+    "Preperiod and period.",
+    subtraction_period(set_: read_u32s) -> Option<(usize, usize)>,
+    &["set", "set_len", "out"],
+    Ok(Some(subtraction::subtraction_period(set_)?))
+);
 
 // Source module `surreal`.
 
@@ -352,7 +511,11 @@ fn simplest_between<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     const PARAMS: Params = &["has_lo", "lo", "has_hi", "hi", "out"];
     let parts = |v: &Bound<'py, PyAny>| -> PyResult<Option<(i64, u32)>> {
-        if v.is_none() { Ok(None) } else { dyadic_parts(v).map(Some) }
+        if v.is_none() {
+            Ok(None)
+        } else {
+            dyadic_parts(v).map(Some)
+        }
     };
     let (lo, hi) = (parts(lo)?, parts(hi)?);
     let lo = lo.map(|p| dyadic_of(module, p, "lo", PARAMS)).transpose()?;
@@ -364,12 +527,18 @@ fn simplest_between<'py>(
 /// The sign expansion of `x`, written into `out`; returns its length.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn sign_expansion(module: &Bound<'_, PyModule>, x: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<usize> {
+fn sign_expansion(
+    module: &Bound<'_, PyModule>,
+    x: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
     const PARAMS: Params = &["x", "out", "out_len", "len"];
     let parts = dyadic_parts(x)?;
     let mut values = out8(out)?;
     let x = dyadic_of(module, parts, "x", PARAMS)?;
-    let result = module.py().detach(|| surreal::sign_expansion(x, &mut values));
+    let result = module
+        .py()
+        .detach(|| surreal::sign_expansion(x, &mut values));
     let length = finish(module, result, PARAMS)?;
     write_back(out, &values)?;
     Ok(length)
@@ -382,9 +551,12 @@ fn from_sign_expansion<'py>(
     module: &Bound<'py, PyModule>,
     signs: &Bound<'py, PyAny>,
 ) -> PyResult<Bound<'py, PyAny>> {
-    let values = self::signs(signs)?;
+    let values = read_signs(signs)?;
     let result = module.py().detach(|| surreal::from_sign_expansion(&values));
-    dyadic_out(module.py(), finish(module, result, &["signs", "signs_len", "out"])?)
+    dyadic_out(
+        module.py(),
+        finish(module, result, &["signs", "signs_len", "out"])?,
+    )
 }
 
 /// The canonical left and right options; `None` for no option.
@@ -419,7 +591,10 @@ fn thermograph_of_number<'py>(
     let wall = |points: &[[Dyadic; 2]]| -> PyResult<Bound<'py, PyTuple>> {
         let mut out = Vec::new();
         for [t, v] in points {
-            out.push(PyTuple::new(py, [dyadic_out(py, *t)?, dyadic_out(py, *v)?])?);
+            out.push(PyTuple::new(
+                py,
+                [dyadic_out(py, *t)?, dyadic_out(py, *v)?],
+            )?);
         }
         PyTuple::new(py, out)
     };
@@ -435,7 +610,7 @@ fn thermograph_of_number<'py>(
 }
 
 /// Adds every public function to the module.
-pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
+pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(nim_product, module)?)?;
     module.add_function(wrap_pyfunction!(nim_square, module)?)?;
     module.add_function(wrap_pyfunction!(nim_power, module)?)?;
