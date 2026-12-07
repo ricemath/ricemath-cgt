@@ -70,23 +70,20 @@ whether the target is installed. The gate output below records this host's resul
 
 ## crates.io package
 
-- Gate step `crates.io package: file list and size` prints: `crates.io package: 79 files, archive 161743 bytes`.
-- Extra paths of the `include` list of `Cargo.toml` (`EXTRA` of the gate step), each with the test that reads it:
-  - `/PLAN.md`: `tests/doc_examples.rs` (`include_str!`).
-  - `/docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
-  - `/docs/guide/*.md`: `tests/doc_examples.rs` (`include_str!` of the guide pages, `read_dir` of `docs/guide`).
-  - `/docs/sverif/report.md`, `/docs/sverif/followups.md`: `tests/sverif.rs` (`include_str!`).
-  - `/tools/lint/**`: `tests/fn_docs.rs` (`tools/lint/check_fn_docs.py`) and `tests/lint_standard.rs` (`tools/lint/check_lints.py`).
-  - Not packable: `capi/include/ricemath_cgt.h` (read by `tests/sverif.rs`). Cargo leaves out each folder of another package (`capi/` is a workspace member), so `include` cannot add it.
+- Gate step `crates.io package: file list and size` prints: `crates.io package: 54 files, archive 108375 bytes`.
+- Extra paths of the `include` list of `Cargo.toml` (`EXTRA` of the gate step): none. The package holds the crate
+  and the tests of its functions (owner decision 2026-12-07); the data files of those tests are under `tests/data/`.
+- Test files left out of the package (`"!/tests/<file>.rs"` at the end of `include`), each with its reason:
+  - `tests/doc_examples.rs`: checks the repository documents (`include_str!` of `docs/metadata.toml` and the
+    pages of `docs/guide/`, README links to files outside the package).
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`, a repository tool.
+  - `tests/lint_standard.rs`: runs the lint checker of `tools/lint/` on the whole repository.
+  - `tests/sverif.rs`: reads `docs/sverif/` and `capi/include/ricemath_cgt.h` (a folder of another workspace package).
 - Trusted publishing, owner steps after the first publish by hand:
   1. crates.io: crate `ricemath-cgt`, Settings, Trusted Publishing: add GitHub repository `ricemath/ricemath-cgt-rust`, workflow `release.yml`, environment `crates-io`.
   2. GitHub: repository settings, Environments: make the environment `crates-io` with required reviewers.
   3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` publishes only a version that is not on crates.io.
 - Proof (step 7), run once on 2026-12-07:
-  - `cargo package --allow-dirty --offline`, last line: ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s`` (pass).
+  - `cargo package --allow-dirty --offline`, last line: ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.50s`` (pass).
   - `cargo test --offline` in a copy of `target/package/ricemath-cgt-0.1.0/` outside the repository, last line:
-    `warning: build failed, waiting for other jobs to finish...` (FAIL). The first error is
-    `couldn't read tests/../capi/include/ricemath_cgt.h` in `tests/sverif.rs`. With that header copied by hand into
-    the copy, `tests/doc_examples.rs` (`readme_and_guide_links_resolve`, README links to files outside the package)
-    and `tests/lint_standard.rs` (two tests: the lint checker reads the whole repository) still fail. A change to
-    these tests is outside the file set of this row; the open point is in `NEEDS_OWNER.json`.
+    `all doctests ran in 0.68s; merged doctests compilation took 0.55s` (pass, exit 0, no failed test).
