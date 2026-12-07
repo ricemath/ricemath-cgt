@@ -346,7 +346,7 @@ python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python m
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
   rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmcgt.egg-info
-  CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
   rm -rf python/build python/pyrmcgt.egg-info
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
