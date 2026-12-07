@@ -112,7 +112,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 F1 (grade B, open; partly resolved by SVERIF-FIX-1): all 35 active SVERIF tests pass.
 The full extra-function API probe and mpmath Wythoff comparison now pass. D1 metadata checks,
 D6.4 citations and D7.3/7.4 audits are closed as table entries. The remaining S entries still
-lack fresh O comparisons, complete edge/property/fuzz checks, regeneration or mutation evidence.
+lack fresh O comparisons, complete edge/property/fuzz checks or full regeneration evidence.
 Passing properties and old fixtures do not close those missing checks. No ignored test existed
 for F1; it is a missing-proof finding, not a known failing calculation.
 
