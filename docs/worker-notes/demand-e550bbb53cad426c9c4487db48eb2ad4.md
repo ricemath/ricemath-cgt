@@ -11,3 +11,4 @@ rather than typing values (fixture rule). Then run tests/sverif.rs and the gate.
 - fresh_points.py --check: 381 rows match (48 s); cargo test --test sverif: 39 passed (14 s). Merge content is good.
 - gate log ended in the XLL clang-tidy/wine tail with "gate timed out"; neither merged file is used by the gate except via cargo test. Running full gate to find slow step.
 - 2026-12-07T05:30:04Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e550bbb53cad426c9c4487db48eb2ad4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-07T05:31:04Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e550bbb53cad426c9c4487db48eb2ad4.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
