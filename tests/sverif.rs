@@ -144,9 +144,15 @@ fn report_rows_d5_d6_d7_have_result_and_evidence() {
     if fields[1] == "A" {
         assert_eq!(followups.trim(), "No follow-up rows: grade A.");
     } else {
-        let keys: Vec<_> = followups.lines().filter(|l| l.starts_with("KEY_TAIL:")).collect();
+        let keys: Vec<_> = followups
+            .lines()
+            .filter(|l| l.starts_with("KEY_TAIL:"))
+            .collect();
         assert!((1..=6).contains(&keys.len()));
-        assert!(keys.iter().all(|k| k.starts_with("KEY_TAIL: SVERIF-FIX-R2-")));
+        assert!(
+            keys.iter()
+                .all(|k| k.starts_with("KEY_TAIL: SVERIF-FIX-R2-"))
+        );
     }
 }
 
