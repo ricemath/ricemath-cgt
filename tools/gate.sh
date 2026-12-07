@@ -409,43 +409,42 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
-# setuptools and wheel are required, like pytest: the gate skips a check only for an absent file.
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+step "Python: wheel build with maturin, install and replay through pyo3"
+# maturin is required, like pytest: the gate skips a check only for an absent file.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   wheel_start=$SECONDS
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmcgt.egg-info
-  CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  rm -rf python/build python/pyrmcgt.egg-info
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmcgt/_lib
+  # The ctypes layer needs the C library of capi/ (built by an earlier step) inside the wheel.
+  test -s target/release/libricemath_cgt_capi.so
+  mkdir -p python/pyrmcgt/_lib
+  cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+  (
+    cd python
+    CARGO_TARGET_DIR="$OLDPWD/target/pyo3" CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 \
+      maturin build --quiet --release --locked --offline --out "$OLDPWD/target/wheels"
+  )
+  rm -rf python/pyrmcgt/_lib
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmcgt-0.1.0-py3-none-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
-  python3 -I - "$wheel_file" <<'PY'
-import sys
-import zipfile
-names = zipfile.ZipFile(sys.argv[1]).namelist()
-lib = [n for n in names if n.startswith("pyrmcgt/_lib/")]
-assert lib == ["pyrmcgt/_lib/libricemath_cgt_capi.so"], lib
-for need in ("pyrmcgt/__init__.py", "pyrmcgt/py.typed", "pyrmcgt/__init__.pyi"):
-    assert need in names, need
-print("wheel holds", ", ".join(lib))
-PY
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
   (
     cd target/wheel-run
-    unset RICEMATH_CGT_LIB PYTHONPATH
+    unset RICEMATH_CGT_LIB RICEMATH_CGT_PYO3 PYTHONPATH
     venv_python="$OLDPWD/target/wheel-venv/bin/python"
-    PYTHONDONTWRITEBYTECODE=1 "$venv_python" -c 'import pyrmcgt, sys; print(pyrmcgt.__file__); sys.exit("pyrmcgt/__init__.py" not in pyrmcgt.__file__ or "wheel-venv" not in pyrmcgt.__file__)'
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+    # The wheel tests check the file list, the installed pyo3 module and the replay through it.
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_WHEEL="$OLDPWD/$wheel_file" RICEMATH_CGT_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_pyo3_wheel.py" "$OLDPWD/python/tests/test_replay.py"
   )
   echo "wheel seconds: $((SECONDS - wheel_start))"
 }
