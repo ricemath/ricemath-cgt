@@ -1,4 +1,4 @@
-"""The class `Dyadic`, without the C library, so that the ctypes layer and the pyo3 module share it."""
+"""The class `Dyadic` without the C library; the ctypes layer and the pyo3 module share it."""
 
 from dataclasses import dataclass
 

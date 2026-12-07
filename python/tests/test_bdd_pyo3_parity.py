@@ -111,7 +111,7 @@ def outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple[
 
 
 def parameters(function: Callable[..., object]) -> list[tuple[str, object]]:
-    """The parameter names and defaults of a function."""
+    """Give the parameter names and defaults of a function."""
     return [(p.name, p.default) for p in inspect.signature(function).parameters.values()]
 
 
@@ -156,7 +156,9 @@ def test_buffer_protocol_inputs(native: ModuleType) -> None:
     for name, buffer in cases:
         ours = outcome(getattr(native, name), (buffer,))
         assert ours[0] == "ok", (name, ours)
-        assert ours == outcome(FUNCTIONS[name], (buffer,)) == outcome(FUNCTIONS[name], (list(buffer),))
+        theirs = outcome(FUNCTIONS[name], (buffer,))
+        assert ours == theirs, (name, buffer)
+        assert theirs == outcome(FUNCTIONS[name], (list(buffer),)), (name, buffer)
 
 
 def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
@@ -168,7 +170,7 @@ def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
         ("from_sign_expansion", bytes([200])),
         ("blue_red_string_value", bytes([2])),
         ("green_tree_value", array("I")),
-        ("green_graph_value", bytes()),
+        ("green_graph_value", b""),
         ("subtraction_period", array("I")),
         ("blue_red_string_value", b""),
     ]
@@ -185,15 +187,17 @@ def run_import(preload: str | None) -> str:
         [
             sys.executable,
             "-c",
-            "import importlib.machinery as m, importlib.util as u, os, sys\n"
-            "p = os.environ['PRELOAD']\n"
-            "if p:\n"
-            "    n = 'pyrmcgt._native_pyo3'\n"
-            "    s = u.spec_from_file_location(n, p, loader=m.ExtensionFileLoader(n, p))\n"
-            "    sys.modules[n] = u.module_from_spec(s)\n"
-            "    s.loader.exec_module(sys.modules[n])\n"
-            "import pyrmcgt\n"
-            "print(pyrmcgt.nim_product.__module__, pyrmcgt.InvalidInputError.__module__)\n",
+            (
+                "import importlib.machinery as m, importlib.util as u, os, sys\n"
+                "p = os.environ['PRELOAD']\n"
+                "if p:\n"
+                "    n = 'pyrmcgt._native_pyo3'\n"
+                "    s = u.spec_from_file_location(n, p, loader=m.ExtensionFileLoader(n, p))\n"
+                "    sys.modules[n] = u.module_from_spec(s)\n"
+                "    s.loader.exec_module(sys.modules[n])\n"
+                "import pyrmcgt\n"
+                "print(pyrmcgt.nim_product.__module__, pyrmcgt.InvalidInputError.__module__)\n"
+            ),
         ],
         capture_output=True,
         text=True,
@@ -218,7 +222,8 @@ def test_stubs_match_the_module(native: ModuleType) -> None:
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in FUNCTIONS:
         stub = stubs[name].args
-        assert not stub.defaults and not stub.kwonlyargs, name
+        assert not stub.defaults, name
+        assert not stub.kwonlyargs, name
         assert [(a.arg, inspect.Parameter.empty) for a in stub.args] == parameters(
             getattr(native, name)
         ), name
