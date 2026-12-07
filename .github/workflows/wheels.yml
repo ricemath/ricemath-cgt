@@ -43,9 +43,10 @@ jobs:
           args: --release --locked --out ../wheelhouse
           manylinux: auto
           before-script-linux: |
+            if [ -f pyproject.toml ]; then cd ..; fi
             cargo build --release --locked -p ricemath-cgt-capi
-            mkdir -p pyrmcgt/_lib
-            cp "../target/release/${{ matrix.lib }}" pyrmcgt/_lib/
+            mkdir -p python/pyrmcgt/_lib
+            cp "target/release/${{ matrix.lib }}" python/pyrmcgt/_lib/
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |
