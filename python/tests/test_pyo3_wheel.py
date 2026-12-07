@@ -56,7 +56,9 @@ def test_workflow_builds_without_publish() -> None:
     for use in uses:
         assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use), use
     assert "secrets." not in text
-    assert not re.search(r"publish|upload-pypi|twine|gh-action-pypi", text.replace("no publish", ""))
+    assert not re.search(
+        r"publish|upload-pypi|twine|gh-action-pypi", text.replace("no publish", "")
+    )
     assert re.search(r"^permissions:\n  contents: read\n(?! )", text, re.MULTILINE)
 
 
