@@ -1,3 +1,4 @@
 build/
 *.egg-info/
 pyrmcgt/_lib/
+pyo3/target/
