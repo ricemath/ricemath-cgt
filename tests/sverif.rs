@@ -116,7 +116,7 @@ fn wythoff_pair_past_u64_is_an_error() {
 
 use ricemath_cgt::hackenbush::green_graph_value;
 use ricemath_cgt::{
-    Dyadic, Error, MAX_POINTS, birthday, blue_red_string_value, canonical_options,
+    Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
     from_sign_expansion, green_tree_value, misere_nim_is_p_position, moore_nim_is_p_position,
     octal_grundy, octal_period, sign_expansion, simplest_between, subtraction_grundy,
     subtraction_period, thermograph, thermograph_of_number,
@@ -131,6 +131,10 @@ impl Rng {
         self.0 ^= self.0 << 17;
         self.0
     }
+}
+
+fn small(r: &mut Rng, m: u64) -> i64 {
+    i64::try_from(r.next() % m).unwrap()
 }
 
 fn arg(e: Error) -> &'static str {
@@ -158,13 +162,15 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(u64) -> u64 = nim_sqrt;
     let _: fn(u64) -> u64 = nim_trace;
     let _: fn(u64) -> Result<u64, Error> = nim_order;
-    let _: fn(&[u64]) -> Option<(usize, u64)> = nim_winning_move;
+    type Move = Option<(usize, u64)>;
+    type Period = Result<Option<(usize, usize)>, Error>;
+    let _: fn(&[u64]) -> Move = nim_winning_move;
     let _: fn(&[u64]) -> bool = misere_nim_is_p_position;
     let _: fn(&[u64], u32) -> Result<bool, Error> = moore_nim_is_p_position;
     let _: fn(&[u32], &mut [u32]) -> Result<(), Error> = subtraction_grundy;
     let _: fn(&[u32]) -> Result<(usize, usize), Error> = subtraction_period;
     let _: fn(&str, &mut [u32]) -> Result<(), Error> = octal_grundy;
-    let _: fn(&str, &mut [u32]) -> Result<Option<(usize, usize)>, Error> = octal_period;
+    let _: fn(&str, &mut [u32]) -> Period = octal_period;
     let _: fn(Dyadic) -> u64 = birthday;
     let _: fn(Option<Dyadic>, Option<Dyadic>) -> Result<Dyadic, Error> = simplest_between;
     let _: fn(Dyadic, &mut [i8]) -> Result<usize, Error> = sign_expansion;
@@ -179,7 +185,7 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(Dyadic, Dyadic) -> Option<Dyadic> = Dyadic::checked_add;
     let _: fn(Dyadic, Dyadic) -> Result<Dyadic, Error> = Dyadic::try_add;
     assert_eq!(MAX_POINTS, 32);
-    let _: fn(Dyadic) -> Result<ricemath_cgt::Thermograph, Error> = thermograph_of_number;
+    let _: fn(Dyadic) -> Result<Thermograph, Error> = thermograph_of_number;
     let _: fn(
         &[ricemath_cgt::Thermograph],
         &[ricemath_cgt::Thermograph],
@@ -255,8 +261,8 @@ fn d3_5_empty_inputs_name_their_argument() {
     let mut out = [0u32; 4];
     assert_eq!(arg(subtraction_grundy(&[], &mut out).unwrap_err()), "set");
     let t = thermograph_of_number(d(1, 1)).unwrap();
-    assert_eq!(arg(thermograph(&[], &[t.clone()]).unwrap_err()), "left");
-    assert_eq!(arg(thermograph(&[t.clone()], &[]).unwrap_err()), "right");
+    assert_eq!(arg(thermograph(&[], &[t]).unwrap_err()), "left");
+    assert_eq!(arg(thermograph(&[t], &[]).unwrap_err()), "right");
     assert_eq!(arg(thermograph(&[], &[]).unwrap_err()), "left");
     assert_eq!(arg(moore_nim_is_p_position(&[1, 2], 0).unwrap_err()), "k");
 }
@@ -266,7 +272,7 @@ fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
     let l = thermograph_of_number(d(-5, 0)).unwrap();
     let r = thermograph_of_number(d(5, 0)).unwrap();
     // {5 | -5} is hot, so its thermograph exists.
-    assert!(thermograph(&[r.clone()], &[l.clone()]).is_ok());
+    assert!(thermograph(&[r], &[l]).is_ok());
     // {-5 | 5} is the number 0: the scaffolds do not cross above t = -1, so D3.6 expects NoValue.
     let e = thermograph(&[l], &[r]);
     assert!(
@@ -439,7 +445,7 @@ fn d4_5_to_7_nim_positions() {
         match nim_winning_move(&heaps) {
             Some((i, v)) => {
                 assert!(v < heaps[i]);
-                let mut h = heaps.clone();
+                let mut h = heaps;
                 h[i] = v;
                 assert_eq!(h.iter().fold(0, |s, h| s ^ h), 0);
             }
@@ -478,10 +484,10 @@ fn d4_8_subtraction_values_are_mex_and_periodic() {
 fn d4_10_to_12_surreal_round_trips() {
     let mut r = Rng(0x7777_1111_2222_3333);
     for _ in 0..300 {
-        let x = d((r.next() % 401) as i64 - 200, (r.next() % 8) as u32);
+        let x = d(small(&mut r, 401) - 200, (r.next() % 8) as u32);
         let mut buf = [0i8; 512];
         let len = sign_expansion(x, &mut buf).unwrap();
-        assert_eq!(len as u64, birthday(x));
+        assert_eq!(u64::try_from(len).unwrap(), birthday(x));
         assert_eq!(from_sign_expansion(&buf[..len]).unwrap(), x);
         let (l, rt) = canonical_options(x);
         if let Some(l) = l {
@@ -498,8 +504,8 @@ fn d4_10_to_12_surreal_round_trips() {
 fn d4_11_simplest_between_is_strictly_between() {
     let mut r = Rng(0x4242_4242_4242_4243);
     for _ in 0..300 {
-        let a = d((r.next() % 201) as i64 - 100, 3);
-        let b = d((r.next() % 201) as i64 - 100, 3);
+        let a = d(small(&mut r, 201) - 100, 3);
+        let b = d(small(&mut r, 201) - 100, 3);
         let (lo, hi) = if a < b { (a, b) } else { (b, a) };
         if lo == hi {
             continue;
@@ -519,8 +525,8 @@ fn d4_11_simplest_between_is_strictly_between() {
 fn d4_13_dyadic_order_display_parse() {
     let mut r = Rng(0x1357_2468_acef_bd01);
     for _ in 0..300 {
-        let x = d((r.next() % 20001) as i64 - 10000, (r.next() % 10) as u32);
-        let y = d((r.next() % 20001) as i64 - 10000, (r.next() % 10) as u32);
+        let x = d(small(&mut r, 20001) - 10000, (r.next() % 10) as u32);
+        let y = d(small(&mut r, 20001) - 10000, (r.next() % 10) as u32);
         let s = x.to_string();
         assert_eq!(s.parse::<Dyadic>().unwrap(), x);
         // order equals rational order: cross-multiply at the common exponent 10.
@@ -557,7 +563,7 @@ fn d4_15_wythoff_pairs_and_moves() {
         assert!(a > prev_a);
         prev_a = a;
         for v in [a, b] {
-            let v = v as usize;
+            let v = usize::try_from(v).unwrap();
             if v < seen.len() {
                 assert!(!seen[v], "{v} twice");
                 seen[v] = true;
