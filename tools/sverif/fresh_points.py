@@ -8,6 +8,7 @@ tools/oracle/formulas.py (route O). No value is typed here.
 """
 import argparse
 import importlib
+import importlib.util
 import pathlib
 import sys
 
@@ -90,6 +91,64 @@ def add(out: list[tuple[str, str, str, str]], fn: str, args: tuple, o: object) -
     out.append((fn, ";".join(str(a) for a in args), str(o), "-"))
 
 
+M128 = 2**128
+
+
+def mul128(a: int, b: int) -> int:
+    """Return the route O nim product at width 128."""
+    return f.nim_mul_o(a, b, 128)
+
+
+def pow128(a: int, e: int) -> int:
+    """Return a^e with the width 128 route O product."""
+    r = 1
+    while e:
+        if e & 1:
+            r = mul128(r, a)
+        a = mul128(a, a)
+        e >>= 1
+    return r
+
+
+def log_oracle():
+    """Load the independent logarithm routine of tools/oracle/gen_nim_log.py."""
+    spec = importlib.util.spec_from_file_location("gen_nim_log", ROOT / "tools/oracle/gen_nim_log.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def rows128(out: list[tuple[str, str, str, str]]) -> None:
+    """Add fresh u128 rows: product, square, power and inverse (zero included)."""
+    for _ in range(5):
+        a, b = rng.randrange(2**64, M128), rng.randrange(2, M128)
+        add(out, "nim_product_128", (a, b), mul128(a, b))
+        add(out, "nim_square_128", (a,), mul128(a, a))
+        add(out, "nim_power_128", (a, rng.randrange(2, 2**20)), pow128(a, rng.randrange(2, 2**20)))
+        add(out, "nim_inverse_128", (a,), pow128(a, M128 - 2))
+    add(out, "nim_inverse_128", (0,), "error")
+
+
+def rows_log(out: list[tuple[str, str, str, str]]) -> None:
+    """Add fresh logarithm and primitive rows with zero and subgroup failures."""
+    g = log_oracle()
+    for _ in range(6):
+        base, e = rng.randrange(2, M64), rng.randrange(1, M64)
+        t = f.nim_pow_o(base, e)
+        add(out, "nim_discrete_log", (base, t), g.logarithm(base, t))
+        add(out, "nim_is_primitive", (base,), str(f.nim_order_o(base) == M64 - 1).lower())
+    add(out, "nim_discrete_log", (0, 5), "error")
+    add(out, "nim_discrete_log", (5, 0), "error")
+    for base in (rng.randrange(2, 2**16), rng.randrange(2, M64)):
+        t = rng.randrange(2, M64)
+        try:
+            v = str(g.logarithm(base, t))
+        except f.NoValueError:
+            v = "error"
+        add(out, "nim_discrete_log", (base, t), v)
+    add(out, "nim_is_primitive", (0,), "false")
+
+
 def rows() -> list[tuple[str, str, str, str]]:
     """Build every candidate row."""
     out: list[tuple[str, str, str, str]] = []
@@ -117,6 +176,8 @@ def rows() -> list[tuple[str, str, str, str]]:
         w = f.nim_winning_move_o(tuple(h))
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
+    rows128(out)
+    rows_log(out)
     return out
 
 
