@@ -5,6 +5,7 @@ from the ctypes layer over the C library. The error classes come from the same s
 functions, so that `except pyrmcgt.InvalidInputError` catches the errors of the functions.
 """
 
+import importlib
 from collections.abc import Callable
 from types import ModuleType
 
@@ -17,10 +18,9 @@ from ._native import LIB, LibraryNotFoundError
 def _load_pyo3() -> ModuleType | None:
     """Return the pyo3 module, or None when it is not importable."""
     try:
-        from . import _native_pyo3  # noqa: PLC0415
+        return importlib.import_module(f"{__name__}._native_pyo3")
     except ImportError:
         return None
-    return _native_pyo3
 
 
 _PYO3 = _load_pyo3()

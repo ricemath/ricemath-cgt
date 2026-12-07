@@ -82,7 +82,21 @@ def native() -> ModuleType:
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
+    NATIVE_ERRORS.append(module.CgtError)
     return module
+
+
+# The error classes that a call can raise; their class and fields are the outcome of the call.
+CAUGHT: tuple[type[Exception], ...] = (
+    _errors.CgtError,
+    ArithmeticError,
+    BufferError,
+    LookupError,
+    TypeError,
+    ValueError,
+)
+# The pyo3 error base class; the `native` fixture adds it when the module is loaded.
+NATIVE_ERRORS: list[type[Exception]] = []
 
 
 def outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple[object, ...]:
@@ -90,7 +104,7 @@ def outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple[
     copies = tuple(list(a) if isinstance(a, list) else a for a in args)
     try:
         value = function(*copies)
-    except Exception as error:  # noqa: BLE001 - the error class and fields are the outcome.
+    except (*CAUGHT, *NATIVE_ERRORS) as error:
         fields = tuple(getattr(error, f, None) for f in ("status", "name", "reason", "position"))
         return ("error", type(error).__name__, str(error), fields)
     return ("ok", value, [a for a in copies if isinstance(a, list)])
@@ -166,20 +180,21 @@ def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
 
 def run_import(preload: str | None) -> str:
     """Import `pyrmcgt` in a new process; give the modules of a function and an error class."""
-    code = (
-        "import importlib.machinery as m, importlib.util as u, sys\n"
-        "p = sys.argv[1]\n"
-        "if p:\n"
-        "    n = 'pyrmcgt._native_pyo3'\n"
-        "    s = u.spec_from_file_location(n, p, loader=m.ExtensionFileLoader(n, p))\n"
-        "    sys.modules[n] = u.module_from_spec(s)\n"
-        "    s.loader.exec_module(sys.modules[n])\n"
-        "import pyrmcgt\n"
-        "print(pyrmcgt.nim_product.__module__, pyrmcgt.InvalidInputError.__module__)\n"
-    )
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
-    done = subprocess.run(  # noqa: S603 - the interpreter of this test with fixed code.
-        [sys.executable, "-c", code, preload or ""],
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PRELOAD": preload or ""}
+    done = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import importlib.machinery as m, importlib.util as u, os, sys\n"
+            "p = os.environ['PRELOAD']\n"
+            "if p:\n"
+            "    n = 'pyrmcgt._native_pyo3'\n"
+            "    s = u.spec_from_file_location(n, p, loader=m.ExtensionFileLoader(n, p))\n"
+            "    sys.modules[n] = u.module_from_spec(s)\n"
+            "    s.loader.exec_module(sys.modules[n])\n"
+            "import pyrmcgt\n"
+            "print(pyrmcgt.nim_product.__module__, pyrmcgt.InvalidInputError.__module__)\n",
+        ],
         capture_output=True,
         text=True,
         check=True,
