@@ -6,11 +6,14 @@ run when RICEMATH_CGT_WHEEL gives the wheel path; the gate wheel step and wheels
 
 import os
 import re
+import sys
 import tomllib
 import zipfile
 from pathlib import Path
 
+import pyrmcgt
 import pytest
+from test_replay import TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL_ENV = "RICEMATH_CGT_WHEEL"
@@ -97,11 +100,10 @@ def test_wheel_holds_both_layers() -> None:
 def test_installed_wheel_uses_pyo3_module() -> None:
     """Scenario 'installed wheel uses the pyo3 module'."""
     wheel_path()
-    import pyrmcgt  # noqa: PLC0415  (import after the skip check: it loads the C library)
 
     package = Path(pyrmcgt.__file__).resolve().parent
     assert ROOT / "python" not in package.parents, package
-    native = pyrmcgt._PYO3  # noqa: SLF001
+    native = sys.modules.get("pyrmcgt._native_pyo3")
     assert native is not None
     assert native.__name__ == "pyrmcgt._native_pyo3"
     assert Path(native.__file__).resolve().parent == package
@@ -120,10 +122,8 @@ def test_replay_goes_through_pyo3() -> None:
     (the ABI slots carry the f64 and the f32 bits unchanged) passes through the pyo3 module.
     """
     wheel_path()
-    import pyrmcgt  # noqa: PLC0415  (import after the skip check: it loads the C library)
-    from test_replay import TABLE  # noqa: PLC0415
 
-    native = pyrmcgt._PYO3  # noqa: SLF001
+    native = sys.modules.get("pyrmcgt._native_pyo3")
     assert native is not None
     replayed = [name for name, (function, _, _) in TABLE.items() if callable(function)]
     assert replayed
