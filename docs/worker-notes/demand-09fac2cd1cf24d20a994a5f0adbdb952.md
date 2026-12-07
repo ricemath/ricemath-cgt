@@ -4,3 +4,5 @@ Plan: keep production binding files unchanged; check binding tests vs the three 
 fill gaps, and record D5.5-D5.9 closure in docs/sverif/report.md (allowed path) so the diff
 carries the report deliverable. Run gate.sh before commit.
 - start: reading report.md and the binding tests.
+- merged R2-2 regenerated fresh_points.tsv with dyadic/list rows: python and wasm fresh replays now filter integer-only functions.
+- added go/cgo fresh replay (pure Go + cgo vs oracle), corrupted-expectation and status-kind tests; report D5.5-D5.9 updated; gate running.
