@@ -338,6 +338,47 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+# setuptools and wheel are required, like pytest: the gate skips a check only for an absent file.
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+{
+  wheel_start=$SECONDS
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmcgt.egg-info
+  CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  rm -rf python/build python/pyrmcgt.egg-info
+  wheels=(target/wheels/*.whl)
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
+  wheel_file="${wheels[0]}"
+  case "$(basename "$wheel_file")" in
+    *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
+    pyrmcgt-0.1.0-py3-none-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    *) fail "unexpected wheel name: $wheel_file" ;;
+  esac
+  python3 -I - "$wheel_file" <<'PY'
+import sys
+import zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+lib = [n for n in names if n.startswith("pyrmcgt/_lib/")]
+assert lib == ["pyrmcgt/_lib/libricemath_cgt_capi.so"], lib
+for need in ("pyrmcgt/__init__.py", "pyrmcgt/py.typed", "pyrmcgt/__init__.pyi"):
+    assert need in names, need
+print("wheel holds", ", ".join(lib))
+PY
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_CGT_LIB PYTHONPATH
+    venv_python="$OLDPWD/target/wheel-venv/bin/python"
+    PYTHONDONTWRITEBYTECODE=1 "$venv_python" -c 'import pyrmcgt, sys; print(pyrmcgt.__file__); sys.exit("pyrmcgt/__init__.py" not in pyrmcgt.__file__ or "wheel-venv" not in pyrmcgt.__file__)'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+  echo "wheel seconds: $((SECONDS - wheel_start))"
+}
+
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

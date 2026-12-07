@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_cgt as cgt
+import pyrmcgt as cgt
 from test_replay import TABLE, UNBOUND, Row, arguments, read_rows, result_slots
 
 
