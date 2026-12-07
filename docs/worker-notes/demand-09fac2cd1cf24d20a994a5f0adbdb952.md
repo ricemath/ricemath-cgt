@@ -1,0 +1,6 @@
+# demand-09fac2cd1cf24d20a994a5f0adbdb952 (CGT-SVERIF-FIX-R2-5 rev 2)
+Review finding: prior diff e76e1a69 touched only binding tests, no non-test deliverable.
+Plan: keep production binding files unchanged; check binding tests vs the three DoD items,
+fill gaps, and record D5.5-D5.9 closure in docs/sverif/report.md (allowed path) so the diff
+carries the report deliverable. Run gate.sh before commit.
+- start: reading report.md and the binding tests.
