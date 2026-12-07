@@ -80,7 +80,9 @@ const freshText = (fn, args) => {
   }
 };
 const fresh = readFileSync(new URL('../../tests/sverif/generated/fresh_points.tsv', import.meta.url), 'utf8')
-  .trimEnd().split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split('\t'));
+  .trimEnd().split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split('\t'))
+  // Integer-only functions; dyadic, string and edge-list rows are replayed by the Rust and Go tests.
+  .filter((r) => /^(nim_(product|square|power|inverse|sqrt|trace|order|winning_move)|wythoff_pair|is_wythoff_p_position|wythoff_winning_move)$/.test(r[0]));
 assert.ok(fresh.length >= 60, 'fresh rows');
 const freshArgs = (fn, text) => (fn === 'nim_winning_move' ? text.split(',') : text.split(';'));
 for (const [fn, args, oracle] of fresh) {
