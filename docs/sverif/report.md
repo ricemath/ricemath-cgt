@@ -105,13 +105,13 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
 | D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
-| D7.6 | S | R configured gate is running with run-local temporary/cache folders; final result pending. |
+| D7.6 | S | F1: the full gate exited 1 at its last XLL Wine harness. Native wineserver cannot create its socket directory in the read-only runtime location, despite run-local XDG_RUNTIME_DIR. Every preceding gate stage passed; GATE GREEN was not reached. |
 
 ## Findings
 
 F1 (grade B, open; partly resolved by SVERIF-FIX-1): all 35 active SVERIF tests pass.
 The full extra-function API probe and mpmath Wythoff comparison now pass. D1 metadata checks,
-D6.4 citations and D7.3/7.4 audits are closed as table entries. The remaining S entries still
+D6.4 citations and D7.3/7.4 audits are closed as table entries. D7.5 is closed by two caught mutants. The remaining S entries still
 lack fresh O comparisons, complete edge/property/fuzz checks or full regeneration evidence.
 Passing properties and old fixtures do not close those missing checks. No ignored test existed
 for F1; it is a missing-proof finding, not a known failing calculation.
@@ -136,6 +136,8 @@ Follow-ups are grouped into six bounded rows in followups.md.
 - `python3 -I -c 'import mpmath'`: ModuleNotFoundError. The supplied isolated verification Python
   imports mpmath 1.4.1. With that interpreter, `-I tools/sverif/fresh_points.py --check` checks the
   saved rows without writing them and compares Wythoff results with 60-digit mpmath.
+  Output: 69 fresh rows match; 5 mpmath checks at 60 digits. A corrupted temporary stream
+  is rejected with fresh oracle rows differ; the saved generated data stays unchanged.
 - `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST (also in GATE).
 - `python3 -I tools/check_specs.py`: 14 specs, 37 functions, 37 implemented, all consistent.
 - `python3 -I tools/lint/check_fn_docs.py`: all public functions have required rustdoc sections;
@@ -153,6 +155,17 @@ Follow-ups are grouped into six bounded rows in followups.md.
   2 mutants tested in 60 seconds, 2 caught, none surviving. Temporary copies only, no in-place mutation.
 - No external game-engine source was supplied or fetched. The generated upstream column stays
   `-`; route X is now checked for Wythoff via mpmath, and remains unavailable for other functions.
-- Configured GATE result pending; no skipped step is being treated as a pass.
+- Full gate: exit 1 at its final XLL Windows UDF harness; no `GATE GREEN` line.
+  Used run-local TMPDIR and XDG_CACHE_HOME. A run-local `target/sverif-bin/find` selects native
+  find through PATH because the environment shim truncates NUL-separated filenames. This
+  resolved the earlier Perl filename error without changing the gate or skipping a step.
+  Preceding stages passed: Rust workspace/no_std/doctests and cross builds, 121 C smoke checks,
+  Go race tests and cross builds, Perl checks, 2331 wasm exact-bit rows, 104 Python tests,
+  MATLAB replay with zero differences, 2331 Excel rows, and XLL builds/static checks.
+  The final harness fails with `wineserver: mkdir` and `Read-only file system`. The gate already
+  sets a run-local XDG_RUNTIME_DIR with owner-only permissions; direct attempts with native
+  Wine client/server and the identical harness also fail. No system path or gate code was changed.
+  D7.6 remains SKIPPED for this environment; rerun the unchanged gate where Wine can create
+  its socket directory. Passing prior stages does not satisfy the full-gate criterion.
 
 SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
