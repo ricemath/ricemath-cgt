@@ -96,4 +96,5 @@ export interface Module {
   f64: Precision & Functions;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** With no argument, loads the `cgt.wasm` file packaged next to `cgt.js`. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
