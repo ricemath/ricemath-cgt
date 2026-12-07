@@ -158,7 +158,8 @@ def test_buffer_protocol_inputs(native: ModuleType) -> None:
         assert ours[0] == "ok", (name, ours)
         theirs = outcome(FUNCTIONS[name], (buffer,))
         assert ours == theirs, (name, buffer)
-        assert theirs == outcome(FUNCTIONS[name], (list(buffer),)), (name, buffer)
+        # The list form also gives the copied list; the result part must be equal.
+        assert theirs[:2] == outcome(FUNCTIONS[name], (list(buffer),))[:2], (name, buffer)
 
 
 def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
