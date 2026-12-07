@@ -11,6 +11,7 @@ import importlib
 import importlib.util
 import pathlib
 import sys
+from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -110,13 +111,9 @@ def pow128(a: int, e: int) -> int:
     return r
 
 
-def log_oracle() -> object:
+def log_oracle() -> ModuleType:
     """Load the independent logarithm routine of tools/oracle/gen_nim_log.py."""
-    path = ROOT / "tools/oracle/gen_nim_log.py"
-    spec = importlib.util.spec_from_file_location("gen_nim_log", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return importlib.import_module("gen_nim_log")
 
 
 def rows128(out: list[tuple[str, str, str, str]]) -> None:
