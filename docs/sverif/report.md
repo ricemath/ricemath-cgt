@@ -170,8 +170,6 @@ Follow-ups are grouped into six bounded rows in followups.md.
   D7.6 remains SKIPPED for this environment; rerun the unchanged gate where Wine can create
   its socket directory. Passing prior stages does not satisfy the full-gate criterion.
 
-SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
-
 ## C binding coverage and buffer proofs (fix R2-4)
 
 - **Export audit.** `every_header_export_has_an_executed_test` in `capi/tests/replay.rs` parses the 39 exports of
@@ -188,3 +186,5 @@ SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
   wanted; any count, including 0, is valid and exactly `out_len` entries are written. `buffer_contract` in
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
+
+SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
