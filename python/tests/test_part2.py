@@ -145,3 +145,30 @@ def test_input_does_not_wrap(name: str, args: tuple) -> None:
     """Given values outside C types, when converted, then they fail before truncation."""
     with pytest.raises(ValueError, match="expected"):
         getattr(cgt, name)(*args)
+
+
+@pytest.mark.parametrize(
+    ("name", "args", "error"),
+    [
+        ("nim_square", (float("nan"),), (TypeError, ValueError)),
+        ("nim_square", (float("inf"),), (TypeError, ValueError)),
+        ("nim_square", (2.5,), (TypeError, ValueError)),
+        ("nim_square", (-1,), ValueError),
+        ("nim_square", (1 << 64,), ValueError),
+        ("nim_product_128", (1 << 128, 1), ValueError),
+        ("nim_product_128", (-1, 1), ValueError),
+        ("wythoff_pair", (-1,), ValueError),
+        ("wythoff_pair", (1 << 64,), ValueError),
+        ("is_wythoff_p_position", (1.5, 2), (TypeError, ValueError)),
+    ],
+)
+def test_invalid_numbers_fail_without_rounding(name: str, args: tuple, error: object) -> None:
+    """Given NaN, infinity, a fraction or a value outside the type, then the call fails."""
+    with pytest.raises(error):
+        getattr(cgt, name)(*args)
+
+
+@pytest.mark.parametrize("a", [(1 << 53) + 1, (1 << 63) + 1, (1 << 64) - 1])
+def test_full_width_integers_are_not_rounded(a: int) -> None:
+    """Given u64 values above 2^53, when passed, then the result is the exact integer."""
+    assert cgt.nim_product(a, 1) == a
