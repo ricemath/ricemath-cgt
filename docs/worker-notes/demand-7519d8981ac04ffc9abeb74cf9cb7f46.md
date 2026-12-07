@@ -3,3 +3,4 @@ Review: pip wheel treats `python` as a requirement name (no ./), fails with --no
 Plan: use ./python path, rerun gate, commit.
 - changed pip wheel arg to ./python (line 349); running gate next
 - 2026-12-07T19:28:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7519d8981ac04ffc9abeb74cf9cb7f46.md, tools/gate.sh.
+- 2026-12-07T19:29:43Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-7519d8981ac04ffc9abeb74cf9cb7f46.md, tools/gate.sh.
