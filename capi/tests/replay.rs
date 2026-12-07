@@ -430,7 +430,7 @@ mod tests {
                 _ => {
                     let x: u128 = int(a[0]);
                     let mut out = RmCgtU128 { lo: 11, hi: 13 };
-                    code = rm_cgt_nim_inverse_128(x as u64, (x >> 64) as u64, &raw mut out, null_mut());
+                    code = rm_cgt_nim_inverse_128(u64::try_from(x & u128::from(u64::MAX)).unwrap(), u64::try_from(x >> 64).unwrap(), &raw mut out, null_mut());
                     Some((u128::from(out.hi) << 64 | u128::from(out.lo)).to_string())
                 }
             };
@@ -453,9 +453,8 @@ mod tests {
     fn oracle_error_code(which: usize, error: &str) -> i32 {
         match (which, error) {
             (_, "NoValue") => 2,
-            (0, "InvalidInput:base") => 1 + 256,
             (0, "InvalidInput:a") => 1 + 512,
-            (_, "InvalidInput:a") => 1 + 256,
+            (0, "InvalidInput:base") | (_, "InvalidInput:a") => 1 + 256,
             _ => panic!("unknown error {error}"),
         }
     }
