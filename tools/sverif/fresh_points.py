@@ -121,7 +121,7 @@ def rows() -> list[tuple[str, str, str, str]]:
 
 
 def main() -> None:
-    """Write the tsv file."""
+    """Write or verify the tsv file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src")
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
