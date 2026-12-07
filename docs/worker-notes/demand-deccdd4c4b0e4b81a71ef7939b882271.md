@@ -7,3 +7,4 @@ Plan: add python/pyo3 cargo package (cdylib, pyo3 0.30.1 abi3-py311, root lints 
 - focused tests 5 pass; ruff fixed; next run full gate
 - rebuilt; running full gate
 - 2026-12-07T20:11:52Z launcher: no commit for 60 s; 526 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-deccdd4c4b0e4b81a71ef7939b882271.md, python/.gitignore, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/test_bdd_pyo3_errors.py, tools/gate.sh.
+- 2026-12-07T20:12:58Z launcher: no commit for 60 s; 592 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-deccdd4c4b0e4b81a71ef7939b882271.md, python/.gitignore, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/lib.rs, python/tests/test_bdd_pyo3_errors.py, tools/gate.sh.
