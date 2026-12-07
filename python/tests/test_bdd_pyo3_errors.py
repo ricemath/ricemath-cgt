@@ -6,10 +6,7 @@ row: its name says which. The gate builds the module and gives its path in RICEM
 
 import importlib.machinery
 import importlib.util
-import json
 import os
-import shutil
-import subprocess
 import tomllib
 from pathlib import Path
 from types import ModuleType
@@ -44,29 +41,23 @@ def native() -> ModuleType:
 
 
 def ctypes_error(code: int) -> _errors.CgtError:
-    """Return the exception that the ctypes layer raises for the status `code`, with an empty detail."""
+    """Return the exception of the ctypes layer for the status `code` and an empty detail."""
     with pytest.raises(_errors.CgtError) as raised:
         _errors.check(code, _native.ErrorDetail())
     return raised.value
 
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
-    """Scenario 'pyo3 package is outside the root workspace'."""
-    cargo = shutil.which("cargo")
-    assert cargo is not None
-    out = subprocess.run(
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    data = json.loads(out)
-    manifests = {Path(p["manifest_path"]).resolve() for p in data["packages"]}
-    assert (PACKAGE / "Cargo.toml").resolve() not in manifests
-    assert (ROOT / "capi" / "Cargo.toml").resolve() in manifests
+    """Scenario 'pyo3 package is outside the root workspace'.
+
+    The gate step also runs `cargo metadata` at the root and fails if `python/pyo3` is a member.
+    """
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert root["workspace"]["exclude"] == ["python/pyo3"]
+    assert not any(m.startswith("python") for m in root["workspace"]["members"])
+    package = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
+    assert "workspace" in package
+    assert (PACKAGE / "Cargo.lock").is_file()
 
 
 def test_pyo3_package_builds_with_root_lints() -> None:
@@ -119,4 +110,5 @@ def test_gate_builds_the_pyo3_package() -> None:
     """Scenario 'gate builds the pyo3 package': the gate has the pyo3 build and lint step."""
     gate = (ROOT / "tools" / "gate.sh").read_text(encoding="utf-8")
     assert 'step "Python: pyo3 package build and lint (python/pyo3)"' in gate
+    assert "cargo metadata --offline --no-deps" in gate
     assert gate.index("pyo3 package build") < gate.index("package tests under pytest")

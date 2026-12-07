@@ -342,6 +342,10 @@ step "Python: pyo3 package build and lint (python/pyo3)"
   CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo build --offline --locked $J --release
 )
 test -s target/pyo3/release/lib_native_pyo3.so
+cargo metadata --offline --no-deps --format-version 1 | python3 -I -c '
+import json, sys
+names = [p["manifest_path"] for p in json.load(sys.stdin)["packages"]]
+sys.exit("python/pyo3 is a root workspace member" if any("/python/pyo3/" in n for n in names) else 0)'
 
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
