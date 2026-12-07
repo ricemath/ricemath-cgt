@@ -100,6 +100,13 @@ fn got_game(function: &str, args: &str) -> Option<String> {
                 .fold(0, |a, b| a ^ b);
             x.to_string()
         }
+        _ => return got_surreal(function, &c),
+    })
+}
+
+/// The surreal and Hackenbush rows.
+fn got_surreal(function: &str, c: &[&str]) -> Option<String> {
+    Some(match function {
         "birthday" => birthday(dy(c[0]).unwrap()).to_string(),
         "sign_expansion" => {
             let mut out = vec![0i8; c[1].parse().unwrap()];
