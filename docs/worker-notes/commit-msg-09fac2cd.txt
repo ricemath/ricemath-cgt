@@ -1,0 +1,8 @@
+CGT-SVERIF-FIX-R2-5: binding fresh replays, cgo status kinds, report D5.5-D5.9
+
+- go/cgo: fresh oracle replay (pure Go and cgo), corrupted expectation, status kinds 1 and 2
+- python/wasm: fresh replays keep integer-only rows of the regenerated fresh_points.tsv
+- python: wrap a long test signature (ruff E501)
+- docs/sverif/report.md: D5.5 to D5.9 closed with the named tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
