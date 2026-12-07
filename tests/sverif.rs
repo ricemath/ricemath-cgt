@@ -186,10 +186,7 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(Dyadic, Dyadic) -> Result<Dyadic, Error> = Dyadic::try_add;
     assert_eq!(MAX_POINTS, 32);
     let _: fn(Dyadic) -> Result<Thermograph, Error> = thermograph_of_number;
-    let _: fn(
-        &[ricemath_cgt::Thermograph],
-        &[ricemath_cgt::Thermograph],
-    ) -> Result<ricemath_cgt::Thermograph, Error> = thermograph;
+    let _: fn(&[Thermograph], &[Thermograph]) -> Result<Thermograph, Error> = thermograph;
 }
 
 #[test]
@@ -445,7 +442,7 @@ fn d4_5_to_7_nim_positions() {
         match nim_winning_move(&heaps) {
             Some((i, v)) => {
                 assert!(v < heaps[i]);
-                let mut h = heaps;
+                let mut h = heaps.clone();
                 h[i] = v;
                 assert_eq!(h.iter().fold(0, |s, h| s ^ h), 0);
             }
