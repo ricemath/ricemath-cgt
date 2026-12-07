@@ -1,12 +1,8 @@
 //! SVERIF check: the crate against the fresh oracle points of `tests/sverif/generated/fresh_points.tsv`.
 //! The crate is exact integer arithmetic, so each comparison is an equality of exact text.
 
-use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::{
-    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
-    is_wythoff_p_position, lasker_nim_grundy, lasker_nim_is_p_position,
-    misere_nim_is_p_position, moore_nim_is_p_position, octal_grundy, octal_period,
-    staircase_nim_winning_move, subtraction_grundy, subtraction_period, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
+    is_wythoff_p_position, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
     nim_trace, nim_winning_move, wythoff_pair, wythoff_winning_move,
 };
 
@@ -49,7 +45,9 @@ fn sum_blue_red(args: &str) -> String {
     let mut total = Dyadic::new(0, 0).unwrap();
     for s in args.split(',') {
         let blue: Vec<bool> = s.chars().map(|c| c == 'B').collect();
-        total = total.try_add(blue_red_string_value(&blue).unwrap()).unwrap();
+        total = total
+            .try_add(blue_red_string_value(&blue).unwrap())
+            .unwrap();
     }
     total.to_string()
 }
@@ -63,9 +61,9 @@ fn got_game(function: &str, args: &str) -> Option<String> {
             moore_nim_is_p_position(&list_u64(c[0]), c[1].parse().unwrap())
                 .map_or("error:InvalidInput".to_string(), |b| b.to_string())
         }
-        "staircase_nim_winning_move" => pair(
-            staircase_nim_winning_move(&list_u64(c[0])).map(|(i, v)| (i as u64, v)),
-        ),
+        "staircase_nim_winning_move" => {
+            pair(staircase_nim_winning_move(&list_u64(c[0])).map(|(i, v)| (i as u64, v)))
+        }
         "lasker_nim_is_p_position" => lasker_nim_is_p_position(&list_u64(c[0])).to_string(),
         "lasker_nim_grundy" => lasker_nim_grundy(c[0].parse().unwrap()).to_string(),
         "subtraction_grundy" => {
@@ -108,7 +106,10 @@ fn got_game(function: &str, args: &str) -> Option<String> {
             match sign_expansion(dy(c[0]).unwrap(), &mut out) {
                 Ok(n) => format!(
                     "{n};{}",
-                    out[..n].iter().map(|&s| if s > 0 { '+' } else { '-' }).collect::<String>()
+                    out[..n]
+                        .iter()
+                        .map(|&s| if s > 0 { '+' } else { '-' })
+                        .collect::<String>()
                 ),
                 Err(_) => "error:InvalidInput".to_string(),
             }
@@ -117,7 +118,9 @@ fn got_game(function: &str, args: &str) -> Option<String> {
             let signs: Vec<i8> = if c[0] == "empty" {
                 vec![]
             } else {
-                c[0].chars().map(|ch| if ch == '+' { 1 } else { -1 }).collect()
+                c[0].chars()
+                    .map(|ch| if ch == '+' { 1 } else { -1 })
+                    .collect()
             };
             from_sign_expansion(&signs).unwrap().to_string()
         }
@@ -293,6 +296,10 @@ fn report_rows_d5_d6_d7_have_result_and_evidence() {
 // ---- SVERIF-FIX-1: checks for statements of D1, D3 and D4 that SVERIF-2 skipped. ----
 
 use ricemath_cgt::hackenbush::green_graph_value;
+use ricemath_cgt::nimpos::{
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+};
+use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::{
     Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
     from_sign_expansion, green_tree_value, misere_nim_is_p_position, moore_nim_is_p_position,
@@ -366,10 +373,10 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(u128) -> Result<u128, Error> = ricemath_cgt::nimfield::nim_inverse_128;
     let _: fn(u64, u64) -> Result<u64, Error> = ricemath_cgt::nimfield::nim_discrete_log;
     let _: fn(u64) -> bool = ricemath_cgt::nimfield::nim_is_primitive;
-    let _: fn(&[u64]) -> Move = ricemath_cgt::nimpos::staircase_nim_winning_move;
-    let _: fn(u64) -> u64 = ricemath_cgt::nimpos::lasker_nim_grundy;
-    let _: fn(&[u64]) -> bool = ricemath_cgt::nimpos::lasker_nim_is_p_position;
-    let _: fn(&str, &mut [u32]) -> Result<(), Error> = ricemath_cgt::octal::hex_grundy;
+    let _: fn(&[u64]) -> Move = staircase_nim_winning_move;
+    let _: fn(u64) -> u64 = lasker_nim_grundy;
+    let _: fn(&[u64]) -> bool = lasker_nim_is_p_position;
+    let _: fn(&str, &mut [u32]) -> Result<(), Error> = hex_grundy;
     let _: fn(u64) -> Result<(u64, u64), Error> = wythoff_pair;
     let _: fn(u64, u64) -> bool = is_wythoff_p_position;
     let _: fn(u64, u64) -> Option<(u64, u64)> = wythoff_winning_move;
@@ -846,7 +853,12 @@ fn fresh_surreal_functions_match_oracle() {
 #[test]
 fn fresh_hackenbush_routes_and_string_sums_match_oracle() {
     at_least(
-        &["blue_red_string_value", "blue_red_sum", "green_tree_value", "green_graph_value"],
+        &[
+            "blue_red_string_value",
+            "blue_red_sum",
+            "green_tree_value",
+            "green_graph_value",
+        ],
         6,
     );
 }
@@ -878,5 +890,8 @@ fn blue_red_value_of_a_string_sum_is_the_sum_of_values() {
     let b = [false, false, true, true];
     let va = blue_red_string_value(&a).unwrap();
     let vb = blue_red_string_value(&b).unwrap();
-    assert_eq!(sum_blue_red("BRB,RRBB"), va.try_add(vb).unwrap().to_string());
+    assert_eq!(
+        sum_blue_red("BRB,RRBB"),
+        va.try_add(vb).unwrap().to_string()
+    );
 }
