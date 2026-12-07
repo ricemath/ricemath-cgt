@@ -10,6 +10,9 @@ import argparse
 import importlib
 import pathlib
 import sys
+from collections.abc import Callable, Sequence
+from fractions import Fraction
+from typing import TypeVar
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -18,6 +21,7 @@ mp = importlib.import_module("mpmath")
 
 DATE = "2026-12-06"
 M64 = 2**64
+T = TypeVar("T")
 
 
 class Draw:
@@ -43,7 +47,7 @@ class Draw:
         wide = (self.next64() << 64) | self.next64()
         return lo + wide % n
 
-    def choice(self, items: tuple) -> int:
+    def choice(self, items: Sequence[T]) -> T:
         """Return one of the items."""
         return items[self.randrange(len(items))]
 
@@ -117,6 +121,176 @@ def rows() -> list[tuple[str, str, str, str]]:
         w = f.nim_winning_move_o(tuple(h))
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
+    out += game_rows()
+    return out
+
+
+def lst(values: list) -> str:
+    """Format a list of integers."""
+    return ",".join(map(str, values))
+
+
+def err(fn: Callable[..., object], *a: object) -> str:
+    """Return error:InvalidInput when the oracle function raises InvalidInputError."""
+    try:
+        fn(*a)
+    except f.InvalidInputError:
+        return "error:InvalidInput"
+    message = "oracle did not reject the input"
+    raise SystemExit(message)
+
+
+def rand_dyadic(r: Draw) -> Fraction:
+    """Return a fresh dyadic m / 2^k with k up to 6."""
+    k = r.randrange(0, 7)
+    return Fraction(r.randrange(-3000, 3000), 2**k)
+
+
+Rows = list[tuple[str, str, str, str]]
+
+
+def heaps(r: Draw, maxlen: int, top: int) -> list[int]:
+    """Draw a short list of heap sizes below top."""
+    return [r.randrange(0, top) for _ in range(r.randrange(1, maxlen))]
+
+
+
+def nim_variant_rows(r: Draw, out: Rows) -> None:
+    """Rows for misere, Moore, staircase and Lasker Nim."""
+    nv = importlib.import_module("gen_nim_variants")
+    for _ in range(12):
+        h = heaps(r, 8, r.choice((3, 9, 40, 2**20)))
+        add(out, "misere_nim_is_p_position", (lst(h),), str(f.misere_p_o(h)).lower())
+        k = r.randrange(1, 5)
+        add(out, "moore_nim_is_p_position", (lst(h), k), str(f.moore_p_o(h, k)).lower())
+    for fixed in ([1, 1, 1], [1, 1], [2, 3, 1]):
+        add(out, "misere_nim_is_p_position", (lst(fixed),), str(f.misere_p_o(fixed)).lower())
+    add(out, "moore_nim_is_p_position", ("3,5", 0), err(f.moore_p_o, [3, 5], 0))
+    for _ in range(12):
+        c = heaps(r, 9, r.choice((4, 30, 500)))
+        mv = nv.stair_move(c)
+        res = "none" if mv is None else f"{mv[0]};{mv[1]}"
+        add(out, "staircase_nim_winning_move", (lst(c),), res)
+        h = heaps(r, 6, r.choice((8, 1000, 2**40)))
+        add(out, "lasker_nim_is_p_position", (lst(h),), str(nv.lasker_p(h)).lower())
+        n = r.randrange(0, 2**r.choice((4, 30, 62)))
+        add(out, "lasker_nim_grundy", (n,), nv.lasker_g(n))
+
+
+def subtraction_rows(r: Draw, out: Rows) -> None:
+    """Rows for subtraction games."""
+    for _ in range(10):
+        s = sorted({r.randrange(1, r.choice((6, 12, 20))) for _ in range(r.randrange(1, 5))})
+        n = r.randrange(20, 90)
+        add(out, "subtraction_grundy", (lst(s), n), lst(f.subtraction_grundy_o(s, n)))
+        pre, per = f.minimal_period(f.subtraction_grundy_o(s, 2000), max(s))
+        if (pre, per) != f.subtraction_period_s(s):
+            message = "subtraction period routes differ"
+            raise SystemExit(message)
+        add(out, "subtraction_period", (lst(s),), f"{pre};{per}")
+
+
+def octal_pair(out: Rows, code: str, n: int, m: int) -> None:
+    """Add the octal Grundy and period rows of one code."""
+    add(out, "octal_grundy", (code, n), lst(f.octal_grundy_o(code, n)))
+    p = f.octal_period_o(code, f.octal_grundy_o(code, m))
+    add(out, "octal_period", (code, m), "none" if p is None else f"{p[0]};{p[1]}")
+
+
+def octal_rows(r: Draw, out: Rows) -> None:
+    """Rows for octal games, error cases and sums."""
+    for _ in range(8):
+        digits = "".join(str(r.randrange(0, 8)) for _ in range(r.randrange(2, 6)))
+        code = "0." + digits.rstrip("0")
+        if code != "0.":
+            octal_pair(out, code, 60, 400)
+    for code in ("0.77", "0.137", "0.6", "0.35"):
+        octal_pair(out, code, 90, 500)
+    for code in ("0.8", "1.7", "0.70", "0.", "0.12345678901234567890123456789012345"):
+        add(out, "octal_grundy", (code, 20), err(f.parse_octal, code))
+    for a, b in ((20, 14), (7, 33), (12, 12), (25, 31)):
+        for code in ("0.77", "0.137"):
+            digits = tuple(f.parse_octal(code))
+            g = f.octal_position_grundy_s(digits, (a, b))
+            add(out, "octal_sum_grundy", (code, f"{a},{b}"), g)
+
+
+def hex_rows(r: Draw, out: Rows) -> None:
+    """Rows for hexadecimal games."""
+    hx = importlib.import_module("gen_hex_games")
+    for _ in range(6):
+        tail = "".join("0123456789abcdef"[r.randrange(0, 16)] for _ in range(r.randrange(2, 5)))
+        code = r.choice(("0", "4")) + "." + tail
+        t = hx.table(code, 40)
+        add(out, "hex_grundy", (code, 40), "error:InvalidInput" if t is None else lst(t))
+    add(out, "hex_grundy", ("5.1", 10), "error:InvalidInput")
+    add(out, "hex_grundy", ("4.07", 40), lst(hx.table("4.07", 40)))
+
+
+def dyadic_rows(r: Draw, out: Rows) -> None:
+    """Rows for surreal number functions."""
+    for _ in range(14):
+        x = rand_dyadic(r)
+        add(out, "birthday", (f.dy(x),), f.birthday_o(x))
+        s = f.sign_expansion_o(x)
+        if s:
+            add(out, "sign_expansion", (f.dy(x), len(s) + 3), f"{len(s)};{s}")
+            add(out, "sign_expansion", (f.dy(x), len(s) - 1), "error:InvalidInput")
+        add(out, "from_sign_expansion", (s or "empty",), f.dy(f.from_sign_expansion_o(s)))
+        opts = f.canonical_options_o(x)
+        add(out, "canonical_options", (f.dy(x),),
+            ";".join("none" if v is None else f.dy(v) for v in opts))
+        a = rand_dyadic(r)
+        b = a + Fraction(r.randrange(1, 400), 2**r.randrange(0, 7))
+        add(out, "simplest_between", (f.dy(a), f.dy(b)), f.dy(f.simplest_between_o(a, b)))
+        add(out, "simplest_between", ("none", f.dy(b)), f.dy(f.simplest_between_o(None, b)))
+        add(out, "simplest_between", (f.dy(a), "none"), f.dy(f.simplest_between_o(a, None)))
+
+
+def blue_red_rows(r: Draw, out: Rows) -> None:
+    """Rows for Blue-Red Hackenbush strings."""
+    for _ in range(14):
+        s = "".join(r.choice("BR") for _ in range(r.randrange(1, 14)))
+        add(out, "blue_red_string_value", (s,), f.dy(f.blue_red_o(s)))
+        if f.blue_red_s(s) != f.blue_red_o(s):
+            message = "blue-red routes differ"
+            raise SystemExit(message)
+    for _ in range(8):
+        a = "".join(r.choice("BR") for _ in range(r.randrange(1, 9)))
+        b = "".join(r.choice("BR") for _ in range(r.randrange(1, 9)))
+        add(out, "blue_red_sum", (f"{a},{b}",), f.dy(f.blue_red_o(a) + f.blue_red_o(b)))
+
+
+def green_rows(r: Draw, out: Rows) -> None:
+    """Rows for Green Hackenbush trees and graphs."""
+    gg = importlib.import_module("gen_green_graph")
+    for _ in range(10):
+        par = [r.randrange(0, i) for i in range(1, r.randrange(1, 10) + 1)]
+        v = f.green_tree_o(par)
+        if f.green_tree_s(par) != v:
+            message = "green tree routes differ"
+            raise SystemExit(message)
+        add(out, "green_tree_value", (lst(par),), v)
+    for _ in range(10):
+        nvx = r.randrange(3, 7)
+        raw = tuple((r.randrange(0, nvx), r.randrange(0, nvx)) for _ in range(r.randrange(2, 8)))
+        edges = tuple(e for e in raw if e[0] != e[1])
+        if not edges:
+            continue
+        v = gg.fusion(edges)
+        if gg.search(edges) != v:
+            message = "green graph routes differ"
+            raise SystemExit(message)
+        add(out, "green_graph_value", (",".join(f"{u}-{w}" for u, w in edges),), v)
+
+
+def game_rows() -> Rows:
+    """Rows of D2.9 to D2.16, D4.9 and D4.14. A separate stream keeps the older rows unchanged."""
+    r = Draw(20261207)
+    out: Rows = []
+    for part in (nim_variant_rows, subtraction_rows, octal_rows, hex_rows,
+                 dyadic_rows, blue_red_rows, green_rows):
+        part(r, out)
     return out
 
 
