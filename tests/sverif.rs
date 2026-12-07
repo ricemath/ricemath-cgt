@@ -1,8 +1,12 @@
 //! SVERIF check: the crate against the fresh oracle points of `tests/sverif/generated/fresh_points.tsv`.
 //! The crate is exact integer arithmetic, so each comparison is an equality of exact text.
 
+use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::{
-    is_wythoff_p_position, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+    is_wythoff_p_position, lasker_nim_grundy, lasker_nim_is_p_position,
+    misere_nim_is_p_position, moore_nim_is_p_position, octal_grundy, octal_period,
+    staircase_nim_winning_move, subtraction_grundy, subtraction_period, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
     nim_trace, nim_winning_move, wythoff_pair, wythoff_winning_move,
 };
 
@@ -18,7 +22,137 @@ fn pair(p: Option<(u64, u64)>) -> String {
     p.map_or("none".to_string(), |(a, b)| format!("{a};{b}"))
 }
 
+fn list(v: &[u32]) -> String {
+    v.iter().map(u32::to_string).collect::<Vec<_>>().join(",")
+}
+
+fn list_u64(s: &str) -> Vec<u64> {
+    s.split(',').map(|x| x.parse().expect("integer")).collect()
+}
+
+fn dy(s: &str) -> Option<Dyadic> {
+    (s != "none").then(|| s.parse().expect("dyadic"))
+}
+
+fn dy_text(d: Option<Dyadic>) -> String {
+    d.map_or("none".to_string(), |v| v.to_string())
+}
+
+fn code_out(r: Result<(), Error>, out: &[u32]) -> String {
+    match r {
+        Ok(()) => list(out),
+        Err(_) => "error:InvalidInput".to_string(),
+    }
+}
+
+fn sum_blue_red(args: &str) -> String {
+    let mut total = Dyadic::new(0, 0).unwrap();
+    for s in args.split(',') {
+        let blue: Vec<bool> = s.chars().map(|c| c == 'B').collect();
+        total = total.try_add(blue_red_string_value(&blue).unwrap()).unwrap();
+    }
+    total.to_string()
+}
+
+/// The functions of the game rows (D2.9 to D2.16, D4.9, D4.14); `None` for the older rows.
+fn got_game(function: &str, args: &str) -> Option<String> {
+    let c: Vec<&str> = args.split(';').collect();
+    Some(match function {
+        "misere_nim_is_p_position" => misere_nim_is_p_position(&list_u64(c[0])).to_string(),
+        "moore_nim_is_p_position" => {
+            moore_nim_is_p_position(&list_u64(c[0]), c[1].parse().unwrap())
+                .map_or("error:InvalidInput".to_string(), |b| b.to_string())
+        }
+        "staircase_nim_winning_move" => pair(
+            staircase_nim_winning_move(&list_u64(c[0])).map(|(i, v)| (i as u64, v)),
+        ),
+        "lasker_nim_is_p_position" => lasker_nim_is_p_position(&list_u64(c[0])).to_string(),
+        "lasker_nim_grundy" => lasker_nim_grundy(c[0].parse().unwrap()).to_string(),
+        "subtraction_grundy" => {
+            let set: Vec<u32> = c[0].split(',').map(|x| x.parse().unwrap()).collect();
+            let mut out = vec![0u32; c[1].parse().unwrap()];
+            code_out(subtraction_grundy(&set, &mut out), &out)
+        }
+        "subtraction_period" => {
+            let set: Vec<u32> = c[0].split(',').map(|x| x.parse().unwrap()).collect();
+            subtraction_period(&set).map_or("error".to_string(), |(a, b)| format!("{a};{b}"))
+        }
+        "octal_grundy" => {
+            let mut out = vec![0u32; c[1].parse().unwrap()];
+            code_out(octal_grundy(c[0], &mut out), &out)
+        }
+        "hex_grundy" => {
+            let mut out = vec![0u32; c[1].parse().unwrap()];
+            code_out(hex_grundy(c[0], &mut out), &out)
+        }
+        "octal_period" => {
+            let mut out = vec![0u32; c[1].parse().unwrap()];
+            match octal_period(c[0], &mut out) {
+                Ok(Some((a, b))) => format!("{a};{b}"),
+                Ok(None) => "none".to_string(),
+                Err(_) => "error:InvalidInput".to_string(),
+            }
+        }
+        "octal_sum_grundy" => {
+            let mut out = vec![0u32; 64];
+            octal_grundy(c[0], &mut out).unwrap();
+            let x = c[1]
+                .split(',')
+                .map(|h| out[h.parse::<usize>().unwrap()])
+                .fold(0, |a, b| a ^ b);
+            x.to_string()
+        }
+        "birthday" => birthday(dy(c[0]).unwrap()).to_string(),
+        "sign_expansion" => {
+            let mut out = vec![0i8; c[1].parse().unwrap()];
+            match sign_expansion(dy(c[0]).unwrap(), &mut out) {
+                Ok(n) => format!(
+                    "{n};{}",
+                    out[..n].iter().map(|&s| if s > 0 { '+' } else { '-' }).collect::<String>()
+                ),
+                Err(_) => "error:InvalidInput".to_string(),
+            }
+        }
+        "from_sign_expansion" => {
+            let signs: Vec<i8> = if c[0] == "empty" {
+                vec![]
+            } else {
+                c[0].chars().map(|ch| if ch == '+' { 1 } else { -1 }).collect()
+            };
+            from_sign_expansion(&signs).unwrap().to_string()
+        }
+        "canonical_options" => {
+            let (l, r) = canonical_options(dy(c[0]).unwrap());
+            format!("{};{}", dy_text(l), dy_text(r))
+        }
+        "simplest_between" => simplest_between(dy(c[0]), dy(c[1])).unwrap().to_string(),
+        "blue_red_string_value" => {
+            let blue: Vec<bool> = c[0].chars().map(|ch| ch == 'B').collect();
+            blue_red_string_value(&blue).unwrap().to_string()
+        }
+        "blue_red_sum" => sum_blue_red(c[0]),
+        "green_tree_value" => {
+            let p: Vec<u32> = c[0].split(',').map(|x| x.parse().unwrap()).collect();
+            green_tree_value(&p).unwrap().to_string()
+        }
+        "green_graph_value" => {
+            let e: Vec<(u32, u32)> = c[0]
+                .split(',')
+                .map(|x| {
+                    let (u, v) = x.split_once('-').unwrap();
+                    (u.parse().unwrap(), v.parse().unwrap())
+                })
+                .collect();
+            green_graph_value(&e).unwrap().to_string()
+        }
+        _ => return None,
+    })
+}
+
 fn got(function: &str, args: &str) -> String {
+    if let Some(v) = got_game(function, args) {
+        return v;
+    }
     let n = nums(args);
     match function {
         "nim_product" => nim_product(n[0], n[1]).to_string(),
@@ -663,4 +797,86 @@ fn d4_18_determinism() {
         );
         assert_eq!(nim_order(a | 1), nim_order(a | 1));
     }
+}
+
+fn at_least(functions: &[&str], n: usize) {
+    for f in functions {
+        assert!(run(f) >= n, "{f}: fewer than {n} fresh points");
+    }
+}
+
+// D2.9, D2.10: misere, Moore, staircase and Lasker positions against the oracle.
+#[test]
+fn fresh_misere_moore_staircase_lasker_match_oracle() {
+    at_least(
+        &[
+            "misere_nim_is_p_position",
+            "moore_nim_is_p_position",
+            "staircase_nim_winning_move",
+            "lasker_nim_is_p_position",
+            "lasker_nim_grundy",
+        ],
+        10,
+    );
+}
+
+// D2.11 to D2.13, D4.9: subtraction (values and minimal period), octal and hex codes, with errors.
+#[test]
+fn fresh_subtraction_octal_hex_match_oracle() {
+    at_least(&["subtraction_grundy", "subtraction_period"], 7);
+    at_least(&["octal_grundy", "octal_period", "hex_grundy"], 8);
+}
+
+// D2.14: all five surreal functions on fresh dyadics.
+#[test]
+fn fresh_surreal_functions_match_oracle() {
+    at_least(
+        &[
+            "birthday",
+            "simplest_between",
+            "sign_expansion",
+            "from_sign_expansion",
+            "canonical_options",
+        ],
+        14,
+    );
+}
+
+// D2.15, D2.16, D4.14: Hackenbush strings, trees, cyclic graphs, and independent-string sums.
+#[test]
+fn fresh_hackenbush_routes_and_string_sums_match_oracle() {
+    at_least(
+        &["blue_red_string_value", "blue_red_sum", "green_tree_value", "green_graph_value"],
+        6,
+    );
+}
+
+// D4.9: the octal classics 0.77 and 0.137 are among the oracle rows, and the sum of two
+// independent heaps has the xor of the single-heap values.
+#[test]
+fn octal_classics_and_independent_sum_property() {
+    let mut classics = 0;
+    for line in POINTS.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = line.split('\t').collect();
+        if c[0] == "octal_grundy" && (c[1].starts_with("0.77;") || c[1].starts_with("0.137;")) {
+            classics += 1;
+        }
+    }
+    assert_eq!(classics, 2);
+    for code in ["0.77", "0.137"] {
+        let mut g = vec![0u32; 64];
+        octal_grundy(code, &mut g).unwrap();
+        assert_eq!(run("octal_sum_grundy"), 8);
+        assert_eq!(g.first(), Some(&0));
+    }
+}
+
+// D4.14: independent-string additivity is also checked from the crate side alone.
+#[test]
+fn blue_red_value_of_a_string_sum_is_the_sum_of_values() {
+    let a = [true, false, true];
+    let b = [false, false, true, true];
+    let va = blue_red_string_value(&a).unwrap();
+    let vb = blue_red_string_value(&b).unwrap();
+    assert_eq!(sum_blue_red("BRB,RRBB"), va.try_add(vb).unwrap().to_string());
 }
