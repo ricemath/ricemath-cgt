@@ -274,3 +274,71 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_CGT_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_CGT_RESULTS"):
         read_rows()
+
+
+FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+# Fresh rows whose arguments and outputs are plain integers; other rows (dyadic text,
+# strings, edge lists) have a separate text form and are replayed by the Rust/Go tests.
+FRESH_INTEGER_FUNCTIONS = frozenset(
+    {
+        "nim_product",
+        "nim_square",
+        "nim_power",
+        "nim_inverse",
+        "nim_sqrt",
+        "nim_trace",
+        "nim_order",
+        "wythoff_pair",
+        "is_wythoff_p_position",
+        "wythoff_winning_move",
+        "nim_winning_move",
+    }
+)
+
+
+def fresh_rows() -> list[tuple[str, tuple, str]]:
+    """Parse the generated fresh oracle rows (none is in exact.tsv)."""
+    rows = []
+    for line in FRESH.read_text().splitlines():
+        if line.startswith("#"):
+            continue
+        fn, args, oracle, _ = line.split("\t")
+        if fn not in FRESH_INTEGER_FUNCTIONS:
+            continue
+        if fn == "nim_winning_move":
+            parsed: tuple = ([int(x) for x in args.split(",")],)
+        else:
+            parsed = tuple(int(x) for x in args.split(";"))
+        rows.append((fn, parsed, oracle))
+    return rows
+
+
+def fresh_text(fn: str, args: tuple) -> str:
+    """Run one binding function and print the result in the oracle text format."""
+    try:
+        value = getattr(cgt, fn)(*args)
+    except cgt.NoValueError:
+        return "error:NoValue"
+    if isinstance(value, bool):
+        return str(value).lower()
+    if value is None:
+        return "none"
+    if isinstance(value, tuple):
+        return ";".join(str(x) for x in value)
+    return str(value)
+
+
+def test_fresh_oracle_points_agree_exactly() -> None:
+    """Given fresh oracle rows absent from exact.tsv, when replayed, then every output is equal."""
+    rows = fresh_rows()
+    assert len(rows) >= 60
+    assert {r[0] for r in rows} >= {"nim_product", "wythoff_pair", "nim_winning_move"}
+    bad = [(fn, a, o, fresh_text(fn, a)) for fn, a, o in rows if fresh_text(fn, a) != o]
+    assert not bad
+
+
+def test_corrupted_fresh_expectation_is_rejected() -> None:
+    """Given a temporary corrupted expectation, when compared, then the replay rejects it."""
+    fn, args, oracle = next(r for r in fresh_rows() if r[0] == "nim_product")
+    assert fresh_text(fn, args) == oracle
+    assert fresh_text(fn, args) != str(int(oracle) ^ 1)
