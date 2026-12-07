@@ -125,7 +125,10 @@ def rand_option() -> object:
 
 def staircase(n: int) -> object:
     """Return a game whose left wall has two kinks for each of n hot left options."""
-    left = [([Fraction(12 + 2 * i) - Fraction(i, 4)], [Fraction(10) - Fraction(i, 4)]) for i in range(n)]
+    left = [
+        ([Fraction(12 + 2 * i) - Fraction(i, 4)], [Fraction(10) - Fraction(i, 4)])
+        for i in range(n)
+    ]
     return (left, [Fraction(-100)])
 
 
@@ -141,7 +144,10 @@ def thermo_rows(out: list[tuple[str, str, str, str]]) -> None:
         except f.NoValueError:
             continue
         games.append(g)
-    games += [([Fraction(3)], [Fraction(-1)]), ([[[Fraction(2)], [Fraction(0)]]], [Fraction(-3, 2)])]
+    games += [
+        ([Fraction(3)], [Fraction(-1)]),
+        ([[[Fraction(2)], [Fraction(0)]]], [Fraction(-3, 2)]),
+    ]
     for g in games:
         th = f.thermo_game_o(g)
         pw = f.Pointwise(g)
@@ -155,7 +161,12 @@ def thermo_rows(out: list[tuple[str, str, str, str]]) -> None:
                 raise SystemExit(message)
             cells.append(f"{frac_text(t)}:{frac_text(lw)}:{frac_text(rw)}")
         add(out, "thermograph_pointwise", (game_text(g),), " ".join(cells))
-    for g in ([Fraction(1)], [Fraction(5)]), ([Fraction(-5)], [Fraction(5)]), ([Fraction(-3, 2)], [Fraction(1, 4)]):
+    hidden = (
+        ([Fraction(1)], [Fraction(5)]),
+        ([Fraction(-5)], [Fraction(5)]),
+        ([Fraction(-3, 2)], [Fraction(1, 4)]),
+    )
+    for g in hidden:
         try:
             f.thermograph_o([f.thermo_game_o(x) for x in g[0]], [f.thermo_game_o(x) for x in g[1]])
             f.Pointwise(g).solve()
@@ -164,6 +175,10 @@ def thermo_rows(out: list[tuple[str, str, str, str]]) -> None:
         else:
             message = f"{game_text(g)} was expected to hide a number"
             raise SystemExit(message)
+
+
+def size_rows(out: list[tuple[str, str, str, str]]) -> None:
+    """Add the wall-size witness rows."""
     old = f.MAX_POINTS
     f.MAX_POINTS = 10**6
     try:
@@ -207,6 +222,7 @@ def rows() -> list[tuple[str, str, str, str]]:
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
     thermo_rows(out)
+    size_rows(out)
     return out
 
 
