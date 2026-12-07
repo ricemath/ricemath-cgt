@@ -11,9 +11,9 @@ import importlib
 import importlib.util
 import pathlib
 import sys
-from types import ModuleType
 from collections.abc import Callable, Sequence
 from fractions import Fraction
+from types import ModuleType
 from typing import TypeVar
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]

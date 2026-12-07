@@ -1,0 +1,1 @@
+- Tree had no conflict markers; fixed ruff I001 import order in tools/sverif/fresh_points.py.
