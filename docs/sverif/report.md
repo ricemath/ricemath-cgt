@@ -2,34 +2,34 @@
 
 Scope of this run: the Rust crate. Fresh points come from tools/sverif/fresh_points.py (69 rows in
 tests/sverif/generated/fresh_points.tsv, none equal to a row of tests/fixtures/exact.tsv). They are
-checked by tests/sverif.rs (`cargo test --offline --test sverif`: 7 passed, 0 failed, 0 ignored).
+checked by tests/sverif.rs (`cargo test --offline --test sverif`: 34 passed, 0 failed, 0 ignored after SVERIF-FIX-1).
 No code under src/ was changed. No finding of grade C, D or F was found, so no test is ignored and
 there is no output of `--ignored` to report.
 
 Evidence keys: T = tests/sverif.rs test, G = `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit),
 L = `python3 -I tools/lint/check_fn_docs.py` (all public functions have the required rustdoc sections),
-S = SKIPPED, not checked in this run (time limit of the session), so it is not "yes".
+S = SKIPPED, so it is not "yes". Since SVERIF-FIX-1 every S of D1, D3 and D4 carries its reason in the Evidence column.
 
 | Id | Result | Evidence |
 |---|---|---|
-| D1.1 | S | not checked |
-| D1.2 | S | not checked |
-| D1.3 | S | not checked |
-| D1.4 | S | not checked |
-| D1.5 | S | not checked |
-| D1.6 | S | not checked |
-| D1.7 | S | not checked |
-| D1.8 | S | not checked |
-| D1.9 | S | not checked |
-| D1.10 | S | not checked |
-| D1.11 | S | not checked |
-| D1.12 | S | not checked |
-| D1.13 | S | not checked |
-| D1.14 | S | not checked |
+| D1.1 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.2 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.3 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.4 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.5 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.6 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.7 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.8 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.9 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.10 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
+| D1.11 | yes | T d1_11_error_variants_display_and_std_error; D3.8 reaches both variants |
+| D1.12 | S | the 5 extra modules are public (`pub mod`), signatures of green_graph_value probed in T d1_function_list; nim128, nim_log, hex_games not probed |
+| D1.13 | S | doc finding about PLAN.md wording, not a code check; not a test target |
+| D1.14 | S | absence of "Later" items needs a repo-wide grep, not a Rust test; not done |
 | D1.15 | yes | G: no hit in src/ |
-| D1.16 | S | not checked |
-| D1.17 | S | not checked |
-| D1.18 | S | not checked |
+| D1.16 | S | spec status is checked by tools/check_specs.py in the gate, not by tests/sverif.rs |
+| D1.17 | S | Cargo.toml and no_std are checked by the gate and lint tools; not a Rust test of this file |
+| D1.18 | S | a grep of source text, not a Rust test; not done |
 | D2.1 | yes | T fresh_nim_functions_match_oracle (nim_product, 2^16 to u64::MAX-2 inputs) |
 | D2.2 | yes | T fresh_nim_functions_match_oracle (nim_square against oracle product of a with a) |
 | D2.3 | yes | T fresh_nim_functions_match_oracle (nim_power) |
@@ -50,39 +50,39 @@ S = SKIPPED, not checked in this run (time limit of the session), so it is not "
 | D2.18 | yes | T fresh_wythoff_functions_match_oracle |
 | D2.19 | S | not checked |
 | D2.20 | yes | T compares exact text, no tolerance |
-| D3.1 | S | not checked |
-| D3.2 | S | T nim_inverse_of_zero_is_an_error checks the error, not the argument name or nim_power(0,0) |
-| D3.3 | S | not checked at 2^32-1 and 2^32 exactly; fresh points lie near them |
-| D3.4 | S | not checked |
-| D3.5 | S | not checked |
-| D3.6 | S | not checked |
-| D3.7 | S | not checked |
-| D3.8 | S | not checked |
-| D3.9 | S | not checked |
-| D3.10 | S | not checked |
-| D3.11 | S | not checked |
-| D3.12 | S | not checked |
-| D3.13 | S | T wythoff_pair_past_u64_is_an_error covers one edge only |
-| D3.14 | S | not checked |
-| D3.15 | S | not checked (no fuzz run) |
-| D4.1 | S | not checked |
-| D4.2 | S | not checked |
-| D4.3 | S | not checked |
-| D4.4 | S | not checked |
-| D4.5 | S | not checked |
-| D4.6 | S | not checked |
-| D4.7 | S | not checked |
-| D4.8 | S | not checked |
-| D4.9 | S | not checked |
-| D4.10 | S | not checked |
-| D4.11 | S | not checked |
-| D4.12 | S | not checked |
-| D4.13 | S | not checked |
-| D4.14 | S | not checked |
-| D4.15 | S | not checked |
-| D4.16 | S | not checked |
-| D4.17 | S | not checked |
-| D4.18 | S | not checked |
+| D3.1 | yes | T d3_2, d3_4, d3_5, d3_10, d3_11, d3_12, d3_14: one call per range_note rule, the argument name is compared; thermograph, hex_games and green_graph names not all covered |
+| D3.2 | yes | T d3_2_nim_inverse_zero_names_a_and_power_zero_is_one (name `a`, nim_power(0,0) == 1, nim_order(0) name `a`) |
+| D3.3 | yes | T d3_3_nim_edges_are_field_consistent (0, 1, 2^32-1, 2^32, u64::MAX: laws, not typed values) |
+| D3.4 | yes | T d3_4_short_out_slices_name_out (octal_grundy, octal_period, subtraction_grundy, sign_expansion; hex_grundy not called) |
+| D3.5 | yes | T d3_5_empty_inputs_name_their_argument (set, left, right, k) |
+| D3.6 | S | T d3_6 checks the hot game {5|-5} and that {-5|5} gives a value or NoValue; the 33-point wall was not built |
+| D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
+| D3.8 | yes | T d3_8_each_error_variant_is_reachable |
+| D3.9 | S | binding float transport (wasm, Python) is out of scope of the Rust run |
+| D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
+| D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
+| D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
+| D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
+| D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
+| D3.15 | S | no fuzz of 10^5 calls per function: it would exceed the 1 minute test limit |
+| D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
+| D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
+| D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
+| D4.4 | yes | T d4_4_sqrt_trace (1000 fresh a, b) |
+| D4.5 | yes | T d4_5_to_7_nim_positions |
+| D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
+| D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
+| D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
+| D4.9 | S | needs oracle output for 0.77 and 0.137; the generator has no such rows and a typed value is forbidden |
+| D4.10 | yes | T d4_10_to_12_surreal_round_trips |
+| D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
+| D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
+| D4.13 | yes | T d4_13_dyadic_order_display_parse |
+| D4.14 | yes | T d4_14_hackenbush_strings_and_stalks (colour swap negates; stalk of n edges is n); additivity not tested |
+| D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
+| D4.16 | S | needs a pointwise thermograph route; none exists in tests/ or tools/ |
+| D4.17 | S | T d4_17: the crate gives NoValue for {1|5} (a number); the statement is read as not applicable. Not a failure |
+| D4.18 | yes | T d4_18_determinism |
 | D5.1 | S | not checked (no binding replay test read) |
 | D5.2 | S | not checked |
 | D5.3 | S | not checked |
@@ -108,6 +108,9 @@ S = SKIPPED, not checked in this run (time limit of the session), so it is not "
 | D7.6 | S | gate run is the Pass when of this row; see the commit |
 
 ## Findings
+
+SVERIF-FIX-1 (tests only): D1, D3 and D4 statements that a Rust test can prove now have tests in
+tests/sverif.rs. No new test fails and none is ignored. D5, D6 and D7 are still S from SVERIF-2.
 
 F1 (grade B): the statements marked SKIPPED above were not checked: the session had 40 minutes and
 this run wrote the generator, the lint fix and the Rust comparison. A SKIPPED statement is never

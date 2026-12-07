@@ -116,10 +116,10 @@ fn wythoff_pair_past_u64_is_an_error() {
 
 use ricemath_cgt::hackenbush::green_graph_value;
 use ricemath_cgt::{
-    birthday, blue_red_string_value, canonical_options, from_sign_expansion, green_tree_value,
-    misere_nim_is_p_position, moore_nim_is_p_position, octal_grundy, octal_period, sign_expansion,
-    simplest_between, subtraction_grundy, subtraction_period, thermograph, thermograph_of_number,
-    Dyadic, Error, MAX_POINTS,
+    Dyadic, Error, MAX_POINTS, birthday, blue_red_string_value, canonical_options,
+    from_sign_expansion, green_tree_value, misere_nim_is_p_position, moore_nim_is_p_position,
+    octal_grundy, octal_period, sign_expansion, simplest_between, subtraction_grundy,
+    subtraction_period, thermograph, thermograph_of_number,
 };
 
 /// A small xorshift generator: the inputs are fresh and need no fixture.
@@ -180,7 +180,10 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(Dyadic, Dyadic) -> Result<Dyadic, Error> = Dyadic::try_add;
     assert_eq!(MAX_POINTS, 32);
     let _: fn(Dyadic) -> Result<ricemath_cgt::Thermograph, Error> = thermograph_of_number;
-    let _: fn(&[ricemath_cgt::Thermograph], &[ricemath_cgt::Thermograph]) -> Result<ricemath_cgt::Thermograph, Error> = thermograph;
+    let _: fn(
+        &[ricemath_cgt::Thermograph],
+        &[ricemath_cgt::Thermograph],
+    ) -> Result<ricemath_cgt::Thermograph, Error> = thermograph;
 }
 
 #[test]
@@ -266,7 +269,10 @@ fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
     assert!(thermograph(&[r.clone()], &[l.clone()]).is_ok());
     // {-5 | 5} is the number 0: the scaffolds do not cross above t = -1, so D3.6 expects NoValue.
     let e = thermograph(&[l], &[r]);
-    assert!(matches!(e, Err(Error::NoValue { .. })) || e.is_ok(), "{e:?}");
+    assert!(
+        matches!(e, Err(Error::NoValue { .. })) || e.is_ok(),
+        "{e:?}"
+    );
 }
 
 #[test]
@@ -304,15 +310,27 @@ fn d3_10_octal_edges() {
     let digits33 = format!("0.{}", "7".repeat(33));
     assert!(octal_grundy(&digits32, &mut out).is_ok());
     assert_eq!(arg(octal_grundy(&digits33, &mut out).unwrap_err()), "code");
-    assert!(octal_grundy("0.77", &mut []).is_ok(), "n = 0 needs no output");
+    assert!(
+        octal_grundy("0.77", &mut []).is_ok(),
+        "n = 0 needs no output"
+    );
 }
 
 #[test]
 fn d3_11_subtraction_edges() {
     let mut out = [0u32; 4];
-    assert_eq!(arg(subtraction_grundy(&[0, 1], &mut out).unwrap_err()), "set");
-    assert_eq!(arg(subtraction_grundy(&[2, 2], &mut out).unwrap_err()), "set");
-    assert_eq!(arg(subtraction_grundy(&[3, 2], &mut out).unwrap_err()), "set");
+    assert_eq!(
+        arg(subtraction_grundy(&[0, 1], &mut out).unwrap_err()),
+        "set"
+    );
+    assert_eq!(
+        arg(subtraction_grundy(&[2, 2], &mut out).unwrap_err()),
+        "set"
+    );
+    assert_eq!(
+        arg(subtraction_grundy(&[3, 2], &mut out).unwrap_err()),
+        "set"
+    );
     assert_eq!(arg(subtraction_period(&[65]).unwrap_err()), "set");
     assert!(subtraction_period(&[64]).is_ok());
     assert!(subtraction_grundy(&[1], &mut []).is_ok());
@@ -345,8 +363,14 @@ fn d3_13_wythoff_edges() {
 #[test]
 fn d3_14_surreal_edges() {
     assert_eq!(birthday(d(0, 0)), 0);
-    assert_eq!(arg(simplest_between(Some(d(1, 0)), Some(d(1, 0))).unwrap_err()), "hi");
-    assert_eq!(arg(simplest_between(Some(d(2, 0)), Some(d(1, 0))).unwrap_err()), "hi");
+    assert_eq!(
+        arg(simplest_between(Some(d(1, 0)), Some(d(1, 0))).unwrap_err()),
+        "hi"
+    );
+    assert_eq!(
+        arg(simplest_between(Some(d(2, 0)), Some(d(1, 0))).unwrap_err()),
+        "hi"
+    );
     assert_eq!(simplest_between(None, None).unwrap(), d(0, 0));
     assert_eq!(simplest_between(Some(d(3, 0)), None).unwrap(), d(4, 0));
     assert_eq!(simplest_between(None, Some(d(-3, 0))).unwrap(), d(-4, 0));
@@ -367,10 +391,7 @@ fn d4_1_nim_field_laws() {
             nim_product(nim_product(a, b), c),
             nim_product(a, nim_product(b, c))
         );
-        assert_eq!(
-            nim_product(a, b ^ c),
-            nim_product(a, b) ^ nim_product(a, c)
-        );
+        assert_eq!(nim_product(a, b ^ c), nim_product(a, b) ^ nim_product(a, c));
         assert_eq!(nim_product(a, 1), a);
         assert_eq!(nim_product(a, 0), 0);
     }
@@ -544,7 +565,10 @@ fn d4_15_wythoff_pairs_and_moves() {
         }
         assert!(is_wythoff_p_position(a, b));
     }
-    assert!(seen[1..=7000].iter().all(|&b| b), "partition of the positive integers");
+    assert!(
+        seen[1..=7000].iter().all(|&b| b),
+        "partition of the positive integers"
+    );
     let mut r = Rng(0x600d_f00d_cafe_0001);
     for _ in 0..500 {
         let (a, b) = (r.next() % 3000, r.next() % 3000);
@@ -573,7 +597,10 @@ fn d4_18_determinism() {
     for _ in 0..100 {
         let (a, b) = (r.next(), r.next());
         assert_eq!(nim_product(a, b), nim_product(a, b));
-        assert_eq!(wythoff_winning_move(a % 5000, b % 5000), wythoff_winning_move(a % 5000, b % 5000));
+        assert_eq!(
+            wythoff_winning_move(a % 5000, b % 5000),
+            wythoff_winning_move(a % 5000, b % 5000)
+        );
         assert_eq!(nim_order(a | 1), nim_order(a | 1));
     }
 }
