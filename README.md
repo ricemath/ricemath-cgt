@@ -147,7 +147,7 @@ The package is private and not published; see [docs/wasm.md](docs/wasm.md) for b
 
 ## Python
 
-The local `ricemath_cgt` package uses ctypes over the C library and is not published.
+The Python package `pyrmcgt` uses ctypes over the C library; its PyPI package name is `pyrmcgt` (platform wheels with the C library inside).
 See [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ## Citations and licence
