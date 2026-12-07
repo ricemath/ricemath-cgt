@@ -83,7 +83,7 @@ whether the target is installed. The gate output below records this host's resul
   2. GitHub: repository settings, Environments: make the environment `crates-io` with required reviewers.
   3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` publishes only a version that is not on crates.io.
 - Proof (step 7), run once on 2026-12-07:
-  - `cargo package --allow-dirty --offline`, last line: `    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s` (pass).
+  - `cargo package --allow-dirty --offline`, last line: ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s`` (pass).
   - `cargo test --offline` in a copy of `target/package/ricemath-cgt-0.1.0/` outside the repository, last line:
     `warning: build failed, waiting for other jobs to finish...` (FAIL). The first error is
     `couldn't read tests/../capi/include/ricemath_cgt.h` in `tests/sverif.rs`. With that header copied by hand into
