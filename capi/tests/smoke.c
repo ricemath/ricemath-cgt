@@ -155,7 +155,7 @@ static void buffer_contract(void)
         CHECK(guard32(raw, 8, n));
         for (i = 0; i < PAD + 8 + PAD; ++i) raw[i] = CANARY32;
         period.found = -7; period.start = 13; period.period = 17;
-        CHECK(rm_cgt_octal_period("0.77", raw + PAD, n, &period, NULL) != 99);
+        CHECK(rm_cgt_octal_period("0.77", raw + PAD, n, &period, NULL) == 0); CHECK(period.found == 0);
         CHECK(guard32(raw, 8, n));
     }
     /* length fields: exact (8), longer (12) and short (7, 0) buffers */

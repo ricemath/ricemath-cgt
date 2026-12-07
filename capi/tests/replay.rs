@@ -397,4 +397,115 @@ mod tests {
             }
         });
     }
+
+    /// Run the oracle rows of the three arithmetic exports; `corrupt` may change an expected text
+    /// (in memory only). Returns the number of rows checked, or the first mismatch.
+    fn oracle_rows(corrupt: impl Fn(&str) -> String) -> Result<usize, String> {
+        let log = include_str!("../../tests/data/nim_log.tsv");
+        let wide = include_str!("../../tests/data/nim128.tsv");
+        let mut checked = 0;
+        let mut seen = [0_usize; 3];
+        for line in log.lines().chain(wide.lines()).filter(|l| !l.starts_with('#')) {
+            let c: Vec<&str> = line.split('\t').collect();
+            let which = match c[0] {
+                "nim_discrete_log" => 0,
+                "nim_is_primitive" => 1,
+                "nim_inverse_128" => 2,
+                _ => continue,
+            };
+            let a: Vec<&str> = c[2].split(';').collect();
+            let expected = if c[3] == "-" { corrupt(c[4]) } else { c[4].to_string() };
+            let code;
+            let got = match which {
+                0 => {
+                    let (r, o) = output(42_u64, |o| rm_cgt_nim_discrete_log(int(a[0]), int(a[1]), o, null_mut()));
+                    code = r;
+                    o.first().map(ToString::to_string)
+                }
+                1 => {
+                    let (r, o) = output(-7_i32, |o| rm_cgt_nim_is_primitive(int(a[0]), o, null_mut()));
+                    code = r;
+                    o.first().map(|v| (*v == 1).to_string())
+                }
+                _ => {
+                    let x: u128 = int(a[0]);
+                    let mut out = RmCgtU128 { lo: 11, hi: 13 };
+                    code = rm_cgt_nim_inverse_128(x as u64, (x >> 64) as u64, &raw mut out, null_mut());
+                    Some((u128::from(out.hi) << 64 | u128::from(out.lo)).to_string())
+                }
+            };
+            seen[which] += 1;
+            checked += 1;
+            if c[3] == "-" {
+                if code != 0 || got.as_deref() != Some(expected.as_str()) {
+                    return Err(format!("mismatch {line}: code {code} got {got:?} want {expected}"));
+                }
+            } else if code != expected_code(c[3]) {
+                return Err(format!("error code {code} for {line}"));
+            }
+        }
+        if seen.iter().any(|n| *n < 10) {
+            return Err(format!("too few rows {seen:?}"));
+        }
+        Ok(checked)
+    }
+    #[test]
+    fn oracle_three_arithmetic_exports() {
+        let n = oracle_rows(str::to_string).unwrap();
+        eprintln!("oracle rows for discrete_log, is_primitive, inverse_128: {n}");
+    }
+    #[test]
+    fn oracle_replay_rejects_a_corrupted_stream() {
+        // The temporary wrong expected value exists only in memory; fixture files are never changed.
+        let wrong = |s: &str| match s.parse::<u128>() {
+            Ok(v) => (v ^ 1).to_string(),
+            Err(_) => (s != "true").to_string(),
+        };
+        assert!(oracle_rows(str::to_string).is_ok());
+        assert!(oracle_rows(wrong).is_err());
+    }
+    /// The 39 exports of the header, each with the executed test that covers it.
+    #[rustfmt::skip]
+    const AUDIT: [(&str, &str); 39] = [
+        ("nim_product", "replay_all_scoped_functions"), ("nim_square", "replay_all_scoped_functions"),
+        ("nim_power", "replay_all_scoped_functions"), ("nim_inverse", "replay_all_scoped_functions"),
+        ("nim_sqrt", "replay_all_scoped_functions"), ("nim_trace", "replay_all_scoped_functions"),
+        ("nim_order", "replay_all_scoped_functions"), ("wythoff_pair", "replay_all_scoped_functions"),
+        ("is_wythoff_p_position", "replay_all_scoped_functions"), ("wythoff_winning_move", "replay_all_scoped_functions"),
+        ("birthday", "replay_all_scoped_functions"), ("nim_winning_move", "replay_all_scoped_functions"),
+        ("misere_nim_is_p_position", "replay_all_scoped_functions"), ("moore_nim_is_p_position", "replay_all_scoped_functions"),
+        ("subtraction_grundy", "replay_all_scoped_functions"), ("subtraction_period", "replay_all_scoped_functions"),
+        ("octal_grundy", "replay_all_scoped_functions"), ("octal_period", "replay_all_scoped_functions"),
+        ("blue_red_string_value", "replay_all_scoped_functions"), ("green_tree_value", "replay_all_scoped_functions"),
+        ("simplest_between", "replay_all_scoped_functions"), ("sign_expansion", "replay_all_scoped_functions"),
+        ("from_sign_expansion", "replay_all_scoped_functions"), ("canonical_options", "replay_all_scoped_functions"),
+        ("thermograph_of_number", "replay_all_scoped_functions"),
+        ("green_graph_value", "mutants_1_green_graph.rs and smoke.c"),
+        ("nim_discrete_log", "oracle_three_arithmetic_exports"), ("nim_is_primitive", "oracle_three_arithmetic_exports"),
+        ("nim_inverse_128", "oracle_three_arithmetic_exports"),
+        ("nim_product_128", "smoke.c nim_128_calls"), ("nim_square_128", "smoke.c nim_128_calls"),
+        ("nim_power_128", "smoke.c nim_128_calls"),
+        ("staircase_nim_winning_move", "smoke.c valid_calls"), ("lasker_nim_grundy", "smoke.c valid_calls"),
+        ("lasker_nim_is_p_position", "smoke.c valid_calls"), ("hex_grundy", "smoke.c valid_calls"),
+        ("error_kind", "smoke.c main"), ("error_kind_name", "smoke.c main"), ("version", "smoke.c main"),
+    ];
+    #[test]
+    fn every_header_export_has_an_executed_test() {
+        let header = include_str!("../include/ricemath_cgt.h");
+        let mut names: Vec<&str> = header
+            .lines()
+            .filter(|l| l.starts_with("int32_t rm_cgt_") || l.starts_with("const char * rm_cgt_"))
+            .filter_map(|l| l.split('(').next()?.rsplit(' ').next()?.strip_prefix("rm_cgt_"))
+            .collect();
+        names.sort_unstable();
+        let mut audited: Vec<&str> = AUDIT.iter().map(|(n, _)| *n).collect();
+        audited.sort_unstable();
+        assert_eq!(names.len(), 39);
+        assert_eq!(names, audited);
+        let sources = [include_str!("replay.rs"), include_str!("smoke.c"), include_str!("mutants_1_green_graph.rs")];
+        for (name, _) in AUDIT {
+            let call = format!("rm_cgt_{name}(");
+            assert!(sources.iter().any(|s| s.contains(&call)), "{name}: no call in a test");
+        }
+    }
 }
