@@ -27,4 +27,8 @@ not changed in this row. No fault in the real code was found.
 
 ## Validation
 
-See the final answer of the row for the scan counts of this head.
+The offline `cargo-mutants 27.1.0` scan of `capi/src/lib.rs` (two jobs, to
+obey the repository CPU limit) tested 77 mutants: 60 caught, 15 unviable,
+1 missed (the equivalent mutant above) and 1 timeout (the `copy_text` mutant
+above), with an automatic test timeout of 178 seconds. The three new tests
+pass in about 1 second in total.
