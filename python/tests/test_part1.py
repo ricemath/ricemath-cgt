@@ -206,7 +206,9 @@ def test_success_and_unknown_error_kinds() -> None:
         ((7 << 8) | 2, cgt.NoValueError, "no_value"),
     ],
 )
-def test_every_status_kind_maps_to_its_exception(code: int, cls: type, kind_name: str | None) -> None:
+def test_every_status_kind_maps_to_its_exception(
+    code: int, cls: type, kind_name: str | None
+) -> None:
     """Given each C status kind, when checked, then the documented exception class is raised."""
     with pytest.raises(cls) as caught:
         _errors.check(code, _native.ErrorDetail())
