@@ -3,7 +3,7 @@
 Rechecked base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
 Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
 The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
-35 tests, zero failed and zero ignored (16.36 seconds after the recheck edits).
+35 tests, zero failed and zero ignored (16.58 seconds after the recheck edits).
 The existing API probe now also covers all eleven functions of the five extra specs.
 
 Evidence keys: T = tests/sverif.rs test; R = recheck commands below; GATE = the configured gate;
