@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -32,8 +31,9 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library, and copy the library."""
         super().run()
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-cgt-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        manifest = str(ROOT / "Cargo.toml")
+        command = ["cargo", "build", "--release", "--locked", "--manifest-path", manifest]
+        self.spawn([*command, "-p", "ricemath-cgt-capi"])
         release = ROOT / "target"
         triple = os.environ.get(TARGET_ENV)
         if triple:

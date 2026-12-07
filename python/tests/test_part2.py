@@ -1,7 +1,7 @@
 """Given valid inputs, bindings return core results; invalid inputs retain C details."""
 
-import pytest
 import pyrmcgt as cgt
+import pytest
 
 D = cgt.Dyadic
 # Expected hex integers come from one direct run of the Rust core functions.

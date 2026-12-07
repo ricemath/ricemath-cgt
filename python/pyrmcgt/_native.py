@@ -109,7 +109,7 @@ def library_name() -> str:
 
 
 def load() -> c.CDLL:
-    """Open the library of `RICEMATH_CGT_LIB`, else `_lib/` of the package, else `target/release`."""
+    """Open the library of `RICEMATH_CGT_LIB`, else the one in `_lib/`, else `target/release`."""
     name = library_name()
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = Path(__file__).resolve().parents[2] / "target" / "release" / name
@@ -122,8 +122,7 @@ def load() -> c.CDLL:
         path = default
     if not path.is_file():
         message = (
-            f"library not found: {ENV}={given!r}, package library {bundled}"
-            f" or default {default}"
+            f"library not found: {ENV}={given!r}, package library {bundled} or default {default}"
         )
         raise LibraryNotFoundError(message)
     lib = c.CDLL(str(path))

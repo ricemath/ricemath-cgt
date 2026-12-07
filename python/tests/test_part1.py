@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmcgt as cgt
+import pytest
 from pyrmcgt import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
