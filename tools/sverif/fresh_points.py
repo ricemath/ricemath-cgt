@@ -96,6 +96,7 @@ def add(out: list[tuple[str, str, str, str]], fn: str, args: tuple, o: object) -
     out.append((fn, ";".join(str(a) for a in args), str(o), "-"))
 
 
+<<<<<<< tools/sverif/fresh_points.py
 M128 = 2**128
 
 
@@ -152,6 +153,110 @@ def rows_log(out: list[tuple[str, str, str, str]]) -> None:
     add(out, "nim_is_primitive", (0,), "false")
 
 
+def frac_text(x: Fraction) -> str:
+    """Return a fraction as exact text: p, or p/q in lowest terms."""
+    return str(x.numerator) if x.denominator == 1 else f"{x.numerator}/{x.denominator}"
+
+
+def game_text(g: object) -> str:
+    """Return a game tree as the text '{a,b|c,d}' that parse_game reads."""
+    if isinstance(g, Fraction):
+        return frac_text(g)
+    return "{" + ",".join(map(game_text, g[0])) + "|" + ",".join(map(game_text, g[1])) + "}"
+
+
+def walls_text(th: tuple) -> str:
+    """Return mast, temperature and both walls of a thermograph as exact text."""
+    def wall(points: list) -> str:
+        return " ".join(f"{frac_text(t)},{frac_text(v)}" for t, v in points)
+
+    return f"{frac_text(th[0])};{frac_text(th[1])};{wall(th[2])};{wall(th[3])}"
+
+
+def rand_number() -> Fraction:
+    """Draw a dyadic number with a small numerator."""
+    return Fraction(rng.randrange(-30, 31), rng.choice((1, 2, 4, 8)))
+
+
+def rand_option() -> object:
+    """Draw a number, or a one-option game {a|b} that is nested one level."""
+    if rng.randrange(3) == 0:
+        return rand_number()
+    return ([rand_number() + rng.randrange(0, 12)], [rand_number() - rng.randrange(0, 12)])
+
+
+def staircase(n: int) -> object:
+    """Return a game whose left wall has two kinks for each of n hot left options."""
+    left = [
+        ([Fraction(12 + 2 * i) - Fraction(i, 4)], [Fraction(10) - Fraction(i, 4)])
+        for i in range(n)
+    ]
+    return (left, [Fraction(-100)])
+
+
+def thermo_rows(out: list[tuple[str, str, str, str]]) -> None:
+    """Add route O walls, pointwise values, hidden-number forms and the wall-size witness."""
+    games: list[object] = []
+    while len(games) < 8:
+        k = rng.randrange(1, 4)
+        g = ([rand_option() for _ in range(k)], [rand_option() for _ in range(k)])
+        try:
+            f.thermo_game_o(g)
+            f.Pointwise(g).solve()
+        except f.NoValueError:
+            continue
+        games.append(g)
+    games += [
+        ([Fraction(3)], [Fraction(-1)]),
+        ([[[Fraction(2)], [Fraction(0)]]], [Fraction(-3, 2)]),
+    ]
+    for g in games:
+        th = f.thermo_game_o(g)
+        pw = f.Pointwise(g)
+        add(out, "thermograph", (game_text(g),), walls_text(th))
+        times = sorted({t for t, _ in th[2] + th[3]} | {th[1] + 1})
+        cells = []
+        for t in times:
+            lw, rw = pw.walls(t)
+            if (lw, rw) != (f.wall_at(th[2], t), f.wall_at(th[3], t)):
+                message = f"pointwise walls differ from route O for {game_text(g)} at {t}"
+                raise SystemExit(message)
+            cells.append(f"{frac_text(t)}:{frac_text(lw)}:{frac_text(rw)}")
+        add(out, "thermograph_pointwise", (game_text(g),), " ".join(cells))
+    hidden = (
+        ([Fraction(1)], [Fraction(5)]),
+        ([Fraction(-5)], [Fraction(5)]),
+        ([Fraction(-3, 2)], [Fraction(1, 4)]),
+    )
+    for g in hidden:
+        try:
+            f.thermograph_o([f.thermo_game_o(x) for x in g[0]], [f.thermo_game_o(x) for x in g[1]])
+            f.Pointwise(g).solve()
+        except f.NoValueError:
+            add(out, "thermograph", (game_text(g),), "error:NoValue")
+        else:
+            message = f"{game_text(g)} was expected to hide a number"
+            raise SystemExit(message)
+
+
+def size_rows(out: list[tuple[str, str, str, str]]) -> None:
+    """Add the wall-size witness rows."""
+    old = f.MAX_POINTS
+    f.MAX_POINTS = 10**6
+    try:
+        counts = {n: f.thermo_game_o(staircase(n)) for n in (15, 16)}
+    finally:
+        f.MAX_POINTS = old
+    for n, th in counts.items():
+        size = max(len(th[2]), len(th[3]))
+        add(out, "thermograph_points", (game_text(staircase(n)),), str(size))
+        if size > old:
+            add(out, "thermograph", (game_text(staircase(n)),), "error:NoValue")
+        else:
+            add(out, "thermograph", (game_text(staircase(n)),), walls_text(th))
+>>>>>>> target/m/theirs.py
+
+
 def rows() -> list[tuple[str, str, str, str]]:
     """Build every candidate row."""
     out: list[tuple[str, str, str, str]] = []
@@ -179,8 +284,13 @@ def rows() -> list[tuple[str, str, str, str]]:
         w = f.nim_winning_move_o(tuple(h))
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
+<<<<<<< tools/sverif/fresh_points.py
     rows128(out)
     rows_log(out)
+=======
+    thermo_rows(out)
+    size_rows(out)
+>>>>>>> target/m/theirs.py
     out += game_rows()
     return out
 
