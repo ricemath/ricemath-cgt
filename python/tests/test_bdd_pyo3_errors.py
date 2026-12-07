@@ -8,6 +8,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
@@ -43,7 +44,7 @@ def native() -> ModuleType:
 
 
 def ctypes_error(code: int) -> _errors.CgtError:
-    """The exception that the ctypes layer raises for the status `code`, with an empty detail."""
+    """Return the exception that the ctypes layer raises for the status `code`, with an empty detail."""
     with pytest.raises(_errors.CgtError) as raised:
         _errors.check(code, _native.ErrorDetail())
     return raised.value
@@ -51,8 +52,10 @@ def ctypes_error(code: int) -> _errors.CgtError:
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
     """Scenario 'pyo3 package is outside the root workspace'."""
+    cargo = shutil.which("cargo")
+    assert cargo is not None
     out = subprocess.run(
-        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
         cwd=ROOT,
         check=True,
         capture_output=True,
@@ -94,7 +97,7 @@ def test_exception_classes_match_the_ctypes_layer(native: ModuleType) -> None:
         assert issubclass(ours, native.CgtError)
     for kind in (1, 2):
         with pytest.raises(native.CgtError) as raised:
-            native._raise_rust_error(kind)
+            native.raise_test_error(kind)
         assert set(vars(raised.value)) == set(vars(ctypes_error(kind)))
 
 
@@ -104,7 +107,7 @@ def test_rust_errors_map_to_the_ctypes_error_classes(native: ModuleType) -> None
         assert native.class_of_kind(kind).__name__ == type(ctypes_error(kind)).__name__
     for kind, cls in ((1, "InvalidInputError"), (2, "NoValueError")):
         with pytest.raises(native.CgtError) as raised:
-            native._raise_rust_error(kind)
+            native.raise_test_error(kind)
         ours, theirs = raised.value, ctypes_error(kind)
         assert type(ours).__name__ == type(theirs).__name__ == cls
         for field in ("status", "kind", "kind_name", "position", "expected", "found", "index"):

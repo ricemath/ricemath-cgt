@@ -110,8 +110,8 @@ fn to_exception(module: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
 ///
 /// The tests compare the class and the status number with those that the ctypes layer raises.
 #[pyfunction]
-#[pyo3(pass_module, name = "_raise_rust_error")]
-fn raise_rust_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
+#[pyo3(pass_module)]
+fn raise_test_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     let e = if kind == INVALID_INPUT {
         Error::InvalidInput {
             name: "x",
@@ -160,6 +160,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module.add(name, make_class(py, name, &bases, doc)?)?;
     }
     module.add_function(wrap_pyfunction!(class_of_kind, module)?)?;
-    module.add_function(wrap_pyfunction!(raise_rust_error, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_test_error, module)?)?;
     Ok(())
 }
