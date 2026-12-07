@@ -96,7 +96,6 @@ def add(out: list[tuple[str, str, str, str]], fn: str, args: tuple, o: object) -
     out.append((fn, ";".join(str(a) for a in args), str(o), "-"))
 
 
-<<<<<<< tools/sverif/fresh_points.py
 M128 = 2**128
 
 
@@ -254,7 +253,6 @@ def size_rows(out: list[tuple[str, str, str, str]]) -> None:
             add(out, "thermograph", (game_text(staircase(n)),), "error:NoValue")
         else:
             add(out, "thermograph", (game_text(staircase(n)),), walls_text(th))
->>>>>>> target/m/theirs.py
 
 
 def rows() -> list[tuple[str, str, str, str]]:
@@ -284,13 +282,10 @@ def rows() -> list[tuple[str, str, str, str]]:
         w = f.nim_winning_move_o(tuple(h))
         text = "none" if w is None else "{};{}".format(*w)
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
-<<<<<<< tools/sverif/fresh_points.py
-    rows128(out)
-    rows_log(out)
-=======
     thermo_rows(out)
     size_rows(out)
->>>>>>> target/m/theirs.py
+    rows128(out)
+    rows_log(out)
     out += game_rows()
     return out
 
