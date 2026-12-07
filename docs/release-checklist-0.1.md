@@ -67,3 +67,23 @@ whether the target is installed. The gate output below records this host's resul
   validation-report comparison, doctests and warning-free documentation passed.
   The installed `thumbv7em-none-eabihf` target also built successfully without default features.
   The C lint step reported `SKIPPED: no C files`.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size` prints: `crates.io package: 54 files, archive 108375 bytes`.
+- Extra paths of the `include` list of `Cargo.toml` (`EXTRA` of the gate step): none. The package holds the crate
+  and the tests of its functions (owner decision 2026-12-07); the data files of those tests are under `tests/data/`.
+- Test files left out of the package (`"!/tests/<file>.rs"` at the end of `include`), each with its reason:
+  - `tests/doc_examples.rs`: checks the repository documents (`include_str!` of `docs/metadata.toml` and the
+    pages of `docs/guide/`, README links to files outside the package).
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`, a repository tool.
+  - `tests/lint_standard.rs`: runs the lint checker of `tools/lint/` on the whole repository.
+  - `tests/sverif.rs`: reads `docs/sverif/` and `capi/include/ricemath_cgt.h` (a folder of another workspace package).
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io: crate `ricemath-cgt`, Settings, Trusted Publishing: add GitHub repository `ricemath/ricemath-cgt-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub: repository settings, Environments: make the environment `crates-io` with required reviewers.
+  3. Later versions: push the tag `v<version>`; `.github/workflows/release.yml` publishes only a version that is not on crates.io.
+- Proof (step 7), run once on 2026-12-07:
+  - `cargo package --allow-dirty --offline`, last line: ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.50s`` (pass).
+  - `cargo test --offline` in a copy of `target/package/ricemath-cgt-0.1.0/` outside the repository, last line:
+    `all doctests ran in 0.68s; merged doctests compilation took 0.55s` (pass, exit 0, no failed test).
