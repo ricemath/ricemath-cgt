@@ -172,6 +172,8 @@ Follow-ups are grouped into six bounded rows in followups.md.
 
 ## R2-6 audits (SVERIF-FIX-R2-6)
 
+Focused command `cargo test --test sverif`: 47 passed, 0 failed, 0 ignored (17.7 s), including the four R2-6 audit tests.
+
 ### Public item audit
 
 Every public item of src. Units: all results are exact; game values are dimensionless. Provenance: the spec named; every spec citation is `read: none`, so no locator is claimed. Example: the rustdoc example run by `cargo test --doc`.

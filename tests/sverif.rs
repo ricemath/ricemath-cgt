@@ -1179,8 +1179,7 @@ fn public_item_audit_covers_every_public_item() {
         let row = report_row(&format!("`{key}`")).unwrap_or_else(|| panic!("{key}: no audit row"));
         assert_eq!(row.len(), 6, "{key}: cells {row:?}");
         assert!(
-            row.iter()
-                .all(|c| !c.trim_matches('|').trim().is_empty()),
+            row.iter().all(|c| !c.trim_matches('|').trim().is_empty()),
             "{key}: empty cell"
         );
         if *is_fn {
@@ -1285,7 +1284,10 @@ fn docs_counts_and_hidden_number_agree_with_plan() {
         assert!(changelog.contains(needle), "CHANGELOG: {needle}");
     }
     for f in specified.iter().filter(|f| !roots.contains(f)) {
-        assert!(readme.contains(f.as_str()) && changelog.contains(f.as_str()), "{f}");
+        assert!(
+            readme.contains(f.as_str()) && changelog.contains(f.as_str()),
+            "{f}"
+        );
     }
     assert!(plan.contains("A form whose scaffolds do not meet at"));
     assert!(plan.contains("`{-5 | 5} = 0`") && plan.contains("gives `NoValue`"));
@@ -1302,12 +1304,24 @@ fn docs_counts_and_hidden_number_agree_with_plan() {
 #[test]
 fn regeneration_audit_names_every_generated_file() {
     let files: [(&str, &str); 7] = [
-        ("tests/fixtures/exact.tsv", include_str!("fixtures/exact.tsv")),
-        ("tests/data/hex_games.tsv", include_str!("data/hex_games.tsv")),
+        (
+            "tests/fixtures/exact.tsv",
+            include_str!("fixtures/exact.tsv"),
+        ),
+        (
+            "tests/data/hex_games.tsv",
+            include_str!("data/hex_games.tsv"),
+        ),
         ("tests/data/nim128.tsv", include_str!("data/nim128.tsv")),
-        ("tests/data/green_graph.tsv", include_str!("data/green_graph.tsv")),
+        (
+            "tests/data/green_graph.tsv",
+            include_str!("data/green_graph.tsv"),
+        ),
         ("tests/data/nim_log.tsv", include_str!("data/nim_log.tsv")),
-        ("tests/data/nim_variants.tsv", include_str!("data/nim_variants.tsv")),
+        (
+            "tests/data/nim_variants.tsv",
+            include_str!("data/nim_variants.tsv"),
+        ),
         ("tests/sverif/generated/fresh_points.tsv", POINTS),
     ];
     for (path, text) in files {
@@ -1319,7 +1333,11 @@ fn regeneration_audit_names_every_generated_file() {
             head.iter().any(|l| l.contains(generator)),
             "{path}: header does not name {generator}"
         );
-        assert!(row[2].starts_with("identical payload"), "{path}: {}", row[2]);
+        assert!(
+            row[2].starts_with("identical payload"),
+            "{path}: {}",
+            row[2]
+        );
     }
     assert!(report_row("tests/fixtures/MANIFEST").is_some());
 }
@@ -1355,7 +1373,10 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
         assert_eq!(rows.len(), want, "{path}: audit rows");
         for c in rows {
             let name = c[2];
-            assert!(text.contains(&format!("fn {name}(")), "{path}: no test {name}");
+            assert!(
+                text.contains(&format!("fn {name}(")),
+                "{path}: no test {name}"
+            );
             let replay = name.starts_with("replay");
             assert!(
                 (replay && c[3].starts_with("oracle data"))
