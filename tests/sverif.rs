@@ -1102,3 +1102,307 @@ fn blue_red_value_of_a_string_sum_is_the_sum_of_values() {
         va.try_add(vb).unwrap().to_string()
     );
 }
+
+// ---- SVERIF-FIX-R2-6: documentation, public-item, regeneration and expected-value audits. ----
+
+const REPORT: &str = include_str!("../docs/sverif/report.md");
+
+/// The cells of the report table row whose first cell is `first`, if there is one.
+fn report_row(first: &str) -> Option<Vec<&'static str>> {
+    REPORT.lines().find_map(|line| {
+        let cells: Vec<&str> = line.split(" | ").map(str::trim).collect();
+        let head = cells.first()?.trim_start_matches('|').trim();
+        (head == first).then_some(cells)
+    })
+}
+
+/// The source files of the crate, with the module key used in the report.
+const SOURCES: [(&str, &str); 12] = [
+    ("dyadic", include_str!("../src/dyadic.rs")),
+    ("error", include_str!("../src/error.rs")),
+    ("crate", include_str!("../src/lib.rs")),
+    ("hackenbush", include_str!("../src/hackenbush.rs")),
+    ("nim", include_str!("../src/nim.rs")),
+    ("nimfield", include_str!("../src/nimfield.rs")),
+    ("nimpos", include_str!("../src/nimpos.rs")),
+    ("octal", include_str!("../src/octal.rs")),
+    ("subtraction", include_str!("../src/subtraction.rs")),
+    ("surreal", include_str!("../src/surreal.rs")),
+    ("thermograph", include_str!("../src/thermograph.rs")),
+    ("wythoff", include_str!("../src/wythoff.rs")),
+];
+
+/// Every public item of src: (report key, is a function, its doc comment has a code block).
+fn public_items() -> Vec<(String, bool, bool)> {
+    let kinds = [
+        ("pub const fn ", true),
+        ("pub fn ", true),
+        ("pub struct ", false),
+        ("pub enum ", false),
+        ("pub const ", false),
+    ];
+    let mut items = Vec::new();
+    for (module, text) in SOURCES {
+        let mut has_example = false;
+        for line in text.lines() {
+            let s = line.trim();
+            if s.starts_with("///") {
+                has_example |= s.contains("```");
+                continue;
+            }
+            if let Some((rest, is_fn)) = kinds
+                .iter()
+                .find_map(|(p, f)| s.strip_prefix(p).map(|r| (r, *f)))
+            {
+                let name: String = rest
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_')
+                    .collect();
+                items.push((format!("{module}::{name}"), is_fn, has_example));
+            }
+            if !s.starts_with("#[") {
+                has_example = false;
+            }
+        }
+    }
+    items
+}
+
+/// D6.1, D6.3: each public item has a report row with number type, units, range, provenance and
+/// example, and each public function has a rustdoc example.
+#[test]
+fn public_item_audit_covers_every_public_item() {
+    let items = public_items();
+    assert_eq!(items.len(), 63, "public items of src");
+    assert_eq!(items.iter().filter(|i| i.1).count(), 55, "public functions");
+    for (key, is_fn, has_example) in &items {
+        let row = report_row(&format!("`{key}`")).unwrap_or_else(|| panic!("{key}: no audit row"));
+        assert_eq!(row.len(), 6, "{key}: cells {row:?}");
+        assert!(
+            row.iter().all(|c| !c.trim_matches('|').trim().is_empty()),
+            "{key}: empty cell"
+        );
+        if *is_fn {
+            assert!(has_example, "{key}: rustdoc has no example");
+            assert!(row[5].starts_with("doc example"), "{key}: example cell");
+            assert!(
+                row[4].contains("spec/") || row[4].contains("seed shared API"),
+                "{key}: provenance"
+            );
+        }
+    }
+}
+
+/// The distinct `rm_cgt_` function names declared by the C header.
+fn c_exports() -> Vec<String> {
+    let header = include_str!("../capi/include/ricemath_cgt.h");
+    let mut names: Vec<String> = header
+        .split("rm_cgt_")
+        .skip(1)
+        .filter_map(|rest| {
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            rest.get(name.len()..)?.starts_with('(').then_some(name)
+        })
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
+/// The function names re-exported at the crate root by the `pub use` lines of src/lib.rs.
+fn root_functions() -> Vec<String> {
+    let lib = include_str!("../src/lib.rs");
+    let mut uses = String::new();
+    let mut inside = false;
+    for line in lib.lines() {
+        if line.starts_with("pub use ") {
+            inside = true;
+        }
+        if inside {
+            uses.push_str(line);
+            uses.push(' ');
+            if line.contains(';') {
+                inside = false;
+            }
+        }
+    }
+    // The text after the module path of each `pub use` names the re-exported items.
+    let mut names: Vec<String> = uses
+        .split("pub use ")
+        .filter_map(|u| u.split_once("::").map(|(_, items)| items))
+        .flat_map(|items| items.split(|c: char| !(c.is_alphanumeric() || c == '_')))
+        .filter(|w| w.chars().next().is_some_and(|c| c.is_ascii_lowercase()))
+        .map(str::to_owned)
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
+/// D1.13, D4.17, D6.5: README and CHANGELOG distinguish the original release from the current
+/// surface with counts taken from the code, and state the hidden-number limitation as PLAN does.
+#[test]
+fn docs_counts_and_hidden_number_agree_with_plan() {
+    let readme = include_str!("../README.md");
+    let changelog = include_str!("../CHANGELOG.md");
+    let roots = root_functions();
+    assert_eq!(roots.len(), 26, "root functions {roots:?}");
+    let specified = specified_functions();
+    assert_eq!(specified.len(), 37, "specified functions");
+    check_c_exports(&specified);
+    check_doc_counts(readme, changelog);
+    for f in specified.iter().filter(|f| !roots.contains(f)) {
+        assert!(
+            readme.contains(f.as_str()) && changelog.contains(f.as_str()),
+            "{f}"
+        );
+    }
+    check_hidden_number(readme, include_str!("../PLAN.md"));
+}
+
+/// The specified functions: public specified items outside `dyadic`, without the methods.
+fn specified_functions() -> Vec<String> {
+    let methods = ["mast", "temperature", "left_wall", "right_wall"];
+    public_items()
+        .into_iter()
+        .filter(|i| i.1 && !i.0.starts_with("dyadic::"))
+        .map(|i| i.0.rsplit("::").next().unwrap_or_default().to_owned())
+        .filter(|n| !methods.contains(&n.as_str()))
+        .collect()
+}
+
+/// The C header declares 39 exports: every specified function but `thermograph`, plus helpers.
+fn check_c_exports(specified: &[String]) {
+    let exports = c_exports();
+    assert_eq!(exports.len(), 39, "C exports {exports:?}");
+    assert!(!exports.iter().any(|e| e == "thermograph"));
+    let helpers = ["error_kind", "error_kind_name", "version"];
+    assert!(helpers.iter().all(|h| exports.iter().any(|e| e == h)));
+    for f in specified {
+        assert!(f == "thermograph" || exports.contains(f), "C export of {f}");
+    }
+}
+
+/// README and CHANGELOG give the original-release and current counts.
+fn check_doc_counts(readme: &str, changelog: &str) {
+    for needle in [
+        "26 functions of the original release",
+        "37 specified functions",
+        "declares 39 exports",
+        "original C release had 25 functions",
+    ] {
+        assert!(readme.contains(needle), "README: {needle}");
+    }
+    for needle in [
+        "original release had 25 functions",
+        "37 specified functions",
+        "declares 39 exports",
+        "All 26 functions re-exported",
+    ] {
+        assert!(changelog.contains(needle), "CHANGELOG: {needle}");
+    }
+}
+
+/// README states the hidden-number limitation as PLAN adjustment 3 does, and the code agrees.
+fn check_hidden_number(readme: &str, plan: &str) {
+    assert!(plan.contains("A form whose scaffolds do not meet at"));
+    assert!(plan.contains("`{-5 | 5} = 0`") && plan.contains("gives `NoValue`"));
+    assert!(readme.contains("PLAN.md adjustment 3") && readme.contains("`{-5 | 5} = 0`"));
+    assert!(readme.contains("hides a number") && readme.contains("gives `NoValue`"));
+    assert!(plan.contains("Later, not in 0.1") && readme.contains("reported to the owner"));
+    for hidden in ["{-5|5}", "{1|5}"] {
+        assert!(is_no_value(game(hidden).unwrap_err()), "{hidden}");
+    }
+}
+
+/// D7.1: the report records a temporary regeneration of every generated file and names the
+/// generator that the file header names.
+#[test]
+fn regeneration_audit_names_every_generated_file() {
+    let files: [(&str, &str); 7] = [
+        (
+            "tests/fixtures/exact.tsv",
+            include_str!("fixtures/exact.tsv"),
+        ),
+        (
+            "tests/data/hex_games.tsv",
+            include_str!("data/hex_games.tsv"),
+        ),
+        ("tests/data/nim128.tsv", include_str!("data/nim128.tsv")),
+        (
+            "tests/data/green_graph.tsv",
+            include_str!("data/green_graph.tsv"),
+        ),
+        ("tests/data/nim_log.tsv", include_str!("data/nim_log.tsv")),
+        (
+            "tests/data/nim_variants.tsv",
+            include_str!("data/nim_variants.tsv"),
+        ),
+        ("tests/sverif/generated/fresh_points.tsv", POINTS),
+    ];
+    for (path, text) in files {
+        let row = report_row(path).unwrap_or_else(|| panic!("{path}: no regeneration row"));
+        assert_eq!(row.len(), 3, "{path}");
+        let generator = row[1];
+        let head: Vec<&str> = text.lines().take(10).collect();
+        assert!(
+            head.iter().any(|l| l.contains(generator)),
+            "{path}: header does not name {generator}"
+        );
+        assert!(
+            row[2].starts_with("identical payload"),
+            "{path}: {}",
+            row[2]
+        );
+    }
+    assert!(report_row("tests/fixtures/MANIFEST").is_some());
+}
+
+/// D7.2: the report names three tests per module (every test where fewer exist), each test exists
+/// in its file, and each expected-value source is oracle data or an independent law.
+#[test]
+fn expected_value_audit_names_three_existing_tests_per_module() {
+    let files: [(&str, &str, usize); 14] = [
+        ("tests/nim.rs", include_str!("nim.rs"), 3),
+        ("tests/nimfield.rs", include_str!("nimfield.rs"), 3),
+        ("tests/nimpos.rs", include_str!("nimpos.rs"), 3),
+        ("tests/subtraction.rs", include_str!("subtraction.rs"), 3),
+        ("tests/octal.rs", include_str!("octal.rs"), 3),
+        ("tests/surreal.rs", include_str!("surreal.rs"), 3),
+        ("tests/hackenbush.rs", include_str!("hackenbush.rs"), 3),
+        ("tests/wythoff.rs", include_str!("wythoff.rs"), 3),
+        ("tests/thermograph.rs", include_str!("thermograph.rs"), 3),
+        ("tests/nim128.rs", include_str!("nim128.rs"), 1),
+        ("tests/nim_log.rs", include_str!("nim_log.rs"), 3),
+        ("tests/nim_variants.rs", include_str!("nim_variants.rs"), 3),
+        ("tests/hex_games.rs", include_str!("hex_games.rs"), 3),
+        ("tests/green_graph.rs", include_str!("green_graph.rs"), 2),
+    ];
+    for (path, text, want) in files {
+        let in_file = text.matches("#[test]").count();
+        assert!(want == 3 || in_file == want, "{path}: {in_file} tests");
+        let rows: Vec<Vec<&str>> = REPORT
+            .lines()
+            .map(|l| l.split(" | ").map(str::trim).collect::<Vec<_>>())
+            .filter(|c| c.len() == 4 && c[1] == path)
+            .collect();
+        assert_eq!(rows.len(), want, "{path}: audit rows");
+        for c in rows {
+            let name = c[2];
+            assert!(
+                text.contains(&format!("fn {name}(")),
+                "{path}: no test {name}"
+            );
+            let replay = name.starts_with("replay");
+            assert!(
+                (replay && c[3].starts_with("oracle data"))
+                    || (!replay && c[3].starts_with("law from the spec")),
+                "{path} {name}: {}",
+                c[3]
+            );
+        }
+    }
+}
