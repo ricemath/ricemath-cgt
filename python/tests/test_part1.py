@@ -191,3 +191,39 @@ def test_success_and_unknown_error_kinds() -> None:
     with pytest.raises(cgt.UnknownError) as caught:
         _errors.check(cgt.ErrorKind.UNKNOWN_ERROR, detail)
     assert caught.value.kind == cgt.ErrorKind.UNKNOWN_ERROR
+
+
+@pytest.mark.parametrize(
+    ("code", "cls", "kind_name"),
+    [
+        (1, cgt.InvalidInputError, "invalid_input"),
+        (2, cgt.NoValueError, "no_value"),
+        (3, cgt.NullPointerError, "null_pointer"),
+        (4, cgt.PanicError, "panic"),
+        (5, cgt.UnknownError, "unknown_error"),
+        (255, cgt.UnknownError, None),
+        ((7 << 8) | 1, cgt.InvalidInputError, "invalid_input"),
+        ((7 << 8) | 2, cgt.NoValueError, "no_value"),
+    ],
+)
+def test_every_status_kind_maps_to_its_exception(
+    code: int, cls: type, kind_name: str | None
+) -> None:
+    """Given each C status kind, when checked, then the documented exception class is raised."""
+    with pytest.raises(cls) as caught:
+        _errors.check(code, _native.ErrorDetail())
+    assert type(caught.value) is cls
+    assert caught.value.status == code
+    assert caught.value.kind == code & 255
+    assert caught.value.position == (6 if code >= 256 else None)
+    if kind_name is not None:
+        assert caught.value.kind_name == kind_name
+
+
+def test_runtime_names_equal_stub_names() -> None:
+    """Given the runtime __all__, when compared with the stub, then every public name is in both."""
+    stub = Path(cgt.__file__).with_name("__init__.pyi").read_text()
+    for name in cgt.__all__:
+        assert hasattr(cgt, name), name
+        if name != "__version__":
+            assert re.search(rf"\b{name}\b", stub), name
