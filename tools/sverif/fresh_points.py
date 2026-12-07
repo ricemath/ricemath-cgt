@@ -110,9 +110,10 @@ def pow128(a: int, e: int) -> int:
     return r
 
 
-def log_oracle():
+def log_oracle() -> object:
     """Load the independent logarithm routine of tools/oracle/gen_nim_log.py."""
-    spec = importlib.util.spec_from_file_location("gen_nim_log", ROOT / "tools/oracle/gen_nim_log.py")
+    path = ROOT / "tools/oracle/gen_nim_log.py"
+    spec = importlib.util.spec_from_file_location("gen_nim_log", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
