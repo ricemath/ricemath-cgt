@@ -483,8 +483,8 @@ mod tests {
         ("green_graph_value", "mutants_1_green_graph.rs and smoke.c"),
         ("nim_discrete_log", "oracle_three_arithmetic_exports"), ("nim_is_primitive", "oracle_three_arithmetic_exports"),
         ("nim_inverse_128", "oracle_three_arithmetic_exports"),
-        ("nim_product_128", "smoke.c nim_128_calls"), ("nim_square_128", "smoke.c nim_128_calls"),
-        ("nim_power_128", "smoke.c nim_128_calls"),
+        ("nim_product_128", "mutants_1x_u128_of.rs"), ("nim_square_128", "mutants_1x_u128_of.rs"),
+        ("nim_power_128", "mutants_1x_u128_of.rs"),
         ("staircase_nim_winning_move", "smoke.c valid_calls"), ("lasker_nim_grundy", "smoke.c valid_calls"),
         ("lasker_nim_is_p_position", "smoke.c valid_calls"), ("hex_grundy", "smoke.c valid_calls"),
         ("error_kind", "smoke.c main"), ("error_kind_name", "smoke.c main"), ("version", "smoke.c main"),
@@ -502,7 +502,7 @@ mod tests {
         audited.sort_unstable();
         assert_eq!(names.len(), 39);
         assert_eq!(names, audited);
-        let sources = [include_str!("replay.rs"), include_str!("smoke.c"), include_str!("mutants_1_green_graph.rs")];
+        let sources = [include_str!("replay.rs"), include_str!("smoke.c"), include_str!("mutants_1_green_graph.rs"), include_str!("mutants_10_u128_of.rs"), include_str!("mutants_11_u128_of.rs"), include_str!("mutants_13_u128_of.rs")];
         for (name, _) in AUDIT {
             let call = format!("rm_cgt_{name}(");
             assert!(sources.iter().any(|s| s.contains(&call)), "{name}: no call in a test");
