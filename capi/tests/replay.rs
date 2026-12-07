@@ -440,7 +440,7 @@ mod tests {
                 if code != 0 || got.as_deref() != Some(expected.as_str()) {
                     return Err(format!("mismatch {line}: code {code} got {got:?} want {expected}"));
                 }
-            } else if code != expected_code(c[3]) {
+            } else if code != oracle_error_code(which, c[3]) {
                 return Err(format!("error code {code} for {line}"));
             }
         }
@@ -448,6 +448,16 @@ mod tests {
             return Err(format!("too few rows {seen:?}"));
         }
         Ok(checked)
+    }
+    /// Status code of an error text for the three exports (position of the named C argument).
+    fn oracle_error_code(which: usize, error: &str) -> i32 {
+        match (which, error) {
+            (_, "NoValue") => 2,
+            (0, "InvalidInput:base") => 1 + 256,
+            (0, "InvalidInput:a") => 1 + 512,
+            (_, "InvalidInput:a") => 1 + 256,
+            _ => panic!("unknown error {error}"),
+        }
     }
     #[test]
     fn oracle_three_arithmetic_exports() {
