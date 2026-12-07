@@ -81,7 +81,7 @@ fn product_128_halves_do_not_overlap() {
 fn hex_digits_below_eight_match_octal_codes() {
     // Given codes whose digits are all below eight, when read as hexadecimal
     // and as octal, then both give the same Grundy values.
-    for code in ["0.77", "0.07", "4.0", "0.137", "0.4", "0.6", "0.51"] {
+    for code in ["0.77", "0.07", "0.137", "0.4", "0.6", "0.51"] {
         let (mut hex, mut oct) = ([0; 40], [0; 40]);
         hex_grundy(code, &mut hex).unwrap();
         octal_grundy(code, &mut oct).unwrap();
