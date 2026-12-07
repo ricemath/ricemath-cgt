@@ -720,7 +720,7 @@ fn build_game(s: &[u8], pos: &mut usize) -> Result<Thermograph, Error> {
         while !matches!(s[*pos], b',' | b'|' | b'}') {
             *pos += 1;
         }
-        let q = Q::parse(std::str::from_utf8(&s[start..*pos]).unwrap());
+        let q = Q::parse(core::str::from_utf8(&s[start..*pos]).unwrap());
         assert!(q.1.count_ones() == 1, "not dyadic: {q:?}");
         let x = Dyadic::new(i64::try_from(q.0).unwrap(), q.1.trailing_zeros())?;
         return thermograph_of_number(x);
@@ -838,7 +838,7 @@ fn fresh_thermograph_walls_match_pointwise_evaluation() {
     }
 }
 
-/// D3.6: a game that needs more than MAX_POINTS wall points gives NoValue from the public
+/// D3.6: a game that needs more than `MAX_POINTS` wall points gives `NoValue` from the public
 /// constructor; one with fewer is built and its wall fits.
 #[test]
 fn thermograph_needing_more_than_max_points_is_no_value() {
@@ -860,7 +860,7 @@ fn thermograph_needing_more_than_max_points_is_no_value() {
 }
 
 /// D3.6, D4.17: hot games meet at the minimal scaffold meeting; hidden-number forms are the
-/// documented NoValue limitation (PLAN adjustment 3), and the number has its own entry point.
+/// documented `NoValue` limitation (PLAN adjustment 3), and the number has its own entry point.
 #[test]
 fn hot_games_meet_and_hidden_number_forms_are_no_value() {
     let hot = game("{3|-1}").unwrap();
