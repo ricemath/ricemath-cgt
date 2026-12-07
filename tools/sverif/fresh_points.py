@@ -213,7 +213,7 @@ def game_rows() -> list[tuple[str, str, str, str]]:
         add(out, "birthday", (f.dy(x),), f.birthday_o(x))
         s = f.sign_expansion_o(x)
         if s:
-            add(out, "sign_expansion", (f.dy(x), 80), f"{len(s)};{s}")
+            add(out, "sign_expansion", (f.dy(x), len(s) + 3), f"{len(s)};{s}")
             add(out, "sign_expansion", (f.dy(x), len(s) - 1), "error:InvalidInput")
         add(out, "from_sign_expansion", (s or "empty",), f.dy(f.from_sign_expansion_o(s)))
         lo_o, hi_o = f.canonical_options_o(x)
