@@ -1248,25 +1248,46 @@ fn root_functions() -> Vec<String> {
 fn docs_counts_and_hidden_number_agree_with_plan() {
     let readme = include_str!("../README.md");
     let changelog = include_str!("../CHANGELOG.md");
-    let plan = include_str!("../PLAN.md");
     let roots = root_functions();
     assert_eq!(roots.len(), 26, "root functions {roots:?}");
+    let specified = specified_functions();
+    assert_eq!(specified.len(), 37, "specified functions");
+    check_c_exports(&specified);
+    check_doc_counts(readme, changelog);
+    for f in specified.iter().filter(|f| !roots.contains(f)) {
+        assert!(
+            readme.contains(f.as_str()) && changelog.contains(f.as_str()),
+            "{f}"
+        );
+    }
+    check_hidden_number(readme, include_str!("../PLAN.md"));
+}
+
+/// The specified functions: public specified items outside `dyadic`, without the methods.
+fn specified_functions() -> Vec<String> {
     let methods = ["mast", "temperature", "left_wall", "right_wall"];
-    let specified: Vec<String> = public_items()
+    public_items()
         .into_iter()
         .filter(|i| i.1 && !i.0.starts_with("dyadic::"))
         .map(|i| i.0.rsplit("::").next().unwrap_or_default().to_owned())
         .filter(|n| !methods.contains(&n.as_str()))
-        .collect();
-    assert_eq!(specified.len(), 37, "specified functions");
+        .collect()
+}
+
+/// The C header declares 39 exports: every specified function but `thermograph`, plus helpers.
+fn check_c_exports(specified: &[String]) {
     let exports = c_exports();
     assert_eq!(exports.len(), 39, "C exports {exports:?}");
     assert!(!exports.iter().any(|e| e == "thermograph"));
     let helpers = ["error_kind", "error_kind_name", "version"];
     assert!(helpers.iter().all(|h| exports.iter().any(|e| e == h)));
-    for f in &specified {
+    for f in specified {
         assert!(f == "thermograph" || exports.contains(f), "C export of {f}");
     }
+}
+
+/// README and CHANGELOG give the original-release and current counts.
+fn check_doc_counts(readme: &str, changelog: &str) {
     for needle in [
         "26 functions of the original release",
         "37 specified functions",
@@ -1283,12 +1304,10 @@ fn docs_counts_and_hidden_number_agree_with_plan() {
     ] {
         assert!(changelog.contains(needle), "CHANGELOG: {needle}");
     }
-    for f in specified.iter().filter(|f| !roots.contains(f)) {
-        assert!(
-            readme.contains(f.as_str()) && changelog.contains(f.as_str()),
-            "{f}"
-        );
-    }
+}
+
+/// README states the hidden-number limitation as PLAN adjustment 3 does, and the code agrees.
+fn check_hidden_number(readme: &str, plan: &str) {
     assert!(plan.contains("A form whose scaffolds do not meet at"));
     assert!(plan.contains("`{-5 | 5} = 0`") && plan.contains("gives `NoValue`"));
     assert!(readme.contains("PLAN.md adjustment 3") && readme.contains("`{-5 | 5} = 0`"));
