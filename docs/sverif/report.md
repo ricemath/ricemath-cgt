@@ -38,14 +38,14 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D2.6 | S | F1: gen_nim128.py exists, but its CLI writes protected tests/data/nim128.tsv. GATE replays it; fresh u128 points are still absent from fresh_points.tsv. |
 | D2.7 | S | F1: gen_nim_log.py supplies logarithm and primitive checks; existing tests/nim_log.rs passes in GATE, but no fresh logarithm rows were added or replayed. |
 | D2.8 | yes | T fresh_nim_winning_move_matches_oracle_outcome |
-| D2.9 | S | F1: misere_p_o and moore_p_o exist in formulas.py; T d4_5_to_7 checks properties, but no fresh O rows for these functions are replayed. |
-| D2.10 | S | F1: gen_nim_variants.py exists; GATE replays tests/data/nim_variants.tsv. No fresh staircase or Lasker O rows in this verification stream. |
-| D2.11 | S | F1: subtraction_grundy_o and subtraction_period_s are available; T d4_8 checks one set, but no fresh O sets and minimal-period comparisons were replayed. |
-| D2.12 | S | F1: octal_grundy_o and octal_period_o exist. GATE passes old fixture replay and the Kayles certificate test; fresh-code O replay is still missing. |
-| D2.13 | S | F1: gen_hex_games.py has table and search routes; GATE replays tests/data/hex_games.tsv, but fresh O codes were not replayed. |
-| D2.14 | S | F1: all five surreal O functions exist in formulas.py. T d4_10_to_12 and d4_11 pass properties; fresh O comparisons for all five remain absent. |
-| D2.15 | S | F1: blue_red_o and blue_red_s exist; colour-swap properties pass, but no fresh O string values were replayed. |
-| D2.16 | S | F1: green_tree_o/green_tree_s and gen_green_graph.py fusion/search exist; GATE replays old rows. Fresh tree and cyclic graph O comparisons remain absent. |
+| D2.9 | yes | F1 closed: fresh oracle rows (misere_p_o, moore_p_o incl. k=0 error) replayed by T fresh_misere_moore_staircase_lasker_match_oracle. |
+| D2.10 | yes | F1 closed: fresh staircase_nim_winning_move, lasker_nim_is_p_position and lasker_nim_grundy rows from gen_nim_variants.py rules replayed by T fresh_misere_moore_staircase_lasker_match_oracle. Oracle evidence only; no book table was read. |
+| D2.11 | yes | F1 closed: fresh subtraction sets; values by mex (route O) and minimal (preperiod, period) by minimal_period, equal to subtraction_period_s (generator aborts otherwise); T fresh_subtraction_octal_hex_match_oracle. |
+| D2.12 | yes | F1 closed: fresh random octal codes, plus 0.77, 0.137, 0.6, 0.35, and invalid codes (error:InvalidInput) replayed for values and octal_period (T fresh_subtraction_octal_hex_match_oracle). |
+| D2.13 | yes | F1 closed: fresh hex codes from gen_hex_games.table (invalid codes give error:InvalidInput) replayed through hex_grundy (T fresh_subtraction_octal_hex_match_oracle). |
+| D2.14 | yes | F1 closed: fresh dyadics for birthday, simplest_between (with open bounds), sign_expansion (also the too-short out error), from_sign_expansion and canonical_options match route O exactly (T fresh_surreal_functions_match_oracle). |
+| D2.15 | yes | F1 closed: fresh blue-red strings match blue_red_o (the generator also checks blue_red_s) (T fresh_hackenbush_routes_and_string_sums_match_oracle). |
+| D2.16 | yes | F1 closed: fresh trees (green_tree_o checked against green_tree_s) and cyclic graphs (fusion checked against move search) replayed (T fresh_hackenbush_routes_and_string_sums_match_oracle). |
 | D2.17 | yes | R fresh_points.py --check: all five fresh Wythoff rows agree with mpmath 1.4.1 at 60 digits, including both sides of the last representable pair; T replays them exactly. |
 | D2.18 | yes | T fresh_wythoff_functions_match_oracle |
 | D2.19 | yes | F1 (R2-3): tools/sverif/fresh_points.py draws fresh nested games and writes route O (thermograph_o) walls and independent Pointwise values to fresh_points.tsv; T fresh_thermograph_rows_match_route_o and fresh_thermograph_walls_match_pointwise_evaluation compare mast, temperature and every wall point exactly. |
@@ -73,12 +73,12 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
 | D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
 | D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
-| D4.9 | S | F1: octal_grundy_o is available and old Kayles replay passes; fresh 0.137 comparison and a read Winning Ways table citation are still missing. No table values were invented. |
+| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only: no Winning Ways table was read, so no book comparison is claimed. |
 | D4.10 | yes | T d4_10_to_12_surreal_round_trips |
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
 | D4.13 | yes | T d4_13_dyadic_order_display_parse |
-| D4.14 | S | F1: T d4_14_hackenbush_strings_and_stalks passes colour swap and stalk checks; independent-string additivity remains untested. |
+| D4.14 | yes | F1 closed for additivity: blue_red_sum rows (independent strings, oracle sum of the string values) match the crate's sum, and T blue_red_value_of_a_string_sum_is_the_sum_of_values checks the same from the crate side. Colour swap and stalk checks from T d4_14 remain. |
 | D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
 | D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
 | D4.17 | no | T d4_17 passes the implemented contract: hidden-number form {1|5} returns NoValue. D4.17 expects a mast; this conflicts with PLAN adjustment 3. Documentation criterion needs reconciliation, F2; no production fix in this row. |
@@ -130,6 +130,8 @@ The 69 fresh rows still match Rust and regenerate identically; no production fix
 Follow-ups are grouped into six bounded rows in followups.md.
 
 ## Recheck commands and results
+
+- Fresh game rows (SVERIF-FIX-R2-2): `tools/sverif/fresh_points.py` now writes 343 rows (the first 69 unchanged). They come from the oracle modules only: no value is typed. mpmath is not installed in the session that regenerated them, so the file header names no mpmath version and the 60-digit Wythoff check was not rerun; run `--check` where mpmath exists. D3.15 (100000 calls per function) stays open.
 
 - Focused command above: 35 passed, 0 failed, 0 ignored. The strengthened report test first failed
   on obsolete follow-up keys, demonstrating that it rejects the old follow-up document.
