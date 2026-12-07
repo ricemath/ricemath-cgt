@@ -333,10 +333,20 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 package build and lint (python/pyo3)"
+# Its own workspace (excluded from the root one) and its own Cargo.lock; the build goes to target/pyo3.
+(
+  cd python/pyo3
+  cargo fmt --check
+  CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo clippy --offline --locked $J --all-targets -- -D warnings
+  CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo build --offline --locked $J --release
+)
+test -s target/pyo3/release/lib_native_pyo3.so
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
 # setuptools and wheel are required, like pytest: the gate skips a check only for an absent file.
