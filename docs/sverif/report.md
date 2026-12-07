@@ -1,14 +1,14 @@
-# SVERIF-2 report: code against docs/sverif/dod.md
+# SVERIF recheck 1: code against docs/sverif/dod.md
 
-Scope of this run: the Rust crate. Fresh points come from tools/sverif/fresh_points.py (69 rows in
-tests/sverif/generated/fresh_points.tsv, none equal to a row of tests/fixtures/exact.tsv). They are
-checked by tests/sverif.rs (`cargo test --offline --test sverif`: 35 passed, 0 failed, 0 ignored after SVERIF-FIX-1 and SVERIF-FIX-2).
-No code under src/ was changed. No finding of grade C, D or F was found, so no test is ignored and
-there is no output of `--ignored` to report.
+Rechecked base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
+Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
+The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
+35 tests, zero failed and zero ignored (20.04 seconds before the recheck edits).
+The existing API probe now also covers all eleven functions of the five extra specs.
 
-Evidence keys: T = tests/sverif.rs test, G = `grep -rnE 'todo!|unimplemented!|panic!' src/` (no hit),
-L = `python3 -I tools/lint/check_fn_docs.py` (all public functions have the required rustdoc sections),
-S = SKIPPED, so it is not "yes". Since SVERIF-FIX-1 every S of D1, D3 and D4 carries its reason in the Evidence column.
+Evidence keys: T = tests/sverif.rs test; R = recheck commands below; GATE = the configured gate;
+S = SKIPPED, with a specific remaining proof gap. A passing property or old fixture replay does
+not close a request for fresh oracle points. No ignored regression existed on this base to turn on.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -23,48 +23,48 @@ S = SKIPPED, so it is not "yes". Since SVERIF-FIX-1 every S of D1, D3 and D4 car
 | D1.9 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
 | D1.10 | yes | T d1_function_list_is_exported_with_signatures (compile probe of root re-exports and signatures) |
 | D1.11 | yes | T d1_11_error_variants_display_and_std_error; D3.8 reaches both variants |
-| D1.12 | S | the 5 extra modules are public (`pub mod`), signatures of green_graph_value probed in T d1_function_list; nim128, nim_log, hex_games not probed |
-| D1.13 | S | doc finding about PLAN.md wording, not a code check; not a test target |
-| D1.14 | S | absence of "Later" items needs a repo-wide grep, not a Rust test; not done |
+| D1.12 | yes | T d1_function_list_is_exported_with_signatures now probes all eleven extra functions, including all four u128 operations. |
+| D1.13 | no | R: PLAN Later still excludes hexadecimal games, Green graphs, logarithms and nimbers above 2^64; all have implemented specs and public module functions. Documentation mismatch, F2. |
+| D1.14 | yes | R: no public short_game, loopy or quotient item in src; first-digit split rules are explicitly scoped to hex_grundy in src/octal.rs and spec/hex_games.yaml. |
 | D1.15 | yes | G: no hit in src/ |
-| D1.16 | S | spec status is checked by tools/check_specs.py in the gate, not by tests/sverif.rs |
-| D1.17 | S | Cargo.toml and no_std are checked by the gate and lint tools; not a Rust test of this file |
-| D1.18 | S | a grep of source text, not a Rust test; not done |
+| D1.16 | yes | GATE check_specs: 14 specs, 37 functions, 37 implemented, all consistent. |
+| D1.17 | yes | R Cargo.toml: empty dependencies, default std, publish=false, dual licence; src/lib.rs has cfg_attr no_std and forbid unsafe_code. GATE also builds no_std. |
+| D1.18 | yes | R case-insensitive CGSuite, GPL and Numerical Recipes scan of src has zero hits; PROVENANCE retains the no-port statement. This is a source-text check, not proof of historical authorship. |
 | D2.1 | yes | T fresh_nim_functions_match_oracle (nim_product, 2^16 to u64::MAX-2 inputs) |
 | D2.2 | yes | T fresh_nim_functions_match_oracle (nim_square against oracle product of a with a) |
 | D2.3 | yes | T fresh_nim_functions_match_oracle (nim_power) |
 | D2.4 | yes | T fresh_nim_functions_match_oracle and nim_inverse_is_a_right_inverse |
 | D2.5 | yes | T fresh_nim_functions_match_oracle (nim_sqrt, nim_trace, nim_order) |
-| D2.6 | S | not checked |
-| D2.7 | S | not checked |
+| D2.6 | S | F1: gen_nim128.py exists, but its CLI writes protected tests/data/nim128.tsv. GATE replays it; fresh u128 points are still absent from fresh_points.tsv. |
+| D2.7 | S | F1: gen_nim_log.py supplies logarithm and primitive checks; existing tests/nim_log.rs passes in GATE, but no fresh logarithm rows were added or replayed. |
 | D2.8 | yes | T fresh_nim_winning_move_matches_oracle_outcome |
-| D2.9 | S | not checked |
-| D2.10 | S | not checked |
-| D2.11 | S | not checked |
-| D2.12 | S | not checked |
-| D2.13 | S | not checked |
-| D2.14 | S | not checked |
-| D2.15 | S | not checked |
-| D2.16 | S | not checked |
-| D2.17 | yes | T fresh_wythoff_functions_match_oracle (wythoff_pair, indices near the last u64 pair) |
+| D2.9 | S | F1: misere_p_o and moore_p_o exist in formulas.py; T d4_5_to_7 checks properties, but no fresh O rows for these functions are replayed. |
+| D2.10 | S | F1: gen_nim_variants.py exists; GATE replays tests/data/nim_variants.tsv. No fresh staircase or Lasker O rows in this verification stream. |
+| D2.11 | S | F1: subtraction_grundy_o and subtraction_period_s are available; T d4_8 checks one set, but no fresh O sets and minimal-period comparisons were replayed. |
+| D2.12 | S | F1: octal_grundy_o and octal_period_o exist. GATE passes old fixture replay and the Kayles certificate test; fresh-code O replay is still missing. |
+| D2.13 | S | F1: gen_hex_games.py has table and search routes; GATE replays tests/data/hex_games.tsv, but fresh O codes were not replayed. |
+| D2.14 | S | F1: all five surreal O functions exist in formulas.py. T d4_10_to_12 and d4_11 pass properties; fresh O comparisons for all five remain absent. |
+| D2.15 | S | F1: blue_red_o and blue_red_s exist; colour-swap properties pass, but no fresh O string values were replayed. |
+| D2.16 | S | F1: green_tree_o/green_tree_s and gen_green_graph.py fusion/search exist; GATE replays old rows. Fresh tree and cyclic graph O comparisons remain absent. |
+| D2.17 | yes | R fresh_points.py --check: all five fresh Wythoff rows agree with mpmath 1.4.1 at 60 digits, including both sides of the last representable pair; T replays them exactly. |
 | D2.18 | yes | T fresh_wythoff_functions_match_oracle |
-| D2.19 | S | not checked |
+| D2.19 | S | F1: thermo_game_o and Pointwise exist in formulas.py; the previous claim of no pointwise route was wrong. No fresh game O stream was replayed against Rust. |
 | D2.20 | yes | T compares exact text, no tolerance |
 | D3.1 | yes | T d3_2, d3_4, d3_5, d3_10, d3_11, d3_12, d3_14: one call per range_note rule, the argument name is compared; thermograph, hex_games and green_graph names not all covered |
 | D3.2 | yes | T d3_2_nim_inverse_zero_names_a_and_power_zero_is_one (name `a`, nim_power(0,0) == 1, nim_order(0) name `a`) |
 | D3.3 | yes | T d3_3_nim_edges_are_field_consistent (0, 1, 2^32-1, 2^32, u64::MAX: laws, not typed values) |
 | D3.4 | yes | T d3_4_short_out_slices_name_out (octal_grundy, octal_period, subtraction_grundy, sign_expansion; hex_grundy not called) |
 | D3.5 | yes | T d3_5_empty_inputs_name_their_argument (set, left, right, k) |
-| D3.6 | S | T d3_6 checks the hot game {5|-5} and that {-5|5} gives a value or NoValue; the 33-point wall was not built |
+| D3.6 | S | F1: T d3_6 passes the hot and hidden-number forms. A 33-point wall witness is still absent; MAX_POINTS=32 alone does not test the limit. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
-| D3.9 | S | binding float transport (wasm, Python) is out of scope of the Rust run |
+| D3.9 | S | F1: wasm transports integer bit slots in f64 storage, not numeric f64 integers; Python uses integer ctypes conversion. GATE checks bit replay and Python range rejection, but the full NaN/infinity/fraction matrix was not exercised. |
 | D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
 | D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
 | D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
 | D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
 | D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
-| D3.15 | S | no fuzz of 10^5 calls per function: it would exceed the 1 minute test limit |
+| D3.15 | S | F1: the requested 100000 calls per public function were not run. Existing tests finish below one minute; no measured bound establishes that this larger fuzz would fit. |
 | D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
 | D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
 | D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
@@ -73,66 +73,83 @@ S = SKIPPED, so it is not "yes". Since SVERIF-FIX-1 every S of D1, D3 and D4 car
 | D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
 | D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
 | D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
-| D4.9 | S | needs oracle output for 0.77 and 0.137; the generator has no such rows and a typed value is forbidden |
+| D4.9 | S | F1: octal_grundy_o is available and old Kayles replay passes; fresh 0.137 comparison and a read Winning Ways table citation are still missing. No table values were invented. |
 | D4.10 | yes | T d4_10_to_12_surreal_round_trips |
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
 | D4.13 | yes | T d4_13_dyadic_order_display_parse |
 | D4.14 | yes | T d4_14_hackenbush_strings_and_stalks (colour swap negates; stalk of n edges is n); additivity not tested |
 | D4.15 | yes | T d4_15_wythoff_pairs_and_moves (k to 5000, partition to 7000) |
-| D4.16 | S | needs a pointwise thermograph route; none exists in tests/ or tools/ |
-| D4.17 | S | T d4_17: the crate gives NoValue for {1|5} (a number); the statement is read as not applicable. Not a failure |
+| D4.16 | S | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; fresh pointwise checks against Rust remain missing. |
+| D4.17 | no | T d4_17 passes the implemented contract: hidden-number form {1|5} returns NoValue. D4.17 expects a mast; this conflicts with PLAN adjustment 3. Documentation criterion needs reconciliation, F2; no production fix in this row. |
 | D4.18 | yes | T d4_18_determinism |
-| D5.1 | no | capi/tests/replay.rs replays 25 functions; capi/tests/*.rs and smoke.c still do not call error_kind, error_kind_name, version, hex_grundy, lasker_nim_grundy, lasker_nim_is_p_position, nim_discrete_log, nim_inverse_128, nim_is_primitive, staircase_nim_winning_move. Header names 39 `cgt_*(` symbols, not 40 |
-| D5.2 | no | capi/tests/replay.rs maps only "NoValue" => 2 (line 154); no capi test calls error_kind or error_kind_name; RM_CGT_UNKNOWN_ERROR (5) is not tested in capi |
-| D5.3 | S | short-buffer behaviour not checked in this run (no sanitiser run) |
-| D5.4 | S | per-file Go function counts not checked; go/replay_test.go names every one of the 39 C names except error_kind and error_kind_name (a C helper, not a Go function) |
-| D5.5 | no | go/cgo/cgtcgo.go exports 25 functions as the row says; go/cgo/cgtcgo_test.go does not (by grep of names) name green_graph_value, hex_grundy, lasker_nim_grundy, lasker_nim_is_p_position, nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128, nim_square_128, staircase_nim_winning_move. ErrNoValue is matched at line 132 and TestInvalidInputsHaveTheTypeAndNameOfPackageCgt covers InvalidInput |
-| D5.6 | S | wasm/tests/replay.mjs replays rows by function number and asserts that every function number has a row (so every exported id is replayed when the fixture stream has all rows); it names only nim_power, nim_product_128 and birthday by hand. Error kinds are replayed through CgtError status; no direct call per kind. Exported ids were not compared with the C list |
-| D5.7 | no | python/tests/*.py call every C name except error_kind and error_kind_name; test_replay.py does not name version. UNKNOWN_ERROR is tested (test_part1.py:192); NoValue and InvalidInput by test_part2.py:126. No call per code of error_kind_name |
-| D5.8 | S | replay of exact.tsv exists in capi, go, go/cgo, wasm and python; no fresh O point not in exact.tsv was run through a binding |
-| D5.9 | S | go/replay_test.go TestReplayGuards (line 331) shows the Go helper can fail; the guard of the other bindings and a mutation run were not checked |
+| D5.1 | no | F2: header has 39 exports, not the stated 40. C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
+| D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
+| D5.3 | S | F2: GATE runs smoke.c under address/undefined sanitizers; it checks a short sign buffer and preserves len on error. No exhaustive short/exact/canary test for every output API or required-length contract proof. |
+| D5.4 | yes | R exported Go counts match: nim 4, nimfield 9, nimpos 6, octal 3, subtraction 2, surreal 5, hackenbush 3, wythoff 3, thermograph 2. Dyadic and errors exist; GATE tests the port. |
+| D5.5 | no | F2: 25 exported cgo functions match the stated surface. call maps kinds 1 and 2 to pure Go types and uses generic fmt.Errorf otherwise; tests cover InvalidInput and replay NoValue, not every C kind. Extra C extensions are outside the stated 25-function cgo surface. |
+| D5.6 | S | F2: wasm/tests/replay.mjs checks function-number/name, every function id and exact output bits plus status and field; GATE runs it. Separate JS helper exports and the full fault-kind matrix still need a coverage inventory. |
+| D5.7 | S | F2: test_part1.py checks version and UnknownError; CgtError constructor indirectly calls both C kind helpers (old grep claim corrected). Full .pyi/runtime parity and every status-to-exception mapping still need explicit inventory and execution. |
+| D5.8 | S | F2: GATE runs each existing binding replay; no fresh O stream outside exact.tsv was sent through every binding. Rust-only fresh replay does not close this. |
+| D5.9 | S | F2: Go TestReplayGuards and Rust replay_guard reject bad values; no deliberately corrupted stream was sent through each other binding helper in this recheck. |
 | D5.10 | yes | surfaces present on the base: capi, go, go/cgo, wasm, python (ctypes). pyo3 and SIMD not on the base; not reported as findings |
 | D5.11 | yes | docs/c-api.md lines 7 to 14 state that `thermograph` is skipped and that `thermograph_of_number` stays available (the capi replay lists thermograph_of_number with 16 rows) |
-| D6.1 | no | L passes for the required sections (Usage, Errors, Examples, See also; 55 Usage and 55 Examples blocks for 70 `pub fn` lines). No item has a Units, Range or Citation section: range is given in prose in some Usage text (nim_inverse: `1..2^64`); units are not stated; citations are not in item docs. Number type is named in the signatures |
+| D6.1 | no | F2: check_fn_docs passes the required Usage/Errors/Examples/See also headings, but src has no Units, Range or Citation headings; prose does not establish units/range/source/type for every public item. |
 | D6.2 | yes | src/lib.rs line 7: "There is no floating point in the crate." |
-| D6.3 | S | cargo test --doc not run in this run; 55 `# Examples` sections exist |
-| D6.4 | S | spec files hold 37 `read: none` lines; item docs have no citation to compare; not read in full |
-| D6.5 | S | README, CHANGELOG and PLAN counts not compared |
+| D6.3 | S | F2: GATE cargo test --doc passes 57 Rust examples, zero ignored; per-public-function example coverage remains unaudited (passing examples alone does not prove that coverage). |
+| D6.4 | yes | R read all spec citation blocks: 37 read:none, sources in PROVENANCE, book/paper locators missing; mpmath locator names repository routes, not an unread publication locator. No item-doc publication locator found. |
+| D6.5 | no | F2: check_specs counts 37 implemented functions; root table/validation still cover the original 26. README says C exposes 25 while header has 39; CHANGELOG describes 25 as the original release. PLAN Later still excludes implemented extensions. |
 | D6.6 | yes | G2 grep -rnE '/home/|/data/' docs README.md src found no hit in this run |
-| D7.1 | S | tools/check_fixtures.py not run by this row (the gate runs it) |
-| D7.2 | S | not read |
-| D7.3 | S | not checked |
-| D7.4 | S | not checked |
-| D7.5 | S | mutants tests exist (capi/tests/mutants_*.rs, tests/mutants_*.rs); no cargo mutants run |
-| D7.6 | S | this row is done by the gate run of the commit; see the commit |
+| D7.1 | S | F1: check_fixtures verifies all three MANIFEST entries; fresh_points.py --check regenerates 69 rows identically. Five tests/data files name their generators, but full temporary regeneration of those files was not performed. |
+| D7.2 | S | F1: inspected replay/property tests in nimfield, nimpos, subtraction, octal, surreal, Hackenbush, Wythoff and thermograph: replays use oracle columns, properties use laws. Exhaustive three-test-per-module audit, including extension and binding tests, remains incomplete. |
+| D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
+| D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
+| D7.5 | S | F1: cargo-mutants 27.1.0 is available; the targeted two-mutant nim_square experiment is in progress. No all-module mutation claim is made. |
+| D7.6 | S | R configured gate is running with run-local temporary/cache folders; final result pending. |
 
 ## Findings
 
-SVERIF-FIX-1 (tests only): D1, D3 and D4 statements that a Rust test can prove now have tests in
-tests/sverif.rs. No new test fails and none is ignored. SVERIF-FIX-2 adds the D5 and D6
-binding and documentation findings below and a test of the D5, D6 and D7 report rows;
-the remaining skipped checks retain their reasons in the table.
+F1 (grade B, open; partly resolved by SVERIF-FIX-1): all 35 active SVERIF tests pass.
+The full extra-function API probe and mpmath Wythoff comparison now pass. D1 metadata checks,
+D6.4 citations and D7.3/7.4 audits are closed as table entries. The remaining S entries still
+lack fresh O comparisons, complete edge/property/fuzz checks, regeneration or mutation evidence.
+Passing properties and old fixtures do not close those missing checks. No ignored test existed
+for F1; it is a missing-proof finding, not a known failing calculation.
 
-F1 (grade B): the statements marked SKIPPED above were not checked: the session had 40 minutes and
-this run wrote the generator, the lint fix and the Rust comparison. A SKIPPED statement is never
-yes. Follow-up row SVERIF-FIX-1 below covers them.
+F2 (grade B, open; clarified by SVERIF-FIX-2): C helper error-kind/version checks are present and
+D5.2 is closed. C replay covers InvalidInput as well as NoValue; Python exceptions call both
+C kind helpers indirectly. Those previous negative claims are withdrawn. The binding coverage,
+fresh replay and corrupt-stream checks in D5, public-item documentation in D6.1/6.3, and count/
+scope mismatches in D1.13/D4.17/D6.5 remain. No ignored test exists for these audit gaps.
+The hidden-number observation agrees with the documented runtime limitation; it is not newly
+classified as a wrong calculation.
 
-No finding of grade C, D or F. No wrong result was found by the 69 fresh points.
+Grades of inspected surfaces: Rust B, C B, pure Go B, Go cgo B, wasm B, Python ctypes B.
+B reflects incomplete proof/documentation; no C, D or F numerical defect was established.
+The 69 fresh rows still match Rust and regenerate identically; no production fix was made.
+Follow-ups are grouped into six bounded rows in followups.md.
 
-F2 (grade B, SVERIF-FIX-2): replay coverage gaps of the bindings and doc gaps of the public items are
-listed in rows D5.1 to D5.11 and D6.1 above. The C replay (capi/tests/replay.rs) covers 25 functions;
-the 14 names it lacks are error_kind, error_kind_name, green_graph_value, hex_grundy,
-lasker_nim_grundy, lasker_nim_is_p_position, nim_discrete_log, nim_inverse_128, nim_is_primitive,
-nim_power_128, nim_product_128, nim_square_128, staircase_nim_winning_move and version (green_graph_value
-and the three `_128` functions are covered by capi/tests/mutants_*.rs). Of the error variants only
-NoValue (code 2) is mapped in the capi replay; InvalidInput and RM_CGT_UNKNOWN_ERROR are not.
+## Recheck commands and results
 
-## Tools that were missing
+- Focused command above: 35 passed, 0 failed, 0 ignored. The strengthened report test first failed
+  on obsolete follow-up keys, demonstrating that it rejects the old follow-up document.
+- `python3 -I -c 'import mpmath'`: ModuleNotFoundError. The supplied isolated verification Python
+  imports mpmath 1.4.1. With that interpreter, `-I tools/sverif/fresh_points.py --check` checks the
+  saved rows without writing them and compares Wythoff results with 60-digit mpmath.
+- `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST (also in GATE).
+- `python3 -I tools/check_specs.py`: 14 specs, 37 functions, 37 implemented, all consistent.
+- `python3 -I tools/lint/check_fn_docs.py`: all public functions have required rustdoc sections;
+  this narrower check does not establish D6.1.
+- Literal `rg` audits: stubs, public Later names, source attribution names, Go exports, C header
+  exports, spec citations, README/CHANGELOG counts, test tolerances and ignore/skip markers.
+  The relevant counts and remaining limitations are recorded per table row.
+- `cargo public-api --version`: unavailable, no such command. Compile probes cover the named API;
+  an exhaustive public-api diff remains SKIPPED, F1.
+- `cargo llvm-cov --version`: 0.9.1 available; coverage collection not run. Coverage is optional
+  diagnostic evidence and does not substitute for exact comparisons.
+- `cargo mutants --version`: 27.1.0; targeted experiment result pending below.
+- No external game-engine source was supplied or fetched. The generated upstream column stays
+  `-`; route X is now checked for Wythoff via mpmath, and remains unavailable for other functions.
+- Configured GATE result pending; no skipped step is being treated as a pass.
 
-- `cargo public-api`: not checked for; the API list was not compared (SKIPPED).
-- `cargo llvm-cov`: not run; SKIPPED (coverage is not correctness evidence).
-- No upstream source path was given: the upstream column of the tsv is `-` (route X SKIPPED).
-- Python package mpmath 1.3.0 was found locally; no download was tried.
-
-SVERIF: B 2026-12-06 d4101e3
+SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
