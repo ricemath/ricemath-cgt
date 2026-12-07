@@ -277,6 +277,23 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 FRESH = Path(__file__).resolve().parents[2] / "tests/sverif/generated/fresh_points.tsv"
+# Fresh rows whose arguments and outputs are plain integers; other rows (dyadic text,
+# strings, edge lists) have a separate text form and are replayed by the Rust/Go tests.
+FRESH_INTEGER_FUNCTIONS = frozenset(
+    {
+        "nim_product",
+        "nim_square",
+        "nim_power",
+        "nim_inverse",
+        "nim_sqrt",
+        "nim_trace",
+        "nim_order",
+        "wythoff_pair",
+        "is_wythoff_p_position",
+        "wythoff_winning_move",
+        "nim_winning_move",
+    }
+)
 
 
 def fresh_rows() -> list[tuple[str, tuple, str]]:
@@ -286,6 +303,8 @@ def fresh_rows() -> list[tuple[str, tuple, str]]:
         if line.startswith("#"):
             continue
         fn, args, oracle, _ = line.split("\t")
+        if fn not in FRESH_INTEGER_FUNCTIONS:
+            continue
         if fn == "nim_winning_move":
             parsed: tuple = ([int(x) for x in args.split(",")],)
         else:
