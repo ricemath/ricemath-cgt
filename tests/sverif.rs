@@ -821,7 +821,7 @@ fn at_least(functions: &[&str], n: usize) {
 
 // D2.9, D2.10: misere, Moore, staircase and Lasker positions against the oracle.
 #[test]
-fn fresh_misere_moore_staircase_lasker_match_oracle() {
+fn fresh_position_heap_and_surreal_functions_match_oracle() {
     at_least(
         &[
             "misere_nim_is_p_position",
@@ -832,18 +832,10 @@ fn fresh_misere_moore_staircase_lasker_match_oracle() {
         ],
         10,
     );
-}
-
-// D2.11 to D2.13, D4.9: subtraction (values and minimal period), octal and hex codes, with errors.
-#[test]
-fn fresh_subtraction_octal_hex_match_oracle() {
+    // D2.11 to D2.13, D4.9: subtraction (values and minimal period), octal and hex codes, with errors.
     at_least(&["subtraction_grundy", "subtraction_period"], 7);
     at_least(&["octal_grundy", "octal_period", "hex_grundy"], 8);
-}
-
-// D2.14: all five surreal functions on fresh dyadics.
-#[test]
-fn fresh_surreal_functions_match_oracle() {
+    // D2.14: all five surreal functions on fresh dyadics.
     at_least(
         &[
             "birthday",
