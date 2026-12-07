@@ -152,6 +152,11 @@ fn d(n: i64, k: u32) -> Dyadic {
     Dyadic::new(n, k).unwrap()
 }
 
+type Move = Option<(usize, u64)>;
+type Period = Result<Option<(usize, usize)>, Error>;
+type Cycle = Result<(usize, usize), Error>;
+type Edges = [(u32, u32)];
+
 // D1.x: each function of the list exists with the signature of its spec (a compile probe).
 #[test]
 fn d1_function_list_is_exported_with_signatures() {
@@ -162,13 +167,11 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(u64) -> u64 = nim_sqrt;
     let _: fn(u64) -> u64 = nim_trace;
     let _: fn(u64) -> Result<u64, Error> = nim_order;
-    type Move = Option<(usize, u64)>;
-    type Period = Result<Option<(usize, usize)>, Error>;
     let _: fn(&[u64]) -> Move = nim_winning_move;
     let _: fn(&[u64]) -> bool = misere_nim_is_p_position;
     let _: fn(&[u64], u32) -> Result<bool, Error> = moore_nim_is_p_position;
     let _: fn(&[u32], &mut [u32]) -> Result<(), Error> = subtraction_grundy;
-    let _: fn(&[u32]) -> Result<(usize, usize), Error> = subtraction_period;
+    let _: fn(&[u32]) -> Cycle = subtraction_period;
     let _: fn(&str, &mut [u32]) -> Result<(), Error> = octal_grundy;
     let _: fn(&str, &mut [u32]) -> Period = octal_period;
     let _: fn(Dyadic) -> u64 = birthday;
@@ -178,7 +181,7 @@ fn d1_function_list_is_exported_with_signatures() {
     let _: fn(Dyadic) -> (Option<Dyadic>, Option<Dyadic>) = canonical_options;
     let _: fn(&[bool]) -> Result<Dyadic, Error> = blue_red_string_value;
     let _: fn(&[u32]) -> Result<u64, Error> = green_tree_value;
-    let _: fn(&[(u32, u32)]) -> Result<u64, Error> = green_graph_value;
+    let _: fn(&Edges) -> Result<u64, Error> = green_graph_value;
     let _: fn(u64) -> Result<(u64, u64), Error> = wythoff_pair;
     let _: fn(u64, u64) -> bool = is_wythoff_p_position;
     let _: fn(u64, u64) -> Option<(u64, u64)> = wythoff_winning_move;
@@ -469,7 +472,7 @@ fn d4_8_subtraction_values_are_mex_and_periodic() {
                 seen[g[j] as usize] = true;
             }
         }
-        let mex = seen.iter().position(|&b| !b).unwrap() as u32;
+        let mex = u32::try_from(seen.iter().position(|&b| !b).unwrap()).unwrap();
         assert_eq!(g[i], mex, "position {i}");
         if i >= pre + per {
             assert_eq!(g[i], g[i - per]);
