@@ -1,0 +1,3 @@
+CGT-PYPI-VERSION-0-1-1-IN-THE-WHOLE-TREE: worker notes for the verification run
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
