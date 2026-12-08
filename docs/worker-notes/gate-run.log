@@ -1841,3 +1841,13 @@ All checks passed!
     Finished `release` profile [optimized] target(s) in 31.55s
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 43%]
+...................................................................sss.. [ 86%]
+......................                                                   [100%]
+163 passed, 3 skipped in 15.30s
+
+== Python: wheel build with maturin, install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
