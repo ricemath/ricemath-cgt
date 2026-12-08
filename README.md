@@ -144,7 +144,7 @@ Speed and floating point accuracy are not measured.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmcgt`). Status: partial. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathcgt`). Status: partial. See [docs/python.md](docs/python.md).
 
 ### C
 
