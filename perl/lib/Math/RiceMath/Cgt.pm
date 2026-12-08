@@ -26,7 +26,7 @@ use Math::RiceMath::Cgt::Surreal     qw(
 use Math::RiceMath::Cgt::Thermograph qw(thermograph_of_number thermograph);
 use Math::RiceMath::Cgt::Wythoff     qw(wythoff_pair is_wythoff_p_position wythoff_winning_move);
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     Math::RiceMath::Cgt::Error
     Math::RiceMath::Cgt::Dyadic

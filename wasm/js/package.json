@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/cgt",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Combinatorial game theory (ricemath-cgt) compiled to WebAssembly, with a thin JavaScript wrapper.",
   "type": "module",
   "main": "cgt.js",

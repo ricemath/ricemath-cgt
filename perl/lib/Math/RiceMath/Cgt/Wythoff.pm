@@ -7,7 +7,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(wythoff_pair is_wythoff_p_position wythoff_winning_move);
 
 my $U64_MAX = Math::BigInt->new('18446744073709551615');
