@@ -21,3 +21,4 @@ document timeout mutant in docs/mutants/capi-20-u128-of.md, run gate.
 - 2026-12-08T10:05:45Z launcher: no commit for 60 s; 1011 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
 - 2026-12-08T10:06:45Z launcher: no commit for 60 s; 1072 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
 - 2026-12-08T10:07:45Z launcher: no commit for 60 s; 1132 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
+- tools/gate.sh: GATE GREEN (exit 0). Done: mutant 516 equivalent, timeout 99 documented, no code change.
