@@ -3,9 +3,10 @@
 ## Status
 
 The local package `pyrmcgt` in `python/` wraps the 36 computing functions
-of the C library. It is not published, and there is no wheel. General game
+of the C library. It is not published. The wheel uses the compiled pyo3 module
+`pyrmcgt._native_pyo3`; the ctypes layer stays as the fallback. General game
 `thermograph` construction is absent; `thermograph_of_number` is available.
-Python 3.10 or later is required. Runtime imports use only the standard library.
+Python 3.11 or later is required. Runtime imports use only the standard library.
 
 ## Why ctypes
 
@@ -51,12 +52,24 @@ pip install pyrmcgt
 import pyrmcgt
 ```
 
-To build the wheel from the checkout (it runs `cargo build --release` for the C
-library and copies it into `pyrmcgt/_lib/`):
+The wheel uses the compiled pyo3 module `pyrmcgt._native_pyo3`: `import pyrmcgt`
+takes its public functions and error classes from that module. The wheel also
+holds the ctypes layer and the C library in `pyrmcgt/_lib/`, and a source checkout
+without the compiled module uses the ctypes layer. The wheel is one `cp311-abi3`
+wheel per platform (pyo3 with the stable ABI), so it serves CPython 3.11 or later.
+
+To build the wheel from the checkout with maturin, put the C library into
+`pyrmcgt/_lib/` first (`tools/gate.sh` does the same):
 
 ```sh
-python3 -m pip wheel --no-deps -w target/wheels python
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
+mkdir -p python/pyrmcgt/_lib
+cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
 ```
+
+To check which layer is in use, read `pyrmcgt._PYO3`: it is the module
+`pyrmcgt._native_pyo3`, or `None` when the ctypes layer is in use.
 
 ## API
 
