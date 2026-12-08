@@ -189,17 +189,17 @@ func TestNewThermographErrorsAndWallOwnership(t *testing.T) {
 	}{
 		{nil, nil, "left"}, {nil, []Thermograph{g}, "left"}, {[]Thermograph{g}, nil, "right"},
 	} {
-		_, err := NewThermograph(tc.l, tc.r)
+		_, newErr := NewThermograph(tc.l, tc.r)
 		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != tc.name {
-			t.Fatal(err)
+		if !errors.As(newErr, &invalid) || invalid.Name != tc.name {
+			t.Fatal(newErr)
 		}
 	}
 	for _, text := range []string{"{-5|5}", "{{1|0}|{1|0}}"} {
-		_, err := buildThermograph(game(text))
+		_, buildErr := buildThermograph(game(text))
 		var noValue *NoValueError
-		if !errors.As(err, &noValue) {
-			t.Fatal(text, err)
+		if !errors.As(buildErr, &noValue) {
+			t.Fatal(text, buildErr)
 		}
 	}
 	// LS(-1) = MaxInt64 + 1 overflows before the right scaffold is evaluated.
