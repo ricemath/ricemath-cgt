@@ -7,3 +7,4 @@ document timeout mutant in docs/mutants/capi-20-u128-of.md, run gate.
 - 2026-12-08T09:52:26Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
 - cargo mutants: 1 missed (516 equivalent), 1 timeout (99), as listed. Running gate.
 - 2026-12-08T09:53:57Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
+- 2026-12-08T09:54:58Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
