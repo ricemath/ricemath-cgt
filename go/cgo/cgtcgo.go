@@ -378,16 +378,16 @@ type Thermograph struct {
 }
 
 // Mast returns the mast value.
-func (g *Thermograph) Mast() cgt.Dyadic { return g.mast }
+func (g Thermograph) Mast() cgt.Dyadic { return g.mast }
 
 // Temperature returns the temperature.
-func (g *Thermograph) Temperature() cgt.Dyadic { return g.temp }
+func (g Thermograph) Temperature() cgt.Dyadic { return g.temp }
 
 // LeftWall returns a copy of the Left wall points [temperature, value].
-func (g *Thermograph) LeftWall() [][2]cgt.Dyadic { return slices.Clone(g.left) }
+func (g Thermograph) LeftWall() [][2]cgt.Dyadic { return slices.Clone(g.left) }
 
 // RightWall returns a copy of the Right wall points [temperature, value].
-func (g *Thermograph) RightWall() [][2]cgt.Dyadic { return slices.Clone(g.right) }
+func (g Thermograph) RightWall() [][2]cgt.Dyadic { return slices.Clone(g.right) }
 
 func wall(points *[32][2]C.rm_cgt_dyadic, n C.size_t) ([][2]cgt.Dyadic, error) {
 	if int(n) > len(points) {
