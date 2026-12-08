@@ -103,6 +103,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I tools/check_python_version.py
+python3 -I tools/check_python_version.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
