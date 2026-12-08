@@ -155,10 +155,15 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+RETIRED_RUNNER = re.compile(r"macos-1[34](?![0-9-])")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
     errors: list[str] = []
+    if RETIRED_RUNNER.search(text):
+        errors.append("macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15")
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
@@ -181,6 +186,7 @@ MUTATIONS = (
     ("packages-dir: dist", "packages-dir: wheelhouse"),
     ("      name: pypi\n", "      name: release\n"),
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
+    ("os: macos-15-intel, arch: x86_64", "os: macos-13, arch: x86_64"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
 )
@@ -213,6 +219,11 @@ def main() -> int:
     errors = check(text)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
+    # Every workflow file must avoid the retired runners, not only wheels.yml.
+    for other in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+        if other != WORKFLOW and RETIRED_RUNNER.search(other.read_text(encoding="utf-8")):
+            print(f"gate: ERROR: {other}: macos-13 and macos-14 are retired runners", file=sys.stderr)
+            errors.append(f"{other} names a retired runner")
     if errors:
         return 1
     print(f"{WORKFLOW}: trigger, jobs, permissions, version check and pins are correct")
