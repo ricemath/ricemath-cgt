@@ -1,7 +1,7 @@
-//! The Python module `pyrmcgt._native_pyo3`: `ricemath-cgt` through pyo3.
+//! The Python module `pyrmathcgt._native_pyo3`: `ricemath-cgt` through pyo3.
 //!
 //! This part holds the exception classes. They have the names, bases, fields and status numbers
-//! of the classes of `python/pyrmcgt/_errors.py`, which the ctypes layer raises.
+//! of the classes of `python/pyrmathcgt/_errors.py`, which the ctypes layer raises.
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -11,7 +11,7 @@ use ricemath_cgt::Error;
 mod functions;
 
 /// The module name, as the `__module__` of each class.
-const MODULE: &str = "pyrmcgt._native_pyo3";
+const MODULE: &str = "pyrmathcgt._native_pyo3";
 
 /// The kind `invalid_input` of a status code.
 const INVALID_INPUT: i32 = 1;
@@ -165,7 +165,7 @@ fn raise_test_error(module: &Bound<'_, PyModule>, kind: i32) -> PyResult<()> {
     Err(to_exception(module, &e)?)
 }
 
-/// The module `pyrmcgt._native_pyo3`.
+/// The module `pyrmathcgt._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

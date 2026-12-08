@@ -1,4 +1,4 @@
-"""The maturin wheel of `pyrmcgt`: build configuration, workflow, docs, gate step and contents.
+"""The maturin wheel of `pyrmathcgt`: build configuration, workflow, docs, gate step and contents.
 
 Plain pytest (this project has no pytest-bdd). The tests that need a built and installed wheel
 run when RICEMATH_CGT_WHEEL gives the wheel path; the gate wheel step and wheels.yml set it.
@@ -11,7 +11,7 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmcgt
+import pyrmathcgt
 import pytest
 from test_replay import TABLE
 
@@ -42,7 +42,7 @@ def test_pyproject_uses_maturin() -> None:
     assert any(r.startswith("maturin") for r in data["build-system"]["requires"])
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmcgt._native_pyo3"
+    assert maturin["module-name"] == "pyrmathcgt._native_pyo3"
     assert any(f.startswith("pyo3/abi3-py3") for f in maturin["features"])
     cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
     assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
@@ -68,7 +68,7 @@ def test_workflow_builds_without_publish() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Scenario 'docs name the compiled module'."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "The wheel uses the compiled pyo3 module `pyrmcgt._native_pyo3`" in text
+    assert "The wheel uses the compiled pyo3 module `pyrmathcgt._native_pyo3`" in text
     assert "there is no wheel" not in text
 
 
@@ -89,30 +89,30 @@ def test_wheel_holds_both_layers() -> None:
     """Scenario 'wheel holds both layers': the pyo3 module, the ctypes layer and the C library."""
     names = zipfile.ZipFile(wheel_path()).namelist()
     assert "-abi3-" in wheel_path().name
-    assert [n for n in names if re.fullmatch(r"pyrmcgt/_native_pyo3\.(abi3\.so|pyd)", n)]
-    lib = [n for n in names if n.startswith("pyrmcgt/_lib/")]
+    assert [n for n in names if re.fullmatch(r"pyrmathcgt/_native_pyo3\.(abi3\.so|pyd)", n)]
+    lib = [n for n in names if n.startswith("pyrmathcgt/_lib/")]
     assert len(lib) == 1, lib
-    assert re.fullmatch(r"pyrmcgt/_lib/(lib)?ricemath_cgt_capi\.(so|dylib|dll)", lib[0])
+    assert re.fullmatch(r"pyrmathcgt/_lib/(lib)?ricemath_cgt_capi\.(so|dylib|dll)", lib[0])
     for need in ("__init__.py", "__init__.pyi", "_native.py", "_functions.py", "py.typed"):
-        assert f"pyrmcgt/{need}" in names, need
+        assert f"pyrmathcgt/{need}" in names, need
 
 
 def test_installed_wheel_uses_pyo3_module() -> None:
     """Scenario 'installed wheel uses the pyo3 module'."""
     wheel_path()
 
-    package = Path(pyrmcgt.__file__).resolve().parent
+    package = Path(pyrmathcgt.__file__).resolve().parent
     assert ROOT / "python" not in package.parents, package
-    native = sys.modules.get("pyrmcgt._native_pyo3")
+    native = sys.modules.get("pyrmathcgt._native_pyo3")
     assert native is not None
-    assert native.__name__ == "pyrmcgt._native_pyo3"
+    assert native.__name__ == "pyrmathcgt._native_pyo3"
     assert Path(native.__file__).resolve().parent == package
-    for name in pyrmcgt.__all__:
+    for name in pyrmathcgt.__all__:
         value = getattr(native, name, None)
         if callable(value) and name in dir(native):
-            assert getattr(pyrmcgt, name) is value, name
-    assert pyrmcgt.CgtError is native.CgtError
-    assert pyrmcgt.InvalidInputError is native.InvalidInputError
+            assert getattr(pyrmathcgt, name) is value, name
+    assert pyrmathcgt.CgtError is native.CgtError
+    assert pyrmathcgt.InvalidInputError is native.InvalidInputError
 
 
 def test_replay_goes_through_pyo3() -> None:
@@ -123,7 +123,7 @@ def test_replay_goes_through_pyo3() -> None:
     """
     wheel_path()
 
-    native = sys.modules.get("pyrmcgt._native_pyo3")
+    native = sys.modules.get("pyrmathcgt._native_pyo3")
     assert native is not None
     replayed = [name for name, (function, _, _) in TABLE.items() if callable(function)]
     assert replayed

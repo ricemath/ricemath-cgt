@@ -1,7 +1,7 @@
-//! The public functions of `pyrmcgt`, grouped by the source module of `ricemath-cgt`.
+//! The public functions of `pyrmathcgt`, grouped by the source module of `ricemath-cgt`.
 //!
 //! Each function has the name and the parameter names of the function of the ctypes layer
-//! (`python/pyrmcgt/_functions.py`). The input checks give the same error classes and messages
+//! (`python/pyrmathcgt/_functions.py`). The input checks give the same error classes and messages
 //! as that layer. A core error gives the status code that the C library gives: the parameter
 //! list `PARAMS` of each function is the C parameter list, for the position of the argument.
 //! Slice inputs go through the buffer protocol when the item type fits, else through iteration.
@@ -142,9 +142,9 @@ fn text(value: &Bound<'_, PyAny>) -> PyResult<String> {
     Ok(text)
 }
 
-/// The class `pyrmcgt._dyadic.Dyadic`.
+/// The class `pyrmathcgt._dyadic.Dyadic`.
 fn dyadic_class(py: Python<'_>) -> PyResult<Bound<'_, PyAny>> {
-    py.import("pyrmcgt._dyadic")?.getattr("Dyadic")
+    py.import("pyrmathcgt._dyadic")?.getattr("Dyadic")
 }
 
 /// The numerator and exponent of a `Dyadic` input, with the checks of the ctypes layer.
