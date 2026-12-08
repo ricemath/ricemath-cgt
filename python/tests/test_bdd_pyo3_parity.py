@@ -197,7 +197,8 @@ def run_import(preload: str | None) -> str:
                 "    sys.modules[n] = u.module_from_spec(s)\n"
                 "    s.loader.exec_module(sys.modules[n])\n"
                 "import pyrmathcgt\n"
-                "print(pyrmathcgt.nim_product.__module__, pyrmathcgt.InvalidInputError.__module__)\n"
+                "print(pyrmathcgt.nim_product.__module__, "
+                "pyrmathcgt.InvalidInputError.__module__)\n"
             ),
         ],
         capture_output=True,
