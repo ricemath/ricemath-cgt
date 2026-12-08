@@ -1342,3 +1342,214 @@ test sign_expansion_of_zero_and_signs_of_zero ... ok
 test wythoff_pair_is_exact_floor_at_square_boundaries ... ok
 test nim_product_128_with_two_pow_64_is_a_shift ... ok
 test wythoff_winning_move_takes_the_largest_total ... ok
+test nim_discrete_log_inverts_nim_power ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+     Running tests/mutants_8_wythoff_nimfield.rs (target/debug/build/ricemath-cgt/bcb7d940d5b0bace/out/mutants_8_wythoff_nimfield-bcb7d940d5b0bace)
+
+running 4 tests
+test sign_expansions_round_trip_and_reject_zero_signs ... ok
+test staircase_move_is_legal_and_reaches_a_p_position ... ok
+test nim_square_128_equals_product_with_itself ... ok
+test nim_power_128_counts_exponents ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/nim.rs (target/debug/build/ricemath-cgt/1a1a9fbe4618b7b9/out/nim-1a1a9fbe4618b7b9)
+
+running 9 tests
+test common::common_parsers_are_used ... ok
+test replay_nim_square ... ok
+test replay_nim_product ... ok
+test subfields_and_fermat_powers ... ok
+test common::common_formatters_are_used ... ok
+test power_laws ... ok
+test replay_nim_power ... ok
+test replay_nim_inverse ... ok
+test field_laws ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/nim128.rs (target/debug/build/ricemath-cgt/e5a349040baec0be/out/nim128-e5a349040baec0be)
+
+running 3 tests
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test replay_nim128 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+
+     Running tests/nim_log.rs (target/debug/build/ricemath-cgt/ea091b55fe68ff45/out/nim_log-ea091b55fe68ff45)
+
+running 5 tests
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test primitive_logarithm_adds ... ok
+test replay_nim_log ... ok
+test logarithm_reduces_exponents ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.07s
+
+     Running tests/nim_variants.rs (target/debug/build/ricemath-cgt/a84b07a8c60c8718/out/nim_variants-a84b07a8c60c8718)
+
+running 7 tests
+test lasker_edge_cases ... ok
+test replay_staircase_nim_winning_move ... ok
+test replay_lasker_nim_is_p_position ... ok
+test replay_lasker_nim_grundy ... ok
+test staircase_move_properties ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/nimfield.rs (target/debug/build/ricemath-cgt/1fec2018e3b9d898/out/nimfield-1fec2018e3b9d898)
+
+running 9 tests
+test common::common_parsers_are_used ... ok
+test zero_has_no_multiplicative_order ... ok
+test common::common_formatters_are_used ... ok
+test replay_nim_trace ... ok
+test replay_nim_sqrt ... ok
+test square_root_laws ... ok
+test trace_laws ... ok
+test replay_nim_order ... ok
+test multiplicative_order_laws ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.61s
+
+     Running tests/nimpos.rs (target/debug/build/ricemath-cgt/9c2dc336d0f6c837/out/nimpos-9c2dc336d0f6c837)
+
+running 9 tests
+test misere_agrees_with_normal_play ... ok
+test moore_edge_cases ... ok
+test winning_move_properties ... ok
+test moore_with_one_heap_per_move_is_nim ... ok
+test replay_misere_nim_is_p_position ... ok
+test replay_nim_winning_move ... ok
+test common::common_parsers_are_used ... ok
+test replay_moore_nim_is_p_position ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/octal.rs (target/debug/build/ricemath-cgt/4c36d21cd867324a/out/octal-4c36d21cd867324a)
+
+running 8 tests
+test empty_output_and_longest_code ... ok
+test invalid_codes_are_checked_before_output ... ok
+test parity_games_and_shared_output ... ok
+test kayles_certificate_and_minimal_start ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test replay_octal_grundy ... ok
+test replay_octal_period ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-cgt/a04ffc7968a1b35a/out/readme_for_users-a04ffc7968a1b35a)
+
+running 6 tests
+test readme_starts_with_crate_name_and_description ... ok
+test readme_other_languages_have_status_and_link ... ok
+test readme_user_headings_are_in_order ... ok
+test readme_has_no_repository_work_text ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-cgt/28a39c527d45fbcd/out/replay_guard-28a39c527d45fbcd)
+
+running 8 tests
+test replay_rejects_a_no_value_error_for_an_invalid_input - should panic ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test replay_rejects_a_value_off_by_one_bit - should panic ... ok
+test replay_rejects_an_extra_field - should panic ... ok
+test replay_accepts_the_oracle ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_for_an_error_row - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/subtraction.rs (target/debug/build/ricemath-cgt/68fa653e1d4f31a3/out/subtraction-68fa653e1d4f31a3)
+
+running 8 tests
+test consecutive_moves_have_modular_values ... ok
+test invalid_sets_are_rejected_before_output_changes ... ok
+test periods_repeat_with_minimal_start_and_period ... ok
+test common::common_parsers_are_used ... ok
+test empty_output_and_largest_move_set ... ok
+test replay_subtraction_period ... ok
+test replay_subtraction_grundy ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/surreal.rs (target/debug/build/ricemath-cgt/db1bec84eb356dd3/out/surreal-db1bec84eb356dd3)
+
+running 10 tests
+test route_p_canonical_options_simplify ... ok
+test route_p_named_values_and_errors ... ok
+test route_p_sign_expansion_round_trip ... ok
+test replay_canonical_options ... ok
+test replay_from_sign_expansion ... ok
+test replay_sign_expansion ... ok
+test replay_simplest_between ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test replay_birthday ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-cgt/9cd619a54a7e0ba0/out/sverif-9cd619a54a7e0ba0)
+
+running 47 tests
+test blue_red_value_of_a_string_sum_is_the_sum_of_values ... ok
+test d1_11_error_variants_display_and_std_error ... ok
+test d1_function_list_is_exported_with_signatures ... ok
+test d3_10_octal_edges ... ok
+test d3_12_green_tree_edges ... ok
+test d3_11_subtraction_edges ... ok
+test d3_14_surreal_edges ... ok
+test d3_2_nim_inverse_zero_names_a_and_power_zero_is_one ... ok
+test d3_4_short_out_slices_name_out ... ok
+test d3_7_dyadic_limits ... ok
+test d3_8_each_error_variant_is_reachable ... ok
+test d3_6_thermograph_without_meeting_scaffolds_is_no_value ... ok
+test d3_5_empty_inputs_name_their_argument ... ok
+test d4_17_integer_game_mast_is_simplest_number ... ok
+test d4_13_dyadic_order_display_parse ... ok
+test d4_14_hackenbush_strings_and_stalks ... ok
+test d4_2_fermat_two_powers_square_to_three_halves ... ok
+test d4_10_to_12_surreal_round_trips ... ok
+test d3_13_wythoff_edges ... ok
+test d4_5_to_7_nim_positions ... ok
+test d4_8_subtraction_values_are_mex_and_periodic ... ok
+test d4_11_simplest_between_is_strictly_between ... ok
+test docs_counts_and_hidden_number_agree_with_plan ... ok
+test d4_15_wythoff_pairs_and_moves ... ok
+test fresh_hackenbush_routes_and_string_sums_match_oracle ... ok
+test fresh_nim_winning_move_matches_oracle_outcome ... ok
+test expected_value_audit_names_three_existing_tests_per_module ... ok
+test fresh_thermograph_rows_match_route_o ... ok
+test fresh_thermograph_walls_match_pointwise_evaluation ... ok
+test fresh_wythoff_functions_match_oracle ... ok
+test header_names_generator_and_mpmath ... ok
+test hot_games_meet_and_hidden_number_forms_are_no_value ... ok
+test d3_3_nim_edges_are_field_consistent ... ok
+test nim_inverse_of_zero_is_an_error ... ok
+test octal_classics_and_independent_sum_property ... ok
+test nim_inverse_is_a_right_inverse ... ok
+test regeneration_audit_names_every_generated_file ... ok
+test report_rows_d5_d6_d7_have_result_and_evidence ... ok
+test thermograph_needing_more_than_max_points_is_no_value ... ok
+test wythoff_pair_past_u64_is_an_error ... ok
+test public_item_audit_covers_every_public_item ... ok
+test fresh_position_heap_and_surreal_functions_match_oracle ... ok
+test fresh_nim_functions_match_oracle ... ok
+test d4_1_nim_field_laws ... ok
+test d4_3_power_of_group_order_and_order_divides ... ok
+test d4_18_determinism ... ok
