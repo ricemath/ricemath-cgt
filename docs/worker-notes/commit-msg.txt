@@ -1,0 +1,9 @@
+CGT-MUTANTS-7: document 14 equivalent mutants, add boundary tests
+
+The 14 MISSED mutants in wythoff, nimfield, nimpos, surreal, nim and octal
+give the same result as the real code; docs/mutants/7-wythoff-nimfield.md
+names the code fact for each and the loop limit of each TIMEOUT mutant.
+tests/mutants_7_wythoff_nimfield.rs checks the results at these places
+against exact mathematics.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

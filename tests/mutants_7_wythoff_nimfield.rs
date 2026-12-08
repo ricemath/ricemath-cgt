@@ -113,7 +113,10 @@ fn sign_expansion_of_zero_and_signs_of_zero() {
     assert_eq!(from_sign_expansion(&[1, 1, 1]), Dyadic::new(3, 0));
     assert_eq!(from_sign_expansion(&[-1, -1]), Dyadic::new(-2, 0));
     let mut out = [0_i8; 3];
-    assert_eq!(sign_expansion(Dyadic::new(-3, 0).expect("fits"), &mut out), Ok(3));
+    assert_eq!(
+        sign_expansion(Dyadic::new(-3, 0).expect("fits"), &mut out),
+        Ok(3)
+    );
     assert_eq!(out, [-1, -1, -1]);
 }
 
