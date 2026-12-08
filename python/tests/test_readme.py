@@ -44,7 +44,6 @@ def test_every_link_is_absolute() -> None:
 
 def test_no_repository_work_text() -> None:
     """The page holds no text about the work on the repository."""
-    lower = README.lower()
-    assert [
-        word for word in ("factory-progress", "dev-0", "owner", "path/to/") if word in lower
-    ] == []
+    # Case matters: the lower-case form of the class name `UnknownError` holds "owner".
+    banned = ("factory-progress", "dev-0", "owner", "Owner", "path/to/")
+    assert [word for word in banned if word in README] == []
