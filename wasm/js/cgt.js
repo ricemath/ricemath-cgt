@@ -243,12 +243,37 @@ function cString(memory, address) {
   return new TextDecoder().decode(bytes.subarray(0, end));
 }
 
+/** File name of the module packaged next to this file (written by `wasm/build-npm.sh`). */
+const PACKAGED_WASM = 'cgt.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the bytes of the module packaged next to this file.
+ * In Node it reads the file; in a browser it fetches the URL.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  const proc = /** @type {{ process?: { versions?: { node?: string } } }} */ (globalThis).process;
+  if (url.protocol === 'file:' && proc?.versions?.node !== undefined) {
+    // Module names in variables: the lint tsconfig has no Node types.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */ (await import(fsName));
+    const nodeUrl = /** @type {{ fileURLToPath: (url: URL) => string }} */ (await import(urlName));
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module. With no argument it loads the `.wasm` file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{ version: string, exports: WebAssembly.Exports, functionNames: string[], f64: object }>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
   const x = /** @type {SlotExports} */ (instance.exports);
