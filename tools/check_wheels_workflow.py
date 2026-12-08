@@ -163,7 +163,9 @@ def check(text: str) -> list[str]:
     lines = text.splitlines()
     errors: list[str] = []
     if RETIRED_RUNNER.search(text):
-        errors.append("macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15")
+        errors.append(
+            "macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15"
+        )
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
@@ -222,7 +224,10 @@ def main() -> int:
     # Every workflow file must avoid the retired runners, not only wheels.yml.
     for other in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
         if other != WORKFLOW and RETIRED_RUNNER.search(other.read_text(encoding="utf-8")):
-            print(f"gate: ERROR: {other}: macos-13 and macos-14 are retired runners", file=sys.stderr)
+            print(
+                f"gate: ERROR: {other}: macos-13 and macos-14 are retired runners",
+                file=sys.stderr,
+            )
             errors.append(f"{other} names a retired runner")
     if errors:
         return 1
