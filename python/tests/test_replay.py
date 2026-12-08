@@ -6,7 +6,7 @@ import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-import pyrmcgt as cgt
+import pyrmathcgt as cgt
 import pytest
 from test_part2 import test_error_detail as check_error_detail
 

@@ -1,2 +1,2 @@
 # The C library of capi/, copied here before a wheel build (tools/gate.sh, wheels.yml).
-/pyrmcgt/_lib/
+/pyrmathcgt/_lib/

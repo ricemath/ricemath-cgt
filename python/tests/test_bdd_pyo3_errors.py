@@ -12,7 +12,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmcgt import _errors, _native
+from pyrmathcgt import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -28,12 +28,12 @@ CLASS_NAMES = (
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the built module `pyrmcgt._native_pyo3` from the path that the gate gives."""
+    """Load the built module `pyrmathcgt._native_pyo3` from the path that the gate gives."""
     path = os.environ.get("RICEMATH_CGT_PYO3")
     if not path:
         pytest.skip("RICEMATH_CGT_PYO3 is not set (the gate sets it after the pyo3 build step)")
-    loader = importlib.machinery.ExtensionFileLoader("pyrmcgt._native_pyo3", path)
-    spec = importlib.util.spec_from_file_location("pyrmcgt._native_pyo3", path, loader=loader)
+    loader = importlib.machinery.ExtensionFileLoader("pyrmathcgt._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathcgt._native_pyo3", path, loader=loader)
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
@@ -80,7 +80,7 @@ def test_exception_classes_match_the_ctypes_layer(native: ModuleType) -> None:
     for name in CLASS_NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__
-        assert ours.__module__ == "pyrmcgt._native_pyo3"
+        assert ours.__module__ == "pyrmathcgt._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         for base in theirs.__bases__:
             if base.__module__ == "builtins":

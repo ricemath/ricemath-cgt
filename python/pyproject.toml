@@ -1,10 +1,10 @@
 [build-system]
-# maturin builds the pyo3 module of pyo3/ and packs it with the ctypes layer of pyrmcgt/.
+# maturin builds the pyo3 module of pyo3/ and packs it with the ctypes layer of pyrmathcgt/.
 requires = ["maturin>=1.9,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmcgt"
+name = "pyrmathcgt"
 version = "0.1.0"
 description = "Exact combinatorial game theory over the C library of the Rust crate ricemath-cgt."
 readme = "README.md"
@@ -29,14 +29,14 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-cgt-rust"
 
 [tool.maturin]
-# The compiled module pyrmcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
+# The compiled module pyrmathcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
 # in pyo3/Cargo.toml, so one cp311-abi3 wheel serves every CPython 3.11 or later.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmcgt._native_pyo3"
+module-name = "pyrmathcgt._native_pyo3"
 python-source = "."
-python-packages = ["pyrmcgt"]
+python-packages = ["pyrmathcgt"]
 features = ["pyo3/abi3-py311"]
-# The ctypes layer needs the C library of capi/: the build copies it to pyrmcgt/_lib/ first.
-include = [{ path = "pyrmcgt/_lib/*", format = "wheel" }]
-exclude = ["pyrmcgt/**/__pycache__/**"]
+# The ctypes layer needs the C library of capi/: the build copies it to pyrmathcgt/_lib/ first.
+include = [{ path = "pyrmathcgt/_lib/*", format = "wheel" }]
+exclude = ["pyrmathcgt/**/__pycache__/**"]

@@ -1,6 +1,6 @@
 name: wheels
-# Platform wheels of the Python package pyrmcgt, built with maturin: the compiled pyo3 module
-# pyrmcgt._native_pyo3 and the ctypes layer with the C library of capi/ inside.
+# Platform wheels of the Python package pyrmathcgt, built with maturin: the compiled pyo3 module
+# pyrmathcgt._native_pyo3 and the ctypes layer with the C library of capi/ inside.
 # Build and test only: no publish step and no secret.
 on:
   push:
@@ -28,13 +28,13 @@ jobs:
           python-version: "3.12"
       # On macOS and Windows the C library is built on the runner; on Linux inside the
       # manylinux container (before-script-linux), so that it has the same glibc floor.
-      - name: C library into pyrmcgt/_lib (macOS and Windows)
+      - name: C library into pyrmathcgt/_lib (macOS and Windows)
         if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-cgt-capi
-          mkdir -p python/pyrmcgt/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmcgt/_lib/
+          mkdir -p python/pyrmathcgt/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathcgt/_lib/
       - name: maturin build (abi3 wheel)
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
@@ -45,8 +45,8 @@ jobs:
           before-script-linux: |
             if [ -f pyproject.toml ]; then cd ..; fi
             cargo build --release --locked -p ricemath-cgt-capi
-            mkdir -p python/pyrmcgt/_lib
-            cp "target/release/${{ matrix.lib }}" python/pyrmcgt/_lib/
+            mkdir -p python/pyrmathcgt/_lib
+            cp "target/release/${{ matrix.lib }}" python/pyrmathcgt/_lib/
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |

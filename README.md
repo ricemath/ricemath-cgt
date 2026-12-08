@@ -144,7 +144,7 @@ Speed and floating point accuracy are not measured.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmcgt`). Status: partial. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathcgt`). Status: partial. See [docs/python.md](docs/python.md).
 
 ### C
 
@@ -172,6 +172,11 @@ The repository of this crate also contains a binding over the WebAssembly module
 ### Excel (XLL add-in)
 
 The repository of this crate also contains a binding over the C library for Excel (XLL for 64-bit Excel for Windows). Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### Python
+
+The Python package `pyrmathcgt` uses ctypes over the C library; its PyPI package name is `pyrmathcgt` (platform wheels with the C library inside).
+See [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 ### MATLAB and Octave
 

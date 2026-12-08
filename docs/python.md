@@ -2,9 +2,9 @@
 
 ## Status
 
-The local package `pyrmcgt` in `python/` wraps the 36 computing functions
+The local package `pyrmathcgt` in `python/` wraps the 36 computing functions
 of the C library. It is not published. The wheel uses the compiled pyo3 module
-`pyrmcgt._native_pyo3`; the ctypes layer stays as the fallback. General game
+`pyrmathcgt._native_pyo3`; the ctypes layer stays as the fallback. General game
 `thermograph` construction is absent; `thermograph_of_number` is available.
 Python 3.11 or later is required. Runtime imports use only the standard library.
 
@@ -41,42 +41,42 @@ library immediately, so set the environment before importing the package.
 
 ## Install
 
-The PyPI package `pyrmcgt` is a platform wheel with the C library inside, so it
+The PyPI package `pyrmathcgt` is a platform wheel with the C library inside, so it
 needs no Rust toolchain and no environment variable:
 
 ```sh
-pip install pyrmcgt
+pip install pyrmathcgt
 ```
 
 ```python
-import pyrmcgt
+import pyrmathcgt
 ```
 
-The wheel uses the compiled pyo3 module `pyrmcgt._native_pyo3`: `import pyrmcgt`
+The wheel uses the compiled pyo3 module `pyrmathcgt._native_pyo3`: `import pyrmathcgt`
 takes its public functions and error classes from that module. The wheel also
-holds the ctypes layer and the C library in `pyrmcgt/_lib/`, and a source checkout
+holds the ctypes layer and the C library in `pyrmathcgt/_lib/`, and a source checkout
 without the compiled module uses the ctypes layer. The wheel is one `cp311-abi3`
 wheel per platform (pyo3 with the stable ABI), so it serves CPython 3.11 or later.
 
 To build the wheel from the checkout with maturin, put the C library into
-`pyrmcgt/_lib/` first (`tools/gate.sh` does the same):
+`pyrmathcgt/_lib/` first (`tools/gate.sh` does the same):
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
-mkdir -p python/pyrmcgt/_lib
-cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+mkdir -p python/pyrmathcgt/_lib
+cp target/release/libricemath_cgt_capi.so python/pyrmathcgt/_lib/
 (cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
-To check which layer is in use, read `pyrmcgt._PYO3`: it is the module
-`pyrmcgt._native_pyo3`, or `None` when the ctypes layer is in use.
+To check which layer is in use, read `pyrmathcgt._PYO3`: it is the module
+`pyrmathcgt._native_pyo3`, or `None` when the ctypes layer is in use.
 
 ## API
 
-Import with `import pyrmcgt as cgt`. The table lists every name in
+Import with `import pyrmathcgt as cgt`. The table lists every name in
 `__all__`. Each computing function calls the C function shown. Argument names
 and order are the same as Python's type declarations in
-[the package stub](../python/pyrmcgt/__init__.pyi).
+[the package stub](../python/pyrmathcgt/__init__.pyi).
 
 `D` below means `Dyadic`, `Pair` means `tuple[int, int]`, and `Wall` means
 `tuple[tuple[Dyadic, Dyadic], ...]`, whose points are `(temperature, value)`.

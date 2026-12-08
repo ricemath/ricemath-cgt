@@ -1,9 +1,9 @@
 [package]
-name = "pyrmcgt-pyo3"
+name = "pyrmathcgt-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Python module pyrmcgt._native_pyo3: ricemath-cgt through pyo3."
+description = "Python module pyrmathcgt._native_pyo3: ricemath-cgt through pyo3."
 license = "MIT OR Apache-2.0"
 publish = false
 
