@@ -50,7 +50,7 @@ def test_relative_links_point_to_files() -> None:
 
 
 def test_pyproject_has_the_document_urls() -> None:
-    """Given pyproject.toml, when [project.urls] is read, then it has absolute links to the documents."""
+    """Given pyproject.toml, when [project.urls] is read, then it links the documents."""
     urls = tomllib.loads(read(ROOT / "python" / "pyproject.toml"))["project"]["urls"]
     for key, path in DOCS.items():
         assert urls[key] == BASE + path.relative_to(ROOT).as_posix()
@@ -76,7 +76,7 @@ def test_no_repository_work_text() -> None:
 
 
 def test_there_are_python_blocks() -> None:
-    """Given the install guide and the notes, when the python blocks are found, then there are some."""
+    """Given the install guide and the notes, when blocks are found, then each file has one."""
     names = {name for name, _, _ in code_blocks()}
     assert names == {"python-install.md", "python-notes.md"}
 

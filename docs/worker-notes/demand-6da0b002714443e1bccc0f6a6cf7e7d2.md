@@ -7,3 +7,6 @@ python/tests/test_pypi_docs.py that checks the files and runs the python blocks.
 
 - Read pyproject, gate.sh, wheels.yml, release.yml, README, _native.py, _errors.py. Facts: abi3 cp311,
   wheels on tag v*, no publish step, no sdist; env RICEMATH_CGT_LIB.
+- Wrote the three docs (no trusted-publishing claim: wheels.yml has no PyPI step; no python-release.md).
+- Added urls + Changelog, README sentence, test_pypi_docs.py; 19 tests pass with test_readme; ruff clean.
+- Example outputs checked by hand against the ctypes layer. Next: full tools/gate.sh.
