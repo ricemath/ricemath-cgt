@@ -17,7 +17,7 @@ from test_replay import TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL_ENV = "RICEMATH_CGT_WHEEL"
-# The platforms of wheels.yml before the switch to maturin (cibuildwheel), as (os, arch).
+# The platforms of wheels.yml, as (os, arch).
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
@@ -49,20 +49,21 @@ def test_pyproject_uses_maturin() -> None:
     assert "setuptools" not in data.get("tool", {})
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Scenario 'workflow builds without publish': maturin-action, same platforms, no secret."""
+def test_workflow_publishes_on_py_tag() -> None:
+    """Scenario "workflow publishes on a py-v tag": platforms, pins, trusted publishing."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     platforms = set(re.findall(r"^ +- \{ os: ([\w.-]+), arch: (\w+)\b", text, re.MULTILINE))
     assert platforms == PLATFORMS
     uses = re.findall(r"^ +(?:- )?uses: (\S+)", text, re.MULTILINE)
     assert any(u.startswith("PyO3/maturin-action@") for u in uses)
+    assert any(u.startswith("pypa/gh-action-pypi-publish@") for u in uses)
     for use in uses:
         assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use), use
     assert "secrets." not in text
-    assert not re.search(
-        r"publish|upload-pypi|twine|gh-action-pypi", text.replace("no publish", "")
-    )
+    assert 'tags: ["py-v*"]' in text
     assert re.search(r"^permissions:\n  contents: read\n(?! )", text, re.MULTILINE)
+    assert text.count("id-token: write") == 1
+    assert text.index("id-token: write") > text.index("\n  publish:\n")
 
 
 def test_docs_name_the_compiled_module() -> None:
