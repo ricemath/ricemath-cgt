@@ -55,11 +55,13 @@ fn readme_sections_follow_task_order() {
     let readme = include_str!("../README.md");
     let mut previous = 0;
     for heading in [
-        "## What you can compute",
-        "## Install and find a winning nim move",
-        "## Find a public function",
-        "## Handle errors and exact inputs",
-        "## Check accuracy and validation",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
+        "## Functions",
+        "## Errors and exact inputs",
+        "## Accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         let position = readme.find(heading);
