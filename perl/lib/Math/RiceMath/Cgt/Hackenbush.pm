@@ -8,7 +8,7 @@ use Exporter qw(import);
 use Math::RiceMath::Cgt::Dyadic;
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(blue_red_string_value green_tree_value green_graph_value);
 
 sub _bad {

@@ -443,7 +443,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmathcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmathcgt-0.1.1-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
