@@ -2,7 +2,7 @@
 
 ## Status
 
-The dist `perl/` (`Math::RiceMath::Cgt`, version 0.1.0) is not on CPAN. The owner makes the first
+The dist `perl/` (`Math::RiceMath::Cgt`, version 0.1.1) is not on CPAN. The owner makes the first
 release. Use it from a checkout of this repository.
 
 ## Why this route
