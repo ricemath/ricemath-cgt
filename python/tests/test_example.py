@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_cgt as cgt
+import pyrmcgt as cgt
 
 ROOT = Path(__file__).resolve().parents[2]
 

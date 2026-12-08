@@ -26,6 +26,15 @@ nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown
 The output is `target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm`.
 The gate also copies it to `target/wasm/ricemath_cgt_wasm.wasm`.
 
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/cgt` (`npm install @ricemath/cgt`, Node 22 or later).
+`wasm/build-npm.sh` builds the module and copies it to `wasm/js/cgt.wasm`, with `LICENSE-MIT`,
+`LICENSE-APACHE` and `NOTICE`; these copies are git-ignored. `node --test wasm/tests/package.mjs` packs
+the package, installs the tarball offline into a temporary folder and calls `load()` with no argument.
+The workflow `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted publishing (OIDC,
+no token secret).
+
 ## Use from Node
 
 Use Node 22 or later. From the repository root, run:
@@ -149,7 +158,8 @@ Exports of `cgt.js`:
   `UNKNOWN_ERROR` 5) and `BAD_CALL: 100`.
 - `CgtError extends Error`: `status` (full code), `code` (kind name), `input` (the `field` of the detail
   record), `reason`.
-- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no
+  argument, `load()` loads `cgt.wasm` next to `cgt.js` (Node reads the file, a browser fetches it). It returns a
   promise of exactly `version`, `exports`, `functionNames` and `f64`. A function number is the index of
   its name in `functionNames`; the wrapper has no table of numbers.
 

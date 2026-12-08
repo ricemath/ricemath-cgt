@@ -154,6 +154,63 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FIXED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra include paths of Cargo.toml that a test reads; a path ending in "/" is a folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+def allowed(path):
+    if path in FIXED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f"cargo package --list: {error}")
+if run.returncode != 0:
+    fail(f"cargo package --list failed with status {run.returncode}: {run.stderr.strip()}")
+files = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in files:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(files)} files, archive {size} bytes")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -333,10 +390,64 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 package build and lint (python/pyo3)"
+# Its own workspace (excluded from the root one) and its own Cargo.lock; the build goes to target/pyo3.
+(
+  cd python/pyo3
+  cargo fmt --check
+  CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo clippy --offline --locked $J --all-targets -- -D warnings
+  CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo build --offline --locked $J --release
+)
+test -s target/pyo3/release/lib_native_pyo3.so
+cargo metadata --offline --no-deps --format-version 1 | python3 -I -c '
+import json, sys
+names = [p["manifest_path"] for p in json.load(sys.stdin)["packages"]]
+sys.exit("python/pyo3 is a root workspace member" if any("/python/pyo3/" in n for n in names) else 0)'
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: wheel build with maturin, install and replay through pyo3"
+# maturin is required, like pytest: the gate skips a check only for an absent file.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+{
+  wheel_start=$SECONDS
+  cmp LICENSE-MIT python/LICENSE-MIT
+  cmp LICENSE-APACHE python/LICENSE-APACHE
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmcgt/_lib
+  # The ctypes layer needs the C library of capi/ (built by an earlier step) inside the wheel.
+  test -s target/release/libricemath_cgt_capi.so
+  mkdir -p python/pyrmcgt/_lib
+  cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+  (
+    cd python
+    CARGO_TARGET_DIR="$OLDPWD/target/pyo3" CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 \
+      maturin build --quiet --release --locked --offline --out "$OLDPWD/target/wheels"
+  )
+  rm -rf python/pyrmcgt/_lib
+  wheels=(target/wheels/*.whl)
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
+  wheel_file="${wheels[0]}"
+  case "$(basename "$wheel_file")" in
+    *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
+    pyrmcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    *) fail "unexpected wheel name: $wheel_file" ;;
+  esac
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_CGT_LIB RICEMATH_CGT_PYO3 PYTHONPATH
+    venv_python="$OLDPWD/target/wheel-venv/bin/python"
+    # The wheel tests check the file list, the installed pyo3 module and the replay through it.
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_WHEEL="$OLDPWD/$wheel_file" RICEMATH_CGT_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$venv_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_pyo3_wheel.py" "$OLDPWD/python/tests/test_replay.py"
+  )
+  echo "wheel seconds: $((SECONDS - wheel_start))"
+}
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS

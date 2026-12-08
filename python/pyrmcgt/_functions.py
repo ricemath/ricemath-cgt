@@ -3,19 +3,13 @@
 import ctypes as c
 import inspect
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 from typing import cast
 
+from ._dyadic import Dyadic
 from ._errors import check
 from ._native import CU128, LIB, CDyadic, CPair, ErrorDetail
 
-
-@dataclass(frozen=True)
-class Dyadic:
-    """The dyadic rational `num / 2**exp`, in lowest terms."""
-
-    num: int
-    exp: int
+__all__ = ["FUNCTIONS", "TABLE", "Dyadic"]
 
 
 class _Move(c.Structure):

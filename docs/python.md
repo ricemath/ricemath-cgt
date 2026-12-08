@@ -2,10 +2,11 @@
 
 ## Status
 
-The local package `ricemath_cgt` in `python/` wraps the 36 computing functions
-of the C library. It is not published, and there is no wheel. General game
+The local package `pyrmcgt` in `python/` wraps the 36 computing functions
+of the C library. It is not published. The wheel uses the compiled pyo3 module
+`pyrmcgt._native_pyo3`; the ctypes layer stays as the fallback. General game
 `thermograph` construction is absent; `thermograph_of_number` is available.
-Python 3.10 or later is required. Runtime imports use only the standard library.
+Python 3.11 or later is required. Runtime imports use only the standard library.
 
 ## Why ctypes
 
@@ -24,8 +25,10 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The loader finds `target/release/libricemath_cgt_capi.so` on Linux,
-`libricemath_cgt_capi.dylib` on macOS, or `libricemath_cgt_capi.dll` on Windows.
+The loader looks in three places, in this order: the path in `RICEMATH_CGT_LIB`,
+the folder `_lib/` of the installed package (a wheel), and `target/release/` of the
+checkout. The library is `libricemath_cgt_capi.so` on Linux,
+`libricemath_cgt_capi.dylib` on macOS, or `ricemath_cgt_capi.dll` on Windows.
 To select another build, set `RICEMATH_CGT_LIB` to its shared-library path:
 
 ```sh
@@ -36,12 +39,44 @@ PYTHONPATH=python RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so"
 native library and does not replace the Python import path. Import loads the
 library immediately, so set the environment before importing the package.
 
+## Install
+
+The PyPI package `pyrmcgt` is a platform wheel with the C library inside, so it
+needs no Rust toolchain and no environment variable:
+
+```sh
+pip install pyrmcgt
+```
+
+```python
+import pyrmcgt
+```
+
+The wheel uses the compiled pyo3 module `pyrmcgt._native_pyo3`: `import pyrmcgt`
+takes its public functions and error classes from that module. The wheel also
+holds the ctypes layer and the C library in `pyrmcgt/_lib/`, and a source checkout
+without the compiled module uses the ctypes layer. The wheel is one `cp311-abi3`
+wheel per platform (pyo3 with the stable ABI), so it serves CPython 3.11 or later.
+
+To build the wheel from the checkout with maturin, put the C library into
+`pyrmcgt/_lib/` first (`tools/gate.sh` does the same):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
+mkdir -p python/pyrmcgt/_lib
+cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+```
+
+To check which layer is in use, read `pyrmcgt._PYO3`: it is the module
+`pyrmcgt._native_pyo3`, or `None` when the ctypes layer is in use.
+
 ## API
 
-Import with `import ricemath_cgt as cgt`. The table lists every name in
+Import with `import pyrmcgt as cgt`. The table lists every name in
 `__all__`. Each computing function calls the C function shown. Argument names
 and order are the same as Python's type declarations in
-[the package stub](../python/ricemath_cgt/__init__.pyi).
+[the package stub](../python/pyrmcgt/__init__.pyi).
 
 `D` below means `Dyadic`, `Pair` means `tuple[int, int]`, and `Wall` means
 `tuple[tuple[Dyadic, Dyadic], ...]`, whose points are `(temperature, value)`.
