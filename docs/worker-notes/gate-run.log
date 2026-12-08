@@ -1796,3 +1796,37 @@ Result: PASS
    Compiling ricemath-cgt-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/wasm)
     Finished `release` profile [optimized] target(s) in 4.89s
 types check: 3 exports, 37 Functions members
+wasm replay: 2331 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: pyo3 package build and lint (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathcgt-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.16s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
