@@ -6,3 +6,5 @@ TIMEOUT mutants in docs/mutants/7-wythoff-nimfield.md, run cargo test and tools/
 Reference values come from repository data files (tests/data/*.tsv) or exact mathematics.
 
 - start: reading source around mutant lines.
+- all 14 MISSED re-checked against code: all equivalent (same facts as review 6). cargo-mutants run was refused by the permission layer; skipped.
+- wrote tests/mutants_7_wythoff_nimfield.rs (6 tests, 2.2 s, pass) and docs/mutants/7-wythoff-nimfield.md. Next: commit, gate.
