@@ -6,10 +6,10 @@ check that the rule accepts equal versions and rejects a different or a missing 
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import sys
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,7 +36,9 @@ def check(cargo: str, pyproject: str) -> list[str]:
     if python is None:
         return ["python/pyproject.toml has no [project] version"]
     if python != crate:
-        return [f"python/pyproject.toml version {python} differs from root Cargo.toml version {crate}"]
+        return [
+            f"python/pyproject.toml version {python} differs from root Cargo.toml version {crate}"
+        ]
     return []
 
 
