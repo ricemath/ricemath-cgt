@@ -4,3 +4,4 @@ document timeout mutant in docs/mutants/capi-20-u128-of.md, run gate.
 - wrote test capi/tests/mutants_20_u128_of.rs and doc; mutant is equivalent (disjoint bits). Next: run tests, mutants, gate.
 - 2026-12-08T09:50:23Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
 - 2026-12-08T09:51:24Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
+- 2026-12-08T09:52:26Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
