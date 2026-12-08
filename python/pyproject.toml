@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-cgt"
 Documentation = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-cgt-rust"
 Issues = "https://github.com/ricemath/ricemath-cgt/issues"
+Install = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The compiled module pyrmathcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module

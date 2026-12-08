@@ -19,6 +19,7 @@ Wheels are built for these platforms:
 - Windows: AMD64
 
 A wheel has no runtime dependency. You do not need a Rust toolchain to use a wheel.
+For more, read the [install guide](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-notes.md).
 
 ## Example
 
