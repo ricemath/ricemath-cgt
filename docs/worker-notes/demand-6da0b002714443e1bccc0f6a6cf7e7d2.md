@@ -10,3 +10,4 @@ python/tests/test_pypi_docs.py that checks the files and runs the python blocks.
 - Wrote the three docs (no trusted-publishing claim: wheels.yml has no PyPI step; no python-release.md).
 - Added urls + Changelog, README sentence, test_pypi_docs.py; 19 tests pass with test_readme; ruff clean.
 - Example outputs checked by hand against the ctypes layer. Next: full tools/gate.sh.
+- 2026-12-08T19:20:49Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/python-install.md, docs/python-notes.md, docs/python-wheels.md, docs/worker-notes/demand-6da0b002714443e1bccc0f6a6cf7e7d2.md, python/README.md, python/pyproject.toml, python/tests/test_pypi_docs.py.
