@@ -3,6 +3,7 @@
 import contextlib
 import io
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -82,7 +83,9 @@ def test_there_are_python_blocks() -> None:
 
 
 @pytest.mark.parametrize(("name", "number", "code"), code_blocks())
-def test_python_block_runs(name: str, number: int, code: str) -> None:
+def test_python_block_runs(name: str, number: int, code: str, tmp_path: Path) -> None:
     """Given a python block, when it runs, then it raises no error."""
+    script = tmp_path / f"{Path(name).stem.replace('-', '_')}_block{number}.py"
+    script.write_text(code, encoding="utf-8")
     with contextlib.redirect_stdout(io.StringIO()):
-        exec(compile(code, f"{name}:block{number}", "exec"), {"__name__": "__main__"})  # noqa: S102
+        runpy.run_path(str(script), run_name="__main__")
