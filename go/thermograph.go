@@ -11,19 +11,19 @@ type Thermograph struct {
 }
 
 // Mast returns LS(T), the mean in game-value units. Errors: none.
-func (g Thermograph) Mast() Dyadic { return g.mast }
+func (g *Thermograph) Mast() Dyadic { return g.mast }
 
 // Temperature returns the first T with LS(T) <= RS(T), in game-value units.
 // Numbers m/2^k have T = -1/2^k. Errors: none.
-func (g Thermograph) Temperature() Dyadic { return g.temp }
+func (g *Thermograph) Temperature() Dyadic { return g.temp }
 
 // LeftWall returns independent [t,LS(t)] points from -1 to T, in game-value
 // units; interpolate linearly, then use Mast above T. Errors: none.
-func (g Thermograph) LeftWall() [][2]Dyadic { return slices.Clone(g.left[:g.nl]) }
+func (g *Thermograph) LeftWall() [][2]Dyadic { return slices.Clone(g.left[:g.nl]) }
 
 // RightWall returns independent [t,RS(t)] points from -1 to T, in game-value
 // units; interpolate linearly, then use Mast above T. Errors: none.
-func (g Thermograph) RightWall() [][2]Dyadic { return slices.Clone(g.right[:g.nr]) }
+func (g *Thermograph) RightWall() [][2]Dyadic { return slices.Clone(g.right[:g.nr]) }
 
 // thermoCalc retains the first arithmetic error in evaluation order.
 type thermoCalc struct{ err error }
