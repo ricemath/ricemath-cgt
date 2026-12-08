@@ -2,11 +2,56 @@
 
 ## Status
 
-The local package `pyrmathcgt` in `python/` wraps the 36 computing functions
-of the C library. It is not published. The wheel uses the compiled pyo3 module
+The package `pyrmathcgt` in `python/` wraps the 36 computing functions
+of the C library. The wheel uses the compiled pyo3 module
 `pyrmathcgt._native_pyo3`; the ctypes layer stays as the fallback. General game
 `thermograph` construction is absent; `thermograph_of_number` is available.
 Python 3.11 or later is required. Runtime imports use only the standard library.
+
+## Install
+
+Install the package from PyPI:
+
+```sh
+pip install pyrmathcgt
+```
+
+```python
+import pyrmathcgt
+```
+
+The package needs CPython 3.11 or later. Wheels are built for these platforms:
+
+- Linux: x86_64 and aarch64
+- macOS: x86_64 and arm64
+- Windows: AMD64
+
+A wheel holds the C library, so it needs no Rust toolchain and no environment variable.
+
+The wheel uses the compiled pyo3 module `pyrmathcgt._native_pyo3`: `import pyrmathcgt`
+takes its public functions and error classes from that module. The wheel also
+holds the ctypes layer and the C library in `pyrmathcgt/_lib/`, and a source checkout
+without the compiled module uses the ctypes layer. The wheel is one `cp311-abi3`
+wheel per platform (pyo3 with the stable ABI), so it serves CPython 3.11 or later.
+
+### Build from source
+
+You need a Rust toolchain and maturin. Start at the repository root.
+First, put the C library into `pyrmathcgt/_lib/`. Then build and install the wheel.
+
+```sh
+cargo build --release --locked -p ricemath-cgt-capi
+mkdir -p python/pyrmathcgt/_lib
+cp target/release/libricemath_cgt_capi.so python/pyrmathcgt/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+pip install target/wheels/pyrmathcgt-*.whl
+```
+
+These commands are for Linux.
+On macOS, copy `libricemath_cgt_capi.dylib`. On Windows, copy `ricemath_cgt_capi.dll`.
+
+To check which layer is in use, read `pyrmathcgt._PYO3`: it is the module
+`pyrmathcgt._native_pyo3`, or `None` when the ctypes layer is in use.
 
 ## Why ctypes
 
@@ -38,38 +83,6 @@ PYTHONPATH=python RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so"
 `PYTHONPATH` makes the source package importable; `RICEMATH_CGT_LIB` selects the
 native library and does not replace the Python import path. Import loads the
 library immediately, so set the environment before importing the package.
-
-## Install
-
-The PyPI package `pyrmathcgt` is a platform wheel with the C library inside, so it
-needs no Rust toolchain and no environment variable:
-
-```sh
-pip install pyrmathcgt
-```
-
-```python
-import pyrmathcgt
-```
-
-The wheel uses the compiled pyo3 module `pyrmathcgt._native_pyo3`: `import pyrmathcgt`
-takes its public functions and error classes from that module. The wheel also
-holds the ctypes layer and the C library in `pyrmathcgt/_lib/`, and a source checkout
-without the compiled module uses the ctypes layer. The wheel is one `cp311-abi3`
-wheel per platform (pyo3 with the stable ABI), so it serves CPython 3.11 or later.
-
-To build the wheel from the checkout with maturin, put the C library into
-`pyrmathcgt/_lib/` first (`tools/gate.sh` does the same):
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi
-mkdir -p python/pyrmathcgt/_lib
-cp target/release/libricemath_cgt_capi.so python/pyrmathcgt/_lib/
-(cd python && maturin build --release --locked --out ../target/wheels)
-```
-
-To check which layer is in use, read `pyrmathcgt._PYO3`: it is the module
-`pyrmathcgt._native_pyo3`, or `None` when the ctypes layer is in use.
 
 ## API
 
