@@ -9,3 +9,4 @@ Reference values come from repository data files (tests/data/*.tsv) or exact mat
 - all 14 MISSED re-checked against code: all equivalent (same facts as review 6). cargo-mutants run was refused by the permission layer; skipped.
 - wrote tests/mutants_7_wythoff_nimfield.rs (6 tests, 2.2 s, pass) and docs/mutants/7-wythoff-nimfield.md. Next: commit, gate.
 - 2026-12-08T03:52:02Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/7-wythoff-nimfield.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-d8aeeadf5c144cb4b6454a68e0c417ca.md, tests/mutants_7_wythoff_nimfield.rs.
+- 2026-12-08T03:53:02Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/7-wythoff-nimfield.md, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-d8aeeadf5c144cb4b6454a68e0c417ca.md, tests/mutants_7_wythoff_nimfield.rs.
