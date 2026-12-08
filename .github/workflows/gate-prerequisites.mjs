@@ -282,7 +282,7 @@ test('CI setup provisions gate prerequisites before offline execution', (t) => {
   const apt = commands.find((line) => line.startsWith('apt-get install -y '));
   assert.ok(commands.includes('apt-get update'));
   for (const pkg of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
-    'gcc-mingw-w64-x86-64', 'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
+    'gcc-mingw-w64-x86-64', 'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
     'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
   assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
   assert.ok(commands.includes('npm install --global typescript@5.9.3'));
