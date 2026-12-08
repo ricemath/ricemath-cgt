@@ -168,7 +168,7 @@ func FromSignExpansion(signs []int8) (Dyadic, error) {
 // CanonicalOptions returns the canonical left and right options, nil when
 // absent. Formula: zero has neither; integer n has n-sign(n) toward zero;
 // m/2^k with k > 0 has x-1/2^k and x+1/2^k. Unit: pure numbers. Errors: none.
-func CanonicalOptions(x Dyadic) (*Dyadic, *Dyadic) {
+func CanonicalOptions(x Dyadic) (left, right *Dyadic) {
 	if x.IsInteger() {
 		if x.num > 0 {
 			l := DyadicFromInt(x.num - 1)

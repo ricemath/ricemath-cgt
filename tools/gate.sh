@@ -386,6 +386,13 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next }
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -416,23 +423,23 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheel_start=$SECONDS
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmcgt/_lib
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathcgt/_lib
   # The ctypes layer needs the C library of capi/ (built by an earlier step) inside the wheel.
   test -s target/release/libricemath_cgt_capi.so
-  mkdir -p python/pyrmcgt/_lib
-  cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+  mkdir -p python/pyrmathcgt/_lib
+  cp target/release/libricemath_cgt_capi.so python/pyrmathcgt/_lib/
   (
     cd python
     CARGO_TARGET_DIR="$OLDPWD/target/pyo3" CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 \
       maturin build --quiet --release --locked --offline --out "$OLDPWD/target/wheels"
   )
-  rm -rf python/pyrmcgt/_lib
+  rm -rf python/pyrmathcgt/_lib
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmathcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv

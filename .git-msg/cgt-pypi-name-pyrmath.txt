@@ -1,0 +1,11 @@
+CGT-PYPI-NAME-PYRMATH: rename Python package pyrmcgt to pyrmathcgt
+
+The Python package prefix changes from pyrm to pyrmath, because "rm"
+reads as the Linux remove command. Renames the folder python/pyrmathcgt/,
+the PyPI name, the import package, the pyo3 module, the wheel names, the
+environment variables (PYRMATHCGT_...) and the documents.
+
+Adds the gate step "Python: package name prefix is pyrmath", which fails
+on any tracked line that still names the old prefix. No alias is kept.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

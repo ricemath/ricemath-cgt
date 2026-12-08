@@ -1,4 +1,4 @@
-"""Parity of the pyo3 module `pyrmcgt._native_pyo3` with the ctypes layer.
+"""Parity of the pyo3 module `pyrmathcgt._native_pyo3` with the ctypes layer.
 
 Plain pytest (the owner rule for the pyo3 rows: no pytest-bdd). Each test is one scenario of the
 row: its name says which. The gate builds the module and gives its path in RICEMATH_CGT_PYO3.
@@ -20,13 +20,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmcgt import _errors
-from pyrmcgt._dyadic import Dyadic
-from pyrmcgt._functions import FUNCTIONS
+from pyrmathcgt import _errors
+from pyrmathcgt._dyadic import Dyadic
+from pyrmathcgt._functions import FUNCTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
-STUBS = ROOT / "python" / "pyrmcgt" / "__init__.pyi"
+STUBS = ROOT / "python" / "pyrmathcgt" / "__init__.pyi"
 HALF = Dyadic(1, 1)
 BIG = Dyadic(1 << 62, 0)
 
@@ -73,12 +73,12 @@ SAMPLES: dict[str, list[tuple[object, ...]]] = {
 
 @pytest.fixture(scope="module")
 def native() -> ModuleType:
-    """Load the built module `pyrmcgt._native_pyo3` from the path that the gate gives."""
+    """Load the built module `pyrmathcgt._native_pyo3` from the path that the gate gives."""
     path = os.environ.get("RICEMATH_CGT_PYO3")
     if not path:
         pytest.skip("RICEMATH_CGT_PYO3 is not set (the gate sets it after the pyo3 build step)")
-    loader = importlib.machinery.ExtensionFileLoader("pyrmcgt._native_pyo3", path)
-    spec = importlib.util.spec_from_file_location("pyrmcgt._native_pyo3", path, loader=loader)
+    loader = importlib.machinery.ExtensionFileLoader("pyrmathcgt._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathcgt._native_pyo3", path, loader=loader)
     assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
@@ -182,7 +182,7 @@ def test_bad_buffer_inputs_raise_the_ctypes_errors(native: ModuleType) -> None:
 
 
 def run_import(preload: str | None) -> str:
-    """Import `pyrmcgt` in a new process; give the modules of a function and an error class."""
+    """Import `pyrmathcgt` in a new process; give the modules of a function and an error class."""
     env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "PRELOAD": preload or ""}
     done = subprocess.run(
         [
@@ -192,12 +192,13 @@ def run_import(preload: str | None) -> str:
                 "import importlib.machinery as m, importlib.util as u, os, sys\n"
                 "p = os.environ['PRELOAD']\n"
                 "if p:\n"
-                "    n = 'pyrmcgt._native_pyo3'\n"
+                "    n = 'pyrmathcgt._native_pyo3'\n"
                 "    s = u.spec_from_file_location(n, p, loader=m.ExtensionFileLoader(n, p))\n"
                 "    sys.modules[n] = u.module_from_spec(s)\n"
                 "    s.loader.exec_module(sys.modules[n])\n"
-                "import pyrmcgt\n"
-                "print(pyrmcgt.nim_product.__module__, pyrmcgt.InvalidInputError.__module__)\n"
+                "import pyrmathcgt\n"
+                "print(pyrmathcgt.nim_product.__module__, "
+                "pyrmathcgt.InvalidInputError.__module__)\n"
             ),
         ],
         capture_output=True,
@@ -211,10 +212,10 @@ def run_import(preload: str | None) -> str:
 
 def test_import_selection_with_fallback(native: ModuleType) -> None:
     """Scenario 'import selection with fallback'."""
-    assert native.__name__ == "pyrmcgt._native_pyo3"
+    assert native.__name__ == "pyrmathcgt._native_pyo3"
     path = os.environ["RICEMATH_CGT_PYO3"]
-    assert run_import(path) == "pyrmcgt._native_pyo3 pyrmcgt._native_pyo3"
-    assert run_import(None) == "pyrmcgt._functions pyrmcgt._errors"
+    assert run_import(path) == "pyrmathcgt._native_pyo3 pyrmathcgt._native_pyo3"
+    assert run_import(None) == "pyrmathcgt._functions pyrmathcgt._errors"
 
 
 def test_stubs_match_the_module(native: ModuleType) -> None:

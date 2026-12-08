@@ -1,8 +1,8 @@
 """Combinatorial game theory over `ricemath-cgt`.
 
-The public functions come from the pyo3 module `pyrmcgt._native_pyo3` when it is importable, else
+The public functions come from the pyo3 module `pyrmathcgt._native_pyo3` when it is importable, else
 from the ctypes layer over the C library. The error classes come from the same source as the
-functions, so that `except pyrmcgt.InvalidInputError` catches the errors of the functions.
+functions, so that `except pyrmathcgt.InvalidInputError` catches the errors of the functions.
 """
 
 import importlib
