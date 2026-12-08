@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathcgt"
 version = "0.1.0"
-description = "Exact combinatorial game theory over the C library of the Rust crate ricemath-cgt."
+description = "Exact combinatorial game theory: nim arithmetic, Grundy values, Wythoff, Hackenbush and surreal numbers."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -26,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-cgt"
+Documentation = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-cgt-rust"
+Issues = "https://github.com/ricemath/ricemath-cgt/issues"
 
 [tool.maturin]
 # The compiled module pyrmathcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
