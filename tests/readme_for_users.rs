@@ -17,7 +17,10 @@ fn readme_starts_with_crate_name_and_description() {
     assert_eq!(lines.next(), Some("# ricemath-cgt"));
     assert_eq!(lines.next(), Some(""));
     let intro = lines.next().unwrap_or_default();
-    assert!(!intro.starts_with('#') && intro.contains("calculates"), "{intro}");
+    assert!(
+        !intro.starts_with('#') && intro.contains("calculates"),
+        "{intro}"
+    );
 }
 
 // Given the README, when its headings are read, then Install, Example and Citations are in order.
@@ -83,7 +86,10 @@ fn readme_other_languages_have_status_and_link() {
             .split("\n### ")
             .next()
             .unwrap_or_default();
-        assert!(body.contains("The repository of this crate also contains"), "{header}");
+        assert!(
+            body.contains("The repository of this crate also contains"),
+            "{header}"
+        );
         assert!(
             body.contains("Status: complete, not yet published.")
                 || body.contains("Status: partial."),
