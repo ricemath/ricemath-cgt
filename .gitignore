@@ -8,3 +8,9 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Written by wasm/build-npm.sh for the npm package; never committed.
+/wasm/js/cgt.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
+/wasm/js/*.tgz

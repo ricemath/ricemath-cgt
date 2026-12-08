@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/cgt",
   "version": "0.1.0",
-  "private": true,
+  "description": "Combinatorial game theory (ricemath-cgt) compiled to WebAssembly, with a thin JavaScript wrapper.",
   "type": "module",
   "main": "cgt.js",
   "types": "cgt.d.ts",
@@ -10,6 +10,26 @@
       "types": "./cgt.d.ts",
       "default": "./cgt.js"
     }
+  },
+  "files": [
+    "cgt.js",
+    "cgt.d.ts",
+    "cgt.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-cgt-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "license": "MIT OR Apache-2.0"
 }

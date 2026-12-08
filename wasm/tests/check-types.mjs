@@ -16,7 +16,7 @@ const m = await wrapper.load(readFileSync(process.argv[2] ?? 'target/wasm/ricema
 const functions = types.match(/export interface Functions\s*\{([^}]+)\}/);
 assert.ok(functions, 'Functions interface');
 assert.deepEqual(names(functions[1], /^\s*(\w+)\s*\(/gm), Object.keys(m.f64).sort(), 'Functions members');
-assert.equal(pkg.private, true);
+assert.equal('private' in pkg, false, 'package is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }
