@@ -99,6 +99,56 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels.yml: py-v* trigger, publish job, trusted publishing, pinned actions"
+node - .github/workflows/wheels.yml <<'JS'
+const fs = require('fs');
+const text = fs.readFileSync(process.argv[2], 'utf8');
+const lines = text.split('\n');
+const errors = [];
+const need = (ok, msg) => { if (!ok) errors.push(msg); };
+const tagLines = lines.filter((l) => /^\s+tags:/.test(l));
+need(tagLines.length === 1 && /tags:\s*\["py-v\*"\]\s*$/.test(tagLines[0]), 'the only tag trigger must be ["py-v*"]');
+need(lines.some((l) => /^  workflow_dispatch:\s*$/.test(l)), 'workflow_dispatch trigger is missing');
+need(!/["']v\*["']/.test(text), 'a v* tag trigger is present');
+const jobs = {};
+let cur = null;
+let inJobs = false;
+for (const l of lines) {
+  if (/^jobs:\s*$/.test(l)) { inJobs = true; continue; }
+  if (/^\S/.test(l)) inJobs = false;
+  if (!inJobs) continue;
+  const m = /^  ([A-Za-z0-9_-]+):\s*$/.exec(l);
+  if (m) { cur = m[1]; jobs[cur] = []; continue; }
+  if (cur) jobs[cur].push(l);
+}
+const publish = jobs.publish;
+need(Boolean(publish), 'job publish is missing');
+if (publish) {
+  const body = publish.join('\n');
+  const needs = publish.find((l) => /^    needs:/.test(l)) || '';
+  need(/needs:.*\bwheels\b/.test(needs) && jobs.wheels !== undefined, 'publish must need the build job wheels');
+  need(/^    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)/m.test(body), 'publish must run only for refs/tags/py-v');
+  need(/^      name: pypi\s*$/m.test(body), 'publish environment must be pypi');
+  need(/^      url: https:\/\/pypi\.org\/p\/pyrmathcgt\s*$/m.test(body), 'publish environment url must be https://pypi.org/p/pyrmathcgt');
+  need(/^      id-token: write\s*$/m.test(body), 'publish must have id-token: write');
+  need(/python\/pyproject\.toml/.test(body) && /\$\{tag#py-v\}/.test(body), 'publish must check the version against the tag');
+  need(/packages-dir: dist/.test(body) && /pypa\/gh-action-pypi-publish@/.test(body), 'publish must use pypa/gh-action-pypi-publish with packages-dir: dist');
+  need(/pattern: wheels-\*/.test(body), 'publish must download the wheels-* artifacts');
+}
+const idTokenJobs = Object.keys(jobs).filter((j) => jobs[j].some((l) => /id-token:\s*write/.test(l)));
+need(idTokenJobs.length === 1 && idTokenJobs[0] === 'publish', 'only the publish job may have id-token: write');
+const usesLines = lines.filter((l) => /^\s*(-\s*)?uses:/.test(l));
+need(usesLines.length > 0, 'no uses: lines found');
+for (const l of usesLines) {
+  need(/uses:\s+\S+@[0-9a-f]{40}\s+#\s+\S/.test(l), 'uses line not pinned to a 40-hex commit with a version comment: ' + l.trim());
+}
+if (errors.length > 0) {
+  for (const e of errors) console.error('gate: ERROR: wheels.yml: ' + e);
+  process.exit(1);
+}
+console.log('wheels.yml: ' + usesLines.length + ' pinned uses lines; publish job checked');
+JS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
