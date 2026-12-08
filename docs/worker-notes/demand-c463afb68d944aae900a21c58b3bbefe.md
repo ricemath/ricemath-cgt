@@ -18,3 +18,4 @@ document timeout mutant in docs/mutants/capi-20-u128-of.md, run gate.
 - gate running in background (slow); committed notes meanwhile.
 - 2026-12-08T10:03:42Z launcher: no commit for 60 s; 889 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
 - 2026-12-08T10:04:43Z launcher: no commit for 60 s; 949 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
+- 2026-12-08T10:05:45Z launcher: no commit for 60 s; 1011 s elapsed. Files changed so far: capi/tests/mutants_20_u128_of.rs, docs/mutants/capi-20-u128-of.md, docs/worker-notes/demand-c463afb68d944aae900a21c58b3bbefe.md.
