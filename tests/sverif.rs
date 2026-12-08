@@ -1312,7 +1312,7 @@ fn check_hidden_number(readme: &str, plan: &str) {
     assert!(plan.contains("`{-5 | 5} = 0`") && plan.contains("gives `NoValue`"));
     assert!(readme.contains("PLAN.md adjustment 3") && readme.contains("`{-5 | 5} = 0`"));
     assert!(readme.contains("hides a number") && readme.contains("gives `NoValue`"));
-    assert!(plan.contains("Later, not in 0.1") && readme.contains("reported to the owner"));
+    assert!(plan.contains("Later, not in 0.1") && readme.contains("\"Later, not in 0.1\" list"));
     for hidden in ["{-5|5}", "{1|5}"] {
         assert!(is_no_value(game(hidden).unwrap_err()), "{hidden}");
     }
