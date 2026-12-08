@@ -1875,3 +1875,16 @@ MATLAB C lint seconds: 20
     Finished `release` profile [optimized] target(s) in 0.02s
 test_errors.m: 4/4 passed
 test_part1.m: 6/6 passed
+MATLAB replay: 2331 native rows, 2301 replayed, 30 unbound, 0 differences
+test_replay.m: 2/2 passed
+test_shapes.m: 5/5 passed
+MATLAB build/tests seconds: 32
+
+== Excel: functions.json matches the JSDoc
+Excel functions.json seconds: 1
+
+== Excel: tsc --strict --noEmit
+Excel tsc seconds: 10
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
