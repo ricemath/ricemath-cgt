@@ -1553,3 +1553,136 @@ test fresh_nim_functions_match_oracle ... ok
 test d4_1_nim_field_laws ... ok
 test d4_3_power_of_group_order_and_order_divides ... ok
 test d4_18_determinism ... ok
+test d4_4_sqrt_trace ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.32s
+
+     Running tests/thermograph.rs (target/debug/build/ricemath-cgt/1c1128bbcdf2a300/out/thermograph-1c1128bbcdf2a300)
+
+running 9 tests
+test route_p_left_wall_above_right_wall ... ok
+test route_p_empty_option_lists ... ok
+test route_p_negative_game_mirrors ... ok
+test route_p_number_options ... ok
+test replay_thermograph_of_number ... ok
+test common::common_parsers_are_used ... ok
+test replay_thermograph ... ok
+test common::common_formatters_are_used ... ok
+test route_p_numbers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/wythoff.rs (target/debug/build/ricemath-cgt/54759bf6393ed6a6/out/wythoff-54759bf6393ed6a6)
+
+running 8 tests
+test full_width_boundaries ... ok
+test complementary_pairs ... ok
+test replay_wythoff_pair ... ok
+test common::common_parsers_are_used ... ok
+test replay_is_wythoff_p_position ... ok
+test replay_wythoff_winning_move ... ok
+test common::common_formatters_are_used ... ok
+test small_positions_and_best_moves ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+   Doc-tests ricemath_cgt
+
+running 57 tests
+test src/dyadic.rs - dyadic::Dyadic::exponent (line 124) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_neg (line 274) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_sub (line 246) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_add (line 218) ... ok
+test src/dyadic.rs - dyadic::Dyadic (line 18) ... ok
+test src/dyadic.rs - dyadic::Dyadic::from_int (line 78) ... ok
+test src/dyadic.rs - dyadic::Dyadic::floor (line 169) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_half (line 301) ... ok
+test src/dyadic.rs - dyadic::Dyadic::new (line 56) ... ok
+test src/dyadic.rs - dyadic::Dyadic::is_integer (line 146) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_sub (line 354) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_add (line 328) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_half (line 406) ... ok
+test src/dyadic.rs - dyadic::Dyadic::numerator (line 101) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_neg (line 380) ... ok
+test src/hackenbush.rs - hackenbush::blue_red_string_value (line 52) ... ok
+test src/hackenbush.rs - hackenbush::green_tree_value (line 128) ... ok
+test src/nim.rs - nim::nim_square (line 80) ... ok
+test src/nim.rs - nim::nim_product (line 51) ... ok
+test src/nimfield.rs - nimfield::nim_is_primitive (line 232) ... ok
+test src/hackenbush.rs - hackenbush::green_graph_value (line 250) ... ok
+test src/nimfield.rs - nimfield::nim_power_128 (line 287) ... ok
+test src/nimfield.rs - nimfield::nim_product_128 (line 249) ... ok
+test src/nimfield.rs - nimfield::nim_square_128 (line 271) ... ok
+test src/nimfield.rs - nimfield::nim_sqrt (line 52) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_grundy (line 203) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_is_p_position (line 226) ... ok
+test src/nimfield.rs - nimfield::nim_trace (line 82) ... ok
+test src/nimpos.rs - nimpos::moore_nim_is_p_position (line 117) ... ok
+test src/nim.rs - nim::nim_power (line 106) ... ok
+test src/nimpos.rs - nimpos::misere_nim_is_p_position (line 83) ... ok
+test src/nimpos.rs - nimpos::staircase_nim_winning_move (line 151) ... ok
+test src/octal.rs - octal::hex_grundy (line 226) ... ok
+test src/nimfield.rs - nimfield::nim_discrete_log (line 155) ... ok
+test src/nimpos.rs - nimpos::nim_winning_move (line 53) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/octal.rs - octal::octal_grundy (line 59) ... ok
+test src/nimfield.rs - nimfield::nim_order (line 118) ... ok
+test src/subtraction.rs - subtraction::subtraction_grundy (line 74) ... ok
+test src/surreal.rs - surreal::canonical_options (line 269) ... ok
+test src/surreal.rs - surreal::birthday (line 57) ... ok
+test src/subtraction.rs - subtraction::subtraction_period (line 143) ... ok
+test src/surreal.rs - surreal::from_sign_expansion (line 223) ... ok
+test src/surreal.rs - surreal::sign_expansion (line 164) ... ok
+test src/surreal.rs - surreal::simplest_between (line 96) ... ok
+test src/thermograph.rs - thermograph::Thermograph::left_wall (line 101) ... ok
+test src/octal.rs - octal::octal_period (line 94) ... ok
+test src/thermograph.rs - thermograph::Thermograph::mast (line 48) ... ok
+test src/thermograph.rs - thermograph::Thermograph::right_wall (line 128) ... ok
+test src/thermograph.rs - thermograph::Thermograph::temperature (line 74) ... ok
+test src/thermograph.rs - thermograph::thermograph_of_number (line 277) ... ok
+test src/thermograph.rs - thermograph::thermograph (line 328) ... ok
+test src/wythoff.rs - wythoff::is_wythoff_p_position (line 125) ... ok
+test src/wythoff.rs - wythoff::wythoff_pair (line 91) ... ok
+test src/wythoff.rs - wythoff::wythoff_winning_move (line 175) ... ok
+test src/nim.rs - nim::nim_inverse (line 145) ... ok
+test src/nimfield.rs - nimfield::nim_inverse_128 (line 310) ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.65s; merged doctests compilation took 0.59s
+
+== cargo doc, warnings are errors
+    Checking ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+ Documenting ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+    Checking ricemath-cgt-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/capi)
+ Documenting ricemath-cgt-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/capi)
+ Documenting ricemath-cgt-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/target/doc/ricemath_cgt/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.48s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+166 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+   Compiling ricemath-cgt-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/capi)
+    Finished `release` profile [optimized] target(s) in 3.64s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
