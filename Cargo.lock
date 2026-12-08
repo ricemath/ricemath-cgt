@@ -8,14 +8,14 @@ version = "0.1.1"
 
 [[package]]
 name = "ricemath-cgt-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-cgt",
 ]
 
 [[package]]
 name = "ricemath-cgt-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-cgt",
  "ricemath-cgt-capi",

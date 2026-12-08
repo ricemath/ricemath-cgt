@@ -203,3 +203,26 @@ pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
     }
     best
 }
+
+#[cfg(test)]
+mod tests {
+    // The rank of a destination is its total, then its first heap (never a product).
+    // From (10, 10), (10, 0) keeps 10 tokens and (3, 3) keeps 6.
+    #[test]
+    fn consider_ranks_by_total_then_first_heap() {
+        for order in [[(3, 3), (10, 0)], [(10, 0), (3, 3)]] {
+            let mut best = None;
+            for (x, y) in order {
+                super::consider(10, 10, x, y, &mut best);
+            }
+            assert_eq!(best, Some((10, 0)));
+        }
+        for order in [[(4, 10), (10, 4)], [(10, 4), (4, 10)]] {
+            let mut best = None;
+            for (x, y) in order {
+                super::consider(10, 10, x, y, &mut best);
+            }
+            assert_eq!(best, Some((10, 4)));
+        }
+    }
+}

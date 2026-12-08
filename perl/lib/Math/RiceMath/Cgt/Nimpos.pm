@@ -7,7 +7,7 @@ use Exporter qw(import);
 
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
     staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position

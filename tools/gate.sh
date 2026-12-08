@@ -99,6 +99,14 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
+step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I tools/check_python_version.py
+python3 -I tools/check_python_version.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -439,7 +447,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmathcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmathcgt-0.1.1-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv

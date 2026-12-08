@@ -69,7 +69,7 @@ await test("Given a valid manifest, when checked, then it passes; invalid namesp
     ['DefaultValue="CGT"', 'DefaultValue="OTHER"'],
     ["/excel/src/functions.html", "/missing.html"],
     ["</OfficeApp>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
   ]) {
     assert.ok(from && to);
     writeFileSync(path, original.replace(from, to));
