@@ -1780,3 +1780,19 @@ perl/t/00-dist.t ......... ok
 # rows read: 2329
 perl/t/12-dyadic.t ....... ok
 perl/t/13-hackenbush.t ... ok
+perl/t/14-nim.t .......... ok
+perl/t/15-nimpos.t ....... ok
+perl/t/16-subtraction.t .. ok
+perl/t/17-thermograph.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=5191, 20 wallclock secs ( 0.70 usr  0.07 sys + 19.49 cusr  0.53 csys = 20.79 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-cgt v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work)
+   Compiling ricemath-cgt-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/capi)
+   Compiling ricemath-cgt-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109784-11478c3ab4984f7aa8b332eb825f6d1c/demand-424adbbf84fe4ca3b900d8842538d8db-20261208-143527/work/wasm)
+    Finished `release` profile [optimized] target(s) in 4.89s
+types check: 3 exports, 37 Functions members
