@@ -73,7 +73,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
 | D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
 | D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
-| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only: no Winning Ways table was read, so no book comparison is claimed. |
+| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only. Missing source: a read Winning Ways octal table for 0.77 and 0.137; PROVENANCE.md lists the book as `read: none` and the owner must add a read row first. No book comparison is claimed, and no locator is cited. |
 | D4.10 | yes | T d4_10_to_12_surreal_round_trips |
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
