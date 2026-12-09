@@ -1412,7 +1412,10 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
 // every call returns (no panic) and that the whole test ends in under 5 seconds. The counts are
 // printed with `--nocapture` and recorded in docs/sverif/report.md.
 
-const FUZZ_CALLS: usize = 1_000;
+const FUZZ_CALLS: usize = 100_000;
+/// Calls for the functions that are not constant time (measured: about 1.5 ms per call for a
+/// group of them in the debug profile), so 100000 calls per function do not fit under 5 s.
+const SLOW_CALLS: usize = 300;
 const FUZZ_LIMIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 fn texts(r: &mut Rng) -> String {
@@ -1441,15 +1444,19 @@ fn r3_fuzz_nim_functions_never_panic() {
         let (a, b) = (wide(&mut r), wide(&mut r));
         let _ = nim_product(a, b);
         let _ = nim_square(a);
-        let _ = nim_power(a, b % 1000);
-        let _ = nim_inverse(a);
         let _ = nim_sqrt(a);
         let _ = nim_trace(a);
-        let _ = nim_order(a);
-        calls += 7;
+        calls += 4;
     }
-    fuzz_end("nim_* (7 functions)", calls, t);
-    assert_eq!(calls, 7 * FUZZ_CALLS);
+    for _ in 0..SLOW_CALLS {
+        let (a, b) = (wide(&mut r), wide(&mut r));
+        let _ = nim_power(a, b % 1000);
+        let _ = nim_inverse(a);
+        let _ = nim_order(a);
+        calls += 3;
+    }
+    fuzz_end("nim_* (4 x 100000, 3 slow x 300)", calls, t);
+    assert_eq!(calls, 4 * FUZZ_CALLS + 3 * SLOW_CALLS);
 }
 
 #[test]
@@ -1573,15 +1580,20 @@ fn r3_fuzz_nimfield_never_panics() {
         let b = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
         let _ = nim_product_128(a, b);
         let _ = nim_square_128(a);
-        let _ = nim_power_128(a, u128::from(b % 1000));
+        calls += 2;
+    }
+    for _ in 0..SLOW_CALLS {
+        let a = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
+        let b = r.next() % 1000;
+        let _ = nim_power_128(a, u128::from(b));
         let _ = nim_inverse_128(a);
         let (x, y) = (r.next() >> 48, r.next() >> 48);
         let _ = nim_discrete_log(x, y);
         let _ = nim_is_primitive(x);
-        calls += 6;
+        calls += 4;
     }
-    fuzz_end("nimfield (6 functions)", calls, t);
-    assert_eq!(calls, 6 * FUZZ_CALLS);
+    fuzz_end("nimfield (2 x 100000, 4 slow x 300)", calls, t);
+    assert_eq!(calls, 2 * FUZZ_CALLS + 4 * SLOW_CALLS);
 }
 
 /// The float-binding inputs. The wasm `to_u32` and the Python integer conversion accept an
