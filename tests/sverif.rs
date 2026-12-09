@@ -295,7 +295,10 @@ fn d5_1_statement_names_match_header_exports() {
     exports.sort();
     let only_stated: Vec<_> = stated.iter().filter(|n| !exports.contains(n)).collect();
     let only_header: Vec<_> = exports.iter().filter(|n| !stated.contains(n)).collect();
-    assert!(only_stated.is_empty(), "named in D5.1 only: {only_stated:?}");
+    assert!(
+        only_stated.is_empty(),
+        "named in D5.1 only: {only_stated:?}"
+    );
     assert!(only_header.is_empty(), "exported only: {only_header:?}");
     assert_eq!(exports.len(), 39, "header exports");
     assert!(
