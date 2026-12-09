@@ -1111,3 +1111,85 @@ test tests::hackenbush_nim_nimfield_bits ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
 
    Doc-tests ricemath_cgt
+
+running 57 tests
+test src/dyadic.rs - dyadic::Dyadic::checked_add (line 218) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_neg (line 274) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_half (line 301) ... ok
+test src/dyadic.rs - dyadic::Dyadic (line 18) ... ok
+test src/dyadic.rs - dyadic::Dyadic::exponent (line 124) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_sub (line 246) ... ok
+test src/dyadic.rs - dyadic::Dyadic::floor (line 169) ... ok
+test src/dyadic.rs - dyadic::Dyadic::is_integer (line 146) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_neg (line 380) ... ok
+test src/dyadic.rs - dyadic::Dyadic::numerator (line 101) ... ok
+test src/dyadic.rs - dyadic::Dyadic::new (line 56) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_half (line 406) ... ok
+test src/hackenbush.rs - hackenbush::blue_red_string_value (line 52) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_add (line 328) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_sub (line 354) ... ok
+test src/dyadic.rs - dyadic::Dyadic::from_int (line 78) ... ok
+test src/hackenbush.rs - hackenbush::green_tree_value (line 128) ... ok
+test src/hackenbush.rs - hackenbush::green_graph_value (line 250) ... ok
+test src/nim.rs - nim::nim_square (line 80) ... ok
+test src/nim.rs - nim::nim_product (line 51) ... ok
+test src/nimfield.rs - nimfield::nim_is_primitive (line 232) ... ok
+test src/nimfield.rs - nimfield::nim_power_128 (line 287) ... ok
+test src/nim.rs - nim::nim_power (line 106) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/nimfield.rs - nimfield::nim_product_128 (line 249) ... ok
+test src/nim.rs - nim::nim_inverse (line 145) ... ok
+test src/nimfield.rs - nimfield::nim_square_128 (line 271) ... ok
+test src/nimfield.rs - nimfield::nim_trace (line 82) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_grundy (line 203) ... ok
+test src/nimfield.rs - nimfield::nim_sqrt (line 52) ... ok
+test src/nimpos.rs - nimpos::moore_nim_is_p_position (line 117) ... ok
+test src/nimpos.rs - nimpos::nim_winning_move (line 53) ... ok
+test src/nimpos.rs - nimpos::misere_nim_is_p_position (line 83) ... ok
+test src/nimpos.rs - nimpos::staircase_nim_winning_move (line 151) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_is_p_position (line 226) ... ok
+test src/octal.rs - octal::hex_grundy (line 226) ... ok
+test src/subtraction.rs - subtraction::subtraction_period (line 143) ... ok
+test src/octal.rs - octal::octal_grundy (line 59) ... ok
+test src/nimfield.rs - nimfield::nim_discrete_log (line 155) ... ok
+test src/surreal.rs - surreal::canonical_options (line 269) ... ok
+test src/subtraction.rs - subtraction::subtraction_grundy (line 74) ... ok
+test src/nimfield.rs - nimfield::nim_order (line 118) ... ok
+test src/octal.rs - octal::octal_period (line 94) ... ok
+test src/surreal.rs - surreal::sign_expansion (line 164) ... ok
+test src/thermograph.rs - thermograph::Thermograph::left_wall (line 101) ... ok
+test src/surreal.rs - surreal::birthday (line 57) ... ok
+test src/surreal.rs - surreal::from_sign_expansion (line 223) ... ok
+test src/thermograph.rs - thermograph::Thermograph::temperature (line 74) ... ok
+test src/thermograph.rs - thermograph::Thermograph::right_wall (line 128) ... ok
+test src/surreal.rs - surreal::simplest_between (line 96) ... ok
+test src/thermograph.rs - thermograph::Thermograph::mast (line 48) ... ok
+test src/thermograph.rs - thermograph::thermograph (line 328) ... ok
+test src/thermograph.rs - thermograph::thermograph_of_number (line 277) ... ok
+test src/wythoff.rs - wythoff::wythoff_pair (line 91) ... ok
+test src/wythoff.rs - wythoff::wythoff_winning_move (line 175) ... ok
+test src/wythoff.rs - wythoff::is_wythoff_p_position (line 125) ... ok
+test src/nimfield.rs - nimfield::nim_inverse_128 (line 310) ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+all doctests ran in 1.03s; merged doctests compilation took 0.78s
+   Doc-tests ricemath_cgt_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_cgt_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/examples/validation_report`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work)
