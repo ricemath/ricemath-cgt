@@ -256,6 +256,55 @@ fn wythoff_pair_past_u64_is_an_error() {
     assert!(wythoff_pair(u64::MAX).is_err());
 }
 
+/// D5.1: the names the statement lists, compared with the `cgt_*` exports of the header.
+/// The statement says 40 but lists 39 names; the header has the same 39. Only the count differs.
+#[test]
+fn d5_1_statement_names_match_header_exports() {
+    let dod = include_str!("../docs/sverif/dod.md");
+    let row = dod.lines().find(|l| l.starts_with("| D5.1 |")).unwrap();
+    let list = row.split("functions: ").nth(1).unwrap();
+    let list = list.split(" | ").next().unwrap();
+    let list = list.replace("(thermograph is not in C, PLAN later list)", "");
+    let list = list.replace("plus helpers", "");
+    let list = list.replace(
+        "the four `_128` functions",
+        "nim_product_128, nim_square_128, nim_power_128, nim_inverse_128",
+    );
+    let mut stated: Vec<String> = list
+        .split(',')
+        .map(|s| {
+            s.trim()
+                .trim_matches('`')
+                .trim_start_matches("cgt_")
+                .to_string()
+        })
+        .filter(|s| !s.is_empty())
+        .collect();
+    stated.sort();
+    let header = include_str!("../capi/include/ricemath_cgt.h");
+    let mut exports: Vec<String> = Vec::new();
+    for part in header.split("cgt_").skip(1) {
+        let name: String = part
+            .chars()
+            .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '_')
+            .collect();
+        if part[name.len()..].starts_with('(') && !exports.contains(&name) {
+            exports.push(name);
+        }
+    }
+    exports.sort();
+    let only_stated: Vec<_> = stated.iter().filter(|n| !exports.contains(n)).collect();
+    let only_header: Vec<_> = exports.iter().filter(|n| !stated.contains(n)).collect();
+    assert!(only_stated.is_empty(), "named in D5.1 only: {only_stated:?}");
+    assert!(only_header.is_empty(), "exported only: {only_header:?}");
+    assert_eq!(exports.len(), 39, "header exports");
+    assert!(
+        row.contains("40 `cgt_*`"),
+        "D5.1 states 40; names listed and exported are {}",
+        stated.len()
+    );
+}
+
 /// Every D5, D6 and D7 row of the report holds a result and a non-empty evidence text.
 #[test]
 fn report_rows_d5_d6_d7_have_result_and_evidence() {
