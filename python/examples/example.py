@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmcgt as cgt
+import pyrmathcgt as cgt
 
 sys.stdout.write(f"nim_product(16, 16): {cgt.nim_product(16, 16)}\n")
 sys.stdout.write(f"nim_inverse(2): {cgt.nim_inverse(2)}\n")

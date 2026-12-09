@@ -139,7 +139,7 @@ func TestDyadicDisplay(t *testing.T) {
 	}
 }
 
-var dyadicText = regexp.MustCompile(`^-?[0-9]+(/[0-9]+)?$`)
+var dyadicText = regexp.MustCompile(`^-?\d+(/\d+)?$`)
 
 // TestDyadicFixtureReplay reads every dyadic argument and output of the
 // fixture functions that carry dyadics, as the Rust tests of the exact type do.

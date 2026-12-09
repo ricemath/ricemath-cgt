@@ -93,8 +93,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmcgt-pyo3"
-version = "0.1.0"
+name = "pyrmathcgt-pyo3"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "ricemath-cgt",
@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-cgt"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "syn"

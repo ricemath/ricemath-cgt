@@ -1,12 +1,12 @@
 [build-system]
-# maturin builds the pyo3 module of pyo3/ and packs it with the ctypes layer of pyrmcgt/.
+# maturin builds the pyo3 module of pyo3/ and packs it with the ctypes layer of pyrmathcgt/.
 requires = ["maturin>=1.9,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmcgt"
-version = "0.1.0"
-description = "Exact combinatorial game theory over the C library of the Rust crate ricemath-cgt."
+name = "pyrmathcgt"
+version = "0.1.1"
+description = "Exact combinatorial game theory: nim arithmetic, Grundy values, Wythoff, Hackenbush and surreal numbers."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -26,17 +26,24 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-cgt"
+Documentation = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-cgt-rust"
+Issues = "https://github.com/ricemath/ricemath-cgt/issues"
+Install = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md"
 
 [tool.maturin]
-# The compiled module pyrmcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
+# The compiled module pyrmathcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
 # in pyo3/Cargo.toml, so one cp311-abi3 wheel serves every CPython 3.11 or later.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmcgt._native_pyo3"
+module-name = "pyrmathcgt._native_pyo3"
 python-source = "."
-python-packages = ["pyrmcgt"]
+python-packages = ["pyrmathcgt"]
 features = ["pyo3/abi3-py311"]
-# The ctypes layer needs the C library of capi/: the build copies it to pyrmcgt/_lib/ first.
-include = [{ path = "pyrmcgt/_lib/*", format = "wheel" }]
-exclude = ["pyrmcgt/**/__pycache__/**"]
+# The ctypes layer needs the C library of capi/: the build copies it to pyrmathcgt/_lib/ first.
+include = [{ path = "pyrmathcgt/_lib/*", format = "wheel" }]
+exclude = ["pyrmathcgt/**/__pycache__/**"]

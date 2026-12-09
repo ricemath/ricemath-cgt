@@ -14,7 +14,6 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"unsafe"
 
 	cgt "github.com/ricemath/ricemath-cgt-rust/go"
 )
@@ -208,7 +207,7 @@ func Birthday(x cgt.Dyadic) uint64 {
 func NimWinningMove(heaps []uint64) (heap int, size uint64, found bool) {
 	var out C.rm_cgt_nim_move
 	must(call(namesHeap, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return C.rm_cgt_nim_winning_move((*C.uint64_t)(unsafe.Pointer(ptr(heaps))), C.size_t(len(heaps)), &out, d)
+		return C.rm_cgt_nim_winning_move((*C.uint64_t)(ptr(heaps)), C.size_t(len(heaps)), &out, d)
 	}))
 	return int(out.heap), uint64(out.size), out.found != 0
 }
@@ -216,7 +215,7 @@ func NimWinningMove(heaps []uint64) (heap int, size uint64, found bool) {
 func heapFlag(heaps []uint64, f func(*C.uint64_t, C.size_t, *C.int32_t, *C.rm_cgt_error_detail) C.int32_t) bool {
 	var out C.int32_t
 	must(call(namesHeap, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return f((*C.uint64_t)(unsafe.Pointer(ptr(heaps))), C.size_t(len(heaps)), &out, d)
+		return f((*C.uint64_t)(ptr(heaps)), C.size_t(len(heaps)), &out, d)
 	}))
 	return out != 0
 }
@@ -232,7 +231,7 @@ func MisereNimIsPPosition(heaps []uint64) bool {
 func MooreNimIsPPosition(heaps []uint64, k uint32) (bool, error) {
 	var out C.int32_t
 	err := call([]string{"heaps", "heaps", "k", "out"}, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return C.rm_cgt_moore_nim_is_p_position((*C.uint64_t)(unsafe.Pointer(ptr(heaps))), C.size_t(len(heaps)), C.uint32_t(k), &out, d)
+		return C.rm_cgt_moore_nim_is_p_position((*C.uint64_t)(ptr(heaps)), C.size_t(len(heaps)), C.uint32_t(k), &out, d)
 	})
 	return out != 0, err
 }
@@ -243,7 +242,7 @@ func period(names []string, f func(*C.rm_cgt_period, *C.rm_cgt_error_detail) C.i
 	return int(out.start), int(out.period), out.found != 0, err
 }
 
-func u32(s []uint32) *C.uint32_t { return (*C.uint32_t)(unsafe.Pointer(ptr(s))) }
+func u32(s []uint32) *C.uint32_t { return (*C.uint32_t)(ptr(s)) }
 
 // SubtractionGrundy fills out with the Grundy values of the subtraction game.
 func SubtractionGrundy(set, out []uint32) error {
@@ -268,9 +267,11 @@ func withCode(code string, f func(*C.char) error) error {
 	if strings.IndexByte(code, 0) >= 0 {
 		return &cgt.InvalidInputError{Name: "code", Reason: "the code contains a NUL byte"}
 	}
-	c := C.CString(code)
-	defer C.free(unsafe.Pointer(c))
-	return f(c)
+	c := make([]C.char, len(code)+1)
+	for i := range len(code) {
+		c[i] = C.char(code[i])
+	}
+	return f(&c[0])
 }
 
 // OctalGrundy fills out with the Grundy values of an octal game.
@@ -301,8 +302,14 @@ func OctalPeriod(code string, out []uint32) (preperiod, periodLength int, found 
 // BlueRedStringValue returns the value of a blue-red Hackenbush string.
 func BlueRedStringValue(blue []bool) (cgt.Dyadic, error) {
 	var out C.rm_cgt_dyadic
+	bytes := make([]C.uint8_t, len(blue))
+	for i, b := range blue {
+		if b {
+			bytes[i] = 1
+		}
+	}
 	err := call([]string{"blue", "blue", "out"}, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return C.rm_cgt_blue_red_string_value((*C.uint8_t)(unsafe.Pointer(ptr(blue))), C.size_t(len(blue)), &out, d)
+		return C.rm_cgt_blue_red_string_value(ptr(bytes), C.size_t(len(bytes)), &out, d)
 	})
 	if err != nil {
 		return cgt.Dyadic{}, err
@@ -338,7 +345,7 @@ func SignExpansion(x cgt.Dyadic, out []int8) (int, error) {
 	var n C.size_t
 	cx := toC(x)
 	err := call([]string{"x", "out", "out", "len"}, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return C.rm_cgt_sign_expansion(&cx, (*C.int8_t)(unsafe.Pointer(ptr(out))), C.size_t(len(out)), &n, d)
+		return C.rm_cgt_sign_expansion(&cx, (*C.int8_t)(ptr(out)), C.size_t(len(out)), &n, d)
 	})
 	return int(n), err
 }
@@ -347,7 +354,7 @@ func SignExpansion(x cgt.Dyadic, out []int8) (int, error) {
 func FromSignExpansion(signs []int8) (cgt.Dyadic, error) {
 	var out C.rm_cgt_dyadic
 	err := call([]string{"signs", "signs", "out"}, func(d *C.rm_cgt_error_detail) C.int32_t {
-		return C.rm_cgt_from_sign_expansion((*C.int8_t)(unsafe.Pointer(ptr(signs))), C.size_t(len(signs)), &out, d)
+		return C.rm_cgt_from_sign_expansion((*C.int8_t)(ptr(signs)), C.size_t(len(signs)), &out, d)
 	})
 	if err != nil {
 		return cgt.Dyadic{}, err

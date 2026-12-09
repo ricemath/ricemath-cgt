@@ -8,9 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmcgt as cgt
+import pyrmathcgt as cgt
 import pytest
-from pyrmcgt import _errors, _native
+from pyrmathcgt import _errors, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 BIG = 0x0123456789ABCDEF
@@ -127,7 +127,7 @@ def test_input_outside_range_is_rejected() -> None:
 
 def test_stub_names_and_parameters_match() -> None:
     """Every name of `__all__` is in `__init__.pyi`, and functions have the same parameters."""
-    tree = ast.parse((ROOT / "python/pyrmcgt/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathcgt/__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
@@ -162,7 +162,7 @@ def test_missing_library_fails_import() -> None:
     env = os.environ | {"RICEMATH_CGT_LIB": str(ROOT / "target/python/absent.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
-        [sys.executable, "-c", "import pyrmcgt"],
+        [sys.executable, "-c", "import pyrmathcgt"],
         env=env,
         capture_output=True,
         text=True,

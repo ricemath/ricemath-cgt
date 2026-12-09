@@ -1,6 +1,6 @@
 """Given valid inputs, bindings return core results; invalid inputs retain C details."""
 
-import pyrmcgt as cgt
+import pyrmathcgt as cgt
 import pytest
 
 D = cgt.Dyadic

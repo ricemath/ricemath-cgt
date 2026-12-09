@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmcgt as cgt
+import pyrmathcgt as cgt
 
 ROOT = Path(__file__).resolve().parents[2]
 

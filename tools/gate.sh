@@ -99,6 +99,22 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
+step "action pins: no bad pypa/gh-action-pypi-publish pin, every uses sha is 40 hex"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: publish only on npm-v tags in environment npm, manual run is a dry run, sha pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I tools/check_python_version.py
+python3 -I tools/check_python_version.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -376,6 +392,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_cgt_wasm.wasm > target/wasm/example.actual
@@ -385,6 +402,13 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next }
      block { print }' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -416,23 +440,23 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheel_start=$SECONDS
   cmp LICENSE-MIT python/LICENSE-MIT
   cmp LICENSE-APACHE python/LICENSE-APACHE
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmcgt/_lib
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathcgt/_lib
   # The ctypes layer needs the C library of capi/ (built by an earlier step) inside the wheel.
   test -s target/release/libricemath_cgt_capi.so
-  mkdir -p python/pyrmcgt/_lib
-  cp target/release/libricemath_cgt_capi.so python/pyrmcgt/_lib/
+  mkdir -p python/pyrmathcgt/_lib
+  cp target/release/libricemath_cgt_capi.so python/pyrmathcgt/_lib/
   (
     cd python
     CARGO_TARGET_DIR="$OLDPWD/target/pyo3" CARGO_BUILD_JOBS=2 PYTHONDONTWRITEBYTECODE=1 \
       maturin build --quiet --release --locked --offline --out "$OLDPWD/target/wheels"
   )
-  rm -rf python/pyrmcgt/_lib
+  rm -rf python/pyrmathcgt/_lib
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmcgt-0.1.0-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmathcgt-0.1.1-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv

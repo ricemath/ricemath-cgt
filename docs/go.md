@@ -39,7 +39,7 @@ import "github.com/ricemath/ricemath-cgt-rust/go"
 ```
 
 The library's own `go.mod` has no `require` directives and no `go.sum`.
-`cgt.Version` is the library version, currently `0.1.0`.
+`cgt.Version` is the library version, currently `0.1.1`.
 
 ## API
 
