@@ -1867,3 +1867,9 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathcgt-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 32.64s
+
+== Python: package tests under pytest (ctypes over the C library)
+............
