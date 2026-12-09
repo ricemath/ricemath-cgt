@@ -105,21 +105,21 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
 | D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
-| D7.6 | S | F1: the full gate exited 1 at its last XLL Wine harness. Native wineserver cannot create its socket directory in the read-only runtime location, despite run-local XDG_RUNTIME_DIR. Every preceding gate stage passed; GATE GREEN was not reached. |
+| D7.6 | yes | F1 closed (R3): `bash tools/gate.sh` ran to the end, exit 0, last line GATE GREEN, with the XLL harness stage included. |
 
 ## Findings
 
 Recheck 2 (base 457893d00ea4dde604db41991c7c3a5d7b219f71): `cargo test --offline --test sverif` ran 47 tests: 47 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong.
 
-F1 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D2.6 and D2.7 (fresh u128, logarithm and primitive rows; T fresh_nim_functions_match_oracle). Still open: D3.9 (the full NaN, infinity and fraction matrix of the float bindings is not shown as one run), D3.15 (100000 random calls per function not run; bounded cases only), D4.9 (oracle evidence only, no Winning Ways table was read, so no book comparison can be claimed) and D7.6 (see below).
+F1 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D2.6 and D2.7 (fresh u128, logarithm and primitive rows; T fresh_nim_functions_match_oracle). Still open: D3.9 (the full NaN, infinity and fraction matrix of the float bindings is not shown as one run), D3.15 (100000 random calls per function not run; bounded cases only), and D4.9 (oracle evidence only, no Winning Ways table was read, so no book comparison can be claimed). D7.6 is closed: the full gate exits 0 with GATE GREEN.
 
 F2 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D5.3 (buffer contract with canaries under sanitizers; export audit of all 39 exports; oracle checks of nim_discrete_log, nim_is_primitive and nim_inverse_128). Still open: D5.1 is graded no only because the statement says 40 exports and the header has 39; every export has an executed test, so this is a count mismatch of docs/sverif/dod.md, not a code defect.
 
-Statements still SKIPPED after a new try: mpmath 1.3.0 imports with `python3 -I` here, so the oracle modules ran; D3.9, D3.15 and D4.9 need more tests or a source that is not available; D7.6 see the gate result in the recheck commands.
+Statements still SKIPPED after a new try: mpmath 1.3.0 imports with `python3 -I` here, so the oracle modules ran; D3.9, D3.15 and D4.9 need more tests or a source that is not available.
 
 Grades of inspected surfaces: Rust B, C B, pure Go B, Go cgo B, wasm B, Python ctypes B.
 B reflects the open statements above; no C, D or F numerical defect was established.
-Follow-ups are grouped into four bounded rows in followups.md.
+Follow-ups are grouped into three bounded rows in followups.md.
 
 ## Recheck commands and results
 
