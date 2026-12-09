@@ -1696,3 +1696,27 @@ all doctests ran in 0.87s; merged doctests compilation took 0.72s
 
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.88s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+166 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work)
+   Compiling ricemath-cgt-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.18s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
