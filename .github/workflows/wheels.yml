@@ -45,10 +45,13 @@ jobs:
           args: --release --locked --out ../wheelhouse
           manylinux: auto
           before-script-linux: |
-            if [ -f pyproject.toml ]; then cd ..; fi
-            cargo build --release --locked -p ricemath-cgt-capi
-            mkdir -p python/pyrmathcgt/_lib
-            cp "target/release/${{ matrix.lib }}" python/pyrmathcgt/_lib/
+            # Run in a subshell: the cd to the repository root must not leak into maturin's shell.
+            (
+              if [ -f pyproject.toml ]; then cd ..; fi
+              cargo build --release --locked -p ricemath-cgt-capi
+              mkdir -p python/pyrmathcgt/_lib
+              cp "target/release/${{ matrix.lib }}" python/pyrmathcgt/_lib/
+            )
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |
