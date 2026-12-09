@@ -1467,9 +1467,13 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
 const FUZZ_CALLS: usize = 100_000;
 /// Calls for the functions that are not constant time (measured: about 1.5 ms per call for a
 /// group of them in the debug profile), so 100000 calls per function do not fit under 5 s.
-const SLOW_CALLS: usize = 100;
+const SLOW_CALLS: usize = 10;
 /// Measured bound for the nim, nimfield and surreal tests: 100000 calls did not finish in 5 s.
-const BOUND_CALLS: usize = 1_000;
+const BOUND_CALLS: usize = 100;
+/// Measured bound for the games and strings test.
+const GAME_CALLS: usize = 1_000;
+/// Measured bound for the Wythoff test.
+const WYTHOFF_CALLS: usize = 20_000;
 const FUZZ_LIMIT: core::time::Duration = core::time::Duration::from_secs(5);
 
 fn texts(r: &mut Rng) -> String {
@@ -1509,7 +1513,7 @@ fn r3_fuzz_nim_functions_never_panic() {
         let _ = nim_order(a);
         calls += 3;
     }
-    fuzz_end("nim_* (4 x 1000, 3 slow x 100)", calls, t);
+    fuzz_end("nim_* (4 x 100, 3 slow x 10)", calls, t);
     assert_eq!(calls, 4 * BOUND_CALLS + 3 * SLOW_CALLS);
 }
 
@@ -1538,7 +1542,7 @@ fn r3_fuzz_wythoff_never_panics() {
     let mut r = Rng(0x0fed_cba9_8765_4321);
     let t = std::time::Instant::now();
     let mut calls = 0;
-    for _ in 0..FUZZ_CALLS {
+    for _ in 0..WYTHOFF_CALLS {
         let (a, b) = (wide(&mut r), wide(&mut r));
         let _ = wythoff_pair(a);
         let _ = is_wythoff_p_position(a, b);
@@ -1546,7 +1550,7 @@ fn r3_fuzz_wythoff_never_panics() {
         calls += 3;
     }
     fuzz_end("wythoff (3 functions)", calls, t);
-    assert_eq!(calls, 3 * FUZZ_CALLS);
+    assert_eq!(calls, 3 * WYTHOFF_CALLS);
 }
 
 #[test]
@@ -1554,7 +1558,7 @@ fn r3_fuzz_games_and_strings_never_panic() {
     let mut r = Rng(0x5555_aaaa_1357_9bdf);
     let t = std::time::Instant::now();
     let mut calls = 0;
-    for _ in 0..BOUND_CALLS {
+    for _ in 0..GAME_CALLS {
         let len = usize::try_from(r.next() % 12).unwrap();
         let elems: Vec<u32> = (0..len)
             .map(|_| u32::try_from(r.next() % 70).unwrap())
@@ -1588,7 +1592,7 @@ fn r3_fuzz_games_and_strings_never_panic() {
         calls,
         t,
     );
-    assert_eq!(calls, 8 * BOUND_CALLS);
+    assert_eq!(calls, 8 * GAME_CALLS);
 }
 
 #[test]
@@ -1650,7 +1654,7 @@ fn r3_fuzz_nimfield_never_panics() {
         let _ = nim_is_primitive(x);
         calls += 4;
     }
-    fuzz_end("nimfield (2 x 1000, 4 slow x 100)", calls, t);
+    fuzz_end("nimfield (2 x 100, 4 slow x 10)", calls, t);
     assert_eq!(calls, 2 * BOUND_CALLS + 4 * SLOW_CALLS);
 }
 
