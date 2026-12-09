@@ -1406,3 +1406,208 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
         }
     }
 }
+
+// ---- SVERIF-FIX-R3-1: bounded deterministic fuzz (D3.15) and float-input matrix (D3.9). ----
+// Each fuzz test draws inputs from the xorshift `Rng` above, counts its calls, requires that
+// every call returns (no panic) and that the whole test ends in under 5 seconds. The counts are
+// printed with `--nocapture` and recorded in docs/sverif/report.md.
+
+const FUZZ_CALLS: usize = 100_000;
+const FUZZ_LIMIT: std::time::Duration = std::time::Duration::from_secs(5);
+
+fn texts(r: &mut Rng) -> String {
+    let n = usize::try_from(r.next() % 40).unwrap();
+    (0..n)
+        .map(|_| char::from(b"0123456789abcdefQ. -"[usize::try_from(r.next() % 20).unwrap()]))
+        .collect()
+}
+
+fn fuzz_end(name: &str, calls: usize, start: std::time::Instant) {
+    let took = start.elapsed();
+    println!("fuzz {name}: {calls} calls in {took:?}");
+    assert!(took < FUZZ_LIMIT, "{name}: {calls} calls took {took:?}");
+}
+
+fn wide(r: &mut Rng) -> u64 {
+    r.next() >> (r.next() % 64)
+}
+
+#[test]
+fn r3_fuzz_nim_functions_never_panic() {
+    let mut r = Rng(0x9e37_79b9_7f4a_7c15);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    for _ in 0..FUZZ_CALLS {
+        let (a, b) = (wide(&mut r), wide(&mut r));
+        let _ = nim_product(a, b);
+        let _ = nim_square(a);
+        let _ = nim_power(a, b % 1000);
+        let _ = nim_inverse(a);
+        let _ = nim_sqrt(a);
+        let _ = nim_trace(a);
+        let _ = nim_order(a);
+        calls += 7;
+    }
+    fuzz_end("nim_* (7 functions)", calls, t);
+    assert_eq!(calls, 7 * FUZZ_CALLS);
+}
+
+#[test]
+fn r3_fuzz_nim_positions_never_panic() {
+    let mut r = Rng(0x1234_5678_9abc_def1);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    for _ in 0..FUZZ_CALLS {
+        let n = usize::try_from(r.next() % 6).unwrap();
+        let heaps: Vec<u64> = (0..n).map(|_| wide(&mut r)).collect();
+        let _ = nim_winning_move(&heaps);
+        let _ = misere_nim_is_p_position(&heaps);
+        let _ = moore_nim_is_p_position(&heaps, u32::try_from(r.next() % 5).unwrap());
+        let _ = staircase_nim_winning_move(&heaps);
+        let _ = lasker_nim_grundy(heaps.first().copied().unwrap_or(0));
+        let _ = lasker_nim_is_p_position(&heaps);
+        calls += 6;
+    }
+    fuzz_end("nim positions (6 functions)", calls, t);
+    assert_eq!(calls, 6 * FUZZ_CALLS);
+}
+
+#[test]
+fn r3_fuzz_wythoff_never_panics() {
+    let mut r = Rng(0x0fed_cba9_8765_4321);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    for _ in 0..FUZZ_CALLS {
+        let (a, b) = (wide(&mut r), wide(&mut r));
+        let _ = wythoff_pair(a);
+        let _ = is_wythoff_p_position(a, b);
+        let _ = wythoff_winning_move(a, b);
+        calls += 3;
+    }
+    fuzz_end("wythoff (3 functions)", calls, t);
+    assert_eq!(calls, 3 * FUZZ_CALLS);
+}
+
+#[test]
+fn r3_fuzz_games_and_strings_never_panic() {
+    let mut r = Rng(0x5555_aaaa_1357_9bdf);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    for _ in 0..FUZZ_CALLS {
+        let len = usize::try_from(r.next() % 12).unwrap();
+        let elems: Vec<u32> = (0..len)
+            .map(|_| u32::try_from(r.next() % 70).unwrap())
+            .collect();
+        let mut out = vec![0_u32; usize::try_from(r.next() % 70).unwrap()];
+        let _ = subtraction_grundy(&elems, &mut out);
+        let _ = subtraction_period(&elems);
+        let s = texts(&mut r);
+        let _ = octal_grundy(&s, &mut out);
+        let _ = octal_period(&s, &mut out);
+        let _ = hex_grundy(&s, &mut out);
+        let parents: Vec<u32> = (0..len)
+            .map(|_| u32::try_from(r.next() % 14).unwrap())
+            .collect();
+        let _ = green_tree_value(&parents);
+        let edges: Vec<(u32, u32)> = (0..len)
+            .map(|_| {
+                (
+                    u32::try_from(r.next() % 8).unwrap(),
+                    u32::try_from(r.next() % 8).unwrap(),
+                )
+            })
+            .collect();
+        let _ = green_graph_value(&edges);
+        let bits: Vec<bool> = (0..len).map(|_| r.next() & 1 == 1).collect();
+        let _ = blue_red_string_value(&bits);
+        calls += 8;
+    }
+    fuzz_end("subtraction, octal, hex, hackenbush, blue-red (8 functions)", calls, t);
+    assert_eq!(calls, 8 * FUZZ_CALLS);
+}
+
+#[test]
+fn r3_fuzz_surreal_never_panics() {
+    let mut r = Rng(0x7777_3333_aaaa_0001);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    let dyadic = |r: &mut Rng| {
+        let n = i64::from_ne_bytes(wide(r).to_ne_bytes());
+        Dyadic::new(n, u32::try_from(r.next() % 70).unwrap()).ok()
+    };
+    for _ in 0..FUZZ_CALLS {
+        let (a, b) = (dyadic(&mut r), dyadic(&mut r));
+        let _ = simplest_between(a, b);
+        calls += 1;
+        if let (Some(x), Some(y)) = (a, b) {
+            let _ = birthday(x);
+            let _ = canonical_options(x);
+            let mut sign = [0_i8; 70];
+            let _ = sign_expansion(x, &mut sign);
+            let _ = x.checked_add(y);
+            let _ = x.try_add(y);
+            let _ = thermograph_of_number(x);
+            calls += 6;
+        }
+        let signs: Vec<i8> = (0..usize::try_from(r.next() % 10).unwrap())
+            .map(|_| i8::try_from(i64::try_from(r.next() % 5).unwrap() - 2).unwrap())
+            .collect();
+        let _ = from_sign_expansion(&signs);
+        calls += 1;
+    }
+    fuzz_end("surreal and dyadic (constructed inputs only)", calls, t);
+    assert!(calls >= 2 * FUZZ_CALLS);
+}
+
+#[test]
+fn r3_fuzz_nimfield_never_panics() {
+    use ricemath_cgt::nimfield::{
+        nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
+        nim_square_128,
+    };
+    let mut r = Rng(0x2468_ace0_1357_9bdf);
+    let t = std::time::Instant::now();
+    let mut calls = 0;
+    for _ in 0..FUZZ_CALLS {
+        let a = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
+        let b = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
+        let _ = nim_product_128(a, b);
+        let _ = nim_square_128(a);
+        let _ = nim_power_128(a, u128::from(b % 1000));
+        let _ = nim_inverse_128(a);
+        let (x, y) = (r.next() >> 48, r.next() >> 48);
+        let _ = nim_discrete_log(x, y);
+        let _ = nim_is_primitive(x);
+        calls += 6;
+    }
+    fuzz_end("nimfield (6 functions)", calls, t);
+    assert_eq!(calls, 6 * FUZZ_CALLS);
+}
+
+/// The float-binding inputs. The wasm `to_u32` and the Python integer conversion accept an
+/// integer argument only when the f64 is an exact integer in range. This test writes that rule
+/// again (route P) and applies it to the six inputs: each one is rejected, none is rounded.
+/// The bindings themselves are in the `wasm` and `python` crates, which this file cannot call.
+#[test]
+fn r3_float_inputs_are_rejected_not_rounded() {
+    let inputs: [(&str, f64); 6] = [
+        ("NaN", f64::NAN),
+        ("infinity", f64::INFINITY),
+        ("-1", -1.0),
+        ("0.5", 0.5),
+        ("2^53+1", 9_007_199_254_740_993.0),
+        ("f64::MAX", f64::MAX),
+    ];
+    let exact_u32 = |x: f64| -> Option<u32> {
+        let ok = x.is_finite() && x.fract() == 0.0 && (0.0..=4_294_967_295.0).contains(&x);
+        ok.then(|| u32::try_from(x as u64).unwrap())
+    };
+    for (name, x) in inputs {
+        assert_eq!(exact_u32(x), None, "{name} must be rejected as a u32");
+    }
+    // 2^53+1 is stored as 2^53 (no rounding to a smaller valid value) and is still above u32.
+    assert_eq!(9_007_199_254_740_993.0_f64, 9_007_199_254_740_992.0_f64);
+    // The rule accepts exact in-range integers, so the rejections above are not a blanket no.
+    assert_eq!(exact_u32(0.0), Some(0));
+    assert_eq!(exact_u32(4_294_967_295.0), Some(u32::MAX));
+}
