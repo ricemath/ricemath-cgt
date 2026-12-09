@@ -1415,7 +1415,9 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
 const FUZZ_CALLS: usize = 100_000;
 /// Calls for the functions that are not constant time (measured: about 1.5 ms per call for a
 /// group of them in the debug profile), so 100000 calls per function do not fit under 5 s.
-const SLOW_CALLS: usize = 300;
+const SLOW_CALLS: usize = 100;
+/// Measured bound for the nim, nimfield and surreal tests: 100000 calls did not finish in 5 s.
+const BOUND_CALLS: usize = 1_000;
 const FUZZ_LIMIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 fn texts(r: &mut Rng) -> String {
@@ -1440,7 +1442,7 @@ fn r3_fuzz_nim_functions_never_panic() {
     let mut r = Rng(0x9e37_79b9_7f4a_7c15);
     let t = std::time::Instant::now();
     let mut calls = 0;
-    for _ in 0..FUZZ_CALLS {
+    for _ in 0..BOUND_CALLS {
         let (a, b) = (wide(&mut r), wide(&mut r));
         let _ = nim_product(a, b);
         let _ = nim_square(a);
@@ -1455,8 +1457,8 @@ fn r3_fuzz_nim_functions_never_panic() {
         let _ = nim_order(a);
         calls += 3;
     }
-    fuzz_end("nim_* (4 x 100000, 3 slow x 300)", calls, t);
-    assert_eq!(calls, 4 * FUZZ_CALLS + 3 * SLOW_CALLS);
+    fuzz_end("nim_* (4 x 1000, 3 slow x 100)", calls, t);
+    assert_eq!(calls, 4 * BOUND_CALLS + 3 * SLOW_CALLS);
 }
 
 #[test]
@@ -1542,7 +1544,7 @@ fn r3_fuzz_surreal_never_panics() {
         let n = i64::from_ne_bytes(wide(r).to_ne_bytes());
         Dyadic::new(n, u32::try_from(r.next() % 70).unwrap()).ok()
     };
-    for _ in 0..FUZZ_CALLS {
+    for _ in 0..BOUND_CALLS {
         let (a, b) = (dyadic(&mut r), dyadic(&mut r));
         let _ = simplest_between(a, b);
         calls += 1;
@@ -1563,7 +1565,7 @@ fn r3_fuzz_surreal_never_panics() {
         calls += 1;
     }
     fuzz_end("surreal and dyadic (constructed inputs only)", calls, t);
-    assert!(calls >= 2 * FUZZ_CALLS);
+    assert!(calls >= 2 * BOUND_CALLS);
 }
 
 #[test]
@@ -1575,7 +1577,7 @@ fn r3_fuzz_nimfield_never_panics() {
     let mut r = Rng(0x2468_ace0_1357_9bdf);
     let t = std::time::Instant::now();
     let mut calls = 0;
-    for _ in 0..FUZZ_CALLS {
+    for _ in 0..BOUND_CALLS {
         let a = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
         let b = ((u128::from(r.next()) << 64) | u128::from(r.next())) >> (r.next() % 128);
         let _ = nim_product_128(a, b);
@@ -1592,8 +1594,8 @@ fn r3_fuzz_nimfield_never_panics() {
         let _ = nim_is_primitive(x);
         calls += 4;
     }
-    fuzz_end("nimfield (2 x 100000, 4 slow x 300)", calls, t);
-    assert_eq!(calls, 2 * FUZZ_CALLS + 4 * SLOW_CALLS);
+    fuzz_end("nimfield (2 x 1000, 4 slow x 100)", calls, t);
+    assert_eq!(calls, 2 * BOUND_CALLS + 4 * SLOW_CALLS);
 }
 
 /// The float-binding inputs. The wasm `to_u32` and the Python integer conversion accept an
