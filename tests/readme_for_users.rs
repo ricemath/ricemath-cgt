@@ -92,6 +92,7 @@ fn readme_other_languages_have_status_and_link() {
         );
         assert!(
             body.contains("Status: complete, not yet published.")
+                || body.contains("Status: complete, published on npm.")
                 || body.contains("Status: partial."),
             "{header}"
         );
