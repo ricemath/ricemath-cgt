@@ -2083,3 +2083,12 @@ XLL lint seconds: 32
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/wine'
 error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
 error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+XLL replay: 2331 rows, 30 skipped, 0 differences
+CGT.NIM_PRODUCT(16, 16): 24
+CGT.BIRTHDAY([3, 2]): 3
+CGT.WYTHOFF_PAIR(10): 16 26
+CGT.NIM_INVERSE(0): #NUM!
+XLL: 36 registrations, 3287 coercions, 0 failures
+XLL harness seconds: 60
+
+GATE GREEN
