@@ -1554,7 +1554,7 @@ fn r3_fuzz_games_and_strings_never_panic() {
     let mut r = Rng(0x5555_aaaa_1357_9bdf);
     let t = std::time::Instant::now();
     let mut calls = 0;
-    for _ in 0..FUZZ_CALLS {
+    for _ in 0..BOUND_CALLS {
         let len = usize::try_from(r.next() % 12).unwrap();
         let elems: Vec<u32> = (0..len)
             .map(|_| u32::try_from(r.next() % 70).unwrap())
@@ -1588,7 +1588,7 @@ fn r3_fuzz_games_and_strings_never_panic() {
         calls,
         t,
     );
-    assert_eq!(calls, 8 * FUZZ_CALLS);
+    assert_eq!(calls, 8 * BOUND_CALLS);
 }
 
 #[test]
