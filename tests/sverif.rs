@@ -1418,7 +1418,7 @@ const FUZZ_CALLS: usize = 100_000;
 const SLOW_CALLS: usize = 100;
 /// Measured bound for the nim, nimfield and surreal tests: 100000 calls did not finish in 5 s.
 const BOUND_CALLS: usize = 1_000;
-const FUZZ_LIMIT: std::time::Duration = std::time::Duration::from_secs(5);
+const FUZZ_LIMIT: core::time::Duration = core::time::Duration::from_secs(5);
 
 fn texts(r: &mut Rng) -> String {
     let n = usize::try_from(r.next() % 40).unwrap();
@@ -1613,19 +1613,21 @@ fn r3_float_inputs_are_rejected_not_rounded() {
         ("infinity", f64::INFINITY),
         ("-1", -1.0),
         ("0.5", 0.5),
-        ("2^53+1", 9_007_199_254_740_993.0),
+        ("2^53+1", f64::from_bits(0x4340_0000_0000_0000)),
         ("f64::MAX", f64::MAX),
     ];
-    let exact_u32 = |x: f64| -> Option<u32> {
-        let ok = x.is_finite() && x.fract() == 0.0 && (0.0..=4_294_967_295.0).contains(&x);
-        ok.then(|| u32::try_from(x as u64).unwrap())
+    let exact_u32 = |x: f64| -> bool {
+        x.is_finite() && x.fract() == 0.0 && (0.0..=4_294_967_295.0).contains(&x)
     };
     for (name, x) in inputs {
-        assert_eq!(exact_u32(x), None, "{name} must be rejected as a u32");
+        assert!(!exact_u32(x), "{name} must be rejected as a u32");
     }
-    // 2^53+1 is stored as 2^53 (no rounding to a smaller valid value) and is still above u32.
-    assert_eq!(9_007_199_254_740_993.0_f64, 9_007_199_254_740_992.0_f64);
+    // 2^53+1 is not an f64: the nearest f64 is 2^53, which is above u32 and is rejected.
+    assert_eq!(
+        f64::from_bits(0x4340_0000_0000_0000),
+        9_007_199_254_740_992.0
+    );
     // The rule accepts exact in-range integers, so the rejections above are not a blanket no.
-    assert_eq!(exact_u32(0.0), Some(0));
-    assert_eq!(exact_u32(4_294_967_295.0), Some(u32::MAX));
+    assert!(exact_u32(0.0));
+    assert!(exact_u32(4_294_967_295.0));
 }
