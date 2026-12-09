@@ -35,8 +35,8 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D2.3 | yes | T fresh_nim_functions_match_oracle (nim_power) |
 | D2.4 | yes | T fresh_nim_functions_match_oracle and nim_inverse_is_a_right_inverse |
 | D2.5 | yes | T fresh_nim_functions_match_oracle (nim_sqrt, nim_trace, nim_order) |
-| D2.6 | S | F1: gen_nim128.py exists, but its CLI writes protected tests/data/nim128.tsv. GATE replays it; fresh u128 points are still absent from fresh_points.tsv. |
-| D2.7 | S | F1: gen_nim_log.py supplies logarithm and primitive checks; existing tests/nim_log.rs passes in GATE, but no fresh logarithm rows were added or replayed. |
+| D2.6 | yes | F1 closed (R3): fresh_points.tsv holds nim_product_128, nim_square_128, nim_power_128 and nim_inverse_128 rows from the oracle; `cargo test --offline --test sverif` passes T fresh_nim_functions_match_oracle. |
+| D2.7 | yes | F1 closed (R3): fresh nim_discrete_log, nim_is_primitive, nim_order and nim_trace rows from the oracle agree with Rust (T fresh_nim_functions_match_oracle, passing). |
 | D2.8 | yes | T fresh_nim_winning_move_matches_oracle_outcome |
 | D2.9 | yes | F1 closed: fresh oracle rows (misere_p_o, moore_p_o incl. k=0 error) replayed by T fresh_misere_moore_staircase_lasker_match_oracle. |
 | D2.10 | yes | F1 closed: fresh staircase_nim_winning_move, lasker_nim_is_p_position and lasker_nim_grundy rows from gen_nim_variants.py rules replayed by T fresh_misere_moore_staircase_lasker_match_oracle. Oracle evidence only; no book table was read. |
@@ -85,7 +85,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.18 | yes | T d4_18_determinism |
 | D5.1 | no | F2: header has 39 exports, not the stated 40. C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
 | D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
-| D5.3 | S | F2: GATE runs smoke.c under address/undefined sanitizers; it checks a short sign buffer and preserves len on error. No exhaustive short/exact/canary test for every output API or required-length contract proof. |
+| D5.3 | yes | F2 closed (R3): capi/tests/smoke.c buffer_contract (canaries, sanitizers in the gate) and capi/tests/replay.rs every_header_export_has_an_executed_test prove the short, exact and empty buffer contract as described in the section "C binding coverage and buffer proofs". |
 | D5.4 | yes | R exported Go counts match: nim 4, nimfield 9, nimpos 6, octal 3, subtraction 2, surreal 5, hackenbush 3, wythoff 3, thermograph 2. Dyadic and errors exist; GATE tests the port. |
 | D5.5 | yes | SVERIF-FIX-R2-5: 25 exported cgo functions match the stated surface; every one has a `cases` body in go/cgo/cgtcgo_test.go and TestAgreementWithPureGoOnEveryFixtureRow fails on a body with no fixture row. TestStatusKindsMapToDocumentedErrors executes kind 1 (InvalidInputError, ErrInvalidInput) and kind 2 (NoValueError, ErrNoValue). Kinds 3 to 5 have no input path through the 25 safe wrappers; `call` maps them to a generic status error (documented, not a defect). Extra C extensions are outside the stated surface. |
 | D5.6 | yes | SVERIF-FIX-R2-5: wasm/tests/replay.mjs checks every function id and exact output bits, that each name of `functionNames` has an `f64` wrapper member, CgtError status/code for no_value and bad_call, rejection of negative, above-u64/u128, fractional, NaN, infinity and string inputs, and exact transport of 2^53+1, 2^63+1 and 2^64-1 (integer bits in f64 slots, not numeric f64). GATE runs it. |
@@ -105,29 +105,21 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
 | D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
-| D7.6 | S | F1: the full gate exited 1 at its last XLL Wine harness. Native wineserver cannot create its socket directory in the read-only runtime location, despite run-local XDG_RUNTIME_DIR. Every preceding gate stage passed; GATE GREEN was not reached. |
+| D7.6 | yes | F1 closed (R3): `bash tools/gate.sh` ran to the end, exit 0, last line GATE GREEN, with the XLL harness stage included. |
 
 ## Findings
 
-F1 (grade B, open; partly resolved by SVERIF-FIX-1): all 35 active SVERIF tests pass.
-The full extra-function API probe and mpmath Wythoff comparison now pass. D1 metadata checks,
-D6.4 citations and D7.3/7.4 audits are closed as table entries. D7.5 is closed by two caught mutants. The remaining S entries still
-lack fresh O comparisons, complete edge/property/fuzz checks or full regeneration evidence.
-Passing properties and old fixtures do not close those missing checks. No ignored test existed
-for F1; it is a missing-proof finding, not a known failing calculation.
+Recheck 2 (base 457893d00ea4dde604db41991c7c3a5d7b219f71): `cargo test --offline --test sverif` ran 47 tests: 47 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong.
 
-F2 (grade B, open; clarified by SVERIF-FIX-2): C helper error-kind/version checks are present and
-D5.2 is closed. C replay covers InvalidInput as well as NoValue; Python exceptions call both
-C kind helpers indirectly. Those previous negative claims are withdrawn. The binding coverage,
-fresh replay and corrupt-stream checks in D5, public-item documentation in D6.1/6.3, and count/
-scope mismatches in D1.13/D4.17/D6.5 remain. No ignored test exists for these audit gaps.
-The hidden-number observation agrees with the documented runtime limitation; it is not newly
-classified as a wrong calculation.
+F1 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D2.6 and D2.7 (fresh u128, logarithm and primitive rows; T fresh_nim_functions_match_oracle). Still open: D3.9 (the full NaN, infinity and fraction matrix of the float bindings is not shown as one run), D3.15 (100000 random calls per function not run; bounded cases only), and D4.9 (oracle evidence only, no Winning Ways table was read, so no book comparison can be claimed). D7.6 is closed: the full gate exits 0 with GATE GREEN.
+
+F2 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D5.3 (buffer contract with canaries under sanitizers; export audit of all 39 exports; oracle checks of nim_discrete_log, nim_is_primitive and nim_inverse_128). Still open: D5.1 is graded no only because the statement says 40 exports and the header has 39; every export has an executed test, so this is a count mismatch of docs/sverif/dod.md, not a code defect.
+
+Statements still SKIPPED after a new try: mpmath 1.3.0 imports with `python3 -I` here, so the oracle modules ran; D3.9, D3.15 and D4.9 need more tests or a source that is not available.
 
 Grades of inspected surfaces: Rust B, C B, pure Go B, Go cgo B, wasm B, Python ctypes B.
-B reflects incomplete proof/documentation; no C, D or F numerical defect was established.
-The 69 fresh rows still match Rust and regenerate identically; no production fix was made.
-Follow-ups are grouped into six bounded rows in followups.md.
+B reflects the open statements above; no C, D or F numerical defect was established.
+Follow-ups are grouped into three bounded rows in followups.md.
 
 ## Recheck commands and results
 
@@ -329,4 +321,4 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
 
-SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
+SVERIF: B 2026-12-09 457893d00ea4dde604db41991c7c3a5d7b219f71
