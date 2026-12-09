@@ -96,7 +96,6 @@ def add(out: list[tuple[str, str, str, str]], fn: str, args: tuple, o: object) -
     out.append((fn, ";".join(str(a) for a in args), str(o), "-"))
 
 
-<<<<<<< HEAD
 M128 = 2**128
 
 
@@ -153,8 +152,6 @@ def rows_log(out: list[tuple[str, str, str, str]]) -> None:
     add(out, "nim_is_primitive", (0,), "false")
 
 
-=======
->>>>>>> origin/dev-001
 def frac_text(x: Fraction) -> str:
     """Return a fraction as exact text: p, or p/q in lowest terms."""
     return str(x.numerator) if x.denominator == 1 else f"{x.numerator}/{x.denominator}"
@@ -287,11 +284,8 @@ def rows() -> list[tuple[str, str, str, str]]:
         add(out, "nim_winning_move", (",".join(map(str, h)),), text)
     thermo_rows(out)
     size_rows(out)
-<<<<<<< HEAD
     rows128(out)
     rows_log(out)
-=======
->>>>>>> origin/dev-001
     out += game_rows()
     return out
 
