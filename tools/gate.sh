@@ -107,6 +107,10 @@ step "action pins: no bad pypa/gh-action-pypi-publish pin, every uses sha is 40 
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: publish only on npm-v tags in environment npm, manual run is a dry run, sha pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I tools/check_python_version.py
 python3 -I tools/check_python_version.py --self-test
