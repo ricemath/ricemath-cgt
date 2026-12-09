@@ -22,9 +22,22 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-cgt-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-cgt.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-cgt/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-cgt/issues"
+  },
+  "keywords": [
+    "game-theory",
+    "nimber",
+    "surreal",
+    "sprague-grundy",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },
