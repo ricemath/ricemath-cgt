@@ -155,7 +155,7 @@ The header `capi/include/ricemath_cgt.h` declares 39 exports: 36 of the 37 speci
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over this Rust library for WebAssembly and JavaScript (an ES module for Node and browsers). Status: complete. Install it from npm with `npm install @ricemath/cgt`. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over this Rust library for WebAssembly and JavaScript (an ES module for Node and browsers). Status: complete, published on npm. Install it from npm with `npm install @ricemath/cgt`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
