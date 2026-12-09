@@ -21,7 +21,7 @@ console.log(m.f64.nimSquare(2n)); // 3n
 try {
   m.f64.nimInverse(0n);
 } catch (e) {
-  if (e instanceof CgtError) console.log(e.code); // EXPECTED_CODE
+  if (e instanceof CgtError) console.log(e.code); // invalid_input
 }
 ```
 

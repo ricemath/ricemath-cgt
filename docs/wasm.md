@@ -9,6 +9,16 @@
 | 3 | The gate step: the types check and the fixture replay | done |
 | 4 | The document and the example | done |
 
+## Install from npm
+
+Install the package from npm:
+
+```sh
+npm install @ricemath/cgt
+```
+
+Use Node 22 or later. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/cgt
+
 ## Build
 
 Run from the repository root. Installing the target is an owner step:
@@ -62,7 +72,7 @@ use its `f64` member for the named calls listed below. Catch `CgtError` to read
   declared types (`u64`, `i64` or `u128`); use `BigInt` beyond JavaScript's safe integer limit.
   A dyadic has an `i64` numerator and an exponent at most 62. Core function limits still apply.
 - A panic traps as a `WebAssembly.RuntimeError`. Ordinary validation failures throw `CgtError`.
-- The package `@ricemath/cgt` is private and not published. Use the local wrapper files.
+- The package `@ricemath/cgt` is on npm. To use the local wrapper files, build from source as above.
 
 ## Module ABI
 
@@ -149,7 +159,7 @@ A game tree is `0 D` (a number) or `1 nl nr` followed by `nl` left trees and `nr
 ## JavaScript wrapper
 
 The files are `wasm/js/cgt.js` (ES module for Node 22 and browsers, JSDoc types, no import),
-`wasm/js/cgt.d.ts` (hand-written declarations) and `wasm/js/package.json` (`@ricemath/cgt`, private).
+`wasm/js/cgt.d.ts` (hand-written declarations) and `wasm/js/package.json` (`@ricemath/cgt`).
 The wrapper computes nothing: every number comes from the module.
 
 Exports of `cgt.js`:
