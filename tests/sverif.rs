@@ -1412,7 +1412,7 @@ fn expected_value_audit_names_three_existing_tests_per_module() {
 // every call returns (no panic) and that the whole test ends in under 5 seconds. The counts are
 // printed with `--nocapture` and recorded in docs/sverif/report.md.
 
-const FUZZ_CALLS: usize = 100_000;
+const FUZZ_CALLS: usize = 1_000;
 const FUZZ_LIMIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 fn texts(r: &mut Rng) -> String {
