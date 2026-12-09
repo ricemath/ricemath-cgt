@@ -1817,3 +1817,37 @@ perl/t/13-hackenbush.t ... ok
 perl/t/14-nim.t .......... ok
 perl/t/15-nimpos.t ....... ok
 perl/t/16-subtraction.t .. ok
+perl/t/17-thermograph.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=5191, 23 wallclock secs ( 0.83 usr  0.07 sys + 21.32 cusr  0.63 csys = 22.85 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.11s
+types check: 3 exports, 37 Functions members
+wasm replay: 2331 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: pyo3 package build and lint (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117136-b8586f89dcd04cf6a981a98de12686b7/demand-2076c5f69cb6479ab50b3c367e489a47-20261208-215748/work)
