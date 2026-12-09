@@ -1906,3 +1906,10 @@ MISS_HIT Metric Summary: 8 file(s) analysed, everything seems fine; 37 file(s) e
 MATLAB miss_hit seconds: 1
 
 == MATLAB: MEX gateway C lint
+4456 warnings generated.
+MATLAB C lint seconds: 17
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_errors.m: 4/4 passed
+test_part1.m: 6/6 passed
