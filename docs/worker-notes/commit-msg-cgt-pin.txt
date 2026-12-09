@@ -1,7 +1,0 @@
-CGT-PYPI-PUBLISH-ACTION-REAL-PIN: pin pypa/gh-action-pypi-publish to v1.14.3
-
-Replace the nonexistent pin aef6c9b6 in wheels.yml with 7245906f (v1.14.3).
-Add tools/check_action_pins.py (self-test: bad pin, short sha, correct file)
-and call it from tools/gate.sh. The gate stays green.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
