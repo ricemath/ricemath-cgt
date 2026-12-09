@@ -1812,3 +1812,12 @@ perl/t/21-dist.t source OK
 perl/t/lib/Fixture.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ......... ok
+# rows read: 2329
+perl/t/12-dyadic.t ....... ok
+perl/t/13-hackenbush.t ... ok
+perl/t/14-nim.t .......... ok
+perl/t/15-nimpos.t ....... ok
+perl/t/16-subtraction.t .. ok
