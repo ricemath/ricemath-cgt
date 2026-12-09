@@ -1925,3 +1925,152 @@ Excel functions.json seconds: 0
 Excel tsc seconds: 8
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+Excel lint seconds: 9
+
+== Excel: manifest check
+Excel manifest seconds: 1
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the JSDoc, when checked, then 37 function records and the registration map agree
+ok 1 - Given the JSDoc, when checked, then 37 function records and the registration map agree
+  ---
+  duration_ms: 100.617088
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then the function and first line are named without writes
+ok 2 - Given changed parameter text, when checked, then the function and first line are named without writes
+  ---
+  duration_ms: 96.958788
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the affected function is named
+ok 3 - Given missing documentation, when generated, then the affected function is named
+  ---
+  duration_ms: 174.702584
+  type: 'test'
+  ...
+# Subtest: Given a valid manifest, when checked, then it passes; invalid namespace, resource, XML or version fails
+ok 4 - Given a valid manifest, when checked, then it passes; invalid namespace, resource, XML or version fails
+  ---
+  duration_ms: 773.241087
+  type: 'test'
+  ...
+# Subtest: Given the sources, when built, then the page, metadata, manifest and relative imports exist
+ok 5 - Given the sources, when built, then the page, metadata, manifest and relative imports exist
+  ---
+  duration_ms: 3303.681289
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 2.729847
+  type: 'test'
+  ...
+# Subtest: four custom functions preserve every wrapper result field
+ok 7 - four custom functions preserve every wrapper result field
+  ---
+  duration_ms: 13.898068
+  type: 'test'
+  ...
+# Subtest: ranges flatten row by row and invalid inputs name the argument
+ok 8 - ranges flatten row by row and invalid inputs name the argument
+  ---
+  duration_ms: 5.236025
+  type: 'test'
+  ...
+# Subtest: error factory maps core kinds and lets other exceptions pass
+ok 9 - error factory maps core kinds and lets other exceptions pass
+  ---
+  duration_ms: 4.718503
+  type: 'test'
+  ...
+# Subtest: Excel gate fails on absent tools and leaves the package unchanged
+ok 10 - Excel gate fails on absent tools and leaves the package unchanged
+  ---
+  duration_ms: 957.522433
+  type: 'test'
+  ...
+# Subtest: gate enforces a named lint rule and reason without eslint
+ok 11 - gate enforces a named lint rule and reason without eslint
+  ---
+  duration_ms: 28.850355
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then the documented output and source match
+ok 12 - Given the head, when the example runs, then the documented output and source match
+  ---
+  duration_ms: 252.000668
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when checked, then the failure names its document line
+ok 13 - Given one changed output line, when checked, then the failure names its document line
+  ---
+  duration_ms: 13.42772
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then all sections, IDs and owner steps exist without unfinished text
+ok 14 - Given the document, when read, then all sections, IDs and owner steps exist without unfinished text
+  ---
+  duration_ms: 7.377113
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per function, when called, then every wrapper field is exact
+ok 15 - Given two valid inputs per function, when called, then every wrapper field is exact
+  ---
+  duration_ms: 28.864747
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel errors identify the input
+ok 16 - Given invalid module inputs, when called, then Excel errors identify the input
+  ---
+  duration_ms: 3.473737
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the member
+ok 17 - Given a missing custom function, when coverage runs, then it names the member
+  ---
+  duration_ms: 41.844812
+  type: 'test'
+  ...
+# Subtest: every bound native fixture preserves bits or maps its Excel error
+ok 18 - every bound native fixture preserves bits or maps its Excel error
+  ---
+  duration_ms: 5526.322274
+  type: 'test'
+  ...
+# Excel replay: 2331 equal-bit/error rows; 511 wide-input engine adaptations; 0 unbound rows
+# Subtest: worksheet validation, range order, and mapped core failures
+ok 19 - worksheet validation, range order, and mapped core failures
+  ---
+  duration_ms: 14.396587
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5983.854412
+Excel Node tests seconds: 6
+
+== Excel: add-in build
+Excel build seconds: 3
+
+== XLL: capi static library (windows-gnu)
+   Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work)
+   Compiling ricemath-cgt-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/capi)
+    Finished `release` profile [optimized] target(s) in 3.88s
+XLL static seconds: 4
+
+== XLL: cross build with -Werror
+XLL cross build seconds: 10
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/excel-xll/src/xll.c.
