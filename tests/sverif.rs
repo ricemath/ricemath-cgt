@@ -1531,7 +1531,11 @@ fn r3_fuzz_games_and_strings_never_panic() {
         let _ = blue_red_string_value(&bits);
         calls += 8;
     }
-    fuzz_end("subtraction, octal, hex, hackenbush, blue-red (8 functions)", calls, t);
+    fuzz_end(
+        "subtraction, octal, hex, hackenbush, blue-red (8 functions)",
+        calls,
+        t,
+    );
     assert_eq!(calls, 8 * FUZZ_CALLS);
 }
 
