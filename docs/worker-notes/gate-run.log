@@ -2080,3 +2080,6 @@ XLL cross build seconds: 10
 XLL lint seconds: 32
 
 == XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117137-231bb55ad2fb42f8be544f7a61510225/demand-437ee0d91748461d92c03eba94cfeb95-20261208-220505/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
