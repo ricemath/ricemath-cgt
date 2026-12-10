@@ -146,7 +146,7 @@ func docsGoCheckOutput(t *testing.T, doc string, want []string) {
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -270,7 +270,7 @@ func TestNoReplaceLineInGoFolder(t *testing.T) {
 		if d.Name() != "go.mod" && !strings.HasSuffix(path, ".md") && !strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
