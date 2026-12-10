@@ -109,6 +109,8 @@ not close a request for fresh oracle points. No ignored regression existed on th
 
 ## Findings
 
+Recheck 3, second pass (base 156a5f23044e3749229d11a28febc54ca2a600dc, after the fix rows R3-1, R3-2 and R3-3 merged): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. `python3 -I -c 'import mpmath'` works, so no statement was SKIPPED for a missing tool. No finding is closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs), D3.15 (100000 calls per function do not fit under 5 s), D4.9 (PROVENANCE.md still lists the Winning Ways book as `read: none`; the fix row R3-2 added no source) and D5.1 (docs/sverif/dod.md still says 40 exports; the header has 39; the owner has not corrected it). No code was found wrong. Grade B, open findings F1 and F2.
+
 Recheck 3 (base 5d8e155cbcdf6229e74c2f5464d147acb0c190d6): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong. `python3 -I -c 'import mpmath'` works (mpmath 1.3.0), so no statement was SKIPPED for a missing tool.
 
 Recheck 3 result, F1 (grade B, open): the `r3_fuzz_*` tests and `r3_float_inputs_are_rejected_not_rounded` pass; their call counts are in D3.9 and D3.15. Not closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs; the inputs were checked against the rule only), D3.15 (100000 calls per function do not fit under 5 s for the nim, nimfield, games and wythoff functions), D4.9 (oracle evidence only; no Winning Ways table was read, PROVENANCE.md lists `read: none`).
@@ -327,4 +329,4 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
 
-SVERIF: B 2026-12-09 5d8e155cbcdf6229e74c2f5464d147acb0c190d6
+SVERIF: B 2026-12-09 156a5f23044e3749229d11a28febc54ca2a600dc
