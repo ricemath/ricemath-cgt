@@ -22,15 +22,13 @@ booleans and dyadic rationals. It needs neither a Rust library nor cgo.
 
 Use Go 1.24 or newer. The module path is
 `ricemath.com/cgt`; the package name is `cgt`.
-The module is not published. Clone this repository, then add a requirement and
-local replacement to your application's `go.mod`, replacing the example path
-with the location of your clone:
+Install it from the module proxy:
 
-```go
-require ricemath.com/cgt v0.0.0
-
-replace ricemath.com/cgt => /path/to/ricemath-cgt-rust/go
+```sh
+go get ricemath.com/cgt@latest
 ```
+
+See [go/README.md](../go/README.md) for the short guide and [go/INSTALL.md](../go/INSTALL.md) for more ways to install.
 
 Import it with:
 

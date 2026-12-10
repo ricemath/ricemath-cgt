@@ -159,7 +159,7 @@ The repository of this crate also contains a binding over this Rust library for 
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `cgt`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `cgt`, standard library only). Install it with `go get ricemath.com/cgt@latest`. The documentation is at https://pkg.go.dev/ricemath.com/cgt. See also [docs/go.md](docs/go.md).
 
 ### Perl
 
