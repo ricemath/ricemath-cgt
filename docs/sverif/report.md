@@ -58,13 +58,13 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D3.6 | yes | F1 (R2-3): T thermograph_needing_more_than_max_points_is_no_value builds a game with 16 hot left options (oracle wall size 33, above MAX_POINTS=32) through public constructors and gets NoValue; the 15-option game (31 points) builds. T hot_games_meet_and_hidden_number_forms_are_no_value proves the minimal scaffold meeting and the hidden-number NoValue; d3_6 now requires NoValue for {-5\|5}. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
-| D3.9 | S | F1: wasm transports integer bit slots in f64 storage, not numeric f64 integers; Python uses integer ctypes conversion. GATE checks bit replay and Python range rejection, but the full NaN/infinity/fraction matrix was not exercised. |
+| D3.9 | S | F1 (SVERIF-FIX-R3-1): `r3_float_inputs_are_rejected_not_rounded` ran NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX once (6 inputs, 6 rejected, 0 rounded) against the integer-argument rule written again as route P. The wasm and Python crates are not callable from tests/sverif.rs, so the bindings themselves were not run: stays S. |
 | D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
 | D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
 | D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
 | D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
 | D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
-| D3.15 | S | F1: the requested 100000 calls per public function were not run. Existing tests finish below one minute; no measured bound establishes that this larger fuzz would fit. |
+| D3.15 | S | F1 (SVERIF-FIX-R3-1): bounded deterministic fuzz, fixed xorshift seeds, each test under 5 s (debug profile), actual calls: nim_* 430 (4 x 100 + 3 slow x 10); nim positions 600000 (6 x 100000); wythoff 60000 (3 x 20000); games and strings 8000 (8 x 1000); surreal and dyadic 703034 (constructed inputs only; thermograph_of_number bounded to exponent <= 6 because its recursion is exponential); nimfield 240 (2 x 100 + 4 slow x 10). 100000 calls per function did not fit under 5 s for the nim, nimfield, games and wythoff functions, so D3.15 stays open (S). |
 | D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
 | D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
 | D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
