@@ -109,6 +109,12 @@ not close a request for fresh oracle points. No ignored regression existed on th
 
 ## Findings
 
+Recheck 3 (base 5d8e155cbcdf6229e74c2f5464d147acb0c190d6): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong. `python3 -I -c 'import mpmath'` works (mpmath 1.3.0), so no statement was SKIPPED for a missing tool.
+
+Recheck 3 result, F1 (grade B, open): the `r3_fuzz_*` tests and `r3_float_inputs_are_rejected_not_rounded` pass; their call counts are in D3.9 and D3.15. Not closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs; the inputs were checked against the rule only), D3.15 (100000 calls per function do not fit under 5 s for the nim, nimfield, games and wythoff functions), D4.9 (oracle evidence only; no Winning Ways table was read, PROVENANCE.md lists `read: none`).
+
+Recheck 3 result, F2 (grade B, open): D5.1 stays `no`: the statement says 40 exports, the header has 39, the 39 names agree. The owner must correct the count in docs/sverif/dod.md. No code defect.
+
 Recheck 2 (base 457893d00ea4dde604db41991c7c3a5d7b219f71): `cargo test --offline --test sverif` ran 47 tests: 47 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong.
 
 F1 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D2.6 and D2.7 (fresh u128, logarithm and primitive rows; T fresh_nim_functions_match_oracle). Still open: D3.9 (the full NaN, infinity and fraction matrix of the float bindings is not shown as one run), D3.15 (100000 random calls per function not run; bounded cases only), and D4.9 (oracle evidence only, no Winning Ways table was read, so no book comparison can be claimed). D7.6 is closed: the full gate exits 0 with GATE GREEN.
@@ -321,4 +327,4 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
 
-SVERIF: B 2026-12-09 457893d00ea4dde604db41991c7c3a5d7b219f71
+SVERIF: B 2026-12-09 5d8e155cbcdf6229e74c2f5464d147acb0c190d6
