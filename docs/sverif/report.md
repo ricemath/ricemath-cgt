@@ -35,8 +35,8 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D2.3 | yes | T fresh_nim_functions_match_oracle (nim_power) |
 | D2.4 | yes | T fresh_nim_functions_match_oracle and nim_inverse_is_a_right_inverse |
 | D2.5 | yes | T fresh_nim_functions_match_oracle (nim_sqrt, nim_trace, nim_order) |
-| D2.6 | S | F1: gen_nim128.py exists, but its CLI writes protected tests/data/nim128.tsv. GATE replays it; fresh u128 points are still absent from fresh_points.tsv. |
-| D2.7 | S | F1: gen_nim_log.py supplies logarithm and primitive checks; existing tests/nim_log.rs passes in GATE, but no fresh logarithm rows were added or replayed. |
+| D2.6 | yes | F1 closed (R3): fresh_points.tsv holds nim_product_128, nim_square_128, nim_power_128 and nim_inverse_128 rows from the oracle; `cargo test --offline --test sverif` passes T fresh_nim_functions_match_oracle. |
+| D2.7 | yes | F1 closed (R3): fresh nim_discrete_log, nim_is_primitive, nim_order and nim_trace rows from the oracle agree with Rust (T fresh_nim_functions_match_oracle, passing). |
 | D2.8 | yes | T fresh_nim_winning_move_matches_oracle_outcome |
 | D2.9 | yes | F1 closed: fresh oracle rows (misere_p_o, moore_p_o incl. k=0 error) replayed by T fresh_misere_moore_staircase_lasker_match_oracle. |
 | D2.10 | yes | F1 closed: fresh staircase_nim_winning_move, lasker_nim_is_p_position and lasker_nim_grundy rows from gen_nim_variants.py rules replayed by T fresh_misere_moore_staircase_lasker_match_oracle. Oracle evidence only; no book table was read. |
@@ -58,13 +58,13 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D3.6 | yes | F1 (R2-3): T thermograph_needing_more_than_max_points_is_no_value builds a game with 16 hot left options (oracle wall size 33, above MAX_POINTS=32) through public constructors and gets NoValue; the 15-option game (31 points) builds. T hot_games_meet_and_hidden_number_forms_are_no_value proves the minimal scaffold meeting and the hidden-number NoValue; d3_6 now requires NoValue for {-5\|5}. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
-| D3.9 | S | F1: wasm transports integer bit slots in f64 storage, not numeric f64 integers; Python uses integer ctypes conversion. GATE checks bit replay and Python range rejection, but the full NaN/infinity/fraction matrix was not exercised. |
+| D3.9 | S | F1 (SVERIF-FIX-R3-1): `r3_float_inputs_are_rejected_not_rounded` ran NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX once (6 inputs, 6 rejected, 0 rounded) against the integer-argument rule written again as route P. The wasm and Python crates are not callable from tests/sverif.rs, so the bindings themselves were not run: stays S. |
 | D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
 | D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
 | D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
 | D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
 | D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
-| D3.15 | S | F1: the requested 100000 calls per public function were not run. Existing tests finish below one minute; no measured bound establishes that this larger fuzz would fit. |
+| D3.15 | S | F1 (SVERIF-FIX-R3-1): bounded deterministic fuzz, fixed xorshift seeds, each test under 5 s (debug profile), actual calls: nim_* 430 (4 x 100 + 3 slow x 10); nim positions 600000 (6 x 100000); wythoff 60000 (3 x 20000); games and strings 8000 (8 x 1000); surreal and dyadic 703034 (constructed inputs only; thermograph_of_number bounded to exponent <= 6 because its recursion is exponential); nimfield 240 (2 x 100 + 4 slow x 10). 100000 calls per function did not fit under 5 s for the nim, nimfield, games and wythoff functions, so D3.15 stays open (S). |
 | D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
 | D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
 | D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
@@ -73,7 +73,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
 | D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
 | D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
-| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only: no Winning Ways table was read, so no book comparison is claimed. |
+| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only. Missing source: a read Winning Ways octal table for 0.77 and 0.137; PROVENANCE.md lists the book as `read: none` and the owner must add a read row first. No book comparison is claimed, and no locator is cited. |
 | D4.10 | yes | T d4_10_to_12_surreal_round_trips |
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
@@ -83,9 +83,9 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
 | D4.17 | yes | F2 (R2-6): the D4.17 expectation (mast of `{a \| b}` is the simplest number between) does not apply to the existing constructor: PLAN adjustment 3 (owner decision) limits `thermograph` to scaffolds for `t >= -1`, and `{1 \| 5}` hides the number 2, so `NoValue` is the documented contract (T d4_17 and hot_games_meet_and_hidden_number_forms_are_no_value). README states the same limitation; T docs_counts_and_hidden_number_agree_with_plan. A mast for hidden numbers needs general short games (PLAN Later, owner decision). |
 | D4.18 | yes | T d4_18_determinism |
-| D5.1 | no | F2: header has 39 exports, not the stated 40. C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
+| D5.1 | no | F2: header has 39 exports, not the stated 40; the 39 names of the statement equal the 39 exports, so only the count differs (owner note: correct 40 to 39 in docs/sverif/dod.md; not edited here). C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
 | D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
-| D5.3 | S | F2: GATE runs smoke.c under address/undefined sanitizers; it checks a short sign buffer and preserves len on error. No exhaustive short/exact/canary test for every output API or required-length contract proof. |
+| D5.3 | yes | F2 closed (R3): capi/tests/smoke.c buffer_contract (canaries, sanitizers in the gate) and capi/tests/replay.rs every_header_export_has_an_executed_test prove the short, exact and empty buffer contract as described in the section "C binding coverage and buffer proofs". |
 | D5.4 | yes | R exported Go counts match: nim 4, nimfield 9, nimpos 6, octal 3, subtraction 2, surreal 5, hackenbush 3, wythoff 3, thermograph 2. Dyadic and errors exist; GATE tests the port. |
 | D5.5 | yes | SVERIF-FIX-R2-5: 25 exported cgo functions match the stated surface; every one has a `cases` body in go/cgo/cgtcgo_test.go and TestAgreementWithPureGoOnEveryFixtureRow fails on a body with no fixture row. TestStatusKindsMapToDocumentedErrors executes kind 1 (InvalidInputError, ErrInvalidInput) and kind 2 (NoValueError, ErrNoValue). Kinds 3 to 5 have no input path through the 25 safe wrappers; `call` maps them to a generic status error (documented, not a defect). Extra C extensions are outside the stated surface. |
 | D5.6 | yes | SVERIF-FIX-R2-5: wasm/tests/replay.mjs checks every function id and exact output bits, that each name of `functionNames` has an `f64` wrapper member, CgtError status/code for no_value and bad_call, rejection of negative, above-u64/u128, fractional, NaN, infinity and string inputs, and exact transport of 2^53+1, 2^63+1 and 2^64-1 (integer bits in f64 slots, not numeric f64). GATE runs it. |
@@ -105,29 +105,29 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
 | D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
-| D7.6 | S | F1: the full gate exited 1 at its last XLL Wine harness. Native wineserver cannot create its socket directory in the read-only runtime location, despite run-local XDG_RUNTIME_DIR. Every preceding gate stage passed; GATE GREEN was not reached. |
+| D7.6 | yes | F1 closed (R3): `bash tools/gate.sh` ran to the end, exit 0, last line GATE GREEN, with the XLL harness stage included. |
 
 ## Findings
 
-F1 (grade B, open; partly resolved by SVERIF-FIX-1): all 35 active SVERIF tests pass.
-The full extra-function API probe and mpmath Wythoff comparison now pass. D1 metadata checks,
-D6.4 citations and D7.3/7.4 audits are closed as table entries. D7.5 is closed by two caught mutants. The remaining S entries still
-lack fresh O comparisons, complete edge/property/fuzz checks or full regeneration evidence.
-Passing properties and old fixtures do not close those missing checks. No ignored test existed
-for F1; it is a missing-proof finding, not a known failing calculation.
+Recheck 3, second pass (base 156a5f23044e3749229d11a28febc54ca2a600dc, after the fix rows R3-1, R3-2 and R3-3 merged): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. `python3 -I -c 'import mpmath'` works, so no statement was SKIPPED for a missing tool. No finding is closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs), D3.15 (100000 calls per function do not fit under 5 s), D4.9 (PROVENANCE.md still lists the Winning Ways book as `read: none`; the fix row R3-2 added no source) and D5.1 (docs/sverif/dod.md still says 40 exports; the header has 39; the owner has not corrected it). No code was found wrong. Grade B, open findings F1 and F2.
 
-F2 (grade B, open; clarified by SVERIF-FIX-2): C helper error-kind/version checks are present and
-D5.2 is closed. C replay covers InvalidInput as well as NoValue; Python exceptions call both
-C kind helpers indirectly. Those previous negative claims are withdrawn. The binding coverage,
-fresh replay and corrupt-stream checks in D5, public-item documentation in D6.1/6.3, and count/
-scope mismatches in D1.13/D4.17/D6.5 remain. No ignored test exists for these audit gaps.
-The hidden-number observation agrees with the documented runtime limitation; it is not newly
-classified as a wrong calculation.
+Recheck 3 (base 5d8e155cbcdf6229e74c2f5464d147acb0c190d6): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong. `python3 -I -c 'import mpmath'` works (mpmath 1.3.0), so no statement was SKIPPED for a missing tool.
+
+Recheck 3 result, F1 (grade B, open): the `r3_fuzz_*` tests and `r3_float_inputs_are_rejected_not_rounded` pass; their call counts are in D3.9 and D3.15. Not closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs; the inputs were checked against the rule only), D3.15 (100000 calls per function do not fit under 5 s for the nim, nimfield, games and wythoff functions), D4.9 (oracle evidence only; no Winning Ways table was read, PROVENANCE.md lists `read: none`).
+
+Recheck 3 result, F2 (grade B, open): D5.1 stays `no`: the statement says 40 exports, the header has 39, the 39 names agree. The owner must correct the count in docs/sverif/dod.md. No code defect.
+
+Recheck 2 (base 457893d00ea4dde604db41991c7c3a5d7b219f71): `cargo test --offline --test sverif` ran 47 tests: 47 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. No code was found wrong.
+
+F1 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D2.6 and D2.7 (fresh u128, logarithm and primitive rows; T fresh_nim_functions_match_oracle). Still open: D3.9 (the full NaN, infinity and fraction matrix of the float bindings is not shown as one run), D3.15 (100000 random calls per function not run; bounded cases only), and D4.9 (oracle evidence only, no Winning Ways table was read, so no book comparison can be claimed). D7.6 is closed: the full gate exits 0 with GATE GREEN.
+
+F2 (grade B, open; reduced by R2 rows): closed in this recheck with evidence: D5.3 (buffer contract with canaries under sanitizers; export audit of all 39 exports; oracle checks of nim_discrete_log, nim_is_primitive and nim_inverse_128). Still open: D5.1 is graded no only because the statement says 40 exports and the header has 39; every export has an executed test, so this is a count mismatch of docs/sverif/dod.md, not a code defect.
+
+Statements still SKIPPED after a new try: mpmath 1.3.0 imports with `python3 -I` here, so the oracle modules ran; D3.9, D3.15 and D4.9 need more tests or a source that is not available.
 
 Grades of inspected surfaces: Rust B, C B, pure Go B, Go cgo B, wasm B, Python ctypes B.
-B reflects incomplete proof/documentation; no C, D or F numerical defect was established.
-The 69 fresh rows still match Rust and regenerate identically; no production fix was made.
-Follow-ups are grouped into six bounded rows in followups.md.
+B reflects the open statements above; no C, D or F numerical defect was established.
+Follow-ups are grouped into three bounded rows in followups.md.
 
 ## Recheck commands and results
 
@@ -329,4 +329,4 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
 
-SVERIF: B 2026-12-06 f65f23a1886e95c6b0ad135ebf1a0c41e2f65762
+SVERIF: B 2026-12-09 156a5f23044e3749229d11a28febc54ca2a600dc

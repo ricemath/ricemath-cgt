@@ -45,10 +45,13 @@ jobs:
           args: --release --locked --out ../wheelhouse
           manylinux: auto
           before-script-linux: |
-            if [ -f pyproject.toml ]; then cd ..; fi
-            cargo build --release --locked -p ricemath-cgt-capi
-            mkdir -p python/pyrmathcgt/_lib
-            cp "target/release/${{ matrix.lib }}" python/pyrmathcgt/_lib/
+            # No cd: maturin-action runs maturin in the same shell, so a cd here would move maturin
+            # out of python/ and it could not find the pyo3 crate. Paths are relative to the root.
+            root=.
+            if [ -f pyproject.toml ]; then root=..; fi
+            cargo build --release --locked --manifest-path "$root/Cargo.toml" -p ricemath-cgt-capi
+            mkdir -p "$root/python/pyrmathcgt/_lib"
+            cp "$root/target/release/${{ matrix.lib }}" "$root/python/pyrmathcgt/_lib/"
       - name: Install the wheel and replay the fixtures through pyo3
         shell: bash
         run: |
@@ -105,6 +108,6 @@ jobs:
               *) echo "unexpected file in dist: $file" >&2; exit 1 ;;
             esac
           done
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

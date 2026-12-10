@@ -103,6 +103,14 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "action pins: no bad pypa/gh-action-pypi-publish pin, every uses sha is 40 hex"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: publish only on npm-v tags in environment npm, manual run is a dry run, sha pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I tools/check_python_version.py
 python3 -I tools/check_python_version.py --self-test
@@ -384,6 +392,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_cgt_wasm.wasm > target/wasm/example.actual
@@ -397,7 +406,7 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 

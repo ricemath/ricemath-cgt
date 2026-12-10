@@ -29,6 +29,18 @@ test('package.json is publishable and matches the crate version', () => {
   assert.equal(pkg.repository.directory, 'wasm/js');
 });
 
+test('package.json names the repository in the root Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(repo, 'root Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'repository.url must equal "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage?.startsWith(repo), 'homepage must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repo), 'bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'keywords must be a non-empty list');
+  const crate = cargo.match(/^version\s*=\s*"([^"]+)"/m);
+  assert.equal(pkg.version, crate?.[1], 'version must equal the Cargo.toml version');
+});
+
 test('build-npm.sh writes the module and licence files, all git-ignored', () => {
   run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
   const copied = ['cgt.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
@@ -45,6 +57,13 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
   assert.ok(listed.includes('cgt.wasm'), 'tarball holds cgt.wasm');
   const allowed = new Set([...pkg.files, 'package.json']);
   for (const f of listed) assert.ok(allowed.has(f), `${f} is in the "files" list`);
+  const unpacked = join(work, 'unpacked');
+  mkdirSync(unpacked);
+  run('tar', ['-xzf', join(work, packed.filename), '-C', unpacked], work);
+  for (const f of listed) {
+    const text = readFileSync(join(unpacked, 'package', f), 'latin1');
+    assert.ok(!text.includes('ricemath-cgt-rust'), `tarball file ${f} must not contain "ricemath-cgt-rust"`);
+  }
 
   const app = join(work, 'app');
   mkdirSync(app);
