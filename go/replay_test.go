@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cgt-rust/go/internal/fixture"
+	"ricemath.com/cgt/internal/fixture"
 )
 
 // fields splits semicolon fields; a dash means no fields.
@@ -212,7 +212,7 @@ func finish(t replayReporter, failures []string) {
 
 func replay(t replayReporter, function string, f func([]string) ([]string, error)) Report {
 	t.Helper()
-	return replayFile(t, "../tests/fixtures/exact.tsv", function, f)
+	return replayFile(t, "testdata/fixtures/exact.tsv", function, f)
 }
 
 func replayFile(t replayReporter, path, function string, f func([]string) ([]string, error)) Report {

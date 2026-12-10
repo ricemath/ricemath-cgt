@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-cgt-rust/go
+module ricemath.com/cgt
 
 go 1.24

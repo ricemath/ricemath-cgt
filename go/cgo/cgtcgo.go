@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cgtcgo
 
@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	cgt "github.com/ricemath/ricemath-cgt-rust/go"
+	cgt "ricemath.com/cgt"
 )
 
 // Input names of the Rust functions by zero-based C argument position.

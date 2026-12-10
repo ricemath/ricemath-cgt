@@ -12,11 +12,7 @@ import (
 
 func docsGoText(t *testing.T) string {
 	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(".."), "docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, "docs/go.md"))
 }
 
 func docsGoParse(t *testing.T, name string) (*token.FileSet, *ast.File) {

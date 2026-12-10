@@ -7,6 +7,11 @@
 // built. The pure Go package `cgt` is the default: it needs neither Rust nor
 // cgo and gives the same results.
 //
+// The package is for tests in a clone of this repository. It needs the build
+// tag `ricemath_capi`. Build the C library first (`cargo build --release` of
+// the capi crate, as tools/gate.sh does). Then run `go test -tags
+// ricemath_capi ./cgo/...` in go/. It does not work from the module cache.
+//
 // The package has the names and signatures of package `cgt` for the 25
 // functions that the C header declares: NimProduct, NimSquare, NimPower,
 // NimInverse, NimSqrt, NimTrace, NimOrder, WythoffPair, IsWythoffPPosition,
