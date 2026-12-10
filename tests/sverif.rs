@@ -347,7 +347,7 @@ fn report_rows_d5_d6_d7_have_result_and_evidence() {
         assert!((1..=6).contains(&keys.len()));
         assert!(
             keys.iter()
-                .all(|k| k.starts_with("KEY_TAIL: SVERIF-FIX-R3-"))
+                .all(|k| k.starts_with("KEY_TAIL: SVERIF-FIX-R4-"))
         );
     }
 }
