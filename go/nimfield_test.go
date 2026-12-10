@@ -96,7 +96,7 @@ func TestNimProduct128Replay(t *testing.T) {
 		{"nim_inverse_128", 24, 1, func(a []string) ([]string, error) { v, e := NimInverse128(parseNim128(a[0])); return showNim128(v), e }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := nimDataReplay(t, "../tests/data/nim128.tsv", tc.name, tc.f)
+			r := nimDataReplay(t, repoPath(t, "tests/data/nim128.tsv"), tc.name, tc.f)
 			if r.Rows != tc.rows || r.ErrorRows != tc.errors {
 				t.Fatalf("counts: %+v", r)
 			}
@@ -117,7 +117,7 @@ func TestNimDiscreteLogReplay(t *testing.T) {
 		{"nim_is_primitive", 10, 0, func(a []string) ([]string, error) { return one(NimIsPrimitive(integer[uint64](a[0]))), nil }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := nimDataReplay(t, "../tests/data/nim_log.tsv", tc.name, tc.f)
+			r := nimDataReplay(t, repoPath(t, "tests/data/nim_log.tsv"), tc.name, tc.f)
 			if r.Rows != tc.rows || r.ErrorRows != tc.errors {
 				t.Fatalf("counts: %+v", r)
 			}
@@ -215,7 +215,7 @@ func TestNimDiscreteLogReducesExponents(t *testing.T) {
 }
 
 func TestNimDiscreteLogPrimitiveAdds(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/nim_log.tsv")
+	data, err := os.ReadFile(repoPath(t, "tests/data/nim_log.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

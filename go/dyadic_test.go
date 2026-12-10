@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cgt-rust/go/internal/fixture"
+	"ricemath.com/cgt/internal/fixture"
 )
 
 func dy(t *testing.T, s string) Dyadic {
@@ -144,7 +144,7 @@ var dyadicText = regexp.MustCompile(`^-?\d+(/\d+)?$`)
 // TestDyadicFixtureReplay reads every dyadic argument and output of the
 // fixture functions that carry dyadics, as the Rust tests of the exact type do.
 func TestDyadicFixtureReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("testdata/fixtures/exact.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -33,7 +33,7 @@ func TestOctalPeriodReplay(t *testing.T) {
 }
 
 func TestHexGrundyReplay(t *testing.T) {
-	r := replayFile(t, "../tests/data/hex_games.tsv", "hex_grundy", func(a []string) ([]string, error) {
+	r := replayFile(t, repoPath(t, "tests/data/hex_games.tsv"), "hex_grundy", func(a []string) ([]string, error) {
 		out := make([]uint32, integer[int](a[1]))
 		for i := range out {
 			out[i] = 99

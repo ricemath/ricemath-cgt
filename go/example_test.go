@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	cgt "github.com/ricemath/ricemath-cgt-rust/go"
+	cgt "ricemath.com/cgt"
 )
 
 func ExampleBlueRedStringValue() {

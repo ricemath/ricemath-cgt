@@ -21,21 +21,21 @@ booleans and dyadic rationals. It needs neither a Rust library nor cgo.
 ## Use
 
 Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-cgt-rust/go`; the package name is `cgt`.
+`ricemath.com/cgt`; the package name is `cgt`.
 The module is not published. Clone this repository, then add a requirement and
 local replacement to your application's `go.mod`, replacing the example path
 with the location of your clone:
 
 ```go
-require github.com/ricemath/ricemath-cgt-rust/go v0.0.0
+require ricemath.com/cgt v0.0.0
 
-replace github.com/ricemath/ricemath-cgt-rust/go => /path/to/ricemath-cgt-rust/go
+replace ricemath.com/cgt => /path/to/ricemath-cgt-rust/go
 ```
 
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-cgt-rust/go"
+import "ricemath.com/cgt"
 ```
 
 The library's own `go.mod` has no `require` directives and no `go.sum`.
@@ -233,7 +233,7 @@ error: invalid input a: the nimber 0 has no inverse
 ## cgo package
 
 The optional package `cgtcgo` calls the Rust code itself through the C library
-of `capi/`. Its import path is `github.com/ricemath/ricemath-cgt-rust/go/cgo`.
+of `capi/`. Its import path is `ricemath.com/cgt/cgo`.
 It needs cgo and a C compiler, and the static library must exist first:
 
 ```sh

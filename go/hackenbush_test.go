@@ -21,7 +21,7 @@ func TestReplayGreenTreeValue(t *testing.T) {
 }
 
 func TestReplayGreenGraphValue(t *testing.T) {
-	r := replayFile(t, "../tests/data/green_graph.tsv", "green_graph_value", func(a []string) ([]string, error) {
+	r := replayFile(t, repoPath(t, "tests/data/green_graph.tsv"), "green_graph_value", func(a []string) ([]string, error) {
 		v, err := GreenGraphValue(graphEdges(a[0]))
 		return one(v), err
 	})
