@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/ricemath/ricemath-cgt-rust/go/internal/fixture"
+	"ricemath.com/cgt/internal/fixture"
 )
 
 func showNimMove(i int, v uint64, ok bool) []string {
@@ -40,7 +40,7 @@ func TestNimWinningMoveReplay(t *testing.T) {
 
 func nimVariantRows(t *testing.T, name string, f func([]string) []string) Report {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/nim_variants.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/data/nim_variants.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
