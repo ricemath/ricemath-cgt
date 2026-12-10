@@ -1,27 +1,28 @@
-KEY_TAIL: SVERIF-FIX-R3-1-FUZZ-AND-FLOAT-INPUTS
-TITLE: SVERIF recheck 3 fix 1: bounded fuzz and float-input matrix
+KEY_TAIL: SVERIF-FIX-R4-1-BINDING-FLOAT-INPUTS
+TITLE: SVERIF recheck 4 fix 1: run float inputs through the bindings
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1: close D3.15 and D3.9. No ignored test exists to turn on. Add deterministic bounded fuzz cases over the public functions with the oracle random generator, and one run of the float-binding inputs NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX. Report the actual call counts; if 100000 calls per function do not fit under five seconds per test, record the measured bound and keep D3.15 open. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: F1: close D3.9. No ignored test exists to turn on. Run NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX through the wasm and Python binding tests themselves, not only through the rule in tests/sverif.rs, and record the mapping of each call. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given a seeded generator, when each fuzz test in tests/sverif.rs runs, then every call returns Ok or Err without a panic and each test ends in under 5 seconds.
-2. Given NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX as integer arguments, when the wasm and Python tests run, then each call gives the InvalidInput mapping and no value is rounded.
-3. Given docs/sverif/report.md, when it is read, then D3.15 and D3.9 show the actual call counts and a result of yes or S with the reason.
+1. Given the six float inputs, when the wasm binding tests run, then each call gives the InvalidInput mapping and no value is rounded.
+2. Given the six float inputs, when the Python binding tests run, then each call gives the InvalidInput mapping and no value is rounded.
+3. Given docs/sverif/report.md, when D3.9 is read, then it is yes with the test names.
 
-KEY_TAIL: SVERIF-FIX-R3-2-OCTAL-BOOK-SOURCE
-TITLE: SVERIF recheck 3 fix 2: octal classics against a read source
+KEY_TAIL: SVERIF-FIX-R4-2-FUZZ-CALL-COUNTS
+TITLE: SVERIF recheck 4 fix 2: 100000 fuzz calls per function
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1: close D4.9. No ignored test exists to turn on. D4.9 asks for Winning Ways tables; none was read, so only oracle evidence exists. Read a table that PROVENANCE.md lists (add a row to PROVENANCE.md first through the owner), then compare the generated oracle values for 0.77 and 0.137 with it and cite only a locator that was read. Without such a source the statement stays S. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: F1: close D3.15. No ignored test exists to turn on. Reach 100000 calls per public function in split fuzz tests, each test under 5 seconds, or record a measured bound per function if it cannot fit. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given a seeded generator, when each fuzz test runs, then every call returns Ok or Err without a panic and the test ends in under 5 seconds.
+2. Given docs/sverif/report.md, when D3.15 is read, then it shows the actual call count per function and is yes, or S with the measured bound.
+
+KEY_TAIL: SVERIF-FIX-R4-3-OCTAL-BOOK-AND-COUNT
+TITLE: SVERIF recheck 4 fix 3: octal book source and C export count
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1 and F2: close D4.9 and D5.1. No ignored test exists to turn on. D4.9 needs a Winning Ways table that PROVENANCE.md lists as read (the owner adds the row first); compare the oracle values of 0.77 and 0.137 with it. D5.1 needs the owner to correct 40 to 39 in docs/sverif/dod.md; then re-run the name comparison with capi/include/ricemath_cgt.h. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given a read table for 0.77 and 0.137, when tests/sverif.rs compares the oracle rows with it, then every compared value is equal.
-2. Given docs/sverif/report.md, when D4.9 is read, then it is yes with a read citation, or S with the missing source named.
-
-KEY_TAIL: SVERIF-FIX-R3-3-C-EXPORT-COUNT
-TITLE: SVERIF recheck 3 fix 3: reconcile the C export count of D5.1
-SIZE: m
-DEPENDS_ON: none
-TEXT: F2: close D5.1. No ignored test exists to turn on. The statement lists 40 exports and the header has 39; every export has an executed test, so the gap is a count in docs/sverif/dod.md. Compare the names of the statement with the 39 exports of the header and record the one name or count that differs, as a note for the owner; do not edit dod.md or the header. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the names listed in D5.1 and the exports of capi/include/ricemath_cgt.h, when tests/sverif.rs compares them, then the differing name or count is reported by name.
-2. Given docs/sverif/report.md, when D5.1 is read, then it is yes if the owner corrected the count, or no with the difference named.
+2. Given the corrected count in docs/sverif/dod.md, when tests/sverif.rs compares the names with the header exports, then the counts are equal.
+3. Given docs/sverif/report.md, when D4.9 and D5.1 are read, then each is yes with evidence, or names the source still missing.
