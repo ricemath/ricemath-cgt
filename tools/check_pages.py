@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and every page with the user-page line.
 
 Use: tools/check_pages.py [--self-test]. Standard library only. Exit 0 when all pages pass.
@@ -7,6 +6,7 @@ import glob
 import os
 import re
 import sys
+from pathlib import Path
 
 MARK = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-cgt/blob/main/"
@@ -50,7 +50,7 @@ def norm(name):
 
 def root_functions(lib_text):
     names = []
-    for block in re.findall(r"^pub use [^;]*;", lib_text, re.M):
+    for block in re.findall(r"^pub use [^;]*;", lib_text, re.MULTILINE):
         for n in re.findall(r"\b([a-z][a-z0-9_]*)\b", block.split("::", 1)[-1]):
             if n not in ("pub", "use", "crate"):
                 names.append(n)
@@ -107,14 +107,19 @@ def check_page(name, text, funcs, paras):
         faults.append("the footer text is missing or changed")
     if name not in EXEMPT and "## Release notes" not in text:
         faults.append("'## Release notes' is missing")
-    head, sep, _ = text.partition("\n## Technical notes")
+    head = text.partition("\n## Technical notes")[0]
     for b in BANNED:
         if b in head:
             faults.append(f"banned text: {b}")
     if name in EXEMPT:
         return faults
+    return faults + check_page_functions(head, text, funcs, paras)
+
+
+def check_page_functions(head, text, funcs, paras):
+    faults = []
     skipped = set()
-    for m in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
         skipped |= {norm(x) for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(1))}
     found = headings(head)
     flat = " ".join(head.split())
@@ -130,10 +135,8 @@ def check_page(name, text, funcs, paras):
 
 def run(root):
     os.chdir(root)
-    with open("src/lib.rs", encoding="utf-8") as fh:
-        funcs = root_functions(fh.read())
-    with open(FUNCTIONS, encoding="utf-8") as fh:
-        ftext = fh.read()
+    funcs = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
+    ftext = Path(FUNCTIONS).read_text(encoding="utf-8")
     bad = [f"{FUNCTIONS}: {m}" for m in check_functions(ftext, funcs)]
     bad += [f"{FUNCTIONS}: {m}" for m in check_page(FUNCTIONS, ftext, funcs, {})]
     paras = plain_paragraphs(ftext)
@@ -143,8 +146,7 @@ def run(root):
             if path in seen or path == FUNCTIONS:
                 continue
             seen.add(path)
-            with open(path, encoding="utf-8") as fh:
-                text = fh.read()
+            text = Path(path).read_text(encoding="utf-8")
             if MARK in text.splitlines():
                 bad += [f"{path}: {m}" for m in check_page(path, text, funcs, paras)]
     for line in bad:
