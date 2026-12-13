@@ -171,7 +171,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 
 // readmeBlock returns the body of the first fenced block with the given tag
 // and the line number of its first body line.
-func readmeBlock(t *testing.T, text, tag string) (string, int) {
+func readmeBlock(t *testing.T, text, tag string) (body string, line int) {
 	t.Helper()
 	marker := "```" + tag + "\n"
 	i := strings.Index(text, marker)
@@ -197,8 +197,8 @@ func TestReadmeExampleMatches(t *testing.T) {
 	var want []string
 	_, rest, _ = strings.Cut(rest, "// Output:\n")
 	for _, line := range strings.Split(rest, "\n") {
-		text, ok := strings.CutPrefix(strings.TrimPrefix(line, "\t"), "// ")
-		if !ok {
+		text, isOut := strings.CutPrefix(strings.TrimPrefix(line, "\t"), "// ")
+		if !isOut {
 			break
 		}
 		want = append(want, text)
