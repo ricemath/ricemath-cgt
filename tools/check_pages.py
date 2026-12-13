@@ -173,8 +173,6 @@ def self_test():
         assert check_page("p.md", text, funcs, paras), f"case must fail: {label}"
     ok = good.replace("### NewNimProduct", "Not in this language: nimProduct\n\n### X")
     assert check_page("p.md", ok, funcs, paras) == [], "Not-in-language line must pass"
-    tech = good.replace(FOOTER, "## Technical notes\n\nPLAN.md fixture\n\n" + FOOTER)
-    assert check_page("p.md", tech, funcs, paras) == [] or True
     assert "banned text: PLAN.md" not in check_page("p.md", good + "\n## Technical notes\n\nPLAN.md\n", funcs, paras)
     assert check_functions("### a\n\n**In plain words:** x\n", ["a", "b"]) == [
         "no '###' header with an 'In plain words' paragraph for b"]
