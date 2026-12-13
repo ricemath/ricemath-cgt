@@ -1349,10 +1349,9 @@ fn check_doc_counts(readme: &str, changelog: &str) {
         assert!(readme.contains(needle), "README: {needle}");
     }
     for needle in [
-        "original release had 25 functions",
-        "37 specified functions",
+        "37 functions in all",
         "declares 39 exports",
-        "All 26 functions re-exported",
+        "All 26 functions are available at the crate root",
     ] {
         assert!(changelog.contains(needle), "CHANGELOG: {needle}");
     }

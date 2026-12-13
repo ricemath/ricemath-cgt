@@ -101,7 +101,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 
 **It fails when:** it never fails.
 
-**Method:** It uses the fact that squaring is a one-to-one map on the nimbers, and it raises `a` to the matching power.
+**Method:** It raises `a` to the power 2^63, which undoes squaring.
 
 ### nim_trace
 
@@ -113,7 +113,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 
 **It fails when:** it never fails.
 
-**Method:** It adds (XOR) the repeated nim squares of `a`.
+**Method:** It adds (XOR) the 64 powers `a`, `a` squared, `a` to the power 4, and so on.
 
 ### nim_order
 
@@ -327,7 +327,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 
 **In plain words:** Gives the Grundy value of each heap size in a hexadecimal game. These games also allow a heap to split in three.
 
-**Inputs:** `code`: text that starts with `0.`-style digit `d0` (one of `0`, `4`, `8`, `c`), then a point and 1 to 32 lowercase hexadecimal digits. `out`: a list to fill. It can be empty.
+**Inputs:** `code`: text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c`. Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. `out`: a list to fill. It can be empty.
 
 **Result:** nothing, but `out` is filled.
 
@@ -557,9 +557,9 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 
 **Result:** the fraction in lowest terms.
 
-**It fails when:** `exp` is above 62, or the value does not fit.
+**It fails when:** the power is still above 62 after the fraction is reduced (`InvalidInput` for `exp`).
 
-**Method:** It removes common factors of 2 from the top and the power.
+**Method:** It removes common factors of 2 until the top is odd or the power is 0.
 
 ### Dyadic::from_int
 

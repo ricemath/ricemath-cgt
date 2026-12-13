@@ -494,6 +494,10 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   echo "wheel seconds: $((SECONDS - wheel_start))"
 }
 
+step "User pages: plain words, footer and banned text"
+python3 tools/check_pages.py --self-test
+python3 tools/check_pages.py
+
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check
