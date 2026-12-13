@@ -25,10 +25,7 @@ fn nim_product_has_field_laws_on_overlapping_halves() {
         for &b in &SAMPLES {
             assert_eq!(nim_product(a, b), nim_product(b, a));
             for &c in &SAMPLES {
-                assert_eq!(
-                    nim_product(a, b ^ c),
-                    nim_product(a, b) ^ nim_product(a, c)
-                );
+                assert_eq!(nim_product(a, b ^ c), nim_product(a, b) ^ nim_product(a, c));
             }
         }
     }
