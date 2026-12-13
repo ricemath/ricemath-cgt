@@ -64,7 +64,10 @@ fn staircase_moves_on_even_and_odd_indexes() {
 #[test]
 fn sign_expansion_of_minus_one_round_trips() {
     let mut out = [0_i8; 4];
-    assert_eq!(from_sign_expansion(&[-1]).map(|x| x.numerator()), Ok(-1));
+    assert_eq!(
+        from_sign_expansion(&[-1]).map(ricemath_cgt::Dyadic::numerator),
+        Ok(-1)
+    );
     let x = from_sign_expansion(&[-1]).unwrap();
     assert_eq!(sign_expansion(x, &mut out), Ok(1));
     assert_eq!(out.first(), Some(&-1));
