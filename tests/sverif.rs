@@ -1493,6 +1493,16 @@ fn wide(r: &mut Rng) -> u64 {
     r.next() >> (r.next() % 64)
 }
 
+/// Given a completed fuzz run on a slow runner, reporting it must preserve success.
+/// The elapsed time is simulated so this regression needs no wait.
+#[test]
+fn r3_fuzz_completion_accepts_slow_runner() {
+    let start = std::time::Instant::now()
+        .checked_sub(core::time::Duration::from_secs(72))
+        .unwrap();
+    fuzz_end("completed on a slow runner", 8_000, start);
+}
+
 #[test]
 fn r3_fuzz_nim_functions_never_panic() {
     let mut r = Rng(0x9e37_79b9_7f4a_7c15);
