@@ -377,7 +377,11 @@ fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
             .unwrap_or_default();
         if path.is_dir() {
             collect_rlibs(&path, found);
-        } else if name.starts_with("libricemath_cgt-") && name.ends_with(".rlib") {
+        } else if name.starts_with("libricemath_cgt-")
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        {
             found.push(path);
         }
     }

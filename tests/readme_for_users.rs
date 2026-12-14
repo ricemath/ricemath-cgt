@@ -10,34 +10,51 @@ fn heading_line(heading: &str) -> Option<usize> {
     README.lines().position(|line| line == heading)
 }
 
-// Given the README, when its first lines are read, then the crate name and a description come first.
+// Given the README, when its first lines are read, then the name, the Languages line and a description come first.
 #[test]
-fn readme_starts_with_crate_name_and_description() {
+fn readme_starts_with_crate_name_languages_and_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-cgt"));
     assert_eq!(lines.next(), Some(""));
+    let languages = lines.next().unwrap_or_default();
+    assert!(languages.starts_with("**Languages:**"), "{languages}");
+    assert_eq!(lines.next(), Some(""));
     let intro = lines.next().unwrap_or_default();
     assert!(
-        !intro.starts_with('#') && intro.contains("calculates"),
+        !intro.starts_with('#') && intro.contains("exact answers"),
         "{intro}"
     );
+    assert!(heading_line("## Install").is_some_and(|install| install > 4));
 }
 
-// Given the README, when its headings are read, then Install, Example and Citations are in order.
+// Given the README, when its headings are read, then the sections are in the task order.
 #[test]
 fn readme_user_headings_are_in_order() {
-    let install = heading_line("## Install");
-    let example = heading_line("## Example");
-    let citations = heading_line("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    let install_text = README.split("## Install").nth(1).unwrap_or_default();
-    let install_text = install_text.split("## Example").next().unwrap_or_default();
+    let mut previous = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let line = heading_line(heading);
+        assert!(line.is_some_and(|line| line > previous), "{heading}");
+        previous = line.unwrap_or_default();
+    }
+    let install_text = README.split("\n## Install\n").nth(1).unwrap_or_default();
+    let install_text = install_text
+        .split("\n## Quick start")
+        .next()
+        .unwrap_or_default();
     assert!(install_text.contains("cargo add ricemath-cgt"));
     assert!(install_text.contains("ricemath-cgt = \"0.1\""));
-    if let Some(other) = heading_line("## Other languages") {
-        assert!(example < Some(other) && Some(other) < citations);
-    }
+    assert!(install_text.contains("use ricemath_cgt::"));
+    assert!(heading_line("## Other languages").is_none());
 }
 
 // Given the README, when it is searched, then it has no text about the work on the repository.
@@ -53,49 +70,45 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
 }
 
-// Given the README, when Other languages is read, then each language has a header, status and link.
+// Given the README, when the release notes are read, then they have dates, and the footer is complete.
 #[test]
-fn readme_other_languages_have_status_and_link() {
-    let section = README
-        .split("\n## Other languages\n")
+fn readme_has_release_notes_and_footer() {
+    assert!(README.contains("### 0.1.0 (2026-12-07)"));
+    assert!(README.contains("### 0.1.1 (2026-12-08)"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+// Given the README, when its function sections are read, then each has all the required parts.
+#[test]
+fn readme_function_sections_are_complete() {
+    let functions = README
+        .split("\n## Functions\n")
         .nth(1)
-        .and_then(|tail| tail.split("\n## ").next())
+        .and_then(|tail| tail.split("\n## Errors\n").next())
         .unwrap_or_default();
-    let mut previous = 0;
-    for (header, link) in [
-        ("### Python", "](docs/python.md)"),
-        ("### C", "](docs/c-api.md)"),
-        ("### WebAssembly and JavaScript", "](docs/wasm.md)"),
-        ("### Go", "](docs/go.md)"),
-        ("### Perl", "](docs/perl.md)"),
-        ("### Excel (Office add-in)", "](docs/excel.md)"),
-        ("### Excel (XLL add-in)", "](docs/excel-xll.md)"),
-        ("### MATLAB and Octave", "](matlab/)"),
-    ] {
-        let start = section.find(&format!("{header}\n"));
-        assert!(start.is_some_and(|start| start >= previous), "{header}");
-        previous = start.unwrap_or_default();
-        let body = section
-            .get(previous + header.len()..)
-            .unwrap_or_default()
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
-        assert!(
-            body.contains("The repository of this crate also contains"),
-            "{header}"
-        );
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: complete, published on npm.")
-                || body.contains("Status: partial."),
-            "{header}"
-        );
-        assert!(body.contains(link), "{header}");
+    let sections: Vec<&str> = functions.split("\n### `").skip(1).collect();
+    assert!(sections.len() >= 26, "{} sections", sections.len());
+    for section in sections {
+        let name = section.split('`').next().unwrap_or_default();
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{name}: {part}");
+        }
     }
 }
