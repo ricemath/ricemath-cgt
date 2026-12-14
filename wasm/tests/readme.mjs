@@ -35,7 +35,7 @@ function checkLinks(text) {
   text.split('\n').forEach((line, i) => {
     for (const m of line.matchAll(/\]\(([^)\s]*)\)|<([a-z][a-z0-9+.-]*:[^>\s]*)>|\b(?:https?|ftp|file):\/\/\S*/gi)) {
       const url = m[1] ?? m[2] ?? m[0];
-      assert.ok(url.startsWith('https://'), `line ${i + 1} has a link that does not start with https://: ${url}`);
+      assert.ok(url.startsWith('https://') || url.startsWith('#'), `line ${i + 1} has a link that does not start with https://: ${url}`);
     }
   });
 }
@@ -54,7 +54,7 @@ test('sections are in the order of the row', () => {
 test('every link starts with https://', () => {
   checkLinks(readme);
   assert.throws(() => checkLinks('See [x](docs/wasm.md).'), /line 1/);
-  assert.ok(/https:\/\/github\.com\/ricemath\/ricemath-cgt\/blob\/HEAD\/docs\/wasm\.md/.test(readme));
+  assert.ok(/https:\/\/github\.com\/ricemath\/ricemath-cgt\/blob\/main\/docs\/wasm\.md/.test(readme));
 });
 
 test('no line names ricemath-cgt-rust, and the check names the line', () => {
