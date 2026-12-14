@@ -1,6 +1,7 @@
 """Check the package page that PyPI shows: `python/README.md` and its metadata."""
 
 import contextlib
+import importlib
 import io
 import re
 import textwrap
