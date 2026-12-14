@@ -286,7 +286,7 @@ test('CI setup provisions gate prerequisites before offline execution', (t) => {
     'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
   assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
   assert.ok(commands.includes('npm install --global typescript@5.9.3'));
-  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.6'));
   const js = commands.find((line) => line.startsWith(`npm install --prefix ${join(root, 'js')} `));
   for (const pkg of ['eslint', 'prettier', 'typescript', 'typescript-eslint', '@types/node']) {
     assert.ok(js?.split(' ').some((arg) => arg.startsWith(`${pkg}@`)), pkg);
@@ -379,4 +379,48 @@ test('release workflow publishes by tag with trusted publishing only', () => {
   const check = workflow.slice(0, publish);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.ok(check.indexOf('run: nice -n 10 tools/gate.sh') < check.indexOf('run: cargo publish --dry-run --locked'));
+});
+
+// Each tool of the gate comes from the runner image or from one marker in the setup script.
+const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find', 'g++', 'gcc', 'git',
+  'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustc', 'rustup', 'sed', 'tar'];
+const providers = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
+  goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
+  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', mkoctfile: 'octave-dev',
+  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
+  staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
+  prettier: 'prettier@', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+};
+
+function gateTools() {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const list = gate.match(/^for tool in ([^;]+); do\n\s+require_tool/m)?.[1] ?? '';
+  const names = list.replaceAll('\\\n', ' ').split(/\s+/).filter(Boolean);
+  for (const [, name] of gate.matchAll(/command -v ([\w-]+) >\/dev\/null/g)) names.push(name);
+  return [...new Set(names)];
+}
+
+function toolsWithoutSetup(setup) {
+  return gateTools().filter((tool) => !runnerImage.includes(tool) &&
+    !setup.includes(providers[tool] ?? `no provider named for ${tool}`));
+}
+
+test('every tool of the gate is installed by the setup or is in the runner image', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.deepEqual(toolsWithoutSetup(setup), []);
+  assert.ok(gateTools().includes('maturin'));
+});
+
+test('a tool removed from the setup makes the check fail and name the tool', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.deepEqual(toolsWithoutSetup(setup.replace(' maturin==1.9.6', '')), ['maturin']);
+  assert.deepEqual(toolsWithoutSetup(setup.replaceAll('cppcheck', '')), ['cppcheck']);
+});
+
+test('setup fetches every Cargo.lock that the gate uses offline', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  assert.match(gate, /cd python\/pyo3/);
+  assert.match(setup, /^cargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml$/m);
 });
