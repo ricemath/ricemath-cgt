@@ -32,7 +32,7 @@ while ( $page =~ m{^```perl\n(.*?)^```\n\s*^```text\n(.*?)^```}xmsg ) {
 
     # A short example gets the import line; a full program has its own.
     if ( $code !~ m{^use\sMath::RiceMath}xms ) {
-        $code = "use strict; use warnings; use Math::RiceMath::Cgt qw(:all);\n$code";
+        $code = q{use strict; use warnings; use Math::RiceMath::Cgt; use Math::RiceMath::Cgt::Dyadic; BEGIN { Math::RiceMath::Cgt->import(grep { /\A[a-z_0-9]+\z/ } @Math::RiceMath::Cgt::EXPORT_OK) }} . "\n" . $code;
     }
     print {$fh} $code;
     close $fh or croak "Cannot close $file: $OS_ERROR";
