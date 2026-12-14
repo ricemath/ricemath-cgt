@@ -110,9 +110,7 @@ def check_page(name: str, text: str, funcs: list[str], paras: dict[str, str]) ->
     if name not in EXEMPT and "## Release notes" not in text:
         faults.append("'## Release notes' is missing")
     head = text.partition("\n## Technical notes")[0]
-    for b in BANNED:
-        if b in head:
-            faults.append(f"banned text: {b}")
+    faults.extend(f"banned text: {b}" for b in BANNED if b in head)
     if name in EXEMPT:
         return faults
     return faults + check_page_functions(head, text, funcs, paras)
