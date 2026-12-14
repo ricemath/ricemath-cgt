@@ -38,7 +38,7 @@ func goTool() string {
 	if path, err := exec.LookPath("go"); err == nil {
 		return path
 	}
-	return filepath.Join(runtime.GOROOT(), "bin", "go")
+	return filepath.Join(os.Getenv("GOROOT"), "bin", "go")
 }
 
 // runPageProgram runs a main program in a temporary folder inside this module.
