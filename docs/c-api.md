@@ -94,6 +94,28 @@ thermograph_of_number(3/4): mast 3/2^2 temperature -1/2^2
 error: code 1025 kind 1 invalid_input position 3 (hi)
 ```
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-cgt/releases
+
+Each archive is named `ricemath-cgt-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_cgt.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release also has a file named `SHA256SUMS.txt`. Download it with the archives. Then verify the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Functions
 
 Every function returns an `int32_t` status and takes a last argument `rm_cgt_error_detail *detail`. In the sections below, the C name of each function has the prefix `rm_cgt_`. Each example is the body of `main` after these lines: `#include <stdio.h>`, `#include <stdint.h>`, `#include <stddef.h>` and `#include "ricemath_cgt.h"`.
