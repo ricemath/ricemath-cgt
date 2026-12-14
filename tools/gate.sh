@@ -409,6 +409,30 @@ done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+python3 -I - <<'PY_CPAN'
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+# Given a release archive outside the checkout, when built, then its tests pass.
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as test_dir:
+    dist = Path(build_dir) / "dist"
+    shutil.copytree("perl", dist)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=dist, check=True, timeout=60)
+    archive = dist / "Math-RiceMath-Cgt-v0.1.1.tar.gz"
+    with tarfile.open(archive) as package:
+        package.extractall(test_dir, filter="data")
+    unpacked = Path(test_dir) / "Math-RiceMath-Cgt-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, check=True, timeout=60)
+PY_CPAN
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm
 mkdir -p target/wasm

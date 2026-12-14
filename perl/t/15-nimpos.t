@@ -84,8 +84,7 @@ sub fill {
 }
 
 # Given the generated rows, when replayed, then each result is exact or the typed error agrees.
-my @files
-    = ( 'exact.tsv', 'nim_variants.tsv', 'hex_games.tsv' );
+my @files = ( 'exact.tsv', 'nim_variants.tsv', 'hex_games.tsv' );
 for my $file (@files) {
     for my $row ( @{ fixture_rows( File::Spec->catfile( $Bin, 'fixtures', $file ) ) } ) {
         my $f = $row->{function};

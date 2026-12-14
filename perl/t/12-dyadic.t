@@ -15,9 +15,9 @@ require Fixture;
 Fixture->import(qw(read_rows close_abs close_rel));
 require Math::RiceMath::Cgt::Dyadic;
 
-my $D    = 'Math::RiceMath::Cgt::Dyadic';
-my $IM   = 'Math::RiceMath::Cgt::Error::InvalidInput';
-my $NV   = 'Math::RiceMath::Cgt::Error::NoValue';
+my $D  = 'Math::RiceMath::Cgt::Dyadic';
+my $IM = 'Math::RiceMath::Cgt::Error::InvalidInput';
+my $NV = 'Math::RiceMath::Cgt::Error::NoValue';
 
 sub d { my ($text) = @_; return $D->from_string($text) }
 
