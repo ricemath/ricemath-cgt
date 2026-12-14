@@ -80,7 +80,7 @@ my $meta    = CPAN::Meta->load_file( File::Spec->catfile( $release, q{META.json}
 ok( $meta, q{META.json validates} );
 is( $meta->as_struct->{'meta-spec'}{version}, 2,             q{metadata uses spec 2} );
 is( $meta->version,                           q{v0.1.1},     q{metadata has the strict version} );
-is( $meta->authors,  [q{Kevin J. Rice <info@ricemath.com>}], q{metadata names the author} );
+is( [ $meta->authors ],  [q{Kevin J. Rice <info@ricemath.com>}], q{metadata names the author} );
 is( $meta->licenses, [qw(mit apache_2_0)],                   q{metadata has both licences} );
 is( $meta->resources,
     {   homepage   => q{https://github.com/ricemath/ricemath-cgt/blob/HEAD/docs/perl.md},

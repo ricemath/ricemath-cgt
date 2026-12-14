@@ -22,6 +22,7 @@ open my $manifest_file, q{<}, $manifest_path or croak "Cannot open MANIFEST: $OS
 my @manifest = <$manifest_file>;
 close $manifest_file or croak "Cannot close MANIFEST: $OS_ERROR";
 chomp @manifest;
+s/ \s+ .* \z //xms for @manifest;
 
 # MakeMaker adds metadata to archives and build products during make test.
 my $generated = qr{\A (?: META\.(?:yml|json) | MYMETA\.(?:yml|json) ) \z}xms;
