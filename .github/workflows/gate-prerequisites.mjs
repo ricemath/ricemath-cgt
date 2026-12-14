@@ -383,7 +383,7 @@ test('release workflow publishes by tag with trusted publishing only', () => {
 
 // Each tool of the gate comes from the runner image or from one marker in the setup script.
 const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find', 'g++', 'gcc', 'git',
-  'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustup', 'sed', 'tar'];
+  'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustc', 'rustup', 'sed', 'tar'];
 const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
   goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
