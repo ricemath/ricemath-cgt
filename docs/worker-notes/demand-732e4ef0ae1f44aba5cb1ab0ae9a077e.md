@@ -1,2 +1,3 @@
 Plan: audit go/README.md and docs/perl.md against required sections; add missing; test examples. (start)
 - 2026-12-14T09:35:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e.md.
+Fixed go link test (skip # links), perl 20-docs heading, added perl/t/22-pages.t; running gate.
