@@ -1790,3 +1790,23 @@ all doctests ran in 0.58s; merged doctests compilation took 0.52s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/cgt	58.225s
+ok  	ricemath.com/cgt/cgo	6.432s
+?   	ricemath.com/cgt/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/cgt	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/cgt/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkThermographOfNumberGo-88     	       1	     12220 ns/op
+BenchmarkThermographOfNumberCgo-88    	       1	     40222 ns/op
+BenchmarkBlueRedStringValueGo-88      	       1	       513.0 ns/op
+BenchmarkBlueRedStringValueCgo-88     	       1	     13366 ns/op
+PASS
+ok  	ricemath.com/cgt/cgo	0.016s
+?   	ricemath.com/cgt/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
