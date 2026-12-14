@@ -9,7 +9,9 @@ end
 %! root = pwd();
 %! page = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! table = strsplit(fileread(fullfile(root, 'tests', 'fixtures', 'exact.tsv')), "\n");
-%! found = regexp(page, '<!-- example (\w+) ([^ ]+) -->\s+```\w+\n[^`]*```\s+```text\n\s*exact result: ([^\n]*)\n\s*```', 'tokens');
+%! pattern = ['<!-- example (\w+) ([^ ]+) -->\s+```\w+\n[^`]*```', ...
+%!            '\s+```text\n\s*exact result: ([^\n]*)\n\s*```'];
+%! found = regexp(page, pattern, 'tokens');
 %! assert(numel(found) >= 20, 'The page has too few examples');
 %! for index = 1:numel(found)
 %!     want = sprintf('%s\t', found{index}{1});
