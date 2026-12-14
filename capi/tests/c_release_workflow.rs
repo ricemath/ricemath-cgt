@@ -84,3 +84,15 @@ fn docs_describe_prebuilt_archives() {
         assert!(d.contains(t), "docs/c-api.md lacks {t}");
     }
 }
+
+#[test]
+fn workflow_uses_native_macos_15_runners() {
+    let workflow = read(".github/workflows/c-release.yml");
+    for (target, runner) in [
+        ("x86_64-apple-darwin", "macos-15-intel"),
+        ("aarch64-apple-darwin", "macos-15"),
+    ] {
+        let entry = format!("- target: {target}\n            os: {runner}\n");
+        assert!(workflow.contains(&entry), "{target} must use {runner}");
+    }
+}
