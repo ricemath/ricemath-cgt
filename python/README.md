@@ -24,7 +24,7 @@ Import the package in your program:
 import pyrmathcgt as cgt
 ```
 
-For more, read the [install guide](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md) and the [Python guide](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md). The Python guide also explains how the package is built.
+For more, read the [install guide](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-wheels.md), the [Python notes](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-notes.md) and the [Python guide](https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md). The Python guide also explains how the package is built.
 
 ## Quick start
 

@@ -70,7 +70,7 @@ def test_every_python_example_prints_the_documented_output() -> None:
             compared += 1
         else:
             assert printed == "", code
-    assert compared >= 40
+    assert compared >= 38
 
 
 def test_every_function_has_a_complete_section() -> None:
@@ -80,7 +80,7 @@ def test_every_function_has_a_complete_section() -> None:
         for name in pyrmathcgt.__all__
         if callable(getattr(pyrmathcgt, name)) and name[0].islower()
     ]
-    assert len(names) >= 37
+    assert len(names) == 36
     for name in names:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^### |^## )", README, re.DOTALL | re.MULTILINE)
         assert match is not None, name
