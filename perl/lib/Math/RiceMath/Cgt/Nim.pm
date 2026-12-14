@@ -158,6 +158,10 @@ The nim power C<$a> to C<$e>; the power 0 is 1, also for C<$a> equal to 0.
 The nimber C<$x> with C<$a> times C<$x> equal to 1. Throws
 C<InvalidInput> with name C<a> when C<$a> is 0.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

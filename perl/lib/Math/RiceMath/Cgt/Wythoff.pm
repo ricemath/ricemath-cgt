@@ -136,6 +136,10 @@ The list C<(a_k, b_k)>. Throws C<NoValue> when C<b_k> is above 2^64 - 1.
 The heaps after a winning move, in the input order, as a list; the empty list
 for a P-position.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

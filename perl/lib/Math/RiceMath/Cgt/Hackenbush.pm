@@ -152,6 +152,11 @@ Math::RiceMath::Cgt::Hackenbush - Exact Blue-Red strings and Green trees and gra
     my $value = blue_red_string_value([1, 0]);
     my $nimber = green_graph_value([[0, 1], [1, 2], [2, 0]]);
 
+=head1 DESCRIPTION
+
+This module gives exact values of Hackenbush positions. It has Blue-Red
+strings and Green trees and graphs.
+
 =head1 FUNCTIONS
 
 =head2 blue_red_string_value( $blue )
@@ -176,6 +181,10 @@ are allowed; floating components contribute nothing. Returns the integer nimber
 by bridge detection and fusion; empty input returns zero. Invalid input throws
 C<InvalidInput> with C<name> edges, including invalid floating labels.
 The two green functions have values at most 256, so integer arithmetic is exact.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

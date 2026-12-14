@@ -198,6 +198,10 @@ The number with the sign expansion in the array reference C<$signs>.
 
 The list C<( $left, $right )> of the canonical options of C<$x>.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

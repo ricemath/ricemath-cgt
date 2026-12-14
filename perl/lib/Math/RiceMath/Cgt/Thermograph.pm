@@ -247,6 +247,10 @@ Builds a thermograph from its fields.
 
 The fields; the walls are array references.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

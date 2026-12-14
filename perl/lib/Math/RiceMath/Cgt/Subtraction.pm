@@ -132,6 +132,10 @@ Fills the array reference C<$out> with the Grundy values of heaps 0, 1, and so o
 The array reference C<[ preperiod, period ]> of the sequence. Throws
 C<Math::RiceMath::Cgt::Error::NoValue> when the search needs more than 2**24 steps.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.
