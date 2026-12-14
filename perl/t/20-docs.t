@@ -56,8 +56,8 @@ for my $i ( 0 .. $#want ) {
 }
 
 # The perl block of the document is the script.
-my $example_at = index $doc_text, q{## Example};
-ok( $example_at >= 0, q{the document has an Example section} );
+my $example_at = index $doc_text, q{### The example script};
+ok( $example_at >= 0, q{the document has an example script section} );
 my $code = block_after( $doc_text, $example_at, q{perl} );
 is( $code, $script_text, q{the perl block of the document equals the script} );
 
