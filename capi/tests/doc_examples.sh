@@ -16,7 +16,9 @@ pre = "#include <stdio.h>\n#include <stdint.h>\n#include <stddef.h>\n#include \"
 n = 0
 for m in pat.finditer(head):
     n += 1
-    open(f"{out}/ex{n}.c", "w").write(pre + m.group(1) + "\nreturn 0;\n}\n")
+    body = m.group(1)
+    src = body + "\n" if "int main(" in body else pre + body + "\nreturn 0;\n}\n"
+    open(f"{out}/ex{n}.c", "w").write(src)
     open(f"{out}/ex{n}.expected", "w").write(m.group(2) + "\n")
 assert n >= 25, f"only {n} examples found"
 open(f"{out}/count", "w").write(str(n))
