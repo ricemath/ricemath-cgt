@@ -63,6 +63,8 @@ Each function has its own section. Every function returns an exact result.
 
 Not in this language: thermograph
 
+The package also has `ricemath.cgt.version()`, which gives the library version.
+
 - [`birthday`](#birthday)
 - [`blue_red_string_value`](#blue_red_string_value)
 - [`canonical_options`](#canonical_options)
@@ -97,7 +99,6 @@ Not in this language: thermograph
 - [`subtraction_grundy`](#subtraction_grundy)
 - [`subtraction_period`](#subtraction_period)
 - [`thermograph_of_number`](#thermograph_of_number)
-- [`version`](#version)
 - [`wythoff_pair`](#wythoff_pair)
 - [`wythoff_winning_move`](#wythoff_winning_move)
 
@@ -861,20 +862,6 @@ Not in this language: thermograph
   exact result: 0;-1;-1:0;-1:0
   ```
 - **Method:** It builds two vertical walls at the value of the number.
-
-### `version`
-
-- **In plain words:** 
-- **Call:** `result = ricemath.cgt.version()` or `[result, err] = ricemath.cgt.version()`
-- **Inputs:**  In MATLAB and Octave:
-
-  | Name | Type | Unit | Meaning | Limits |
-  | ---- | ---- | ---- | ------- | ------ |
-
-- **Result:**  MATLAB and Octave return a native integer array, or a struct (`num`, `exp`) for a fraction.
-- **Errors:**  With one output, MATLAB raises the error `ricemath:cgt:invalid_input` or `ricemath:cgt:no_value`. With two outputs, `err` holds the details. Correct the input that the message names.
-- **Example:** this function has no row in the exact results table yet, so this page shows no printed result for it.
-- **Method:** 
 
 ### `wythoff_pair`
 
