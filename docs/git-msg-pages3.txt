@@ -1,0 +1,3 @@
+CGT-PAGES-3-PYTHON: plain-language Python page, one section per function
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -114,7 +114,7 @@ def test_every_link_is_absolute() -> None:
     reference = re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert inline
     bad = [link for link in inline + reference if not link.startswith(("https://", "#"))]
-    assert bad == []
+    assert not bad
     headings = set(re.findall(r"^#+ `?([\w ]+?)`?$", README, re.MULTILINE))
     anchors = {h.lower().replace(" ", "-") for h in headings}
     assert [link for link in inline if link.startswith("#") and link[1:] not in anchors] == []
