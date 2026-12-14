@@ -2,7 +2,6 @@
 
 Use: tools/check_pages.py [--self-test]. Standard library only. Exit 0 when all pages pass.
 """
-import glob
 import os
 import re
 import sys
@@ -43,21 +42,21 @@ FUNCTIONS = "docs/pages/functions.md"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
-def norm(name):
-    n = name.replace("_", "").lower()
-    return n
+def norm(name: str) -> str:
+    """Return the name without case and without underscores."""
+    return name.replace("_", "").lower()
 
 
-def root_functions(lib_text):
+def root_functions(lib_text: str) -> list[str]:
+    """Return the function names that src/lib.rs re-exports."""
     names = []
     for block in re.findall(r"^pub use [^;]*;", lib_text, re.MULTILINE):
         for n in re.findall(r"\b([a-z][a-z0-9_]*)\b", block.split("::", 1)[-1]):
-            if n not in ("pub", "use", "crate"):
-                names.append(n)
+            names.extend([n] if n not in ("pub", "use", "crate") else [])
     return sorted(set(names))
 
 
-def plain_paragraphs(text):
+def plain_paragraphs(text: str) -> dict[str, str]:
     """Map each identifier of a ### header to its 'In plain words' paragraph."""
     out, cur = {}, None
     lines = text.splitlines()
@@ -76,7 +75,8 @@ def plain_paragraphs(text):
     return out
 
 
-def headings(text):
+def headings(text: str) -> set[str]:
+    """Return the normalised names that occur in the headers."""
     found = set()
     for line in text.splitlines():
         if line.startswith("#"):
@@ -88,7 +88,8 @@ def headings(text):
     return found
 
 
-def check_functions(text, funcs):
+def check_functions(text: str, funcs: list[str]) -> list[str]:
+    """Check that each function has a header and a paragraph."""
     paras = plain_paragraphs(text)
     faults = []
     for f in funcs:
@@ -99,7 +100,8 @@ def check_functions(text, funcs):
     return faults
 
 
-def check_page(name, text, funcs, paras):
+def check_page(name: str, text: str, funcs: list[str], paras: dict[str, str]) -> list[str]:
+    """Check one user page and return the faults."""
     faults = []
     if LANGUAGES_LINE not in text:
         faults.append("the Languages line is missing or changed")
@@ -116,7 +118,9 @@ def check_page(name, text, funcs, paras):
     return faults + check_page_functions(head, text, funcs, paras)
 
 
-def check_page_functions(head, text, funcs, paras):
+def check_page_functions(head: str, text: str, funcs: list[str],
+                         paras: dict[str, str]) -> list[str]:
+    """Check the function sections of a page."""
     faults = []
     skipped = set()
     for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
@@ -129,11 +133,13 @@ def check_page_functions(head, text, funcs, paras):
             if paras.get(f, "") not in flat:
                 faults.append(f"the 'In plain words' paragraph of {f} differs from functions.md")
         elif n not in skipped:
-            faults.append(f"function {f} is not documented and not in a 'Not in this language' line")
+            faults.append(f"function {f} is not documented and not in a 'Not in this language'"
+                          " line")
     return faults
 
 
-def run(root):
+def run(root: Path) -> int:
+    """Check all pages under root and return the exit code."""
     os.chdir(root)
     funcs = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
     ftext = Path(FUNCTIONS).read_text(encoding="utf-8")
@@ -142,7 +148,7 @@ def run(root):
     paras = plain_paragraphs(ftext)
     seen = set()
     for pat in PAGES:
-        for path in sorted(glob.glob(pat)):
+        for path in sorted(str(q) for q in Path().glob(pat)):
             if path in seen or path == FUNCTIONS:
                 continue
             seen.add(path)
@@ -156,7 +162,8 @@ def run(root):
     return 1 if bad else 0
 
 
-def self_test():
+def self_test() -> int:
+    """Run the built-in cases."""
     funcs = ["rafter_length", "nim_product"]
     paras = {"rafter_length": "Tells you the length.", "nim_product": "Multiplies nimbers."}
     good = (LANGUAGES_LINE + "\n\n## Release notes\n\n### RafterLength\n\n"
@@ -175,10 +182,12 @@ def self_test():
         assert check_page("p.md", text, funcs, paras), f"case must fail: {label}"
     ok = good.replace("### NewNimProduct", "Not in this language: nimProduct\n\n### X")
     assert check_page("p.md", ok, funcs, paras) == [], "Not-in-language line must pass"
-    assert "banned text: PLAN.md" not in check_page("p.md", good + "\n## Technical notes\n\nPLAN.md\n", funcs, paras)
+    tech = good + "\n## Technical notes\n\nPLAN.md\n"
+    assert "banned text: PLAN.md" not in check_page("p.md", tech, funcs, paras)
     assert check_functions("### a\n\n**In plain words:** x\n", ["a", "b"]) == [
         "no '###' header with an 'In plain words' paragraph for b"]
-    assert root_functions("pub use nim::{nim_a, Foo};\npub use x::{MAX_POINTS, y_b};") == ["nim_a", "y_b"]
+    lib = "pub use nim::{nim_a, Foo};\npub use x::{MAX_POINTS, y_b};"
+    assert root_functions(lib) == ["nim_a", "y_b"]
     print("check_pages: self-test ok")
     return 0
 
@@ -186,4 +195,4 @@ def self_test():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
-    sys.exit(run(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+    sys.exit(run(Path(__file__).resolve().parent.parent))
