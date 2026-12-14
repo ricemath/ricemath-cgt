@@ -101,5 +101,5 @@ await test("Given the document, when read, then all sections, IDs and owner step
     assert.ok(document.includes(`\x60CGT.${item.id}\x60`), item.id);
   }
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.equal(readme.split("[Excel](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md)").length, 2);
 });
