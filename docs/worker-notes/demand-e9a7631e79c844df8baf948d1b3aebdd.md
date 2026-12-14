@@ -6,3 +6,4 @@ Then update pyproject.toml fields and test_readme.py, run tools/gate.sh.
 - 2026-12-14T09:17:09Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-e9a7631e79c844df8baf948d1b3aebdd.md, python/tests/probe_readme_values.py.
 - 2026-12-14T09:18:10Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-e9a7631e79c844df8baf948d1b3aebdd.md, python/tests/probe_readme_values.py.
 - 2026-12-14T09:21:12Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-e9a7631e79c844df8baf948d1b3aebdd.md, python/README.md, python/pyproject.toml, python/tests/probe_readme_values.py, python/tests/test_readme.py.
+- 2026-12-14T09:22:13Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-e9a7631e79c844df8baf948d1b3aebdd.md, python/README.md, python/pyproject.toml, python/tests/probe_readme_values.py, python/tests/test_readme.py.
