@@ -390,7 +390,8 @@ const providers = {
   mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', mkoctfile: 'octave-dev',
   octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
   staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
-  prettier: 'prettier@', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  gprbuild: 'gprbuild', gnat: 'gnat', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
+  gnatprove: 'gnatprove', prettier: 'prettier@', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
 };
 
 function gateTools() {
