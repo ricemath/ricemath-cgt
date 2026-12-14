@@ -1,6 +1,9 @@
 with Ada.Command_Line;
 with Ada.Exceptions;
+with Ada.Containers;
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Fixture_Reader;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cgt;     use Ricemath_Cgt;
 
