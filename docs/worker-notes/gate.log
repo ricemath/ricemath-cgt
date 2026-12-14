@@ -1890,3 +1890,14 @@ perl/t/16-subtraction.t .. ok
 perl/t/17-thermograph.t .. ok
 perl/t/20-docs.t ......... ok
 perl/t/21-dist.t ......... ok
+perl/t/22-pages.t ........ ok
+All tests successful.
+Files=10, Tests=5239, 33 wallclock secs ( 0.80 usr  0.08 sys + 28.07 cusr  1.36 csys = 30.31 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-cgt v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124836-c2490ede9e8842eab9478321cc15488a/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e-20261214-033344/work)
+   Compiling ricemath-cgt-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124836-c2490ede9e8842eab9478321cc15488a/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e-20261214-033344/work/capi)
+   Compiling ricemath-cgt-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124836-c2490ede9e8842eab9478321cc15488a/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e-20261214-033344/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.30s
+types check: 3 exports, 37 Functions members
