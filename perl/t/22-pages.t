@@ -3,12 +3,12 @@
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp    qw(croak);
 use Cwd     qw(abs_path);
 use English qw(-no_match_vars);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
@@ -32,7 +32,10 @@ while ( $page =~ m{^```perl\n(.*?)^```\n\s*^```text\n(.*?)^```}xmsg ) {
 
     # A short example gets the import line; a full program has its own.
     if ( $code !~ m{^use\sMath::RiceMath}xms ) {
-        $code = q{use strict; use warnings; use Math::RiceMath::Cgt; use Math::RiceMath::Cgt::Dyadic; BEGIN { Math::RiceMath::Cgt->import(grep { /\A[a-z_0-9]+\z/ } @Math::RiceMath::Cgt::EXPORT_OK) }} . "\n" . $code;
+        $code
+            = q{use strict; use warnings; use Math::RiceMath::Cgt; use Math::RiceMath::Cgt::Dyadic; BEGIN { Math::RiceMath::Cgt->import(grep { /\A[a-z_0-9]+\z/ } @Math::RiceMath::Cgt::EXPORT_OK) }}
+            . "\n"
+            . $code;
     }
     print {$fh} $code;
     close $fh or croak "Cannot close $file: $OS_ERROR";
