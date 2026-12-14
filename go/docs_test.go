@@ -155,12 +155,11 @@ func goFile(t *testing.T, name string) string {
 
 func TestReadmeSectionsInOrder(t *testing.T) {
 	text := goFile(t, "README.md")
-	head := "# cgt\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/cgt.svg)](https://pkg.go.dev/ricemath.com/cgt)\n"
-	if !strings.HasPrefix(text, head) {
-		t.Error("go/README.md lacks the title and badge")
+	if !strings.HasPrefix(text, "# cgt, for Go\n\n**Languages:**") {
+		t.Error("go/README.md lacks the title and the Languages line")
 	}
 	pos := 0
-	for _, name := range []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"} {
+	for _, name := range []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"} {
 		i := strings.Index(text[pos:], "\n## "+name+"\n")
 		if i < 0 {
 			t.Fatalf("go/README.md lacks section %s in order", name)
