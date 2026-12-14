@@ -155,12 +155,11 @@ func goFile(t *testing.T, name string) string {
 
 func TestReadmeSectionsInOrder(t *testing.T) {
 	text := goFile(t, "README.md")
-	head := "# cgt\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/cgt.svg)](https://pkg.go.dev/ricemath.com/cgt)\n"
-	if !strings.HasPrefix(text, head) {
-		t.Error("go/README.md lacks the title and badge")
+	if !strings.HasPrefix(text, "# cgt, for Go\n\n**Languages:**") {
+		t.Error("go/README.md lacks the title and the Languages line")
 	}
 	pos := 0
-	for _, name := range []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"} {
+	for _, name := range []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"} {
 		i := strings.Index(text[pos:], "\n## "+name+"\n")
 		if i < 0 {
 			t.Fatalf("go/README.md lacks section %s in order", name)
@@ -233,7 +232,7 @@ func TestGoDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
