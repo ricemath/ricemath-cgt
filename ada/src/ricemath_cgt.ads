@@ -1,5 +1,5 @@
 --  Ricemath_Cgt: the error values and the public constants of the crate.
---  Source of truth: src/ of the Rust crate (error.rs, dyadic.rs, thermograph.rs).
+--  Source of truth: src/ of the Rust crate (error, dyadic, thermograph).
 package Ricemath_Cgt
   with SPARK_Mode => On, Pure
 is

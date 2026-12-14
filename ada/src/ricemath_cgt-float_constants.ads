@@ -1,6 +1,5 @@
 with Ricemath_Cgt.Real_Constants;
 
---  SPARK_Mode is Off: the instance holds float values.
-package Ricemath_Cgt.Float_Constants
-  with SPARK_Mode => Off
-is new Ricemath_Cgt.Real_Constants (Real => Float);
+--  The instance has no SPARK_Mode: it holds float values, so gnatprove skips it.
+package Ricemath_Cgt.Float_Constants is
+  new Ricemath_Cgt.Real_Constants (Real => Float);
