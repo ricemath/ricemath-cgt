@@ -1988,3 +1988,166 @@ MATLAB C lint seconds: 11
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.01s
 test_errors.m: 4/4 passed
+test_part1.m: 6/6 passed
+MATLAB replay: 2331 native rows, 2301 replayed, 30 unbound, 0 differences
+test_replay.m: 2/2 passed
+test_shapes.m: 5/5 passed
+MATLAB build/tests seconds: 21
+
+== Excel: functions.json matches the JSDoc
+Excel functions.json seconds: 0
+
+== Excel: tsc --strict --noEmit
+Excel tsc seconds: 6
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+Excel lint seconds: 5
+
+== Excel: manifest check
+Excel manifest seconds: 0
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given the JSDoc, when checked, then 37 function records and the registration map agree
+ok 1 - Given the JSDoc, when checked, then 37 function records and the registration map agree
+  ---
+  duration_ms: 76.986631
+  type: 'test'
+  ...
+# Subtest: Given changed parameter text, when checked, then the function and first line are named without writes
+ok 2 - Given changed parameter text, when checked, then the function and first line are named without writes
+  ---
+  duration_ms: 66.246908
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the affected function is named
+ok 3 - Given missing documentation, when generated, then the affected function is named
+  ---
+  duration_ms: 133.608667
+  type: 'test'
+  ...
+# Subtest: Given a valid manifest, when checked, then it passes; invalid namespace, resource, XML or version fails
+ok 4 - Given a valid manifest, when checked, then it passes; invalid namespace, resource, XML or version fails
+  ---
+  duration_ms: 584.646687
+  type: 'test'
+  ...
+# Subtest: Given the sources, when built, then the page, metadata, manifest and relative imports exist
+ok 5 - Given the sources, when built, then the page, metadata, manifest and relative imports exist
+  ---
+  duration_ms: 1765.091522
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 1.928882
+  type: 'test'
+  ...
+# Subtest: four custom functions preserve every wrapper result field
+ok 7 - four custom functions preserve every wrapper result field
+  ---
+  duration_ms: 8.069378
+  type: 'test'
+  ...
+# Subtest: ranges flatten row by row and invalid inputs name the argument
+ok 8 - ranges flatten row by row and invalid inputs name the argument
+  ---
+  duration_ms: 3.207828
+  type: 'test'
+  ...
+# Subtest: error factory maps core kinds and lets other exceptions pass
+ok 9 - error factory maps core kinds and lets other exceptions pass
+  ---
+  duration_ms: 0.792428
+  type: 'test'
+  ...
+# Subtest: Excel gate fails on absent tools and leaves the package unchanged
+ok 10 - Excel gate fails on absent tools and leaves the package unchanged
+  ---
+  duration_ms: 560.620597
+  type: 'test'
+  ...
+# Subtest: gate enforces a named lint rule and reason without eslint
+ok 11 - gate enforces a named lint rule and reason without eslint
+  ---
+  duration_ms: 19.025362
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then the documented output and source match
+ok 12 - Given the head, when the example runs, then the documented output and source match
+  ---
+  duration_ms: 196.859933
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when checked, then the failure names its document line
+ok 13 - Given one changed output line, when checked, then the failure names its document line
+  ---
+  duration_ms: 13.100422
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then all sections, IDs and owner steps exist without unfinished text
+not ok 14 - Given the document, when read, then all sections, IDs and owner steps exist without unfinished text
+  ---
+  duration_ms: 6.929502
+  type: 'test'
+  location: '/home/kevin/.cache/skybuild-keeper-runs/run-125145-3a9ac14077d5478588c4ac1e26bc3732/demand-6c9291283067499c8b87c62935e15e70-20261214-042930/work/excel/tests/docs.test.ts:79:7'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-125145-3a9ac14077d5478588c4ac1e26bc3732/demand-6c9291283067499c8b87c62935e15e70-20261214-042930/work/excel/tests/docs.test.ts:104:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+    async file:///home/kevin/.cache/skybuild-keeper-runs/run-125145-3a9ac14077d5478588c4ac1e26bc3732/demand-6c9291283067499c8b87c62935e15e70-20261214-042930/work/excel/tests/docs.test.ts:79:1
+  ...
+# Subtest: Given two valid inputs per function, when called, then every wrapper field is exact
+ok 15 - Given two valid inputs per function, when called, then every wrapper field is exact
+  ---
+  duration_ms: 18.643612
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel errors identify the input
+ok 16 - Given invalid module inputs, when called, then Excel errors identify the input
+  ---
+  duration_ms: 2.355268
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the member
+ok 17 - Given a missing custom function, when coverage runs, then it names the member
+  ---
+  duration_ms: 29.811619
+  type: 'test'
+  ...
+# Subtest: every bound native fixture preserves bits or maps its Excel error
+ok 18 - every bound native fixture preserves bits or maps its Excel error
+  ---
+  duration_ms: 3661.212755
+  type: 'test'
+  ...
+# Excel replay: 2331 equal-bit/error rows; 511 wide-input engine adaptations; 0 unbound rows
+# Subtest: worksheet validation, range order, and mapped core failures
+ok 19 - worksheet validation, range order, and mapped core failures
+  ---
+  duration_ms: 11.332346
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 18
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3917.480472
