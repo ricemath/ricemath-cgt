@@ -1361,9 +1361,10 @@ fn check_doc_counts(readme: &str, changelog: &str) {
 fn check_hidden_number(readme: &str, plan: &str) {
     assert!(plan.contains("A form whose scaffolds do not meet at"));
     assert!(plan.contains("`{-5 | 5} = 0`") && plan.contains("gives `NoValue`"));
-    assert!(readme.contains("PLAN.md adjustment 3") && readme.contains("`{-5 | 5} = 0`"));
+    // The page for users does not name PLAN.md; it states the limit in plain words.
+    assert!(readme.contains("`{-5 | 5} = 0`"));
     assert!(readme.contains("hides a number") && readme.contains("gives `NoValue`"));
-    assert!(plan.contains("Later, not in 0.1") && readme.contains("\"Later, not in 0.1\" list"));
+    assert!(plan.contains("Later, not in 0.1"));
     for hidden in ["{-5|5}", "{1|5}"] {
         assert!(is_no_value(game(hidden).unwrap_err()), "{hidden}");
     }
