@@ -4,8 +4,9 @@ import contextlib
 import importlib
 import io
 import re
-import textwrap
+import runpy
 import sys
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -42,11 +43,13 @@ def blocks() -> list[tuple[str, str]]:
     return [(m.group(2), textwrap.dedent(m.group(3))) for m in FENCE.finditer(README)]
 
 
-def run(code: str) -> str:
-    """Run one example and return what it prints."""
+def run(code: str, folder: Path) -> str:
+    """Run one example as a script in `folder` and return what it prints."""
+    script = folder / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
     stdout = io.StringIO()
     with contextlib.redirect_stdout(stdout):
-        exec(compile(code, "<readme example>", "exec"), {"__name__": "__main__"})
+        runpy.run_path(str(script), run_name="__main__")
     return stdout.getvalue()
 
 
@@ -57,14 +60,14 @@ def test_sections_are_in_the_documented_order() -> None:
     assert README.startswith("# pyrmathcgt\n")
 
 
-def test_every_python_example_prints_the_documented_output() -> None:
+def test_every_python_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Each python block runs. The text block after it holds the printed output."""
     found = blocks()
     compared = 0
     for index, (language, code) in enumerate(found):
         if language != "python":
             continue
-        printed = run(code)
+        printed = run(code, tmp_path)
         following = found[index + 1] if index + 1 < len(found) else ("", "")
         if following[0] == "text":
             assert printed == following[1], code
@@ -110,11 +113,7 @@ def test_every_link_is_absolute() -> None:
     inline = re.findall(r"\]\(\s*([^)\s]+)", README)
     reference = re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert inline
-    bad = [
-        link
-        for link in inline + reference
-        if not (link.startswith("https://") or link.startswith("#"))
-    ]
+    bad = [link for link in inline + reference if not link.startswith(("https://", "#"))]
     assert bad == []
     headings = set(re.findall(r"^#+ `?([\w ]+?)`?$", README, re.MULTILINE))
     anchors = {h.lower().replace(" ", "-") for h in headings}
