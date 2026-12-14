@@ -4,7 +4,6 @@ use strict;
 use warnings;
 
 use Carp    qw(croak);
-use Cwd     qw(abs_path);
 use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
@@ -20,7 +19,6 @@ my @NAMES = qw(
 );
 Math::RiceMath::Cgt->import(@NAMES);
 
-my $repo = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my %want = map { $_ => 1 } @NAMES;
 my ( %counts, %errors );
 
@@ -87,9 +85,9 @@ sub fill {
 
 # Given the generated rows, when replayed, then each result is exact or the typed error agrees.
 my @files
-    = ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'nim_variants.tsv' ], [ 'data', 'hex_games.tsv' ] );
+    = ( 'exact.tsv', 'nim_variants.tsv', 'hex_games.tsv' );
 for my $file (@files) {
-    for my $row ( @{ fixture_rows( File::Spec->catfile( $repo, 'tests', @{$file} ) ) } ) {
+    for my $row ( @{ fixture_rows( File::Spec->catfile( $Bin, 'fixtures', $file ) ) } ) {
         my $f = $row->{function};
         next if !$want{$f};
         $counts{$f}++;

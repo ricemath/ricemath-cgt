@@ -16,6 +16,7 @@ Test2::V0->import;
 
 my $dist = abs_path( File::Spec->catdir( $Bin, q{..} ) );
 my $doc  = File::Spec->catfile( $dist, q{..}, q{docs}, q{perl.md} );
+plan( skip_all => 'repository checkout required' ) if !-f $doc;
 open my $in, q{<}, $doc or croak "Cannot open $doc: $OS_ERROR";
 local $INPUT_RECORD_SEPARATOR = undef;
 my $text = <$in>;

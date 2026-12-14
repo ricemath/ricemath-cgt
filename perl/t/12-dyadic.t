@@ -3,7 +3,6 @@
 use strict;
 use warnings;
 
-use Cwd qw(abs_path);
 use File::Spec;
 use FindBin qw($Bin);
 use lib File::Spec->catdir( $Bin, 'lib' );
@@ -16,7 +15,6 @@ require Fixture;
 Fixture->import(qw(read_rows close_abs close_rel));
 require Math::RiceMath::Cgt::Dyadic;
 
-my $repo = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my $D    = 'Math::RiceMath::Cgt::Dyadic';
 my $IM   = 'Math::RiceMath::Cgt::Error::InvalidInput';
 my $NV   = 'Math::RiceMath::Cgt::Error::NoValue';
@@ -86,14 +84,13 @@ is( $IM->new( name   => 'a', reason => 'x' ) . q{}, 'invalid input a: x',
 # Replay: every fixture row is read; every dyadic text in them round-trips.
 my %count;
 my $replayed = 0;
-my $dir      = File::Spec->catdir( $repo, 'tests' );
 my %want     = (
-    File::Spec->catfile( $dir, 'fixtures', 'exact.tsv' )        => 1961,
-    File::Spec->catfile( $dir, 'data',     'green_graph.tsv' )  => 45,
-    File::Spec->catfile( $dir, 'data',     'hex_games.tsv' )    => 53,
-    File::Spec->catfile( $dir, 'data',     'nim128.tsv' )       => undef,
-    File::Spec->catfile( $dir, 'data',     'nim_log.tsv' )      => undef,
-    File::Spec->catfile( $dir, 'data',     'nim_variants.tsv' ) => undef,
+    File::Spec->catfile( $Bin, 'fixtures', 'exact.tsv' )        => 1961,
+    File::Spec->catfile( $Bin, 'fixtures', 'green_graph.tsv' )  => 45,
+    File::Spec->catfile( $Bin, 'fixtures', 'hex_games.tsv' )    => 53,
+    File::Spec->catfile( $Bin, 'fixtures', 'nim128.tsv' )       => undef,
+    File::Spec->catfile( $Bin, 'fixtures', 'nim_log.tsv' )      => undef,
+    File::Spec->catfile( $Bin, 'fixtures', 'nim_variants.tsv' ) => undef,
 );
 for my $file ( sort keys %want ) {
     my $rows = read_rows($file);
@@ -106,7 +103,7 @@ my %arg_dyadic
     = map { $_ => 1 } qw(birthday sign_expansion thermograph_of_number canonical_options);
 my $texts = 0;
 my @fail;
-for my $row ( @{ $count{ File::Spec->catfile( $dir, 'fixtures', 'exact.tsv' ) } } ) {
+for my $row ( @{ $count{ File::Spec->catfile( $Bin, 'fixtures', 'exact.tsv' ) } } ) {
     my ( $f, @text ) = ( $row->{function} );
     my @args = split /;/xms, defined $row->{args} ? $row->{args} : q{};
     push @text, $args[0]                    if $arg_dyadic{$f};

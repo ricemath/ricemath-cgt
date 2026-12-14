@@ -10,6 +10,7 @@ use English    qw(-no_match_vars);
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+use File::Compare qw(compare);
 
 # Load at runtime so perl -c also works without the optional test dependency.
 require Test2::V0;
@@ -21,13 +22,20 @@ open my $manifest_file, q{<}, $manifest_path or croak "Cannot open MANIFEST: $OS
 my @manifest = <$manifest_file>;
 close $manifest_file or croak "Cannot close MANIFEST: $OS_ERROR";
 chomp @manifest;
+# MakeMaker adds metadata to archives and build products during make test.
+my $generated = qr{\A (?: META\.(?:yml|json) | MYMETA\.(?:yml|json) ) \z}xms;
+@manifest = grep { $_ !~ $generated } @manifest;
 
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             if ( -f $File::Find::name ) {
-                push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+                my $rel = join q{/}, File::Spec->splitdir(
+                    File::Spec->abs2rel( $File::Find::name, $dist ) );
+                return if $rel =~ $generated;
+                return if $rel =~ m{\A (?: blib/ | Makefile(?:\.old)? \z | pm_to_blib \z )}xms;
+                push @files, $rel;
             }
             return;
         },
@@ -41,17 +49,6 @@ for my $file (@manifest) {
 }
 
 my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
-open my $cargo_file, q{<}, $cargo_path or croak "Cannot open Cargo.toml: $OS_ERROR";
-my $version;
-while ( my $line = <$cargo_file> ) {
-    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-        $version = $1;
-        last;
-    }
-}
-close $cargo_file or croak "Cannot close Cargo.toml: $OS_ERROR";
-ok( defined $version, q{Cargo.toml declares a version} );
-
 require Math::RiceMath::Cgt;
 require version;
 # Given the release version, when parsed, then it uses strict CPAN syntax.
@@ -60,7 +57,28 @@ is( $Math::RiceMath::Cgt::VERSION, q{v0.1.1}, q{release version} );
 for my $file (qw(Changes LICENSE README.md)) {
     ok( -f File::Spec->catfile( $dist, $file ), "standalone release includes $file" );
 }
-is( $Math::RiceMath::Cgt::VERSION, $version, q{Perl and Cargo versions agree} );
+if ( -f $cargo_path ) {
+    open my $cargo_file, q{<}, $cargo_path or croak "Cannot open Cargo.toml: $OS_ERROR";
+    my $version;
+    while ( my $line = <$cargo_file> ) {
+        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+            $version = $1;
+            last;
+        }
+    }
+    close $cargo_file or croak "Cannot close Cargo.toml: $OS_ERROR";
+    ok( defined $version, q{Cargo.toml declares a version} );
+    is( version->parse($Math::RiceMath::Cgt::VERSION), version->parse("v$version"),
+        q{Perl and Cargo versions agree} );
+}
+# Given bundled fixtures, when in a checkout, then each matches its generated source.
+for my $file (qw(exact.tsv green_graph.tsv hex_games.tsv nim128.tsv nim_log.tsv nim_variants.tsv)) {
+    my $source = File::Spec->catfile( $dist, q{..}, q{tests},
+        $file eq q{exact.tsv} ? q{fixtures} : q{data}, $file );
+    next if !-d File::Spec->catdir( $dist, q{..}, q{tests}, q{fixtures} );
+    is( compare( File::Spec->catfile( $Bin, q{fixtures}, $file ), $source ), 0,
+        "bundled fixture equals source: $file" );
+}
 is( \@Math::RiceMath::Cgt::EXPORT_OK,
     [   qw(Math::RiceMath::Cgt::Error Math::RiceMath::Cgt::Dyadic
             blue_red_string_value green_tree_value green_graph_value

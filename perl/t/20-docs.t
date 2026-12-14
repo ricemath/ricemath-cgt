@@ -17,6 +17,7 @@ Test2::V0->import;
 my $dist   = abs_path( File::Spec->catdir( $Bin, q{..} ) );
 my $script = File::Spec->catfile( $dist, q{examples}, q{example.pl} );
 my $doc    = File::Spec->catfile( $dist, q{..}, q{docs}, q{perl.md} );
+plan( skip_all => 'repository checkout required' ) if !-f $doc;
 my $marker = q{<!-- expected output of perl/examples/example.pl -->};
 
 sub slurp {

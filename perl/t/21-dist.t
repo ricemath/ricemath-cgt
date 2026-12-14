@@ -20,6 +20,9 @@ Test2::V0->import;
 
 my $dist = abs_path( File::Spec->catdir( $Bin, q{..} ) );
 
+plan( skip_all => 'repository checkout required' )
+    if !-f File::Spec->catfile( $dist, q{..}, q{perl}, q{Makefile.PL} );
+
 # Run a command in a directory; return its exit status and its combined output.
 sub run_in {
     my ( $dir, @command ) = @_;
@@ -70,6 +73,8 @@ unlike( $output, qr{Not\ in\ MANIFEST|No\ such\ file}xms, q{distcheck finds no m
 
 ( $status, $output ) = run_in( $copy, $make, q{dist} );
 is( $status, 0, q{make dist works} ) or diag($output);
+ok( -f File::Spec->catfile( $copy, q{Math-RiceMath-Cgt-v0.1.1.tar.gz} ),
+    q{archive has the strict release version} );
 my @tarballs = glob File::Spec->catfile( $copy, q{Math-RiceMath-Cgt-*.tar.gz} );
 is( scalar @tarballs, 1, q{make dist wrote one tarball} );
 
