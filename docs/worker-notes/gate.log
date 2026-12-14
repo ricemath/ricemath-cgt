@@ -934,3 +934,432 @@ test r3_fuzz_surreal_never_panics ... ok
 test r3_fuzz_nimfield_never_panics ... ok
 test r3_fuzz_games_and_strings_never_panic ... ok
 test d4_18_determinism ... ok
+test d4_4_sqrt_trace ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.66s
+
+     Running tests/thermograph.rs (target/debug/build/ricemath-cgt/80c9ac7a15d274ab/out/thermograph-80c9ac7a15d274ab)
+
+running 9 tests
+test route_p_empty_option_lists ... ok
+test route_p_left_wall_above_right_wall ... ok
+test route_p_negative_game_mirrors ... ok
+test route_p_number_options ... ok
+test common::common_parsers_are_used ... ok
+test replay_thermograph ... ok
+test route_p_numbers ... ok
+test replay_thermograph_of_number ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/wythoff.rs (target/debug/build/ricemath-cgt/7a31d7216537cbba/out/wythoff-7a31d7216537cbba)
+
+running 8 tests
+test full_width_boundaries ... ok
+test complementary_pairs ... ok
+test common::common_parsers_are_used ... ok
+test replay_wythoff_winning_move ... ok
+test replay_is_wythoff_p_position ... ok
+test replay_wythoff_pair ... ok
+test common::common_formatters_are_used ... ok
+test small_positions_and_best_moves ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-cgt-capi/1e991d14aee340ea/out/ricemath_cgt_capi-1e991d14aee340ea)
+
+running 20 tests
+test tests::birthday_value ... ok
+test tests::c_input_details_and_validation_order ... ok
+test tests::copy_text_zero_short_and_exact_capacity ... ok
+test tests::core_faults_and_utf8 ... ok
+test tests::detail_layout ... ok
+test tests::dyadic_conversion ... ok
+test tests::error_codes_keep_marker ... ok
+test tests::error_details_and_success_reset ... ok
+test tests::null_pointers ... ok
+test tests::positions_games_errors ... ok
+test tests::panic_gives_4 ... ok
+test tests::positions_games_layouts ... ok
+test tests::names_kind_version_layout ... ok
+test tests::positions_games_values ... ok
+test tests::surreal_error_details ... ok
+test tests::wythoff_values ... ok
+test tests::surreal_values ... ok
+test tests::details_are_owned_by_each_thread ... ok
+test tests::games_values ... ok
+test tests::nim_values_equal_core ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/mutants_10_u128_of.rs (target/debug/build/ricemath-cgt-capi/3ea575505db81dc2/out/mutants_10_u128_of-3ea575505db81dc2)
+
+running 2 tests
+test error_text_truncates_three_and_four_byte_characters ... ok
+test highest_exponent_bit_matches_core_power ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_11_u128_of.rs (target/debug/build/ricemath-cgt-capi/64b349dc7d30852b/out/mutants_11_u128_of-64b349dc7d30852b)
+
+running 1 test
+test every_input_bit_and_full_width_boundaries_match_core_product ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/mutants_12_u128_of.rs (target/debug/build/ricemath-cgt-capi/98b7248e7a0066bc/out/mutants_12_u128_of-98b7248e7a0066bc)
+
+running 1 test
+test exponent_carry_between_halves_matches_core_power ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_13_u128_of.rs (target/debug/build/ricemath-cgt-capi/1c7647bb5826c584/out/mutants_13_u128_of-1c7647bb5826c584)
+
+running 1 test
+test square_byte_patterns_and_half_boundaries_match_core ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_14_u128_of.rs (target/debug/build/ricemath-cgt-capi/443096f72edce331/out/mutants_14_u128_of-443096f72edce331)
+
+running 1 test
+test product_preserves_each_input_bit_and_half_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/mutants_15_u128_of.rs (target/debug/build/ricemath-cgt-capi/821f7d2fcc8b68e2/out/mutants_15_u128_of-821f7d2fcc8b68e2)
+
+running 1 test
+test square_matches_core_for_each_bit_and_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_16_u128_of.rs (target/debug/build/ricemath-cgt-capi/fb8bfb80ac5eefb4/out/mutants_16_u128_of-fb8bfb80ac5eefb4)
+
+running 1 test
+test mixed_halves_and_boundaries_square_like_core ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_17_u128_of.rs (target/debug/build/ricemath-cgt-capi/1602abfaa14661c1/out/mutants_17_u128_of-1602abfaa14661c1)
+
+running 1 test
+test mixed_half_products_match_core_and_clear_detail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_18_u128_of.rs (target/debug/build/ricemath-cgt-capi/9134a4352a6e45f8/out/mutants_18_u128_of-9134a4352a6e45f8)
+
+running 3 tests
+test mixed_half_square_matches_core ... ok
+test mixed_half_power_matches_core ... ok
+test mixed_half_inverse_matches_core ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/mutants_19_u128_of.rs (target/debug/build/ricemath-cgt-capi/db757759c55f5a6d/out/mutants_19_u128_of-db757759c55f5a6d)
+
+running 2 tests
+test zero_halves_inverse_is_invalid_input ... ok
+test low_only_times_high_only_product_matches_core ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_1_green_graph.rs (target/debug/build/ricemath-cgt-capi/4cb4462006b128ad/out/mutants_1_green_graph-4cb4462006b128ad)
+
+running 5 tests
+test all_error_kinds_decode_full_codes ... ok
+test flat_graph_rejects_odd_and_oversized_lengths ... ok
+test flat_graph_label_errors_match_core_and_nulls_keep_output ... ok
+test flat_graph_values_match_core_at_inclusive_limit ... ok
+test u128_inputs_preserve_both_halves_through_c_exports ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mutants_20_u128_of.rs (target/debug/build/ricemath-cgt-capi/d7e602aca486c17a/out/mutants_20_u128_of-d7e602aca486c17a)
+
+running 1 test
+test single_half_inverse_matches_core_and_round_trips ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/mutants_21_u128_of.rs (target/debug/build/ricemath-cgt-capi/627d2664981a8c32/out/mutants_21_u128_of-627d2664981a8c32)
+
+running 2 tests
+test both_half_square_matches_core ... ok
+test both_half_power_matches_core ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/mutants_22_u128_of.rs (target/debug/build/ricemath-cgt-capi/22b3b85689ee84ad/out/mutants_22_u128_of-22b3b85689ee84ad)
+
+running 2 tests
+test both_half_square_matches_core ... ok
+test both_half_power_matches_core ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/mutants_23_u128_of.rs (target/debug/build/ricemath-cgt-capi/ee623c9675e7a347/out/mutants_23_u128_of-ee623c9675e7a347)
+
+running 2 tests
+test both_half_square_matches_core ... ok
+test both_half_power_matches_core ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/mutants_7_u128_of.rs (target/debug/build/ricemath-cgt-capi/264224a08c9a7c21/out/mutants_7_u128_of-264224a08c9a7c21)
+
+running 2 tests
+test half_boundaries_and_equal_halves_match_core_product ... ok
+test every_input_bit_reaches_the_core_square ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_8_u128_of.rs (target/debug/build/ricemath-cgt-capi/d5905592bb844f9d/out/mutants_8_u128_of-d5905592bb844f9d)
+
+running 1 test
+test half_boundaries_match_core_through_exported_product ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-cgt-capi/c2129fbf64a3aac8/out/replay-c2129fbf64a3aac8)
+
+running 5 tests
+test tests::every_header_export_has_an_executed_test ... ok
+test tests::replay_all_scoped_functions ... ok
+test tests::oracle_replay_rejects_a_corrupted_stream ... ok
+test tests::oracle_three_arithmetic_exports ... ok
+test tests::replay_four_threads_three_rounds ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.16s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-cgt-wasm/d5bb2be0baad6294/out/ricemath_cgt_wasm-d5bb2be0baad6294)
+
+running 7 tests
+test tests::core_errors_give_c_codes ... ok
+test tests::names_count ... ok
+test tests::exports_keep_state ... ok
+test tests::positions_games_bits ... ok
+test tests::wrong_calls_give_100 ... ok
+test tests::surreal_thermograph_wythoff_bits ... ok
+test tests::hackenbush_nim_nimfield_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+   Doc-tests ricemath_cgt
+
+running 57 tests
+test src/dyadic.rs - dyadic::Dyadic::checked_add (line 218) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_half (line 301) ... ok
+test src/dyadic.rs - dyadic::Dyadic::floor (line 169) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_sub (line 246) ... ok
+test src/dyadic.rs - dyadic::Dyadic (line 18) ... ok
+test src/dyadic.rs - dyadic::Dyadic::from_int (line 78) ... ok
+test src/dyadic.rs - dyadic::Dyadic::exponent (line 124) ... ok
+test src/dyadic.rs - dyadic::Dyadic::checked_neg (line 274) ... ok
+test src/hackenbush.rs - hackenbush::blue_red_string_value (line 52) ... ok
+test src/dyadic.rs - dyadic::Dyadic::new (line 56) ... ok
+test src/dyadic.rs - dyadic::Dyadic::is_integer (line 146) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_half (line 406) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_add (line 328) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_neg (line 380) ... ok
+test src/dyadic.rs - dyadic::Dyadic::try_sub (line 354) ... ok
+test src/dyadic.rs - dyadic::Dyadic::numerator (line 101) ... ok
+test src/hackenbush.rs - hackenbush::green_tree_value (line 128) ... ok
+test src/nim.rs - nim::nim_square (line 80) ... ok
+test src/nim.rs - nim::nim_product (line 51) ... ok
+test src/hackenbush.rs - hackenbush::green_graph_value (line 250) ... ok
+test src/nimfield.rs - nimfield::nim_is_primitive (line 232) ... ok
+test src/nimfield.rs - nimfield::nim_power_128 (line 287) ... ok
+test src/nimfield.rs - nimfield::nim_product_128 (line 249) ... ok
+test src/nimfield.rs - nimfield::nim_square_128 (line 271) ... ok
+test src/nim.rs - nim::nim_power (line 106) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_grundy (line 203) ... ok
+test src/nimfield.rs - nimfield::nim_sqrt (line 52) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/nimpos.rs - nimpos::lasker_nim_is_p_position (line 226) ... ok
+test src/nim.rs - nim::nim_inverse (line 145) ... ok
+test src/nimfield.rs - nimfield::nim_trace (line 82) ... ok
+test src/nimpos.rs - nimpos::misere_nim_is_p_position (line 83) ... ok
+test src/nimpos.rs - nimpos::staircase_nim_winning_move (line 151) ... ok
+test src/nimpos.rs - nimpos::moore_nim_is_p_position (line 117) ... ok
+test src/octal.rs - octal::hex_grundy (line 226) ... ok
+test src/nimpos.rs - nimpos::nim_winning_move (line 53) ... ok
+test src/octal.rs - octal::octal_grundy (line 59) ... ok
+test src/subtraction.rs - subtraction::subtraction_grundy (line 74) ... ok
+test src/subtraction.rs - subtraction::subtraction_period (line 143) ... ok
+test src/surreal.rs - surreal::birthday (line 57) ... ok
+test src/surreal.rs - surreal::canonical_options (line 269) ... ok
+test src/surreal.rs - surreal::sign_expansion (line 164) ... ok
+test src/surreal.rs - surreal::from_sign_expansion (line 223) ... ok
+test src/octal.rs - octal::octal_period (line 94) ... ok
+test src/surreal.rs - surreal::simplest_between (line 96) ... ok
+test src/thermograph.rs - thermograph::Thermograph::mast (line 48) ... ok
+test src/thermograph.rs - thermograph::Thermograph::left_wall (line 101) ... ok
+test src/thermograph.rs - thermograph::Thermograph::temperature (line 74) ... ok
+test src/thermograph.rs - thermograph::Thermograph::right_wall (line 128) ... ok
+test src/nimfield.rs - nimfield::nim_discrete_log (line 155) ... ok
+test src/thermograph.rs - thermograph::thermograph_of_number (line 277) ... ok
+test src/wythoff.rs - wythoff::wythoff_pair (line 91) ... ok
+test src/wythoff.rs - wythoff::wythoff_winning_move (line 175) ... ok
+test src/wythoff.rs - wythoff::is_wythoff_p_position (line 125) ... ok
+test src/thermograph.rs - thermograph::thermograph (line 328) ... ok
+test src/nimfield.rs - nimfield::nim_order (line 118) ... ok
+test src/nimfield.rs - nimfield::nim_inverse_128 (line 310) ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 0.93s; merged doctests compilation took 0.86s
+   Doc-tests ricemath_cgt_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_cgt_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report is current
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.85s
+     Running unittests src/lib.rs (target/debug/build/ricemath-cgt/a327100ca9114a5e/out/ricemath_cgt-a327100ca9114a5e)
+
+running 13 tests
+test dyadic::tests::arithmetic_is_exact_or_none ... ok
+test dyadic::tests::lowest_terms_and_text ... ok
+test dyadic::tests::order ... ok
+test error::tests::helpers ... ok
+test hackenbush::tests::ground_low_link_starts_at_its_discovery_time ... ok
+test octal::tests::parse_code_returns_digits_and_zero_padding ... ok
+test subtraction::tests::transition_budget_accepts_limit_and_rejects_later_steps ... ok
+test nim::tests::fermat_squares ... ok
+test tests::version_is_set ... ok
+test wythoff::tests::consider_ranks_by_total_then_first_heap ... ok
+test thermograph::tests::crossing_excludes_the_existing_right_endpoint ... ok
+test nimfield::tests::prime_log_returns_the_reduced_exponent ... ok
+test nim::tests::small_field ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-cgt/168b8aba0ca03a8a/out/doc_examples-168b8aba0ca03a8a)
+
+running 17 tests
+test guide_index_covers_readme_tasks ... ok
+test guide_blocks_are_mirrored ... ok
+test nim_winning_moves_block_1 ... ok
+test hackenbush_values_block_1 ... ok
+test package_metadata_meets_search_limits ... ok
+test readme_quick_start_block_1 ... ok
+test subtraction_game_grundy_values_block_1 ... ok
+test readme_sections_follow_task_order ... ok
+test surreal_numbers_block_1 ... ok
+test thermograph_mean_and_temperature_block_1 ... ok
+test wythoff_winning_moves_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_every_root_function_and_mirrors_example ... ok
+test octal_game_grundy_values_block_1 ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test nimber_arithmetic_block_1 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-cgt/3fbc23365337a1c9/out/fixtures-3fbc23365337a1c9)
+
+running 6 tests
+test the_hard_error_cases_have_rows ... ok
+test common::common_parsers_are_used ... ok
+test value_rows_have_values_and_error_rows_have_none ... ok
+test the_file_holds_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-cgt/92b519e992b5e646/out/fn_docs-92b519e992b5e646)
+
+running 5 tests
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test given_crate_sources_when_gate_checker_runs_then_passes ... ok
+test given_missing_required_sections_when_checked_then_reports_each_heading ... ok
+test given_rust_sources_when_checked_then_only_attached_unfenced_headings_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/green_graph.rs (target/debug/build/ricemath-cgt/8927aca1136b8b05/out/green_graph-8927aca1136b8b05)
+
+running 4 tests
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test replay_green_graph_value ... ok
+test trees_and_graph_symmetries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/hackenbush.rs (target/debug/build/ricemath-cgt/738a617d9c07f546/out/hackenbush-738a617d9c07f546)
+
+running 12 tests
+test colour_swap_negates_the_value ... ok
+test exponent_above_62_is_no_value ... ok
+test green_bad_parent_is_invalid_input ... ok
+test short_strings_match_berlekamp ... ok
+test single_colour_is_plus_or_minus_n ... ok
+test green_two_stalks_are_nim_sum ... ok
+test green_stalk_is_its_length ... ok
+test green_ground_edges_are_parity ... ok
+test replay_blue_red_string_value ... ok
+test replay_green_tree_value ... ok
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/hex_games.rs (target/debug/build/ricemath-cgt/08bc3ae2da1a3b6d/out/hex_games-08bc3ae2da1a3b6d)
+
+running 6 tests
+test invalid_codes_preserve_output ... ok
+test common::common_parsers_are_used ... ok
+test octal_games_agree ... ok
+test common::common_formatters_are_used ... ok
+test replay_hex_games ... ok
+test splitting_and_prefixes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-cgt/9abf1d472dbe39cb/out/lint_standard-9abf1d472dbe39cb)
+
+running 4 tests
+test common::common_parsers_are_used ... ok
+test common::common_formatters_are_used ... ok
+test given_invalid_lint_changes_when_self_test_runs_then_each_change_is_rejected ... ok
+test given_repository_when_lint_checker_runs_then_configuration_and_baselines_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.92s
+
+     Running tests/mutants_10_wythoff_nimfield.rs (target/debug/build/ricemath-cgt/cd5e67352c515d7d/out/mutants_10_wythoff_nimfield-cd5e67352c515d7d)
+
+running 4 tests
+test sign_expansion_of_zero_is_empty_and_round_trips ... ok
+test staircase_no_move_when_odd_steps_sum_to_zero ... ok
+test hex_grundy_small_code ... ok
+test nim_power_and_log_stop_at_zero_exponent ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_11_wythoff_nimfield.rs (target/debug/build/ricemath-cgt/7bb0b355b533e8d3/out/mutants_11_wythoff_nimfield-7bb0b355b533e8d3)
+
+running 5 tests
+test staircase_moves_on_even_and_odd_indexes ... ok
+test sign_expansion_of_minus_one_round_trips ... ok
+test wythoff_small_positions ... ok
+test nim_product_has_field_laws_on_overlapping_halves ... ok
