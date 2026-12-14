@@ -4,7 +4,6 @@ use strict;
 use warnings;
 
 use Carp    qw(croak);
-use Cwd     qw(abs_path);
 use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
@@ -15,7 +14,6 @@ Test2::V0->import;
 require Math::RiceMath::Cgt;
 Math::RiceMath::Cgt->import(qw(blue_red_string_value green_tree_value green_graph_value));
 
-my $repo  = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my %calls = (
     blue_red_string_value => sub {
         my ($s) = @_;
@@ -55,8 +53,8 @@ sub fixture_rows {
 my ( %counts, %errors, %independent );
 
 # Given the generated rows, when replayed, then every exact field or typed error agrees.
-for my $file ( [ 'fixtures', 'exact.tsv' ], [ 'data', 'green_graph.tsv' ] ) {
-    for my $row ( @{ fixture_rows( File::Spec->catfile( $repo, 'tests', @{$file} ) ) } ) {
+for my $file ( 'exact.tsv', 'green_graph.tsv' ) {
+    for my $row ( @{ fixture_rows( File::Spec->catfile( $Bin, 'fixtures', $file ) ) } ) {
         my $f = $row->{function};
         next if !exists $calls{$f};
         $counts{$f}++;
