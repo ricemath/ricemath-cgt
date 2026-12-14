@@ -223,6 +223,10 @@ The nim power of C<$a> to the unsigned exponent C<$e> below 2**128.
 The multiplicative nim inverse of C<$a> below 2**128. The inverse of 0
 throws C<InvalidInput> with name C<a>.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.
