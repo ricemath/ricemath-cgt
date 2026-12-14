@@ -34,13 +34,6 @@ func pageExamples(t *testing.T) []pageExample {
 	return found
 }
 
-func goTool() string {
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
-	}
-	return filepath.Join(os.Getenv("GOROOT"), "bin", "go")
-}
-
 // runPageProgram runs a main program in a temporary folder inside this module.
 func runPageProgram(t *testing.T, source string) string {
 	t.Helper()
@@ -52,7 +45,8 @@ func runPageProgram(t *testing.T, source string) string {
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(goTool(), "run", "./"+filepath.Base(dir)) //nolint:gosec // the test runs a program it wrote itself
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s\n%s", err, out, source)
