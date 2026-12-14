@@ -1,0 +1,1 @@
+Plan: create docs/matlab.md (missing today) and rewrite docs/excel.md with per-function sections via a generator in /tmp; examples from fixtures/exact.tsv; add doc tests. Light edit docs/excel-xll.md links.
