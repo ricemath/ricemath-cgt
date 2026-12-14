@@ -24,7 +24,7 @@ is
    function Display (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
+         when Invalid_Input         =>
             return "invalid input " & E.Name & ": " & E.Reason;
 
          when Ricemath_Cgt.No_Value =>

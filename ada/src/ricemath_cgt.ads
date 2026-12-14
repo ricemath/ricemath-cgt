@@ -1,5 +1,6 @@
 --  Ricemath_Cgt: the error values and the public constants of the crate.
 --  Source of truth: src/ of the Rust crate (error, dyadic, thermograph).
+
 package Ricemath_Cgt
   with SPARK_Mode => On, Pure
 is
@@ -9,8 +10,11 @@ is
    type Error_Kind is (Invalid_Input, No_Value);
 
    --  An error is a value. Name is empty for No_Value.
-   type Error (Kind : Error_Kind; Name_Len : Natural; Reason_Len : Natural) is
-   record
+   type Error
+     (Kind       : Error_Kind;
+      Name_Len   : Natural;
+      Reason_Len : Natural)
+   is record
       Name   : String (1 .. Name_Len);
       Reason : String (1 .. Reason_Len);
    end record;

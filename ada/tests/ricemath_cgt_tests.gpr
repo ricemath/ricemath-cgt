@@ -10,6 +10,6 @@ project Ricemath_Cgt_Tests is
 
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnata", "-gnatVa", "-gnaty", "-ffp-contract=off", "-O1");
+        ("-gnat2022", "-gnata", "-gnatVa", "-ffp-contract=off", "-O1");
    end Compiler;
 end Ricemath_Cgt_Tests;
