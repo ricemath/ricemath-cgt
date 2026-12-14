@@ -11,7 +11,7 @@ from pathlib import Path
 PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE))
 
-import pyrmathcgt  # noqa: E402
+pyrmathcgt = importlib.import_module("pyrmathcgt")
 
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 FENCE = re.compile(r"^( *)```(\w*)\n(.*?)^\1```$", re.DOTALL | re.MULTILINE)
