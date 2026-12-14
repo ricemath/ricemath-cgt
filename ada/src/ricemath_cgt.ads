@@ -2,7 +2,7 @@
 --  Source of truth: src/ of the Rust crate (error, dyadic, thermograph).
 
 package Ricemath_Cgt
-  with SPARK_Mode => On, Pure
+  with SPARK_Mode => On
 is
    --  Longest name or reason an error can hold.
    Max_Text : constant := 1_000_000;
@@ -61,4 +61,20 @@ is
 
    Zero : constant Dyadic := (Num => 0, Exp => 0);
    One  : constant Dyadic := (Num => 1, Exp => 0);
+
+   --  Constants as values of the float type Real.
+   generic
+      type Real is digits <>;
+   package Real_Constants with SPARK_Mode => Off is
+      --  Rust builds a constant from an f64; here it is Real (C64).
+      C64_Max_Exp : constant Long_Float := 62.0;
+
+      Max_Exp_Real    : constant Real := Real (C64_Max_Exp);
+      Max_Points_Real : constant Real := Real (Long_Float (Max_Points));
+      Zero_Real       : constant Real := Real (Long_Float (Zero.Num));
+      One_Real        : constant Real := Real (Long_Float (One.Num));
+   end Real_Constants;
+
+   package Float_Constants is new Real_Constants (Real => Float);
+   package Long_Float_Constants is new Real_Constants (Real => Long_Float);
 end Ricemath_Cgt;
