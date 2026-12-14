@@ -316,6 +316,9 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH="target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "C library: every function example of docs/c-api.md runs and prints the text block after it"
+bash capi/tests/doc_examples.sh target/release/libricemath_cgt_capi.a
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
