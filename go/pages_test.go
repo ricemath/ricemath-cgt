@@ -22,8 +22,9 @@ var pageBlocks = regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```\n"
 func pageExamples(t *testing.T) []pageExample {
 	t.Helper()
 	text, _, _ := strings.Cut(goFile(t, "README.md"), "\n## Technical notes")
-	var found []pageExample
-	for _, m := range pageBlocks.FindAllStringSubmatchIndex(text, -1) {
+	blocks := pageBlocks.FindAllStringSubmatchIndex(text, -1)
+	found := make([]pageExample, 0, len(blocks))
+	for _, m := range blocks {
 		found = append(found, pageExample{
 			code: text[m[2]:m[3]],
 			want: strings.TrimSuffix(text[m[4]:m[5]], "\n"),
@@ -47,11 +48,11 @@ func runPageProgram(t *testing.T, source string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.RemoveAll(dir)
+	defer func() { _ = os.RemoveAll(dir) }()
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(goTool(), "run", "./"+filepath.Base(dir))
+	cmd := exec.Command(goTool(), "run", "./"+filepath.Base(dir)) //nolint:gosec // the test runs a program it wrote itself
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s\n%s", err, out, source)
