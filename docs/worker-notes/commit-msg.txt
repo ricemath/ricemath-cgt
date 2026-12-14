@@ -1,0 +1,3 @@
+CGT-CPAN-POD-STANDARD: CPAN-standard POD, AUTHOR sections and t/22-pod.t
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
