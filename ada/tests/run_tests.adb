@@ -65,6 +65,107 @@ procedure Run_Tests is
         (L.Zero_Real = 0.0 and then L.One_Real = 1.0, "Long_Float Zero One");
    end Test_Real;
 
+   Fixture_Path : constant String := "tests/fixtures/exact.tsv";
+
+   --  The row count named in the file header and the count of other lines, as the
+   --  Go reader finds them (comment lines skipped, the column line not a row).
+   procedure Count_Lines (Header_Rows : out Natural; Data_Rows : out Integer) is
+      File : Ada.Text_IO.File_Type;
+   begin
+      Header_Rows := 0;
+      Data_Rows := -1;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Fixture_Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Stop : constant Natural := Ada.Strings.Fixed.Index (Line, " rows");
+         begin
+            if Line (Line'First) /= '#' then
+               Data_Rows := Data_Rows + 1;
+            elsif Line'Length > 8 and then Line (1 .. 8) = "# file: " then
+               declare
+                  Semi : constant Natural :=
+                    Ada.Strings.Fixed.Index
+                      (Line, ";", Going => Ada.Strings.Backward);
+               begin
+                  Header_Rows := Natural'Value (Line (Semi + 1 .. Stop - 1));
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+   end Count_Lines;
+
+   procedure Test_Fixture_Rows is
+      Header_Rows : Natural;
+      Data_Rows   : Integer;
+      T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
+   begin
+      Count_Lines (Header_Rows, Data_Rows);
+      Assert (Header_Rows > 1000, "header row count");
+      Assert (Natural (T.Rows.Length) = Data_Rows, "rows equal data lines");
+      Assert (Natural (T.Rows.Length) = Header_Rows, "rows equal header count");
+      Assert (Natural (T.Columns.Length) = 6, "six columns");
+      Assert (Fixture_Reader.Col (T, "x") = 6, "column x");
+   end Test_Fixture_Rows;
+
+   procedure Test_Bad_Row is
+      use type Ada.Containers.Count_Type;
+      Tab : constant Character := ASCII.HT;
+   begin
+      declare
+         T : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse
+             ("t.tsv",
+              "# c" & ASCII.LF & "a" & Tab & "b" & ASCII.CR & ASCII.LF
+              & Tab & "NaN" & ASCII.LF & "-inf" & Tab & ASCII.LF);
+      begin
+         Assert (T.Rows.Length = 2, "two rows");
+         Assert (Fixture_Reader.Field (T.Rows (1), 1) = "", "empty field");
+         Assert (Fixture_Reader.Field (T.Rows (1), 2) = "NaN", "NaN text");
+         Assert (Fixture_Reader.Field (T.Rows (2), 1) = "-inf", "inf text");
+         Assert (Fixture_Reader.Field (T.Rows (2), 2) = "", "last empty");
+      end;
+      begin
+         declare
+            T : constant Fixture_Reader.Table :=
+              Fixture_Reader.Parse
+                ("t.tsv", "# c" & ASCII.LF & "a" & Tab & "b" & ASCII.LF
+                 & "1" & Tab & "2" & ASCII.LF & "3" & ASCII.LF);
+         begin
+            Assert (False, "bad row accepted" & T.Rows.Length'Image);
+         end;
+      exception
+         when E : Fixture_Reader.Fixture_Error =>
+            Assert
+              (Ada.Exceptions.Exception_Message (E)
+               = "t.tsv line 4: got 1 fields, want 2",
+               "message: " & Ada.Exceptions.Exception_Message (E));
+      end;
+   end Test_Bad_Row;
+
+   function Wrong
+     (Args : Fixture_Reader.Field_Vectors.Vector) return Fixture_Reader.Result
+   is
+      pragma Unreferenced (Args);
+      R : Fixture_Reader.Result;
+   begin
+      R.Values.Append ("wrong");
+      return R;
+   end Wrong;
+
+   procedure Test_Replay is
+      T   : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
+      Rep : constant Fixture_Reader.Report :=
+        Fixture_Reader.Replay (T, "nim_product", Wrong'Unrestricted_Access);
+   begin
+      Assert (Rep.Rows > 0, "replay found rows");
+      Assert
+        (Rep.Failures >= Rep.Rows - Rep.Error_Rows
+         and then Rep.Failures <= Rep.Rows + Rep.X_Rows,
+         "wrong function fails every value row");
+   end Test_Replay;
+
    procedure Run (Name : String; Test : not null access procedure) is
    begin
       Test.all;
@@ -80,6 +181,9 @@ begin
    Run ("Error texts equal Rust", Test_Errors'Access);
    Run ("Constants equal Rust", Test_Constants'Access);
    Run ("Constants for Float, Long_Float", Test_Real'Access);
+   Run ("Fixture reader row counts", Test_Fixture_Rows'Access);
+   Run ("Fixture reader bad row", Test_Bad_Row'Access);
+   Run ("Replay rejects wrong results", Test_Replay'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

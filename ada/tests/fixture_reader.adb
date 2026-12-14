@@ -1,7 +1,9 @@
+with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
 
 package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
 
    function Split_Tabs (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -60,7 +62,7 @@ package body Fixture_Reader is
                          & " fields, want "
                          & Image (Natural (Result.Columns.Length));
                   end if;
-                  Result.Rows.Append ((Fields => Fields));
+                  Result.Rows.Append (Row'(Fields => Fields));
                end;
             end if;
          end;
