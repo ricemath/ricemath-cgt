@@ -1,0 +1,3 @@
+CGT-PAGES-6: format excel/tests/docs.test.ts for prettier
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
