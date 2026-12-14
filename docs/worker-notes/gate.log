@@ -1886,3 +1886,62 @@ perl/t/00-dist.t ......... ok
 # rows read: 2329
 perl/t/12-dyadic.t ....... ok
 perl/t/13-hackenbush.t ... ok
+perl/t/14-nim.t .......... ok
+perl/t/15-nimpos.t ....... ok
+perl/t/16-subtraction.t .. ok
+perl/t/17-thermograph.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=5191, 17 wallclock secs ( 0.70 usr  0.06 sys + 16.69 cusr  0.52 csys = 17.97 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.02s
+types check: 3 exports, 37 Functions members
+wasm replay: 2331 fixture rows with equal bits
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 5.033944
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 2 - every link starts with https://
+  ---
+  duration_ms: 2.984348
+  type: 'test'
+  ...
+# Subtest: no line names ricemath-cgt-rust, and the check names the line
+ok 3 - no line names ricemath-cgt-rust, and the check names the line
+  ---
+  duration_ms: 0.726809
+  type: 'test'
+  ...
+# Subtest: the first Node example runs on the built package and prints the expected output
+ok 4 - the first Node example runs on the built package and prints the expected output
+  ---
+  duration_ms: 1455.868658
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1590.345375
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: pyo3 package build and lint (python/pyo3)
+    Blocking waiting for file lock on build directory
