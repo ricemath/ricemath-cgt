@@ -286,7 +286,7 @@ test('CI setup provisions gate prerequisites before offline execution', (t) => {
     'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
   assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
   assert.ok(commands.includes('npm install --global typescript@5.9.3'));
-  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.6'));
   const js = commands.find((line) => line.startsWith(`npm install --prefix ${join(root, 'js')} `));
   for (const pkg of ['eslint', 'prettier', 'typescript', 'typescript-eslint', '@types/node']) {
     assert.ok(js?.split(' ').some((arg) => arg.startsWith(`${pkg}@`)), pkg);
