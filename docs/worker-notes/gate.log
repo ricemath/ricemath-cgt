@@ -1961,3 +1961,30 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathcgt/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-125145-3a9ac14077d5478588c4ac1e26bc3732/demand-6c9291283067499c8b87c62935e15e70-20261214-042930/work/target/wheels/pyrmathcgt-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+wheel: pyrmathcgt-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+...........                                                              [100%]
+11 passed in 2.19s
+wheel seconds: 19
+
+== User pages: plain words, footer and banned text
+check_pages: self-test ok
+check_pages: ok (26 functions, 18 pages looked at)
+
+== MATLAB: generated files match the C header
+MATLAB generation seconds: 0
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 8 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Lint Summary: 8 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Metric Summary: 8 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MATLAB miss_hit seconds: 1
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+MATLAB C lint seconds: 11
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+test_errors.m: 4/4 passed
