@@ -415,7 +415,7 @@ fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
 // Given the README examples, when they are built and run, then each prints the block after it.
 #[test]
 fn readme_examples_print_their_results() {
-    use std::fmt::Write as _;
+    use core::fmt::Write as _;
     let examples = readme_examples();
     assert!(examples.len() >= 28, "found {} examples", examples.len());
     let mut program = String::new();
