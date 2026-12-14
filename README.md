@@ -88,7 +88,9 @@ fn main() {
 Printed result:
 
 ```text
-?
+winning move: Some((1, 1))
+heaps after the move: [1, 1]
+move for the other player: None
 ```
 
 This program shows an error. The inverse of the nimber 0 does not exist, so the function gives `InvalidInput`.
@@ -108,7 +110,7 @@ fn main() {
 Printed result:
 
 ```text
-?
+wrong input a: the nimber 0 has no inverse
 ```
 
 ## Functions
@@ -195,7 +197,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  1
   ```
 
 - **Method:** It splits each number in two halves and multiplies the halves with the nimber rules.
@@ -227,7 +229,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  3
   ```
 
 - **Method:** It calls the nim product with the same number twice.
@@ -260,7 +262,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  1
   ```
 
 - **Method:** It squares and multiplies along the bits of the exponent.
@@ -293,7 +295,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(3)
   ```
 
 - **Method:** It raises `a` to the power 2^64 - 2.
@@ -332,7 +334,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  2
   ```
 
 - **Method:** It raises `a` to the power 2^63, which undoes squaring.
@@ -364,7 +366,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  0
   ```
 
 - **Method:** It adds (XOR) the 64 powers `a`, `a` squared, `a` to the power 4, and so on.
@@ -397,7 +399,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(3)
   ```
 
 - **Method:** It starts from 2^64 - 1 and removes each prime factor that is not needed.
@@ -429,7 +431,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Some((0, 1))
   ```
 
 - **Method:** It computes the nim sum and finds the first heap that can be reduced to cancel it.
@@ -461,7 +463,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  true
   ```
 
 - **Method:** It uses Bouton's rule: when all heaps hold at most 1 token, an odd count of 1-heaps loses; if not, a nim sum of 0 loses.
@@ -495,7 +497,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(true)
   ```
 
 - **Method:** It counts the 1-bits in each bit place over all heaps and checks that each count divides by `k + 1`.
@@ -532,7 +534,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  [0, 1, 2, 3, 0, 1, 2, 3]
   ```
 
 - **Method:** It computes each value as the mex of the values of the heaps that one move reaches.
@@ -566,7 +568,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok((0, 4))
   ```
 
 - **Method:** It follows the sequence in a window of fixed width until a window repeats.
@@ -603,7 +605,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  [0, 1, 2, 3, 1, 4, 3, 2]
   ```
 
 - **Method:** It computes each value as the mex of the values of the positions that the code allows.
@@ -639,7 +641,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(None)
   ```
 
 - **Method:** It fills the list and looks for the smallest repeat that the octal periodicity theorem proves.
@@ -672,7 +674,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  3
   ```
 
 - **Method:** An integer has its absolute value as birthday; any other number has the floor of its absolute value, plus 1, plus `k`.
@@ -719,7 +721,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(Dyadic { num: 2, exp: 0 })
   ```
 
 - **Method:** It searches the integers and then the halves, quarters and so on, until a number lies in the range.
@@ -756,7 +758,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  [1, -1, 1]
   ```
 
 - **Method:** It walks from 0 to `x` in the tree of surreal numbers and records each step.
@@ -790,7 +792,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  3/4
   ```
 
 - **Method:** It walks from 0 in the tree of surreal numbers and follows each sign.
@@ -824,7 +826,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Some(Dyadic { num: 1, exp: 1 }) Some(Dyadic { num: 1, exp: 0 })
   ```
 
 - **Method:** For `m / 2^k` with `k` at least 1, the options are `x` minus `1 / 2^k` and `x` plus `1 / 2^k`.
@@ -857,7 +859,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  1/2
   ```
 
 - **Method:** It uses Berlekamp's rule: the first run of one colour counts whole, and each later edge counts half as much as the one before.
@@ -891,7 +893,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok(2)
   ```
 
 - **Method:** It uses the colon principle: the value of a vertex is the nim sum of the values of its children, each plus 1.
@@ -924,7 +926,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Ok((4, 7))
   ```
 
 - **Method:** The smaller heap is `k` times the golden ratio, rounded down. The larger heap is the smaller one plus `k`.
@@ -957,7 +959,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  true
   ```
 
 - **Method:** It checks if the pair is one of the pairs from `wythoff_pair`.
@@ -990,7 +992,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  Some((2, 1))
   ```
 
 - **Method:** It finds a losing position that one move can reach, and it keeps the most tokens.
@@ -1024,7 +1026,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  2 -1
   ```
 
 - **Method:** It builds two vertical walls at the value of the number.
@@ -1070,7 +1072,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
   Printed result:
 
   ```text
-  ?
+  0 1
   ```
 
 - **Method:** It takes the best left walls and the best right walls of the options and follows them until they meet.
