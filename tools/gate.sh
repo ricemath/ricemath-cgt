@@ -373,6 +373,45 @@ if true; then
   rm -rf "$tmp"
 fi
 
+ADA_OBJ="$PWD/target/ada/lib"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_cgt.gpr -p -q -j2
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_cgt.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -P ricemath_cgt.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_cgt.gpr --level=2 --mode=silver -j2 --warnings=error)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && { [ -f /usr/share/gpr/aunit.gpr ] || [ -n "${GPR_PROJECT_PATH:-}" ]; }; then
+  gprbuild -P ada/tests/ricemath_cgt_tests.gpr -p -q -j2
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
 for f in "${perl_files[@]}"; do
