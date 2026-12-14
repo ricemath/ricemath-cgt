@@ -4,6 +4,9 @@
 package Ricemath_Cgt
   with SPARK_Mode => On, Pure
 is
+   --  Longest name or reason an error can hold.
+   Max_Text : constant := 1_000_000;
+
    Version : constant String := "0.1.1";
 
    --  The kinds of Error. Same variants as the Rust enum.
@@ -22,6 +25,7 @@ is
    --  The error Invalid_Input of the argument Name.
    function Invalid (Name : String; Reason : String) return Error
    with
+     Pre  => Name'Length <= Max_Text and then Reason'Length <= Max_Text,
      Post =>
        Invalid'Result.Kind = Invalid_Input
        and then Invalid'Result.Name_Len = Name'Length
@@ -30,13 +34,17 @@ is
    --  The error No_Value.
    function No_Value (Reason : String) return Error
    with
+     Pre  => Reason'Length <= Max_Text,
      Post =>
        No_Value'Result.Kind = No_Value
        and then No_Value'Result.Name_Len = 0
        and then No_Value'Result.Reason_Len = Reason'Length;
 
    --  The text of the Rust Display of the error.
-   function Display (E : Error) return String;
+   function Display (E : Error) return String
+   with
+     Pre  => E.Name_Len <= Max_Text and then E.Reason_Len <= Max_Text,
+     Post => Display'Result'First = 1;
 
    --  The status of a call: a result or an error.
    type Status (Ok : Boolean) is null record;
