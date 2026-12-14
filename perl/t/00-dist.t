@@ -58,6 +58,7 @@ require version;
 # Given the release version, when parsed, then it uses strict CPAN syntax.
 ok( version::is_strict($Math::RiceMath::Cgt::VERSION), q{strict CPAN version} );
 is( $Math::RiceMath::Cgt::VERSION, q{v0.1.1}, q{release version} );
+
 sub check_workflow {
     my ($path) = @_;
     open my $workflow_file, q{<}, $path
@@ -70,7 +71,8 @@ sub check_workflow {
         qr{ tags: \s* \[ "v\*", \s* "perl-v\*" \] }xms,
         q{workflow triggers on v* and perl-v* tags}
     );
-    like( $workflow, qr{ ^ \s+ workflow_dispatch: \s* $ }xms, q{workflow supports manual dispatch} );
+    like( $workflow, qr{ ^ \s+ workflow_dispatch: \s* $ }xms,
+        q{workflow supports manual dispatch} );
     like( $workflow, qr{ environment: \s* cpan }xms, q{publish job uses the cpan environment} );
     like(
         $workflow,
