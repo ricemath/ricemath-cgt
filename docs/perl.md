@@ -8,7 +8,15 @@ This page is for the Perl dist `Math::RiceMath::Cgt` (version 0.1.1). It is pure
 
 ## Install
 
-The dist is not on CPAN today. Use it from a checkout of the repository:
+Install the release from CPAN:
+
+```sh
+cpanm Math::RiceMath::Cgt
+```
+
+See [Math::RiceMath::Cgt on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Cgt).
+
+You can also build it from a checkout of the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-cgt
