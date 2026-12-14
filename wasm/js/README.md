@@ -119,8 +119,8 @@ Each function is a member of `m.f64`. `m.f64.call(name, args)` calls a function 
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | nimbers, whole numbers from 0 to 2^64 - 1. | They have no unit. |
-| `b` | `U64` (`bigint`, or a safe integer `number`) | none | nimbers, whole numbers from 0 to 2^64 - 1. | They have no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | nimbers, whole numbers from 0 to 2^64 - 1 | They have no unit. |
+| `b` | `U64` (`bigint`, or a safe integer `number`) | none | nimbers, whole numbers from 0 to 2^64 - 1 | They have no unit. |
 
 - **Result:** `bigint`. The nim product, a whole number from 0 to 2^64 - 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -145,7 +145,7 @@ console.log(f64.nimProduct(2n, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The nim square, a whole number from 0 to 2^64 - 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -170,8 +170,8 @@ console.log(f64.nimSquare(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1. | none beyond the type |
-| `e` | `U64` (`bigint`, or a safe integer `number`) | none | the exponent, a whole number from 0 to 2^64 - 1. | Neither has a unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1 | none beyond the type |
+| `e` | `U64` (`bigint`, or a safe integer `number`) | none | the exponent, a whole number from 0 to 2^64 - 1 | Neither has a unit. |
 
 - **Result:** `bigint`. The nim power. An exponent of 0 gives 1, also when `a` is 0.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -196,7 +196,7 @@ console.log(f64.nimPower(2n, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The nimber `x` with `a` times `x` equal to 1.
 - **Errors:** `a` is 0. The error is `CgtError` with `code` `invalid_input` for `a`. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -221,7 +221,7 @@ console.log(f64.nimInverse(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The nimber whose nim square is `a`.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -246,7 +246,7 @@ console.log(f64.nimSqrt(4n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `bigint`. 0 or 1, as a whole number.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -271,7 +271,7 @@ console.log(f64.nimTrace(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The smallest exponent `e` above 0 with `a` to the power `e` equal to 1.
 - **Errors:** `a` is 0. The error is `CgtError` with `code` `invalid_input` for `a`. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -296,8 +296,8 @@ console.log(f64.nimOrder(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `base` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1. | none beyond the type |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1. | Neither has a unit. |
+| `base` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1 | none beyond the type |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^64 - 1 | Neither has a unit. |
 
 - **Result:** `bigint`. The smallest exponent `e`, 0 or more, with `base` to the power `e` equal to `a`.
 - **Errors:** `base` or `a` is 0 (`CgtError` with `code` `invalid_input`), or `a` is not a power of `base` (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -322,7 +322,7 @@ console.log(f64.nimDiscreteLog(2n, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `boolean`. True or false. The number 0 gives false.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -347,8 +347,8 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U128` (`bigint`, or a safe integer `number`) | none | nimbers from 0 to 2^128 - 1. | They have no unit. |
-| `b` | `U128` (`bigint`, or a safe integer `number`) | none | nimbers from 0 to 2^128 - 1. | They have no unit. |
+| `a` | `U128` (`bigint`, or a safe integer `number`) | none | nimbers from 0 to 2^128 - 1 | They have no unit. |
+| `b` | `U128` (`bigint`, or a safe integer `number`) | none | nimbers from 0 to 2^128 - 1 | They have no unit. |
 
 - **Result:** `bigint`. The nim product, a whole number from 0 to 2^128 - 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -373,7 +373,7 @@ console.log(f64.nimProduct128(2n, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^128 - 1. | It has no unit. |
+| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^128 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The nim square, a whole number from 0 to 2^128 - 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -398,8 +398,8 @@ console.log(f64.nimSquare128(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^128 - 1. | none beyond the type |
-| `e` | `U128` (`bigint`, or a safe integer `number`) | none | the exponent, from 0 to 2^128 - 1. | Neither has a unit. |
+| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 0 to 2^128 - 1 | none beyond the type |
+| `e` | `U128` (`bigint`, or a safe integer `number`) | none | the exponent, from 0 to 2^128 - 1 | Neither has a unit. |
 
 - **Result:** `bigint`. The nim power. An exponent of 0 gives 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -424,7 +424,7 @@ console.log(f64.nimPower128(2n, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^128 - 1. | It has no unit. |
+| `a` | `U128` (`bigint`, or a safe integer `number`) | none | a nimber from 1 to 2^128 - 1 | It has no unit. |
 
 - **Result:** `bigint`. The nimber that gives 1 when you multiply it with `a`.
 - **Errors:** `a` is 0. The error is `CgtError` with `code` `invalid_input` for `a`. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -449,7 +449,7 @@ console.log(f64.nimInverse128(2n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens. | Each size is from 0 to 2^64 - 1. The list can have any length. |
+| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens | Each size is from 0 to 2^64 - 1. The list can have any length. |
 
 - **Result:** `HeapMove`: `found` (`boolean`), `heap` (`number`, index from 0), `size` (`bigint`, tokens left in that heap). The heap index (from 0) and the new size of that heap, or nothing when you are already in a losing position. The result is not the number of tokens to take.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -474,7 +474,7 @@ console.log(f64.nimWinningMove([3n, 4n, 5n]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. | The list can have any length. |
+| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1 | The list can have any length. |
 
 - **Result:** `boolean`. True when the player to move loses, and false if not. An empty list gives false.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -499,8 +499,8 @@ false
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `k` | `number` (integer) | tokens | how many heaps one move may touch, from 1 to 2^32 - 1. | none beyond the type |
-| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. | none beyond the type |
+| `k` | `number` (integer) | tokens | how many heaps one move may touch, from 1 to 2^32 - 1 | none beyond the type |
+| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1 | none beyond the type |
 
 - **Result:** `boolean`. True when the player to move loses. An empty list gives true.
 - **Errors:** `k` is 0. The error is `CgtError` with `code` `invalid_input` for `k`. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -525,7 +525,7 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `coins` | array of `U64` | tokens | a list of coin counts, each from 0 to 2^64 - 1. | Entry `i` is on step `i + 1`. The list can have any length. |
+| `coins` | array of `U64` | tokens | a list of coin counts, each from 0 to 2^64 - 1 | Entry `i` is on step `i + 1`. The list can have any length. |
 
 - **Result:** `StepMove`: `found` (`boolean`), `step` (`number`, index from 0), `coins` (`bigint`, coins moved). The index of the step and the number of coins to move, or nothing when you are in a losing position.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -550,7 +550,7 @@ console.log(f64.staircaseNimWinningMove([1n, 2n, 3n]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `n` | `U64` (`bigint`, or a safe integer `number`) | tokens | the heap size in tokens, from 0 to 2^64 - 1. | none beyond the type |
+| `n` | `U64` (`bigint`, or a safe integer `number`) | tokens | the heap size in tokens, from 0 to 2^64 - 1 | none beyond the type |
 
 - **Result:** `bigint`. The Grundy value. For the size 2^64 - 1 the true value does not fit, and the result is 2^64 - 1.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -575,7 +575,7 @@ console.log(f64.laskerNimGrundy(5n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. | The list can have any length. |
+| `heaps` | array of `U64` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1 | The list can have any length. |
 
 - **Result:** `boolean`. True when the player to move loses. An empty list gives true.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -601,7 +601,7 @@ false
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
 | `outLen` | `number` (integer) | none | how many entries to compute | none beyond the type |
-| `set` | array of `number` | tokens | the allowed numbers of tokens to remove. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
+| `set` | array of `number` | tokens | the allowed numbers of tokens to remove | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
 
 - **Result:** array of `number`. Nothing, but `out` is filled. Each value is at most the length of `set`.
 - **Errors:** `set` is empty, not in strict order, has a repeat, or has a number outside 1 to 64 (`CgtError` with `code` `invalid_input` for `set`). It also fails with `CgtError` with `code` `no_value` when a value does not fit. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -629,7 +629,7 @@ console.log(f64.subtractionGrundy(8, [1, 2, 3]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `set` | array of `number` | tokens | the allowed numbers of tokens to remove. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
+| `set` | array of `number` | tokens | the allowed numbers of tokens to remove | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
 
 - **Result:** `Period`: `start` (`number`, first heap size of the repeat) and `period` (`number`, length of the repeat). Two whole numbers: where the repeat starts and the length of the repeat, both counted in heap sizes.
 - **Errors:** `set` is not valid (`CgtError` with `code` `invalid_input` for `set`). It fails with `CgtError` with `code` `no_value` when the search takes more than 2^24 steps. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -655,7 +655,7 @@ console.log(f64.subtractionPeriod([1, 2, 3]));
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
 | `outLen` | `number` (integer) | none | how many entries to compute | none beyond the type |
-| `code` | `string` | none | text that starts with `0.`, then 1 to 32 digits from 0 to 7. | The last digit is not 0. |
+| `code` | `string` | none | text that starts with `0.`, then 1 to 32 digits from 0 to 7 | The last digit is not 0. |
 
 - **Result:** array of `number`. Nothing, but `out` is filled.
 - **Errors:** The code has no `0.` start, has a wrong number of digits, has a wrong digit, or ends in 0 (`CgtError` with `code` `invalid_input` for `code`). It fails with `CgtError` with `code` `no_value` when a value reaches 8192. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -684,7 +684,7 @@ console.log(f64.octalGrundy(8, '0.77'));
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
 | `outLen` | `number` (integer) | none | how many entries to compute | none beyond the type |
-| `code` | `string` | none | the same text as for `octal_grundy`. | none beyond the type |
+| `code` | `string` | none | the same text as for `octal_grundy` | none beyond the type |
 
 - **Result:** `PeriodValues`: `found` (`boolean`), `start` and `period` (`number`, heap sizes), `values` (array of `number`, the Grundy values). The start and the length of the repeat, or nothing when the list is too short to prove a repeat. Nothing does not prove that no repeat exists.
 - **Errors:** The code is not valid (`CgtError` with `code` `invalid_input` for `code`), or a value reaches 8192 (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -719,7 +719,7 @@ console.log(f64.octalPeriod(16, '0.77'));
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
 | `outLen` | `number` (integer) | none | how many entries to compute | none beyond the type |
-| `code` | `string` | none | text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c`. | Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. |
+| `code` | `string` | none | text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c` | Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. |
 
 - **Result:** array of `number`. Nothing, but `out` is filled.
 - **Errors:** The code is not valid (`CgtError` with `code` `invalid_input` for `code`), or a value reaches 8192 (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -747,7 +747,7 @@ console.log(f64.hexGrundy(8, '0.6'));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational `m / 2^k`, with `m` a 64-bit signed whole number and `k` from 0 to 62. | none beyond the type |
+| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational `m / 2^k`, with `m` a 64-bit signed whole number and `k` from 0 to 62 | none beyond the type |
 
 - **Result:** `bigint`. The birthday, a whole number of days. Zero has birthday 0.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -772,8 +772,8 @@ console.log(f64.birthday({ numerator: 3n, exponent: 2 }));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `lo` | `DyadicInput` or `null` | none | dyadic rationals, or nothing for no bound. | If both exist, `lo` is below `hi`. |
-| `hi` | `DyadicInput` or `null` | none | dyadic rationals, or nothing for no bound. | If both exist, `lo` is below `hi`. |
+| `lo` | `DyadicInput` or `null` | none | dyadic rationals, or nothing for no bound | If both exist, `lo` is below `hi`. |
+| `hi` | `DyadicInput` or `null` | none | dyadic rationals, or nothing for no bound | If both exist, `lo` is below `hi`. |
 
 - **Result:** `Dyadic`: `numerator` (`bigint`) and `exponent` (`number`); the value is `numerator / 2^exponent`. The number with the smallest birthday that lies strictly between the bounds. With no bounds, the result is 0.
 - **Errors:** Both bounds exist and `lo` is not below `hi` (`CgtError` with `code` `invalid_input` for `hi`). It fails with `CgtError` with `code` `no_value` when the answer does not fit a dyadic rational. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -798,7 +798,7 @@ console.log(f64.simplestBetween({ numerator: 1n, exponent: 2 }, { numerator: 3n,
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational. | none beyond the type |
+| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational | none beyond the type |
 | `outLen` | `number` (integer) | none | how many entries to compute | none beyond the type |
 
 - **Result:** array of `number`. The count of signs written. The signs are +1 or -1.
@@ -824,7 +824,7 @@ console.log(f64.signExpansion({ numerator: 3n, exponent: 2 }, 8));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `signs` | array of `number` | none | a list of +1 and -1 values. | It can have any length. An empty list means 0. |
+| `signs` | array of `number` | none | a list of +1 and -1 values | It can have any length. An empty list means 0. |
 
 - **Result:** `Dyadic`: `numerator` (`bigint`) and `exponent` (`number`); the value is `numerator / 2^exponent`. The dyadic rational at the end of the path.
 - **Errors:** An entry is not +1 or -1 (`CgtError` with `code` `invalid_input` for `signs`). It fails with `CgtError` with `code` `no_value` when the result does not fit a dyadic rational. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -849,7 +849,7 @@ console.log(f64.fromSignExpansion([1, -1, 1]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational. | none beyond the type |
+| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational | none beyond the type |
 
 - **Result:** `Options`: `left` and `right`, each a `Dyadic` or `null`. A pair. Each side is a number or nothing. Zero has no options. A whole number has only the option toward zero.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -877,7 +877,7 @@ console.log(f64.canonicalOptions({ numerator: 3n, exponent: 2 }));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `blue` | array of `boolean` | none | a list of true or false values, from the ground up. | True is a blue edge. False is a red edge. The list can be empty. |
+| `blue` | array of `boolean` | none | a list of true or false values, from the ground up | True is a blue edge. False is a red edge. The list can be empty. |
 
 - **Result:** `Dyadic`: `numerator` (`bigint`) and `exponent` (`number`); the value is `numerator / 2^exponent`. The exact value, a dyadic rational. An empty list gives 0.
 - **Errors:** The value does not fit a dyadic rational (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -902,7 +902,7 @@ console.log(f64.blueRedStringValue([true, false, true]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `parent` | array of `number` | none | a list with one entry for each edge. | Vertex 0 is the ground. Entry `i - 1` is the parent of vertex `i`, and it must be below `i`. There are at most 256 edges. |
+| `parent` | array of `number` | none | a list with one entry for each edge | Vertex 0 is the ground. Entry `i - 1` is the parent of vertex `i`, and it must be below `i`. There are at most 256 edges. |
 
 - **Result:** `bigint`. The nimber of the tree. An empty list gives 0.
 - **Errors:** A parent index is not below its vertex, or there are more than 256 edges (`CgtError` with `code` `invalid_input` for `parent`). It fails with `CgtError` with `code` `no_value` when a value does not fit. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -927,7 +927,7 @@ console.log(f64.greenTreeValue([0, 0, 1]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `edges` | array of `[number, number]` pairs | none | a list of pairs of vertex labels, from 0 to 256. | Label 0 is the ground. There are at most 256 edges. |
+| `edges` | array of `[number, number]` pairs | none | a list of pairs of vertex labels, from 0 to 256 | Label 0 is the ground. There are at most 256 edges. |
 
 - **Result:** `bigint`. The nimber of the drawing. An empty list gives 0.
 - **Errors:** There are more than 256 edges or a label is above 256 (`CgtError` with `code` `invalid_input` for `edges`). It fails with `CgtError` with `code` `no_value` on overflow. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -952,7 +952,7 @@ console.log(f64.greenGraphValue([[0, 1], [1, 2]]));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `k` | `U64` (`bigint`, or a safe integer `number`) | none | the index of the pair, from 0 to 2^64 - 1. | It has no unit. |
+| `k` | `U64` (`bigint`, or a safe integer `number`) | none | the index of the pair, from 0 to 2^64 - 1 | It has no unit. |
 
 - **Result:** `Pair`: `a` and `b` (`bigint`, tokens in each heap). Two heap sizes in tokens, the smaller first. The index 0 gives (0, 0).
 - **Errors:** The larger heap does not fit in 64 bits (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -977,8 +977,8 @@ console.log(f64.wythoffPair(10n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | The order does not matter. |
-| `b` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | The order does not matter. |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1 | The order does not matter. |
+| `b` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1 | The order does not matter. |
 
 - **Result:** `boolean`. True when the player to move loses. The position (0, 0) gives true.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -1003,8 +1003,8 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | none beyond the type |
-| `b` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | none beyond the type |
+| `a` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1 | none beyond the type |
+| `b` | `U64` (`bigint`, or a safe integer `number`) | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1 | none beyond the type |
 
 - **Result:** `PairMove`: `found` (`boolean`), `a` and `b` (`bigint`, tokens left in each heap). The new heap sizes, in the same order as the input. The result is nothing when the position is already losing.
 - **Errors:** It never fails. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -1029,7 +1029,7 @@ console.log(f64.wythoffWinningMove(10n, 12n));
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational. | none beyond the type |
+| `x` | `DyadicInput` (`{ numerator, exponent }`) | none | a dyadic rational | none beyond the type |
 
 - **Result:** `Thermograph`: `mast` and `temperature` (`Dyadic`), `left_wall` and `right_wall` (arrays of `[time, value]` pairs of `Dyadic`). A `Thermograph`. A whole number has temperature -1. Another number `m / 2^k` has temperature -1 / 2^k.
 - **Errors:** A coordinate does not fit a dyadic rational, or a wall needs more than 32 points (`CgtError` with `code` `no_value`). A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.
@@ -1055,7 +1055,7 @@ console.log(t.mast, t.temperature);
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `game` | `GameTree` (see Number types) | none | `left` and `right`: lists of thermographs. Neither list is empty. | see the meaning |
+| `game` | `GameTree` (see Number types) | none | `left` and `right`: lists of thermographs. Neither list is empty | see the meaning |
 
 - **Result:** `Thermograph`: `mast` and `temperature` (`Dyadic`), `left_wall` and `right_wall` (arrays of `[time, value]` pairs of `Dyadic`). A `Thermograph` with a mast and a temperature.
 - **Errors:** A list is empty (`CgtError` with `code` `invalid_input` for `left`, then `right`). It fails with `CgtError` with `code` `no_value` when the game hides a number (for example `{-5 | 5}`), a wall needs more than 32 points, or a value does not fit. A wrong argument count or a value of the wrong type gives `CgtError` with `code` `bad_call`. Correct the named input and call again.

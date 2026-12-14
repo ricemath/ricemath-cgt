@@ -146,13 +146,13 @@ Not in this language: thermograph. The core type has private fields, and the C l
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | nimbers, whole numbers from 0 to 2^64 - 1.. Pointer: passed by value. | They have no unit. |
-| `b` | `uint64_t` | none | nimbers, whole numbers from 0 to 2^64 - 1.. Pointer: passed by value. | They have no unit. |
+| `a` | `uint64_t` | none | nimbers, whole numbers from 0 to 2^64 - 1. | They have no unit. |
+| `b` | `uint64_t` | none | nimbers, whole numbers from 0 to 2^64 - 1. | They have no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nim product, a whole number from 0 to 2^64 - 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nim product, a whole number from 0 to 2^64 - 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -176,12 +176,12 @@ status 0, out 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nim square, a whole number from 0 to 2^64 - 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nim square, a whole number from 0 to 2^64 - 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -205,13 +205,13 @@ status 0, out 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1.. Pointer: passed by value. | none beyond the type |
-| `e` | `uint64_t` | none | the exponent, a whole number from 0 to 2^64 - 1.. Pointer: passed by value. | Neither has a unit. |
+| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1. | none beyond the type |
+| `e` | `uint64_t` | none | the exponent, a whole number from 0 to 2^64 - 1. | Neither has a unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nim power. An exponent of 0 gives 1, also when `a` is 0.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nim power. An exponent of 0 gives 1, also when `a` is 0.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -235,11 +235,11 @@ status 0, out 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1. | It has no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nimber `x` with `a` times `x` equal to 1.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nimber `x` with `a` times `x` equal to 1.
 - **Errors:** `a` is 0. The error is `RM_CGT_INVALID_INPUT` for `a`. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -264,12 +264,12 @@ status 0, out 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nimber whose nim square is `a`.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nimber whose nim square is `a`.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -293,12 +293,12 @@ status 0, out 7
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
 - **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. 0 or 1, as a whole number.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -322,11 +322,11 @@ status 0, out 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1. | It has no unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the smallest exponent `e` above 0 with `a` to the power `e` equal to 1.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The smallest exponent `e` above 0 with `a` to the power `e` equal to 1.
 - **Errors:** `a` is 0. The error is `RM_CGT_INVALID_INPUT` for `a`. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -351,12 +351,12 @@ status 0, out 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `base` | `uint64_t` | none | a nimber from 1 to 2^64 - 1.. Pointer: passed by value. | none beyond the type |
-| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1.. Pointer: passed by value. | Neither has a unit. |
+| `base` | `uint64_t` | none | a nimber from 1 to 2^64 - 1. | none beyond the type |
+| `a` | `uint64_t` | none | a nimber from 1 to 2^64 - 1. | Neither has a unit. |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the smallest exponent `e`, 0 or more, with `base` to the power `e` equal to `a`.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The smallest exponent `e`, 0 or more, with `base` to the power `e` equal to `a`.
 - **Errors:** `base` or `a` is 0 (`RM_CGT_INVALID_INPUT`), or `a` is not a power of `base` (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -381,12 +381,12 @@ status 0, out 2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `a` | `uint64_t` | none | a nimber from 0 to 2^64 - 1. | It has no unit. |
 | `out` | `int32_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. true or false. The number 0 gives false.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. True or false. The number 0 gives false.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -410,15 +410,15 @@ status 0, out 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a_lo` | `uint64_t` | none | low 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `a_hi` | `uint64_t` | none | high 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `b_lo` | `uint64_t` | none | low 64 bits of `b`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `b_hi` | `uint64_t` | none | high 64 bits of `b`. Pointer: passed by value. | 0 to 2^64 - 1 |
+| `a_lo` | `uint64_t` | none | low 64 bits of `a`. | 0 to 2^64 - 1 |
+| `a_hi` | `uint64_t` | none | high 64 bits of `a`. | 0 to 2^64 - 1 |
+| `b_lo` | `uint64_t` | none | low 64 bits of `b`. | 0 to 2^64 - 1 |
+| `b_hi` | `uint64_t` | none | high 64 bits of `b`. | 0 to 2^64 - 1 |
 | `out` | `rm_cgt_u128 *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. the nim product, a whole number from 0 to 2^128 - 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. The nim product, a whole number from 0 to 2^128 - 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -442,13 +442,13 @@ status 0, lo 1, hi 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a_lo` | `uint64_t` | none | low 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `a_hi` | `uint64_t` | none | high 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
+| `a_lo` | `uint64_t` | none | low 64 bits of `a`. | 0 to 2^64 - 1 |
+| `a_hi` | `uint64_t` | none | high 64 bits of `a`. | 0 to 2^64 - 1 |
 | `out` | `rm_cgt_u128 *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. the nim square, a whole number from 0 to 2^128 - 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. The nim square, a whole number from 0 to 2^128 - 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -472,15 +472,15 @@ status 0, lo 3, hi 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a_lo` | `uint64_t` | none | low 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `a_hi` | `uint64_t` | none | high 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `e_lo` | `uint64_t` | none | low 64 bits of `e`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `e_hi` | `uint64_t` | none | high 64 bits of `e`. Pointer: passed by value. | 0 to 2^64 - 1 |
+| `a_lo` | `uint64_t` | none | low 64 bits of `a`. | 0 to 2^64 - 1 |
+| `a_hi` | `uint64_t` | none | high 64 bits of `a`. | 0 to 2^64 - 1 |
+| `e_lo` | `uint64_t` | none | low 64 bits of `e`. | 0 to 2^64 - 1 |
+| `e_hi` | `uint64_t` | none | high 64 bits of `e`. | 0 to 2^64 - 1 |
 | `out` | `rm_cgt_u128 *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. the nim power. An exponent of 0 gives 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. The nim power. An exponent of 0 gives 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -504,12 +504,12 @@ status 0, lo 1, hi 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a_lo` | `uint64_t` | none | low 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
-| `a_hi` | `uint64_t` | none | high 64 bits of `a`. Pointer: passed by value. | 0 to 2^64 - 1 |
+| `a_lo` | `uint64_t` | none | low 64 bits of `a`. | 0 to 2^64 - 1 |
+| `a_hi` | `uint64_t` | none | high 64 bits of `a`. | 0 to 2^64 - 1 |
 | `out` | `rm_cgt_u128 *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. the nimber that gives 1 when you multiply it with `a`.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_u128`: `lo` and `hi` (`uint64_t`), the low and high 64 bits. The nimber that gives 1 when you multiply it with `a`.
 - **Errors:** `a` is 0. The error is `RM_CGT_INVALID_INPUT` for `a`. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -534,13 +534,13 @@ status 0, lo 3, hi 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens.. Pointer: must not be `NULL`; you own it; read only. | Each size is from 0 to 2^64 - 1. The list can have any length. |
-| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. Pointer: passed by value. | at most the real length of the array |
+| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens. Pointer: must not be `NULL`; you own it; read only. | Each size is from 0 to 2^64 - 1. The list can have any length. |
+| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. | at most the real length of the array |
 | `out` | `rm_cgt_nim_move *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_nim_move`: `found` (`int32_t`), `heap` (`size_t`, index from 0 of the heap or step), `size` (`uint64_t`, tokens left, or coins moved). the heap index (from 0) and the new size of that heap, or nothing when you are already in a losing position. The result is not the number of tokens to take.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_nim_move`: `found` (`int32_t`), `heap` (`size_t`, index from 0 of the heap or step), `size` (`uint64_t`, tokens left, or coins moved). The heap index (from 0) and the new size of that heap, or nothing when you are already in a losing position. The result is not the number of tokens to take.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -565,13 +565,13 @@ status 0, found 1, index 0, size 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: must not be `NULL`; you own it; read only. | The list can have any length. |
-| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. Pointer: passed by value. | at most the real length of the array |
+| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. Pointer: must not be `NULL`; you own it; read only. | The list can have any length. |
+| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. | at most the real length of the array |
 | `out` | `int32_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. true when the player to move loses, and false if not. An empty list gives false.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. True when the player to move loses, and false if not. An empty list gives false.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -596,13 +596,13 @@ status 0, out 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
-| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. Pointer: passed by value. | at most the real length of the array |
-| `k` | `uint32_t` | tokens | how many heaps one move may touch, from 1 to 2^32 - 1.. Pointer: passed by value. | none beyond the type |
+| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. | at most the real length of the array |
+| `k` | `uint32_t` | tokens | how many heaps one move may touch, from 1 to 2^32 - 1. | none beyond the type |
 | `out` | `int32_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. true when the player to move loses. An empty list gives true.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. True when the player to move loses. An empty list gives true.
 - **Errors:** `k` is 0. The error is `RM_CGT_INVALID_INPUT` for `k`. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -628,13 +628,13 @@ status 0, out 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `coins` | `const uint64_t *` | tokens | a list of coin counts, each from 0 to 2^64 - 1.. Pointer: must not be `NULL`; you own it; read only. | Entry `i` is on step `i + 1`. The list can have any length. |
-| `coins_len` | `size_t` | tokens | how many entries `coins` has. Pointer: passed by value. | at most the real length of the array |
+| `coins` | `const uint64_t *` | tokens | a list of coin counts, each from 0 to 2^64 - 1. Pointer: must not be `NULL`; you own it; read only. | Entry `i` is on step `i + 1`. The list can have any length. |
+| `coins_len` | `size_t` | tokens | how many entries `coins` has. | at most the real length of the array |
 | `out` | `rm_cgt_nim_move *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_nim_move`: `found` (`int32_t`), `heap` (`size_t`, index from 0 of the heap or step), `size` (`uint64_t`, tokens left, or coins moved). the index of the step and the number of coins to move, or nothing when you are in a losing position.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_nim_move`: `found` (`int32_t`), `heap` (`size_t`, index from 0 of the heap or step), `size` (`uint64_t`, tokens left, or coins moved). The index of the step and the number of coins to move, or nothing when you are in a losing position.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -659,12 +659,12 @@ status 0, found 1, index 1, size 2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `n` | `uint64_t` | tokens | the heap size in tokens, from 0 to 2^64 - 1.. Pointer: passed by value. | none beyond the type |
+| `n` | `uint64_t` | tokens | the heap size in tokens, from 0 to 2^64 - 1. | none beyond the type |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the Grundy value. For the size 2^64 - 1 the true value does not fit, and the result is 2^64 - 1.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The Grundy value. For the size 2^64 - 1 the true value does not fit, and the result is 2^64 - 1.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -688,13 +688,13 @@ status 0, out 5
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: must not be `NULL`; you own it; read only. | The list can have any length. |
-| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. Pointer: passed by value. | at most the real length of the array |
+| `heaps` | `const uint64_t *` | tokens | a list of heap sizes in tokens, each from 0 to 2^64 - 1. Pointer: must not be `NULL`; you own it; read only. | The list can have any length. |
+| `heaps_len` | `size_t` | tokens | how many entries `heaps` has. | at most the real length of the array |
 | `out` | `int32_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. true when the player to move loses. An empty list gives true.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. True when the player to move loses. An empty list gives true.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -719,13 +719,13 @@ status 0, out 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `set` | `const uint32_t *` | tokens | the allowed numbers of tokens to remove.. Pointer: must not be `NULL`; you own it; read only. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
-| `set_len` | `size_t` | none | how many entries `set` has. Pointer: passed by value. | at most the real length of the array |
-| `out` | `uint32_t *` | none | a list to fill.. Pointer: must not be `NULL`; you own it; the library writes it. | Entry `n` gets the value for a heap of `n` tokens. It can be empty. |
-| `out_len` | `size_t` | none | how many entries to compute. Pointer: passed by value. | none beyond the type |
+| `set` | `const uint32_t *` | tokens | the allowed numbers of tokens to remove. Pointer: must not be `NULL`; you own it; read only. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
+| `set_len` | `size_t` | none | how many entries `set` has. | at most the real length of the array |
+| `out` | `uint32_t *` | none | a list to fill. Pointer: must not be `NULL`; you own it; the library writes it. | Entry `n` gets the value for a heap of `n` tokens. It can be empty. |
+| `out_len` | `size_t` | none | how many entries to compute. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. nothing, but `out` is filled. Each value is at most the length of `set`.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. Nothing, but `out` is filled. Each value is at most the length of `set`.
 - **Errors:** `set` is empty, not in strict order, has a repeat, or has a number outside 1 to 64 (`RM_CGT_INVALID_INPUT` for `set`). It also fails with `RM_CGT_NO_VALUE` when a value does not fit. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -753,12 +753,12 @@ status 0, out 0 1 2 3 0 1 2 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `set` | `const uint32_t *` | tokens | the allowed numbers of tokens to remove.. Pointer: must not be `NULL`; you own it; read only. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
-| `set_len` | `size_t` | none | how many entries `set` has. Pointer: passed by value. | at most the real length of the array |
+| `set` | `const uint32_t *` | tokens | the allowed numbers of tokens to remove. Pointer: must not be `NULL`; you own it; read only. | The list is not empty, its numbers rise in strict order, and each is from 1 to 64. |
+| `set_len` | `size_t` | none | how many entries `set` has. | at most the real length of the array |
 | `out` | `rm_cgt_period *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_period`: `found` (`int32_t`), `start` (`size_t`, first heap size of the repeat), `period` (`size_t`, length of the repeat). two whole numbers: where the repeat starts and the length of the repeat, both counted in heap sizes.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_period`: `found` (`int32_t`), `start` (`size_t`, first heap size of the repeat), `period` (`size_t`, length of the repeat). Two whole numbers: where the repeat starts and the length of the repeat, both counted in heap sizes.
 - **Errors:** `set` is not valid (`RM_CGT_INVALID_INPUT` for `set`). It fails with `RM_CGT_NO_VALUE` when the search takes more than 2^24 steps. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -784,13 +784,13 @@ status 0, found 1, start 0, period 4
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `code` | `const char *` | none | text that starts with `0.`, then 1 to 32 digits from 0 to 7.. Pointer: must not be `NULL`; you own it; read only. | The last digit is not 0. |
-| `out` | `uint32_t *` | none | a list to fill.. Pointer: must not be `NULL`; you own it; the library writes it. | Entry `n` gets the value for a heap of `n` tokens. It can be empty. |
-| `out_len` | `size_t` | none | how many entries to compute. Pointer: passed by value. | none beyond the type |
+| `code` | `const char *` | none | text that starts with `0.`, then 1 to 32 digits from 0 to 7. Pointer: must not be `NULL`; you own it; read only. | The last digit is not 0. |
+| `out` | `uint32_t *` | none | a list to fill. Pointer: must not be `NULL`; you own it; the library writes it. | Entry `n` gets the value for a heap of `n` tokens. It can be empty. |
+| `out_len` | `size_t` | none | how many entries to compute. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. nothing, but `out` is filled.
-- **Errors:** the code has no `0.` start, has a wrong number of digits, has a wrong digit, or ends in 0 (`RM_CGT_INVALID_INPUT` for `code`). It fails with `RM_CGT_NO_VALUE` when a value reaches 8192. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. Nothing, but `out` is filled.
+- **Errors:** The code has no `0.` start, has a wrong number of digits, has a wrong digit, or ends in 0 (`RM_CGT_INVALID_INPUT` for `code`). It fails with `RM_CGT_NO_VALUE` when a value reaches 8192. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -816,14 +816,14 @@ status 0, out 0 1 2 3 1 4 3 2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `code` | `const char *` | none | the same text as for `octal_grundy`.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
-| `out` | `uint32_t *` | none | a list to fill.. Pointer: must not be `NULL`; you own it; the library writes it. | A longer list gives more proof. |
-| `out_len` | `size_t` | none | how many entries to compute. Pointer: passed by value. | none beyond the type |
-| `period` | `rm_cgt_period *` | none | `code`: the same text as for `octal_grundy`. `out`: a list to fill. A longer list gives more proof.. Pointer: must not be `NULL`; you own it; the library writes it. | see the meaning |
+| `code` | `const char *` | none | the same text as for `octal_grundy`. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `out` | `uint32_t *` | none | a list to fill. Pointer: must not be `NULL`; you own it; the library writes it. | A longer list gives more proof. |
+| `out_len` | `size_t` | none | how many entries to compute. | none beyond the type |
+| `period` | `rm_cgt_period *` | none | `code`: the same text as for `octal_grundy`. `out`: a list to fill. A longer list gives more proof. Pointer: must not be `NULL`; you own it; the library writes it. | see the meaning |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. the start and the length of the repeat, or nothing when the list is too short to prove a repeat. Nothing does not prove that no repeat exists.
-- **Errors:** the code is not valid (`RM_CGT_INVALID_INPUT` for `code`), or a value reaches 8192 (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. The start and the length of the repeat, or nothing when the list is too short to prove a repeat. Nothing does not prove that no repeat exists.
+- **Errors:** The code is not valid (`RM_CGT_INVALID_INPUT` for `code`), or a value reaches 8192 (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -848,13 +848,13 @@ status 0, found 0, start 0, period 0
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `code` | `const char *` | none | text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c`.. Pointer: must not be `NULL`; you own it; read only. | Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. |
-| `out` | `uint32_t *` | none | a list to fill.. Pointer: must not be `NULL`; you own it; the library writes it. | It can be empty. |
-| `out_len` | `size_t` | none | how many entries to compute. Pointer: passed by value. | none beyond the type |
+| `code` | `const char *` | none | text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c`. Pointer: must not be `NULL`; you own it; read only. | Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. |
+| `out` | `uint32_t *` | none | a list to fill. Pointer: must not be `NULL`; you own it; the library writes it. | It can be empty. |
+| `out_len` | `size_t` | none | how many entries to compute. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. nothing, but `out` is filled.
-- **Errors:** the code is not valid (`RM_CGT_INVALID_INPUT` for `code`), or a value reaches 8192 (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint32_t`. Nothing, but `out` is filled.
+- **Errors:** The code is not valid (`RM_CGT_INVALID_INPUT` for `code`), or a value reaches 8192 (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -880,12 +880,12 @@ status 0, out 0 0 1 2 0 1 2 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational `m / 2^k`, with `m` a 64-bit signed whole number and `k` from 0 to 62.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational `m / 2^k`, with `m` a 64-bit signed whole number and `k` from 0 to 62. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the birthday, a whole number of days. Zero has birthday 0.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The birthday, a whole number of days. Zero has birthday 0.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -910,15 +910,15 @@ status 0, out 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `has_lo` | `int32_t` | none | 1 when the lower bound is present, 0 when it is not. Pointer: passed by value. | none beyond the type |
-| `lo` | `const rm_cgt_dyadic *` | none | dyadic rationals, or nothing for no bound.. Pointer: must not be `NULL`; you own it; read only. | If both exist, `lo` is below `hi`. |
-| `has_hi` | `int32_t` | none | 1 when the upper bound is present, 0 when it is not. Pointer: passed by value. | none beyond the type |
-| `hi` | `const rm_cgt_dyadic *` | none | dyadic rationals, or nothing for no bound.. Pointer: must not be `NULL`; you own it; read only. | If both exist, `lo` is below `hi`. |
+| `has_lo` | `int32_t` | none | 1 when the lower bound is present, 0 when it is not. | none beyond the type |
+| `lo` | `const rm_cgt_dyadic *` | none | dyadic rationals, or nothing for no bound. Pointer: must not be `NULL`; you own it; read only. | If both exist, `lo` is below `hi`. |
+| `has_hi` | `int32_t` | none | 1 when the upper bound is present, 0 when it is not. | none beyond the type |
+| `hi` | `const rm_cgt_dyadic *` | none | dyadic rationals, or nothing for no bound. Pointer: must not be `NULL`; you own it; read only. | If both exist, `lo` is below `hi`. |
 | `out` | `rm_cgt_dyadic *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. the number with the smallest birthday that lies strictly between the bounds. With no bounds, the result is 0.
-- **Errors:** both bounds exist and `lo` is not below `hi` (`RM_CGT_INVALID_INPUT` for `hi`). It fails with `RM_CGT_NO_VALUE` when the answer does not fit a dyadic rational. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. The number with the smallest birthday that lies strictly between the bounds. With no bounds, the result is 0.
+- **Errors:** Both bounds exist and `lo` is not below `hi` (`RM_CGT_INVALID_INPUT` for `hi`). It fails with `RM_CGT_NO_VALUE` when the answer does not fit a dyadic rational. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -944,13 +944,13 @@ status 0, out 1/2^1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
-| `out` | `int8_t *` | none | a list of signs to fill.. Pointer: must not be `NULL`; you own it; the library writes it. | It needs at least `birthday(x)` places. |
-| `out_len` | `size_t` | none | how many entries to compute. Pointer: passed by value. | none beyond the type |
+| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `out` | `int8_t *` | none | a list of signs to fill. Pointer: must not be `NULL`; you own it; the library writes it. | It needs at least `birthday(x)` places. |
+| `out_len` | `size_t` | none | how many entries to compute. | none beyond the type |
 | `len` | `size_t *` | none | where the count of entries written is stored. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int8_t`. the count of signs written. The signs are +1 or -1.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int8_t`. The count of signs written. The signs are +1 or -1.
 - **Errors:** `out` is too short (`RM_CGT_INVALID_INPUT` for `out`). Nothing is written then. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
@@ -979,13 +979,13 @@ status 0, len 3, signs 1 -1 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `signs` | `const int8_t *` | none | a list of +1 and -1 values.. Pointer: must not be `NULL`; you own it; read only. | It can have any length. An empty list means 0. |
-| `signs_len` | `size_t` | none | how many entries `signs` has. Pointer: passed by value. | at most the real length of the array |
+| `signs` | `const int8_t *` | none | a list of +1 and -1 values. Pointer: must not be `NULL`; you own it; read only. | It can have any length. An empty list means 0. |
+| `signs_len` | `size_t` | none | how many entries `signs` has. | at most the real length of the array |
 | `out` | `rm_cgt_dyadic *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. the dyadic rational at the end of the path.
-- **Errors:** an entry is not +1 or -1 (`RM_CGT_INVALID_INPUT` for `signs`). It fails with `RM_CGT_NO_VALUE` when the result does not fit a dyadic rational. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. The dyadic rational at the end of the path.
+- **Errors:** An entry is not +1 or -1 (`RM_CGT_INVALID_INPUT` for `signs`). It fails with `RM_CGT_NO_VALUE` when the result does not fit a dyadic rational. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1010,12 +1010,12 @@ status 0, out 3/2^2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
 | `out` | `rm_cgt_options *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_options`: `has_left` and `has_right` (`int32_t` flags), `left` and `right` (`rm_cgt_dyadic`). a pair. Each side is a number or nothing. Zero has no options. A whole number has only the option toward zero.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_options`: `has_left` and `has_right` (`int32_t` flags), `left` and `right` (`rm_cgt_dyadic`). A pair. Each side is a number or nothing. Zero has no options. A whole number has only the option toward zero.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1042,13 +1042,13 @@ status 0, left 1 (1/2^1), right 1 (1/2^0)
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `blue` | `const uint8_t *` | none | a list of true or false values, from the ground up.. Pointer: must not be `NULL`; you own it; read only. | True is a blue edge. False is a red edge. The list can be empty. |
-| `blue_len` | `size_t` | none | how many entries `blue` has. Pointer: passed by value. | at most the real length of the array |
+| `blue` | `const uint8_t *` | none | a list of true or false values, from the ground up. Pointer: must not be `NULL`; you own it; read only. | True is a blue edge. False is a red edge. The list can be empty. |
+| `blue_len` | `size_t` | none | how many entries `blue` has. | at most the real length of the array |
 | `out` | `rm_cgt_dyadic *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. the exact value, a dyadic rational. An empty list gives 0.
-- **Errors:** the value does not fit a dyadic rational (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_dyadic`: `num` (`int64_t`) and `exp` (`uint32_t`); the value is `num / 2^exp`. The exact value, a dyadic rational. An empty list gives 0.
+- **Errors:** The value does not fit a dyadic rational (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1073,13 +1073,13 @@ status 0, out 3/2^2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `parent` | `const uint32_t *` | none | a list with one entry for each edge.. Pointer: must not be `NULL`; you own it; read only. | Vertex 0 is the ground. Entry `i - 1` is the parent of vertex `i`, and it must be below `i`. There are at most 256 edges. |
-| `parent_len` | `size_t` | none | how many entries `parent` has. Pointer: passed by value. | at most the real length of the array |
+| `parent` | `const uint32_t *` | none | a list with one entry for each edge. Pointer: must not be `NULL`; you own it; read only. | Vertex 0 is the ground. Entry `i - 1` is the parent of vertex `i`, and it must be below `i`. There are at most 256 edges. |
+| `parent_len` | `size_t` | none | how many entries `parent` has. | at most the real length of the array |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nimber of the tree. An empty list gives 0.
-- **Errors:** a parent index is not below its vertex, or there are more than 256 edges (`RM_CGT_INVALID_INPUT` for `parent`). It fails with `RM_CGT_NO_VALUE` when a value does not fit. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nimber of the tree. An empty list gives 0.
+- **Errors:** A parent index is not below its vertex, or there are more than 256 edges (`RM_CGT_INVALID_INPUT` for `parent`). It fails with `RM_CGT_NO_VALUE` when a value does not fit. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1104,13 +1104,13 @@ status 0, out 3
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `edges` | `const uint32_t *` | none | a list of pairs of vertex labels, from 0 to 256.. Pointer: must not be `NULL`; you own it; read only. | Label 0 is the ground. There are at most 256 edges. |
-| `edges_len` | `size_t` | none | how many entries `edges` has. Pointer: passed by value. | at most the real length of the array |
+| `edges` | `const uint32_t *` | none | a list of pairs of vertex labels, from 0 to 256. Pointer: must not be `NULL`; you own it; read only. | Label 0 is the ground. There are at most 256 edges. |
+| `edges_len` | `size_t` | none | how many entries `edges` has. | at most the real length of the array |
 | `out` | `uint64_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. the nimber of the drawing. An empty list gives 0.
-- **Errors:** there are more than 256 edges or a label is above 256 (`RM_CGT_INVALID_INPUT` for `edges`). It fails with `RM_CGT_NO_VALUE` on overflow. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `uint64_t`. The nimber of the drawing. An empty list gives 0.
+- **Errors:** There are more than 256 edges or a label is above 256 (`RM_CGT_INVALID_INPUT` for `edges`). It fails with `RM_CGT_NO_VALUE` on overflow. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1135,12 +1135,12 @@ status 0, out 2
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `k` | `uint64_t` | none | the index of the pair, from 0 to 2^64 - 1.. Pointer: passed by value. | It has no unit. |
+| `k` | `uint64_t` | none | the index of the pair, from 0 to 2^64 - 1. | It has no unit. |
 | `out` | `rm_cgt_pair *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_pair`: `found` (`int32_t`, 1 when a pair is present), `a` and `b` (`uint64_t`, tokens in each heap). two heap sizes in tokens, the smaller first. The index 0 gives (0, 0).
-- **Errors:** the larger heap does not fit in 64 bits (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_pair`: `found` (`int32_t`, 1 when a pair is present), `a` and `b` (`uint64_t`, tokens in each heap). Two heap sizes in tokens, the smaller first. The index 0 gives (0, 0).
+- **Errors:** The larger heap does not fit in 64 bits (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1164,13 +1164,13 @@ status 0, found 1, a 16, b 26
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: passed by value. | The order does not matter. |
-| `b` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: passed by value. | The order does not matter. |
+| `a` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | The order does not matter. |
+| `b` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | The order does not matter. |
 | `out` | `int32_t *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. true when the player to move loses. The position (0, 0) gives true.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `int32_t`. True when the player to move loses. The position (0, 0) gives true.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1194,13 +1194,13 @@ status 0, out 1
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `a` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: passed by value. | none beyond the type |
-| `b` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1.. Pointer: passed by value. | none beyond the type |
+| `a` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | none beyond the type |
+| `b` | `uint64_t` | tokens | the two heap sizes in tokens, each from 0 to 2^64 - 1. | none beyond the type |
 | `out` | `rm_cgt_pair *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_pair`: `found` (`int32_t`, 1 when a pair is present), `a` and `b` (`uint64_t`, tokens in each heap). the new heap sizes, in the same order as the input. The result is nothing when the position is already losing.
-- **Errors:** it never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_pair`: `found` (`int32_t`, 1 when a pair is present), `a` and `b` (`uint64_t`, tokens in each heap). The new heap sizes, in the same order as the input. The result is nothing when the position is already losing.
+- **Errors:** It never fails. A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1224,12 +1224,12 @@ status 0, found 1, a 10, b 6
 
 | Name | Type | Unit | Meaning | Limits |
 | ---- | ---- | ---- | ------- | ------ |
-| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational.. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
+| `x` | `const rm_cgt_dyadic *` | none | a dyadic rational. Pointer: must not be `NULL`; you own it; read only. | none beyond the type |
 | `out` | `rm_cgt_thermograph *` | none | where the result is written. Pointer: must not be `NULL`; you own it; the library writes it. | none beyond the type |
 | `detail` | `rm_cgt_error_detail *` | none | optional place for the error detail. Pointer: may be `NULL`; you own it. | none beyond the type |
 
-- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_thermograph`: `mast` and `temperature` (`rm_cgt_dyadic`), `left_len` and `right_len` (`size_t`), `left` and `right` (arrays of 32 `[temperature, value]` pairs of `rm_cgt_dyadic`; unused entries are zero). a `Thermograph`. A whole number has temperature -1. Another number `m / 2^k` has temperature -1 / 2^k.
-- **Errors:** a coordinate does not fit a dyadic rational, or a wall needs more than 32 points (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
+- **Result:** the function returns an `int32_t` status (0 is `RM_CGT_OK`). On success, `out` holds `rm_cgt_thermograph`: `mast` and `temperature` (`rm_cgt_dyadic`), `left_len` and `right_len` (`size_t`), `left` and `right` (arrays of 32 `[temperature, value]` pairs of `rm_cgt_dyadic`; unused entries are zero). A `Thermograph`. A whole number has temperature -1. Another number `m / 2^k` has temperature -1 / 2^k.
+- **Errors:** A coordinate does not fit a dyadic rational, or a wall needs more than 32 points (`RM_CGT_NO_VALUE`). A null pointer where one is required gives `RM_CGT_NULL_POINTER`. The status is `kind + 256 * (position + 1)`, with the 0-based position of the argument in the call. Correct the named input and call again.
 - **Example:**
 
 ```c
@@ -1246,6 +1246,7 @@ status 0, mast 3/2^2, temperature -1/2^2
 ```
 
 - **Method:** It builds two vertical walls at the value of the number.
+
 
 ## Errors
 
