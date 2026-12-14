@@ -53,6 +53,13 @@ close $cargo_file or croak "Cannot close Cargo.toml: $OS_ERROR";
 ok( defined $version, q{Cargo.toml declares a version} );
 
 require Math::RiceMath::Cgt;
+require version;
+# Given the release version, when parsed, then it uses strict CPAN syntax.
+ok( version::is_strict($Math::RiceMath::Cgt::VERSION), q{strict CPAN version} );
+is( $Math::RiceMath::Cgt::VERSION, q{v0.1.1}, q{release version} );
+for my $file (qw(Changes LICENSE README.md)) {
+    ok( -f File::Spec->catfile( $dist, $file ), "standalone release includes $file" );
+}
 is( $Math::RiceMath::Cgt::VERSION, $version, q{Perl and Cargo versions agree} );
 is( \@Math::RiceMath::Cgt::EXPORT_OK,
     [   qw(Math::RiceMath::Cgt::Error Math::RiceMath::Cgt::Dyadic
