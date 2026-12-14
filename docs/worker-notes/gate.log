@@ -1804,3 +1804,26 @@ ok  	ricemath.com/cgt/cgo	0.023s
 ?   	ricemath.com/cgt/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/cgt	20.110s
+?   	ricemath.com/cgt/cgo	[no test files]
+?   	ricemath.com/cgt/internal/fixture	[no test files]
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Cgt/Dyadic.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Dyadic.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Error.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Hackenbush.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Hackenbush.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Nimfield.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Nimfield.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Nim.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Nim.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Nimpos.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Nimpos.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt/Octal.pm syntax OK
+perl/lib/Math/RiceMath/Cgt/Octal.pm pod syntax OK.
+perl/lib/Math/RiceMath/Cgt.pm syntax OK
