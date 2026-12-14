@@ -365,30 +365,46 @@ fn fenced(lines: &[&str], start: usize) -> (String, usize) {
     (text, at)
 }
 
-/// The newest library `rlib` next to the test binary, and the folder that holds it.
+/// Collect the library `rlib` files below `dir`.
+fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        if path.is_dir() {
+            collect_rlibs(&path, found);
+        } else if name.starts_with("libricemath_cgt-") && name.ends_with(".rlib") {
+            found.push(path);
+        }
+    }
+}
+
+/// The newest library `rlib` of the build, and the folder that holds it.
 fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
-    let deps = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
-    let rlib = std::fs::read_dir(&deps)
-        .unwrap()
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| {
-            let name = path
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or_default();
-            name.starts_with("libricemath_cgt-") && name.ends_with(".rlib")
+    let exe = std::env::current_exe().unwrap();
+    let build = exe
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "build" || name == "deps")
         })
+        .and_then(|path| path.parent())
+        .expect("the build folder");
+    let mut found = Vec::new();
+    collect_rlibs(build, &mut found);
+    let rlib = found
+        .into_iter()
         .max_by_key(|path| {
             std::fs::metadata(path)
                 .and_then(|data| data.modified())
                 .ok()
         })
         .expect("the library rlib");
+    let deps = rlib.parent().unwrap().to_path_buf();
     (rlib, deps)
 }
 
@@ -444,9 +460,12 @@ fn readme_examples_print_their_results() {
         .skip(1)
         .map(|part| part.split_once('\n').unwrap().1.trim_end().to_owned())
         .collect();
-    if let Ok(path) = std::env::var("README_EXAMPLES_DUMP") {
-        std::fs::write(path, actual.join("\u{1}")).unwrap();
-    }
+    // The actual output stays in target/ so that a failure can be read in full.
+    std::fs::write(
+        deps.join("readme_examples_actual.txt"),
+        actual.join("\u{1}"),
+    )
+    .unwrap();
     assert_eq!(actual.len(), examples.len());
     for (example, got) in examples.iter().zip(&actual) {
         assert_eq!(
