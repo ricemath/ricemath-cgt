@@ -28,6 +28,7 @@ t/17-thermograph.t
 t/20-docs.t
 t/21-dist.t
 t/22-pages.t
+t/22-pod.t
 t/fixtures/exact.tsv
 t/fixtures/green_graph.tsv
 t/fixtures/hex_games.tsv
