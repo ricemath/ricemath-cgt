@@ -51,12 +51,34 @@ for my $file (@manifest) {
 }
 
 my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
+my $workflow_path = File::Spec->catfile( $dist, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
 require Math::RiceMath::Cgt;
 require version;
 
 # Given the release version, when parsed, then it uses strict CPAN syntax.
 ok( version::is_strict($Math::RiceMath::Cgt::VERSION), q{strict CPAN version} );
 is( $Math::RiceMath::Cgt::VERSION, q{v0.1.1}, q{release version} );
+if ( -f File::Spec->catfile( $dist, q{..}, q{.git} )
+    || -d File::Spec->catdir( $dist, q{..}, q{.git} ) ) {
+    open my $workflow_file, q{<}, $workflow_path
+        or croak "Cannot open CPAN workflow: $OS_ERROR";
+    local $INPUT_RECORD_SEPARATOR = undef;
+    my $workflow = <$workflow_file>;
+    close $workflow_file or croak "Cannot close CPAN workflow: $OS_ERROR";
+    like( $workflow, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/,
+        q{workflow triggers on v* and perl-v* tags} );
+    like( $workflow, qr/^\s+workflow_dispatch:\s*$/m,
+        q{workflow supports manual dispatch} );
+    like( $workflow, qr/environment:\s*cpan/,
+        q{publish job uses the cpan environment} );
+    like( $workflow,
+        qr/if:\s*github\.event_name == 'push'.*?startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\)/s,
+        q{publish job is restricted to pushed version tags} );
+    like( $workflow, qr/fastapi\.metacpan\.org\/v1\/release/,
+        q{workflow checks MetaCPAN for an existing release} );
+    like( $workflow, qr/\$status"?\s*=\s*200|\[\s*"\$status"\s*=\s*200\s*\]/,
+        q{workflow skips upload when MetaCPAN returns HTTP 200} );
+}
 for my $file (qw(Changes LICENSE README.md)) {
     ok( -f File::Spec->catfile( $dist, $file ), "standalone release includes $file" );
 }
