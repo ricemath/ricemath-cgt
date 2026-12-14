@@ -3,3 +3,4 @@ Plan: audit go/README.md and docs/perl.md against required sections; add missing
 Fixed go link test (skip # links), perl 20-docs heading, added perl/t/22-pages.t; running gate.
 - 2026-12-14T09:38:52Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e.md, go/docs_test.go, perl/MANIFEST, perl/t/20-docs.t, perl/t/22-pages.t.
 - 2026-12-14T09:39:54Z launcher: no commit for 61 s; 367 s elapsed. Files changed so far: docs/worker-notes/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e.md, go/docs_test.go, perl/MANIFEST, perl/t/20-docs.t, perl/t/22-pages.t.
+- 2026-12-14T09:40:55Z launcher: no commit for 60 s; 428 s elapsed. Files changed so far: docs/worker-notes/demand-732e4ef0ae1f44aba5cb1ab0ae9a077e.md, go/docs_test.go, perl/MANIFEST, perl/t/20-docs.t, perl/t/22-pages.t.
