@@ -4,6 +4,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Interfaces;            use Interfaces;
 with Ada.Containers;
 use type Ada.Containers.Count_Type;
+with Ricemath_Cgt;
 with Ricemath_Cgt.Wythoff;  use Ricemath_Cgt.Wythoff;
 
 package body Wythoff_Tests is
@@ -128,6 +129,10 @@ package body Wythoff_Tests is
          end if;
       end loop;
       Assert (not Wythoff_Pair (Unsigned_64'Last).Ok, "overflow");
+      Assert
+        (Ricemath_Cgt.Display (Pair_Error)
+         = "no value: the result or an intermediate value does not fit its type",
+         "Rust overflow text");
       for I in Inputs'Range loop
          declare
             A : constant Unsigned_64 := Inputs (I);
