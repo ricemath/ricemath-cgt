@@ -46,3 +46,4 @@ The fourth run passed no_std, embedded, C and Go static checks. Go race-detector
 The fourth run passed standalone Go and available Ada checks and is running Perl validation; no new environment or code failures have appeared.
 The fourth run passed Perl repository and standalone-package tests and has reached wasm validation; corrected Node selection will be exercised by the later Excel runtime tests.
 - 2026-12-15T02:08:56Z launcher: no commit for 60 s; 2064 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
+The fourth run passed wasm packaging/examples and Python ctypes tests (165 passed, 3 skipped); the installed-wheel checks are running before MATLAB and Excel validation.
