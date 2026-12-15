@@ -37,3 +37,5 @@ The third run passed all Go checks, including standalone-module tests, then pass
 The writable offline npm cache resolved the packaging failure: all wasm README tests now pass. Perl standalone packaging also passed, and the gate has reached Python/PyO3 checks.
 Python ctypes tests passed (165 passed, 3 skipped); the PyO3 wheel built successfully and its installed-package replay is running. All workflow tests remain green.
 Installed-wheel tests and user-page checks passed. MATLAB/Octave replay reported zero differences and all tests passed; the gate is now checking Excel metadata, TypeScript, lint and formatting.
+The third run passed Python, MATLAB and Excel lint but Excel runtime tests failed because /usr/bin-first PATH selected Node without TypeScript support. I am checking the installed default Node to retain it while selecting real Git.
+The default /usr/local/bin/node has TypeScript stripping support. The next full gate run keeps /usr/local/bin ahead of /usr/bin, selecting that Node and real Git, with the same writable offline npm cache.
