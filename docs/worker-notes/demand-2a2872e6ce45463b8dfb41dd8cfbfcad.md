@@ -39,3 +39,4 @@ Python ctypes tests passed (165 passed, 3 skipped); the PyO3 wheel built success
 Installed-wheel tests and user-page checks passed. MATLAB/Octave replay reported zero differences and all tests passed; the gate is now checking Excel metadata, TypeScript, lint and formatting.
 The third run passed Python, MATLAB and Excel lint but Excel runtime tests failed because /usr/bin-first PATH selected Node without TypeScript support. I am checking the installed default Node to retain it while selecting real Git.
 The default /usr/local/bin/node has TypeScript stripping support. The next full gate run keeps /usr/local/bin ahead of /usr/bin, selecting that Node and real Git, with the same writable offline npm cache.
+The fourth full run passed prerequisite and lint checks with the intended Node and Git binaries; Rust tests are progressing, with no implementation changes since the focused tests passed.
