@@ -7,7 +7,7 @@ use Exporter qw(import);
 
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(nim_product nim_square nim_power nim_inverse);
 
 my $MAX = 18_446_744_073_709_551_615;
@@ -157,6 +157,10 @@ The nim power C<$a> to C<$e>; the power 0 is 1, also for C<$a> equal to 0.
 
 The nimber C<$x> with C<$a> times C<$x> equal to 1. Throws
 C<InvalidInput> with name C<a> when C<$a> is 0.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

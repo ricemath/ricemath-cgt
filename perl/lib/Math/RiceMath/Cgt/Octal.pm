@@ -7,7 +7,7 @@ use Exporter qw(import);
 
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(octal_grundy octal_period hex_grundy);
 
 my $LIMIT = 8192;    # the mex bit set holds the values 0 .. 8191
@@ -169,6 +169,10 @@ or the empty list when the buffer holds no certificate.
 =head2 hex_grundy( $code, $out )
 
 Fills C<$out> for a hexadecimal game, such as C<4.77>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

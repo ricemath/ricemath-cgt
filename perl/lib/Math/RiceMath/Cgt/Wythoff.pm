@@ -7,7 +7,7 @@ use Exporter qw(import);
 use Math::BigInt;
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(wythoff_pair is_wythoff_p_position wythoff_winning_move);
 
 my $U64_MAX = Math::BigInt->new('18446744073709551615');
@@ -135,6 +135,10 @@ The list C<(a_k, b_k)>. Throws C<NoValue> when C<b_k> is above 2^64 - 1.
 
 The heaps after a winning move, in the input order, as a list; the empty list
 for a P-position.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

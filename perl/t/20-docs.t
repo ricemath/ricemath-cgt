@@ -17,6 +17,7 @@ Test2::V0->import;
 my $dist   = abs_path( File::Spec->catdir( $Bin, q{..} ) );
 my $script = File::Spec->catfile( $dist, q{examples}, q{example.pl} );
 my $doc    = File::Spec->catfile( $dist, q{..}, q{docs}, q{perl.md} );
+plan( skip_all => 'repository checkout required' ) if !-f $doc;
 my $marker = q{<!-- expected output of perl/examples/example.pl -->};
 
 sub slurp {
@@ -56,8 +57,8 @@ for my $i ( 0 .. $#want ) {
 }
 
 # The perl block of the document is the script.
-my $example_at = index $doc_text, q{## Example};
-ok( $example_at >= 0, q{the document has an Example section} );
+my $example_at = index $doc_text, q{### The example script};
+ok( $example_at >= 0, q{the document has an example script section} );
 my $code = block_after( $doc_text, $example_at, q{perl} );
 is( $code, $script_text, q{the perl block of the document equals the script} );
 

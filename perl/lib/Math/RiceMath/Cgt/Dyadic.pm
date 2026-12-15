@@ -11,7 +11,7 @@ use overload
     q{<=>}   => sub { return $_[2] ? -$_[0]->compare( $_[1] ) : $_[0]->compare( $_[1] ) },
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 sub MAX_EXP { return 62 }
 
@@ -189,6 +189,10 @@ The result, or a thrown C<NoValue> error.
 =head2 to_string
 
 The text C<n> or C<n/d> with C<d = 2^k>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

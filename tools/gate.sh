@@ -316,6 +316,9 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH="target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "C library: every function example of docs/c-api.md runs and prints the text block after it"
+bash capi/tests/doc_examples.sh target/release/libricemath_cgt_capi.a
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
@@ -370,6 +373,45 @@ if true; then
   rm -rf "$tmp"
 fi
 
+ADA_OBJ="$PWD/target/ada/lib"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
+  gprbuild -P ada/ricemath_cgt.gpr -p -q -j2
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_cgt.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -P ricemath_cgt.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_cgt.gpr --level=2 --mode=silver -j2 --warnings=error)
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if command -v gprbuild >/dev/null 2>&1 && { [ -f /usr/share/gpr/aunit.gpr ] || [ -n "${GPR_PROJECT_PATH:-}" ]; }; then
+  gprbuild -P ada/tests/ricemath_cgt_tests.gpr -p -q -j2
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
 for f in "${perl_files[@]}"; do
@@ -405,6 +447,30 @@ done
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+python3 -I - <<'PY_CPAN'
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+# Given a release archive outside the checkout, when built, then its tests pass.
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="ricemath-cpan-test-") as test_dir:
+    dist = Path(build_dir) / "dist"
+    shutil.copytree("perl", dist)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=dist, check=True, timeout=60)
+    archive = dist / "Math-RiceMath-Cgt-v0.1.1.tar.gz"
+    with tarfile.open(archive) as package:
+        package.extractall(test_dir, filter="data")
+    unpacked = Path(test_dir) / "Math-RiceMath-Cgt-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, check=True, timeout=60)
+PY_CPAN
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm
@@ -493,6 +559,10 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   )
   echo "wheel seconds: $((SECONDS - wheel_start))"
 }
+
+step "User pages: plain words, footer and banned text"
+python3 tools/check_pages.py --self-test
+python3 tools/check_pages.py
 
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS

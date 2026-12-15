@@ -9,7 +9,7 @@ use Math::BigInt;
 use Math::RiceMath::Cgt::Error;
 use Math::RiceMath::Cgt::Nim qw(nim_product nim_square nim_power);
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(
     nim_sqrt nim_trace nim_order nim_discrete_log nim_is_primitive
     nim_product_128 nim_square_128 nim_power_128 nim_inverse_128
@@ -222,6 +222,10 @@ The nim power of C<$a> to the unsigned exponent C<$e> below 2**128.
 
 The multiplicative nim inverse of C<$a> below 2**128. The inverse of 0
 throws C<InvalidInput> with name C<a>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

@@ -8,7 +8,7 @@ use overload
     q{bool}  => sub { return 1 },
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -100,6 +100,10 @@ The C<Display> text.
 =head2 to_string
 
 Same as C<message>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

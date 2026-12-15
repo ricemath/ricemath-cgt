@@ -7,7 +7,7 @@ use Exporter qw(import);
 use Math::RiceMath::Cgt::Dyadic;
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(thermograph_of_number thermograph);
 
 sub MAX_POINTS { return 32 }
@@ -246,6 +246,10 @@ Builds a thermograph from its fields.
 =head2 mast, temperature, left_wall, right_wall
 
 The fields; the walls are array references.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

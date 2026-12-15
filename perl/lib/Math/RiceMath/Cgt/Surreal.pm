@@ -10,7 +10,7 @@ use Scalar::Util qw(blessed);
 use Math::RiceMath::Cgt::Error;
 use Math::RiceMath::Cgt::Dyadic;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.1';
 our @EXPORT_OK = qw(birthday simplest_between sign_expansion from_sign_expansion canonical_options);
 
 my $D       = 'Math::RiceMath::Cgt::Dyadic';
@@ -197,6 +197,10 @@ The number with the sign expansion in the array reference C<$signs>.
 =head2 canonical_options( $x )
 
 The list C<( $left, $right )> of the canonical options of C<$x>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

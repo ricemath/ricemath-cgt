@@ -157,9 +157,9 @@ test('XLL link flags keep GCC unwinding runtime inside the DLL', (t) => {
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
+  assert.equal(skips.length, 10);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|CGO_ENABLED=0 go test/);
   assert.equal(gate.match(/rustup target list/g)?.length, 1);
@@ -286,7 +286,7 @@ test('CI setup provisions gate prerequisites before offline execution', (t) => {
     'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
   assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
   assert.ok(commands.includes('npm install --global typescript@5.9.3'));
-  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44'));
+  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.6'));
   const js = commands.find((line) => line.startsWith(`npm install --prefix ${join(root, 'js')} `));
   for (const pkg of ['eslint', 'prettier', 'typescript', 'typescript-eslint', '@types/node']) {
     assert.ok(js?.split(' ').some((arg) => arg.startsWith(`${pkg}@`)), pkg);
@@ -355,28 +355,95 @@ test('crates.io package fails when cargo fails', (t) => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test('release workflow publishes by tag with trusted publishing only', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal([...workflow.matchAll(/secrets\./g)].length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
   const publish = workflow.indexOf('\n  publish-crate:\n');
   assert.ok(publish > workflow.indexOf('\n  check:\n'));
-  const idToken = [...workflow.matchAll(/id-token: write/g)].map((match) => match.index);
-  assert.equal(idToken.length, 1);
-  assert.ok(idToken[0] > publish);
-  const job = workflow.slice(publish);
+  const job = workflow.slice(publish).split(/\n  [\w-]+:\n/)[1];
+  assert.ok(job, 'publish-crate job exists');
   assert.match(job, /needs: check\n/);
   assert.match(job, /environment: crates-io\n/);
+  assert.match(job, /    permissions:\n      contents: read\n/);
   const uses = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const action of uses) assert.match(action, /^[\w-]+\/[\w-]+@[a-f0-9]{40} # v\d/);
-  assert.match(job, /crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(job, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const steps = job.split(/\n      - /).slice(1);
+  const publishSteps = steps.filter((step) => step.startsWith('run: cargo publish --locked\n'));
+  assert.equal(publishSteps.length, 1);
+  assert.match(publishSteps[0], /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   assert.match(job, /id: exists/);
   assert.match(job, /index\.crates\.io\/ri\/ce\/ricemath-cgt/);
   const check = workflow.slice(0, publish);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.ok(check.indexOf('run: nice -n 10 tools/gate.sh') < check.indexOf('run: cargo publish --dry-run --locked'));
+}
+
+test('release workflow publishes by tag with the organisation token only in the publish step', () => {
+  checkReleaseWorkflow(readFileSync(new URL('./release.yml', import.meta.url), 'utf8'));
+});
+
+for (const location of ['job level', 'second step']) {
+  test(`release workflow rejects the token at ${location}`, () => {
+    const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+    checkReleaseWorkflow(workflow);
+    const token = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}';
+    const env = `        env:\n${token}\n`;
+    const misplaced = location === 'job level' ?
+      workflow.replace('    environment: crates-io\n',
+        `    environment: crates-io\n    env:\n      ${token.trimStart()}\n`) :
+      workflow + `      - run: echo done\n${env}`;
+    assert.notEqual(misplaced, workflow, 'mutation must change the workflow');
+    // Reject both an extra secret and a sole secret moved outside the publish step.
+    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+    assert.throws(() => checkReleaseWorkflow(misplaced.replace(env, '')), assert.AssertionError);
+  });
+}
+
+// Each tool of the gate comes from the runner image or from one marker in the setup script.
+const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find', 'g++', 'gcc', 'git',
+  'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustc', 'rustup', 'sed', 'tar'];
+const providers = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
+  goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
+  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', mkoctfile: 'octave-dev',
+  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
+  staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
+  gprbuild: 'gprbuild', gnat: 'gnat', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
+  gnatprove: 'gnatprove', prettier: 'prettier@', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+};
+
+function gateTools() {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const list = gate.match(/^for tool in ([^;]+); do\n\s+require_tool/m)?.[1] ?? '';
+  const names = list.replaceAll('\\\n', ' ').split(/\s+/).filter(Boolean);
+  for (const [, name] of gate.matchAll(/command -v ([\w-]+) >\/dev\/null/g)) names.push(name);
+  return [...new Set(names)];
+}
+
+function toolsWithoutSetup(setup) {
+  return gateTools().filter((tool) => !runnerImage.includes(tool) &&
+    !setup.includes(providers[tool] ?? `no provider named for ${tool}`));
+}
+
+test('every tool of the gate is installed by the setup or is in the runner image', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.deepEqual(toolsWithoutSetup(setup), []);
+  assert.ok(gateTools().includes('maturin'));
+});
+
+test('a tool removed from the setup makes the check fail and name the tool', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.deepEqual(toolsWithoutSetup(setup.replace(' maturin==1.9.6', '')), ['maturin']);
+  assert.deepEqual(toolsWithoutSetup(setup.replaceAll('cppcheck', '')), ['cppcheck']);
+});
+
+test('setup fetches every Cargo.lock that the gate uses offline', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  assert.match(gate, /cd python\/pyo3/);
+  assert.match(setup, /^cargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml$/m);
 });
