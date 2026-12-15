@@ -6,4 +6,5 @@ package Surreal_Tests is
    procedure Replay (T : Fixture_Reader.Table);
    procedure Test_Budget;
    procedure Test_Round_Trip;
+   procedure Test_Subtraction;
 end Surreal_Tests;

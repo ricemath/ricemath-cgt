@@ -374,6 +374,7 @@ begin
    Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
    Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
    Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
+   Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);

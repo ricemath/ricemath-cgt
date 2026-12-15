@@ -194,20 +194,109 @@ package body Surreal_Tests is
 
    --  Given a number, when its sign expansion is read back, then it is equal.
    procedure Test_Round_Trip is
-      Cases : constant array (1 .. 4) of Ricemath_Cgt.Dyadic :=
-        [(0, 0), (-5, 0), (3, 2), (-13, 4)];
    begin
-      for X of Cases loop
+      for K in 0 .. 5 loop
+       for M in -63 .. 63 loop
          declare
-            O : Sur.Sign_Array (1 .. 40) := [others => 0];
-            L : Natural;
+            X : constant Ricemath_Cgt.Dyadic :=
+              Ops.Make (Long_Long_Integer (M), K).Value;
+            O, Neg : Sur.Sign_Array (1 .. 64) := [others => 0];
+            L, N : Natural;
             Why : Sur.Reason;
             Back : Ricemath_Cgt.Dyadic;
+            Bounds : constant Sur.Options := Sur.Canonical_Options (X);
          begin
             Sur.Sign_Expansion (X, O, L, Why);
+            Assert (Why = Sur.Okay, "expansion");
+            Assert (Unsigned_64 (L) = Sur.Birthday (X), "length");
             Sur.From_Sign_Expansion (O (1 .. L), Back, Why);
             Assert (Why = Sur.Okay and Back = X, "round trip " & Show (X));
+            Sur.Sign_Expansion ((-X.Num, X.Exp), Neg, N, Why);
+            Assert (Why = Sur.Okay and N = L, "negative length");
+            for I in 1 .. L loop
+               Assert (O (I) = -Neg (I), "negative sign");
+            end loop;
+            if X.Exp > 0 then
+               Assert
+                 (Sur.Birthday (Bounds.Left.Value) < Sur.Birthday (X)
+                  and Sur.Birthday (Bounds.Right.Value) < Sur.Birthday (X),
+                  "older options");
+               Sur.Simplest_Between (Bounds.Left, Bounds.Right, Back, Why);
+               Assert (Why = Sur.Okay and Back = X, "simplest options");
+            end if;
          end;
+       end loop;
       end loop;
    end Test_Round_Trip;
+
+   --  Given consecutive moves, when evaluated, then values are modular.
+   procedure Test_Subtraction is
+      Why : Sub.Reason;
+      P : Sub.Period_Result;
+      Empty : Sub.Grundy_Array (1 .. 0);
+   begin
+      for K in 1 .. 64 loop
+         declare
+            Set : Sub.Set_Array (1 .. K);
+            G : Sub.Grundy_Array (0 .. 199);
+         begin
+            for I in Set'Range loop
+               Set (I) := Unsigned_32 (I);
+            end loop;
+            Sub.Subtraction_Grundy (Set, Empty, Why);
+            Assert (Why = Sub.Okay, "empty output");
+            Sub.Subtraction_Grundy (Set, G, Why);
+            Assert (Why = Sub.Okay, "grundy");
+            for I in G'Range loop
+               Assert (G (I) = Unsigned_32 (I mod (K + 1)), "modular");
+            end loop;
+            Sub.Subtraction_Period (Set, P);
+            Assert
+              (P.Why = Sub.Okay and P.Mu = 0 and P.Lambda = K + 1,
+               "modular period");
+         end;
+      end loop;
+      for Text of Split ("empty;0;2,1;1,1;65") loop
+         declare
+            Set : constant Sub.Set_Array := Set_Of (To_String (Text));
+            G : Sub.Grundy_Array (1 .. 8) := [others => Unsigned_32'Last];
+         begin
+            Sub.Subtraction_Grundy (Set, G, Why);
+            Assert (Why in Sub.Bad_Set | Sub.Empty_Set, "invalid set");
+            Assert ((for all V of G => V = Unsigned_32'Last), "kept output");
+            Sub.Subtraction_Grundy (Set, Empty, Why);
+            Assert (Why in Sub.Bad_Set | Sub.Empty_Set, "check before empty");
+            Sub.Subtraction_Period (Set, P);
+            Assert (P.Why in Sub.Bad_Set | Sub.Empty_Set, "invalid period");
+         end;
+      end loop;
+      for Text of Split ("1;2,5;1,3,4;3,17,40,63;64;1,64") loop
+         declare
+            Set : constant Sub.Set_Array := Set_Of (To_String (Text));
+         begin
+            Sub.Subtraction_Period (Set, P);
+            Assert (P.Why = Sub.Okay and P.Lambda > 0, "period");
+            declare
+               G : Sub.Grundy_Array (0 .. 3 * (P.Mu + P.Lambda) + 63);
+            begin
+               Sub.Subtraction_Grundy (Set, G, Why);
+               Assert (Why = Sub.Okay, "period values");
+               for I in G'Range loop
+                  Assert (G (I) <= Unsigned_32 (Set'Length), "mex bound");
+               end loop;
+               for I in P.Mu .. G'Last - P.Lambda loop
+                  Assert (G (I) = G (I + P.Lambda), "repeat");
+               end loop;
+               if P.Mu > 0 then
+                  Assert (G (P.Mu - 1) /= G (P.Mu - 1 + P.Lambda), "start");
+               end if;
+               for Shorter in 1 .. P.Lambda - 1 loop
+                  Assert
+                    ((for some I in P.Mu .. P.Mu + P.Lambda - 1 =>
+                        G (I) /= G (I + Shorter)), "minimal period");
+               end loop;
+            end;
+         end;
+      end loop;
+   end Test_Subtraction;
 end Surreal_Tests;
