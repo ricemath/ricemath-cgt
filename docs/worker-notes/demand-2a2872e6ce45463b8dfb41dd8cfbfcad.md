@@ -42,3 +42,4 @@ The default /usr/local/bin/node has TypeScript stripping support. The next full 
 The fourth full run passed prerequisite and lint checks with the intended Node and Git binaries; Rust tests are progressing, with no implementation changes since the focused tests passed.
 The fourth run passed default Rust and wrapper suites and continues through no_std verification; no new failures have appeared with the corrected tool selection.
 - 2026-12-15T02:05:24Z launcher: no commit for 60 s; 1852 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
+The fourth run passed no_std, embedded, C and Go static checks. Go race-detector tests are still running; the release patch and its passing focused tests remain unchanged.
