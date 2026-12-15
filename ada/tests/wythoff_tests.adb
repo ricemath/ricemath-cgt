@@ -2,7 +2,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Interfaces; use Interfaces;
-with Ricemath_Cgt; use Ricemath_Cgt;
+with Ada.Containers; use type Ada.Containers.Count_Type;
 with Ricemath_Cgt.Wythoff; use Ricemath_Cgt.Wythoff;
 
 package body Wythoff_Tests is
@@ -23,7 +23,7 @@ package body Wythoff_Tests is
       if To_String (Name) = "wythoff_pair" then
          P := Wythoff_Pair (A);
          if not P.Ok then
-            return Failure (No_Value ("overflow of the exact type"));
+            return Failure (Pair_Error);
          end if;
          R.Values.Append (Image (P.A));
          R.Values.Append (Image (P.B));
