@@ -9,3 +9,4 @@ The offline gate has passed workflow checks, fixture/spec validation, formatting
 The default Rust tests, C-wrapper tests, wasm tests and doctests passed; the gate now checks no_std mode and the remaining ports. No scope changes or external inputs were needed.
 - 2026-12-15T01:39:05Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 The no_std host suites continue to pass; the full gate is still running, with no failures reported and no further implementation changes needed.
+The no_std tests, documentation checks, embedded builds and C API checks passed; the gate is now running the Go checks and remaining port checks.
