@@ -1,5 +1,9 @@
 with Interfaces; use Interfaces;
 package body Ricemath_Cgt.Octal is
+   type Rules is array (Natural range 0 .. 32) of Unsigned_32;
+   function Parse (Code : String; Hex : Boolean; D : out Rules) return Reason;
+   procedure Fill
+     (D : Rules; Values : in out Value_Array; Result : out Game_Result);
    function To_Error (Why : Reason) return Error is
    begin
       case Why is
@@ -8,106 +12,90 @@ package body Ricemath_Cgt.Octal is
             return Invalid ("code", "expected hexadecimal code d0.digits");
          when Initial =>
             return Invalid ("code", "expected initial digit 0, 4, 8 or c");
-         when Bad_Octal =>
-            return Invalid
-              ("code", "expected 1 to 32 octal digits ending nonzero");
-         when Bad_Hex =>
-            return Invalid
-              ("code", "expected 1 to 32 hexadecimal digits ending nonzero");
+         when Bad_Octal => return Invalid
+           ("code", "expected 1 to 32 octal digits ending nonzero");
+         when Bad_Hex => return Invalid
+           ("code", "expected 1 to 32 hexadecimal digits ending nonzero");
          when Mex => return No_Value ("the Grundy value is at least 8192");
          when others => return No_Value ("arithmetic overflow");
       end case;
    end To_Error;
-   procedure Compute
-     (Code : String; Values : in out Value_Array; Hex : Boolean;
-      Result : out Game_Result);
-   procedure Compute
-     (Code : String; Values : in out Value_Array; Hex : Boolean;
-      Result : out Game_Result)
+   function Parse (Code : String; Hex : Boolean; D : out Rules)
+      return Reason
    is
-      Rules : array (1 .. 32) of Unsigned_32 := (others => 0);
-      Seen : array (0 .. 127) of Unsigned_64;
-      Init : Unsigned_32 := 0;
       Bad : constant Reason := (if Hex then Bad_Hex else Bad_Octal);
-      R, D, V : Unsigned_32;
-      N, M, Count : Natural;
+   begin
+      D := [others => 0];
+      if Code'Length < 2 or else Code (Code'First + 1) /= '.' then
+         return (if Hex then Hex_Prefix else Prefix);
+      end if;
+      case Code (Code'First) is
+         when '0' => null;
+         when '4' | '8' | 'c' =>
+            if not Hex then return Prefix; end if;
+            D (0) := (if Code (Code'First) = 'c' then 12 else
+                      Character'Pos (Code (Code'First)) - Character'Pos ('0'));
+         when others => return (if Hex then Initial else Prefix);
+      end case;
+      if Code'Length not in 3 .. 34 or else
+        (Code (Code'Last) = '0' and not (Hex and D (0) /= 0
+                                       and Code'Length = 3))
+      then return Bad;
+      end if;
+      for J in 1 .. Code'Length - 2 loop
+         declare
+            C : constant Character := Code (Code'First + J + 1);
+         begin
+            if C in '0' .. '9' then
+               D (J) := Character'Pos (C) - Character'Pos ('0');
+            elsif Hex and C in 'a' .. 'f' then
+               D (J) := Character'Pos (C) - Character'Pos ('a') + 10;
+            else return Bad;
+            end if;
+            if D (J) > (if Hex then 15 else 7) then return Bad; end if;
+         end;
+      end loop;
+      return None;
+   end Parse;
+   procedure Fill
+     (D : Rules; Values : in out Value_Array; Result : out Game_Result)
+   is
+      Seen : array (0 .. 127) of Unsigned_64;
+      V : Unsigned_32;
+      N, M : Natural;
       procedure Mark (Value : Unsigned_32);
-      procedure Splits (Size : Natural; Digit : Unsigned_32);
+      function G (I : Natural) return Unsigned_32 is
+        (Values (Values'First + I));
       procedure Mark (Value : Unsigned_32) is
       begin
          if Value >= 8192 then Result := (Why => Overflow, others => <>);
-         else
-            Seen (Natural (Value / 64)) := Seen (Natural (Value / 64))
-              or Shift_Left (1, Natural (Value mod 64));
+         else Seen (Natural (Value / 64)) := Seen (Natural (Value / 64))
+           or Shift_Left (1, Natural (Value mod 64));
          end if;
       end Mark;
-      procedure Splits (Size : Natural; Digit : Unsigned_32) is
-         function G (I : Natural) return Unsigned_32 is
-           (Values (Values'First + I));
-      begin
-         if (Digit and 4) /= 0 then
-            for A in 1 .. Size / 2 loop
-               Mark (G (A) xor G (Size - A));
-            end loop;
-         end if;
-         if (Digit and 8) /= 0 then
-            for A in 1 .. Size / 3 loop
-               for B in A .. (Size - A) / 2 loop
-                  Mark (G (A) xor G (B) xor G (Size - A - B));
-               end loop;
-            end loop;
-         end if;
-      end Splits;
    begin
       Result := (Why => None, others => <>);
-      if Code'Length < 2 or else Code (Code'First + 1) /= '.' then
-         Result := (Why => (if Hex then Hex_Prefix else Prefix), others => <>);
-         return;
-      end if;
-      if Hex then
-         case Code (Code'First) is
-            when '0' => null;
-            when '4' => Init := 4;
-            when '8' => Init := 8;
-            when 'c' => Init := 12;
-            when others => Result := (Why => Initial, others => <>); return;
-         end case;
-      elsif Code (Code'First) /= '0' then
-         Result := (Why => Prefix, others => <>); return;
-      end if;
-      Count := Code'Length - 2;
-      if Count not in 1 .. 32 or else
-        (Code (Code'Last) = '0' and not (Hex and Init /= 0 and Count = 1))
-      then Result := (Why => Bad, others => <>); return;
-      end if;
-      for J in 1 .. Count loop
-         declare
-            C : constant Character := Code (Code'First + 1 + J);
-         begin
-            if C in '0' .. '9' then
-               D := Character'Pos (C) - Character'Pos ('0');
-            elsif Hex and C in 'a' .. 'f' then
-               D := Character'Pos (C) - Character'Pos ('a') + 10;
-            else Result := (Why => Bad, others => <>); return;
-            end if;
-            if D > (if Hex then 15 else 7) then
-               Result := (Why => Bad, others => <>); return;
-            end if;
-            Rules (J) := D;
-         end;
-      end loop;
       for I in Values'Range loop
          N := I - Values'First;
-         Seen := (others => 0);
-         Splits (N, Init);
-         for J in 1 .. Natural'Min (N, Count) loop
+         Seen := [others => 0];
+         for J in 0 .. Natural'Min (N, 32) loop
             M := N - J;
-            R := Rules (J);
-            if (R and 1) /= 0 and M = 0 then Mark (0); end if;
-            if (R and 2) /= 0 and M >= 1 then
-               Mark (Values (Values'First + M));
+            if J > 0 then
+               if (D (J) and 1) /= 0 and M = 0 then Mark (0); end if;
+               if (D (J) and 2) /= 0 and M >= 1 then Mark (G (M)); end if;
             end if;
-            Splits (M, R);
+            if (D (J) and 4) /= 0 then
+               for A in 1 .. M / 2 loop
+                  Mark (G (A) xor G (M - A));
+               end loop;
+            end if;
+            if (D (J) and 8) /= 0 then
+               for A in 1 .. M / 3 loop
+                  for B in A .. (M - A) / 2 loop
+                     Mark (G (A) xor G (B) xor G (M - A - B));
+                  end loop;
+               end loop;
+            end if;
          end loop;
          if Result.Why /= None then return; end if;
          V := 0;
@@ -119,13 +107,25 @@ package body Ricemath_Cgt.Octal is
          end if;
          Values (I) := V;
       end loop;
-   end Compute;
+   end Fill;
    procedure Octal_Grundy
      (Code : String; Values : in out Value_Array; Result : out Game_Result)
-   is begin Compute (Code, Values, False, Result); end Octal_Grundy;
+   is
+      D : Rules;
+      Why : constant Reason := Parse (Code, False, D);
+   begin
+      Result := (Why => Why, others => <>);
+      if Why = None then Fill (D, Values, Result); end if;
+   end Octal_Grundy;
    procedure Hex_Grundy
      (Code : String; Values : in out Value_Array; Result : out Game_Result)
-   is begin Compute (Code, Values, True, Result); end Hex_Grundy;
+   is
+      D : Rules;
+      Why : constant Reason := Parse (Code, True, D);
+   begin
+      Result := (Why => Why, others => <>);
+      if Why = None then Fill (D, Values, Result); end if;
+   end Hex_Grundy;
    procedure Octal_Period
      (Code : String; Values : in out Value_Array; Result : out Game_Result)
    is

@@ -1,5 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with Ada.Strings.Fixed; use Ada.Strings.Fixed;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Interfaces; use Interfaces;
 with Ricemath_Cgt.Nimpos; use Ricemath_Cgt.Nimpos;
@@ -7,7 +7,7 @@ with Ricemath_Cgt.Octal; use Ricemath_Cgt.Octal;
 package body Position_Tests is
    Name : Unbounded_String;
    function Image (N : Unsigned_64) return String is
-     (Trim (N'Image, Ada.Strings.Both));
+     (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
    function Heaps (Text : String) return Heap_Array is
       Count : Natural := 0;
       First : Positive := Text'First;
