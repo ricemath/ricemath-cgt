@@ -16,3 +16,4 @@ Go race-detector tests are still running without new output; I am waiting for th
 The Go core and cgo race-detector tests passed; the gate remains active and I am waiting for its remaining checks.
 Go benchmarks passed and cross-platform Go builds are running; all implementation work is complete, pending the required full-gate result.
 The gate stopped at the standalone Go-module copy: tar rejected its archive. All earlier checks passed; I am inspecting that gate command to identify an environment issue without changing unrelated files.
+The worker Git shim produced a non-tar stream, while /usr/bin/git produced a valid 51-entry archive. I am rerunning the unchanged gate with /usr/bin first on PATH so the archive check uses real Git.
