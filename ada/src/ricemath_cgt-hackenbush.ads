@@ -21,15 +21,11 @@ is
    type Edge_Array is array (Natural range <>) of Edge;
 
    --  Why a call fails. None means that it did not fail.
-   type Failure_Kind
-     (None, Overflow, Too_Many_Edges, Bad_Parent, Bad_Edges)
-   is null record;
-
    type Reason is (None, Overflow, Too_Many_Edges, Bad_Parent, Bad_Edges);
 
    --  The library error of a reason (Rust texts); Pre: Why /= None.
    function To_Error (Why : Reason) return Error
-   with Pre => Why /= None, Post => To_Error'Result.Name_Len <= Max_Text;
+   with Pre => Why /= None;
 
    type Dyadic_Result (Why : Reason := None) is record
       case Why is
@@ -52,8 +48,8 @@ is
    --  Value of a Blue-Red string, by Berlekamp's rule.
    --  Formula: s*r + sum_{i >= r} s_i / 2**(i + 1 - r), with r the length of
    --  the first colour run, s and s_i = +1 (blue) or -1 (red), i from 0.
-   --  Units: a dyadic game value. Blue (I) is True for blue; index
-   --  Blue'First is the edge at the ground. Empty string: 0.
+   --  Units: a dyadic game value. An item of Blue is True for blue; the
+   --  item Blue'First is the edge at the ground. Empty string: 0.
    --  Errors: Overflow (No_Value) if a term or sum does not fit Dyadic.
    function Blue_Red_String_Value (Blue : Bool_Array) return Dyadic_Result;
 
@@ -64,21 +60,22 @@ is
    --  Errors: Too_Many_Edges (InvalidInput parent) for more than 256 edges;
    --  Bad_Parent (InvalidInput parent) for a parent at or above its vertex,
    --  checked in that order; Overflow (No_Value).
-   function Green_Tree_Value (Parent : Parent_Array) return Nimber_Result
-   with Pre => Parent'Length <= Max_Edges + 1;
+   function Green_Tree_Value (Parent : Parent_Array) return Nimber_Result;
 
    --  Nimber of a Green graph: cycles reduce to one edge for each class,
-   --  bridges follow the colon principle. Edges of the vertices 0 (ground)
-   --  to 256. Formula: value of the ground class, each bridge child
-   --  contributing (value + 1) XOR to its parent class.
+   --  bridges follow the colon principle. Vertices 0 (ground) to 256.
+   --  Formula: value of the ground class; each bridge child adds
+   --  (value + 1) by XOR to its parent class.
    --  Units: a nimber. Errors: Bad_Edges (InvalidInput edges) for more than
    --  256 edges or a label above 256; Overflow (No_Value).
-   function Green_Graph_Value (Edges : Edge_Array) return Nimber_Result
-   with Pre => Edges'Length <= Max_Edges + 1;
+   function Green_Graph_Value (Edges : Edge_Array) return Nimber_Result;
 
-   --  The first vertex data of the bridge walk, exposed for the tests.
-   --  Ground low link and time start at one.
-   function Ground_Low_Link
-     (Edges : Edge_Array; Bridges : out Natural) return Natural
-   with Pre => Edges'Length <= Max_Edges and then Edges'First = 0;
+   --  The bridge walk of a Green graph, exposed for the tests.
+   --  Bridge_Count: bridges found. The ground has time and low link one.
+   procedure Walk_Summary
+     (Edges        : Edge_Array;
+      Bridge_Count : out Natural;
+      Ground_Time  : out Natural;
+      Ground_Low   : out Natural)
+   with Pre => Edges'Length <= Max_Edges;
 end Ricemath_Cgt.Hackenbush;
