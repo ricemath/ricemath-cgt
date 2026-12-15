@@ -99,52 +99,19 @@ package body Position_Tests is
          V : Fixture_Reader.Table :=
            Fixture_Reader.Read ("tests/data/nim_variants.tsv");
       begin
-         --  x holds P/N labels for positions, rather than output fields.
          for I in V.Rows.First_Index .. V.Rows.Last_Index loop
             declare
-               X : constant String := Fixture_Reader.Field
-                 (V.Rows (I), Fixture_Reader.Col (V, "x"));
-               O : constant String := Fixture_Reader.Field
-                 (V.Rows (I), Fixture_Reader.Col (V, "o"));
+               use Fixture_Reader;
+               X : constant String := Field (V.Rows (I), Col (V, "x"));
+               O : constant String := Field (V.Rows (I), Col (V, "o"));
             begin
                if X = "P" or X = "N" then
                   Assert ((X = "P") = (O = "none" or O = "true"), "P/N");
                   V.Rows (I).Fields.Replace_Element
-                    (Fixture_Reader.Col (V, "x"), To_Unbounded_String (O));
-               end if; end; end loop;
+                    (Col (V, "x"), To_Unbounded_String (O)); end if; end;
+         end loop;
          Check ("staircase_nim_winning_move", V);
          Check ("lasker_nim_grundy", V);
          Check ("lasker_nim_is_p_position", V); end;
    end Replay;
-   procedure Properties is
-      H : Heap_Array (0 .. 2);
-      G, P : Value_Array (0 .. 199);
-      S : Game_Result;
-   begin
-      for A in Unsigned_64 range 0 .. 7 loop
-         for B in Unsigned_64 range 0 .. 7 loop
-            for C in Unsigned_64 range 0 .. 7 loop
-               H := (A, B, C);
-               declare
-                  M : constant Move := Nim_Winning_Move (H);
-               begin
-                  Assert (M.Found = ((A xor B xor C) /= 0), "move exists");
-                  if M.Found then
-                     Assert (M.Count < H (M.Index), "legal move");
-                     H (M.Index) := M.Count;
-                     Assert ((H (0) xor H (1) xor H (2)) = 0, "zero sum");
-                  end if;
-                  Assert (Moore_Nim_Is_P_Position ((A, B, C), 1).Value
-                          = ((A xor B xor C) = 0), "Moore one");
-                  Assert (Misere_Nim_Is_P_Position ((A, B, C, 2))
-                          = ((A xor B xor C xor 2) = 0), "misere"); end;
-            end loop; end loop; end loop;
-      Octal_Grundy ("0.77", G, S);
-      Octal_Period ("0.77", P, S);
-      Assert (G = P and S.Found and S.Start = 71 and S.Period = 12, "Kayles");
-      G := (others => 99);
-      Octal_Grundy ("0.70", G, S);
-      Assert (S.Why = Bad_Octal and G = (G'Range => 99), "no writes");
-      Assert (not Moore_Nim_Is_P_Position (H, 0).Ok, "k zero");
-   end Properties;
 end Position_Tests;

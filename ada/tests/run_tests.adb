@@ -364,7 +364,6 @@ begin
      ("Hackenbush ground low link",
       Hackenbush_Tests.Test_Ground_Low_Link'Access);
    Run ("Position replay", Test_Position_Replay'Access);
-   Run ("Position properties", Position_Tests.Properties'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);

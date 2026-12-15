@@ -10,20 +10,20 @@ package Ricemath_Cgt.Nimpos with SPARK_Mode => On is
       Value : Boolean := False;
    end record;
    K_Error : constant Error := Invalid ("k", "k must be at least 1");
-   --  First h xor sum < h; index is zero based, Count is the new token count.
-   --  No errors; Found is false for sum zero, including empty heaps.
+   --  First h xor sum < h, zero based index, new tokens. No errors;
+   --  Found false for zero sum, including empty heaps.
    function Nim_Winning_Move (Heaps : Heap_Array) return Move;
-   --  Odd unit-heap parity loses; else xor zero loses. Tokens; no errors.
+   --  Odd unit parity loses, else xor zero. Units: tokens; no errors.
    function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
-   --  Each bit count is divisible by k+1. Units: tokens, k counts heaps.
-   --  Ok is false for k=0 (K_Error), before computation.
+   --  Each bit count divisible by k+1. Units: tokens, k counts heaps.
+   --  k=0 gives K_Error (Ok false), checked first.
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Interfaces.Unsigned_32) return Bool_Result;
    --  First zero-xor transfer on even indexes; coins moved, zero based index.
    --  No errors; Found false for zero xor.
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move;
-   --  n mod 4: 3 maps to n+1, nonzero 0 to n-1, else n. Units: tokens.
-   --  No errors; saturates at Token'Last.
+   --  n mod 4: 3 -> n+1, nonzero 0 -> n-1, else n. Tokens; no errors.
+   --  Saturates at Token'Last.
    function Lasker_Nim_Grundy (N : Token) return Token;
    --  Exact 65-bit Grundy xor equals zero. Units: tokens; no errors.
    function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
