@@ -9,27 +9,19 @@ package body Position_Tests is
    function Image (N : Unsigned_64) return String is
      (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
    function Heaps (Text : String) return Heap_Array is
-      Count : Natural := 0;
-      First : Positive := Text'First;
+      Copy : String := Text;
+      Parts : Fixture_Reader.Field_Vectors.Vector;
    begin
       if Text = "empty" then return (1 .. 0 => 0); end if;
-      for C of Text loop
-         if C = ',' then Count := Count + 1; end if;
+      for C of Copy loop
+         if C = ',' then C := ';'; end if;
       end loop;
-      declare
-         H : Heap_Array (0 .. Count);
-         I : Natural := 0;
-      begin
-         for J in Text'Range loop
-            if Text (J) = ',' then
-               H (I) := Unsigned_64'Value (Text (First .. J - 1));
-               First := J + 1;
-               I := I + 1;
-            end if;
+      Parts := Fixture_Reader.Split (Copy);
+      return H : Heap_Array (0 .. Natural (Parts.Length) - 1) do
+         for I in H'Range loop
+            H (I) := Unsigned_64'Value (To_String (Parts (I + 1)));
          end loop;
-         H (I) := Unsigned_64'Value (Text (First .. Text'Last));
-         return H;
-      end;
+      end return;
    end Heaps;
    function Row (Args : Fixture_Reader.Field_Vectors.Vector)
       return Fixture_Reader.Result
@@ -110,11 +102,10 @@ package body Position_Tests is
          Assert (Rep.Rows > 0 and Rep.Failures = 0, N);
       end Check;
    begin
-      Check ("nim_winning_move", T);
-      Check ("misere_nim_is_p_position", T);
-      Check ("moore_nim_is_p_position", T);
-      Check ("octal_grundy", T);
-      Check ("octal_period", T);
+      for N of Fixture_Reader.Split
+        ("nim_winning_move;misere_nim_is_p_position;moore_nim_is_p_position;"
+         & "octal_grundy;octal_period")
+      loop Check (To_String (N), T); end loop;
       Check ("hex_grundy", Fixture_Reader.Read ("tests/data/hex_games.tsv"));
       declare
          V : Fixture_Reader.Table :=
@@ -122,8 +113,18 @@ package body Position_Tests is
       begin
          --  x holds P/N labels for positions, rather than output fields.
          for I in V.Rows.First_Index .. V.Rows.Last_Index loop
-            V.Rows (I).Fields.Replace_Element
-              (Fixture_Reader.Col (V, "x"), To_Unbounded_String ("-"));
+            declare
+               X : constant String := Fixture_Reader.Field
+                 (V.Rows (I), Fixture_Reader.Col (V, "x"));
+               O : constant String := Fixture_Reader.Field
+                 (V.Rows (I), Fixture_Reader.Col (V, "o"));
+            begin
+               if X = "P" or X = "N" then
+                  Assert ((X = "P") = (O = "none" or O = "true"), "P/N");
+                  V.Rows (I).Fields.Replace_Element
+                    (Fixture_Reader.Col (V, "x"), To_Unbounded_String (O));
+               end if;
+            end;
          end loop;
          Check ("staircase_nim_winning_move", V);
          Check ("lasker_nim_grundy", V);
