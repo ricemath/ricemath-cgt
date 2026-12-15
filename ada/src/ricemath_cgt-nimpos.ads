@@ -13,15 +13,14 @@ package Ricemath_Cgt.Nimpos with SPARK_Mode => On is
    --  First h xor sum < h; index is zero based, Count is the new token count.
    --  No errors; Found is false for sum zero, including empty heaps.
    function Nim_Winning_Move (Heaps : Heap_Array) return Move;
-   --  Odd unit-heap parity loses; otherwise xor zero loses. Units: tokens.
-   --  All inputs valid; no errors.
+   --  Odd unit-heap parity loses; else xor zero loses. Tokens; no errors.
    function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
    --  Each bit count is divisible by k+1. Units: tokens, k counts heaps.
    --  Ok is false for k=0 (K_Error), before computation.
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Interfaces.Unsigned_32) return Bool_Result;
-   --  First transfer that zeros xor of even indexes. Count is coins moved.
-   --  Zero based step index; no errors, Found false for zero xor.
+   --  First zero-xor transfer on even indexes; coins moved, zero based index.
+   --  No errors; Found false for zero xor.
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move;
    --  n mod 4: 3 maps to n+1, nonzero 0 to n-1, else n. Units: tokens.
    --  No errors; saturates at Token'Last.

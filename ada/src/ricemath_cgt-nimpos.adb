@@ -6,9 +6,7 @@ package body Ricemath_Cgt.Nimpos is
    begin
       for I in H'Range loop
          if not Stair or else (I - H'First) mod 2 = 0 then
-            S := S xor H (I);
-         end if;
-      end loop;
+            S := S xor H (I); end if; end loop;
       return S;
    end Sum;
    function Nim_Winning_Move (Heaps : Heap_Array) return Move is
@@ -16,9 +14,7 @@ package body Ricemath_Cgt.Nimpos is
    begin
       for I in Heaps'Range loop
          if (Heaps (I) xor S) < Heaps (I) then
-            return (True, I - Heaps'First, Heaps (I) xor S);
-         end if;
-      end loop;
+            return (True, I - Heaps'First, Heaps (I) xor S); end if; end loop;
       return (Found => False, others => <>);
    end Nim_Winning_Move;
    function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean is
@@ -33,12 +29,9 @@ package body Ricemath_Cgt.Nimpos is
       for B in 0 .. 63 loop
          Count := 0;
          for H of Heaps loop
-            Count := Count + (Shift_Right (H, B) and 1);
-         end loop;
+            Count := Count + (Shift_Right (H, B) and 1); end loop;
          if Count mod (Token (K) + 1) /= 0 then
-            return (True, False);
-         end if;
-      end loop;
+            return (True, False); end if; end loop;
       return (True, True);
    end Moore_Nim_Is_P_Position;
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move is
@@ -49,15 +42,12 @@ package body Ricemath_Cgt.Nimpos is
          if (I - Coins'First) mod 2 = 0 then
             T := Coins (I) xor S;
             if T < Coins (I) then
-               return (True, I - Coins'First, Coins (I) - T);
-            end if;
+               return (True, I - Coins'First, Coins (I) - T); end if;
          else
             Prev := Coins (I - 1);
             T := Prev xor S;
             if T > Prev and then T - Prev <= Coins (I) then
-               return (True, I - Coins'First, T - Prev);
-            end if;
-         end if;
+               return (True, I - Coins'First, T - Prev); end if; end if;
       end loop;
       return (Found => False, others => <>);
    end Staircase_Nim_Winning_Move;
@@ -69,8 +59,7 @@ package body Ricemath_Cgt.Nimpos is
    begin
       for H of Heaps loop
          S := S xor (if H = Token'Last then 2 ** 64
-                     else Unsigned_128 (Lasker_Nim_Grundy (H)));
-      end loop;
+                     else Unsigned_128 (Lasker_Nim_Grundy (H))); end loop;
       return S = 0;
    end Lasker_Nim_Is_P_Position;
 end Ricemath_Cgt.Nimpos;

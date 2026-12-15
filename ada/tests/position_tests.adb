@@ -14,13 +14,11 @@ package body Position_Tests is
    begin
       if Text = "empty" then return (1 .. 0 => 0); end if;
       for C of Copy loop
-         if C = ',' then C := ';'; end if;
-      end loop;
+         if C = ',' then C := ';'; end if; end loop;
       Parts := Fixture_Reader.Split (Copy);
       return H : Heap_Array (0 .. Natural (Parts.Length) - 1) do
          for I in H'Range loop
-            H (I) := Unsigned_64'Value (To_String (Parts (I + 1)));
-         end loop;
+            H (I) := Unsigned_64'Value (To_String (Parts (I + 1))); end loop;
       end return;
    end Heaps;
    function Row (Args : Fixture_Reader.Field_Vectors.Vector)
@@ -43,9 +41,7 @@ package body Position_Tests is
             if M.Found then
                R.Values.Append (Image (Unsigned_64 (M.Index)));
                R.Values.Append (Image (M.Count));
-            else R.Values.Append ("none");
-            end if;
-         end;
+            else R.Values.Append ("none"); end if; end;
       elsif N = "misere_nim_is_p_position" then
          Bool (Misere_Nim_Is_P_Position (Heaps (A)));
       elsif N = "lasker_nim_is_p_position" then
@@ -58,8 +54,7 @@ package body Position_Tests is
               (Heaps (A), Unsigned_32'Value (To_String (Args (2))));
          begin
             if not B.Ok then return Fixture_Reader.Failure (K_Error); end if;
-            Bool (B.Value);
-         end;
+            Bool (B.Value); end;
       else
          declare
             Values : Value_Array (1 .. Natural'Value (To_String (Args (2))));
@@ -68,27 +63,20 @@ package body Position_Tests is
          begin
             if N = "octal_period" then Octal_Period (A, Values, S);
             elsif N = "hex_grundy" then Hex_Grundy (A, Values, S);
-            else Octal_Grundy (A, Values, S);
-            end if;
+            else Octal_Grundy (A, Values, S); end if;
             if S.Why /= None then
-               return Fixture_Reader.Failure (To_Error (S.Why));
-            end if;
+               return Fixture_Reader.Failure (To_Error (S.Why)); end if;
             if N = "octal_period" then
                if S.Found then
                   R.Values.Append (Image (Unsigned_64 (S.Start)));
                   R.Values.Append (Image (Unsigned_64 (S.Period)));
-               else R.Values.Append ("none");
-               end if;
+               else R.Values.Append ("none"); end if;
             else
                for V of Values loop
                   if Length (Text) > 0 then Append (Text, ","); end if;
-                  Append (Text, Image (Unsigned_64 (V)));
-               end loop;
+                  Append (Text, Image (Unsigned_64 (V))); end loop;
                R.Values.Append (if Values'Length = 0 then "empty"
-                                else To_String (Text));
-            end if;
-         end;
-      end if;
+                                else To_String (Text)); end if; end; end if;
       return R;
    end Row;
    --  Given generated rows, when replayed, then all fields and errors agree.
@@ -123,13 +111,10 @@ package body Position_Tests is
                   Assert ((X = "P") = (O = "none" or O = "true"), "P/N");
                   V.Rows (I).Fields.Replace_Element
                     (Fixture_Reader.Col (V, "x"), To_Unbounded_String (O));
-               end if;
-            end;
-         end loop;
+               end if; end; end loop;
          Check ("staircase_nim_winning_move", V);
          Check ("lasker_nim_grundy", V);
-         Check ("lasker_nim_is_p_position", V);
-      end;
+         Check ("lasker_nim_is_p_position", V); end;
    end Replay;
    procedure Properties is
       H : Heap_Array (0 .. 2);
@@ -152,11 +137,8 @@ package body Position_Tests is
                   Assert (Moore_Nim_Is_P_Position ((A, B, C), 1).Value
                           = ((A xor B xor C) = 0), "Moore one");
                   Assert (Misere_Nim_Is_P_Position ((A, B, C, 2))
-                          = ((A xor B xor C xor 2) = 0), "misere");
-               end;
-            end loop;
-         end loop;
-      end loop;
+                          = ((A xor B xor C xor 2) = 0), "misere"); end;
+            end loop; end loop; end loop;
       Octal_Grundy ("0.77", G, S);
       Octal_Period ("0.77", P, S);
       Assert (G = P and S.Found and S.Start = 71 and S.Period = 12, "Kayles");

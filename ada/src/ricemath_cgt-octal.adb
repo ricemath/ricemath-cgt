@@ -27,8 +27,7 @@ package body Ricemath_Cgt.Octal is
    begin
       D := [others => 0];
       if Code'Length < 2 or else Code (Code'First + 1) /= '.' then
-         return (if Hex then Hex_Prefix else Prefix);
-      end if;
+         return (if Hex then Hex_Prefix else Prefix); end if;
       case Code (Code'First) is
          when '0' => null;
          when '4' | '8' | 'c' =>
@@ -40,8 +39,7 @@ package body Ricemath_Cgt.Octal is
       if Code'Length not in 3 .. 34 or else
         (Code (Code'Last) = '0' and not (Hex and D (0) /= 0
                                        and Code'Length = 3))
-      then return Bad;
-      end if;
+      then return Bad; end if;
       for J in 1 .. Code'Length - 2 loop
          declare
             C : constant Character := Code (Code'First + J + 1);
@@ -50,10 +48,8 @@ package body Ricemath_Cgt.Octal is
                D (J) := Character'Pos (C) - Character'Pos ('0');
             elsif Hex and C in 'a' .. 'f' then
                D (J) := Character'Pos (C) - Character'Pos ('a') + 10;
-            else return Bad;
-            end if;
-            if D (J) > (if Hex then 15 else 7) then return Bad; end if;
-         end;
+            else return Bad; end if;
+            if D (J) > (if Hex then 15 else 7) then return Bad; end if; end;
       end loop;
       return None;
    end Parse;
@@ -70,8 +66,7 @@ package body Ricemath_Cgt.Octal is
       begin
          if Value >= 8192 then Result := (Why => Overflow, others => <>);
          else Seen (Natural (Value / 64)) := Seen (Natural (Value / 64))
-           or Shift_Left (1, Natural (Value mod 64));
-         end if;
+           or Shift_Left (1, Natural (Value mod 64)); end if;
       end Mark;
    begin
       Result := (Why => None, others => <>);
@@ -86,17 +81,12 @@ package body Ricemath_Cgt.Octal is
             end if;
             if (D (J) and 4) /= 0 then
                for A in 1 .. M / 2 loop
-                  Mark (G (A) xor G (M - A));
-               end loop;
-            end if;
+                  Mark (G (A) xor G (M - A)); end loop; end if;
             if (D (J) and 8) /= 0 then
                for A in 1 .. M / 3 loop
                   for B in A .. (M - A) / 2 loop
-                     Mark (G (A) xor G (B) xor G (M - A - B));
-                  end loop;
-               end loop;
-            end if;
-         end loop;
+                     Mark (G (A) xor G (B) xor G (M - A - B)); end loop;
+               end loop; end if; end loop;
          if Result.Why /= None then return; end if;
          V := 0;
          while V < 8192 and then
@@ -104,10 +94,8 @@ package body Ricemath_Cgt.Octal is
             and Shift_Left (1, Natural (V mod 64))) /= 0
          loop V := V + 1; end loop;
          if V = 8192 then
-            Result := (Why => Mex, others => <>); return;
-         end if;
-         Values (I) := V;
-      end loop;
+            Result := (Why => Mex, others => <>); return; end if;
+         Values (I) := V; end loop;
    end Fill;
    procedure Octal_Grundy
      (Code : String; Values : in out Value_Array; Result : out Game_Result)
@@ -138,13 +126,9 @@ package body Ricemath_Cgt.Octal is
          Start := 0;
          for N in reverse 0 .. Values'Length - P - 1 loop
             if Values (Values'First + N) /= Values (Values'First + N + P) then
-               Start := N + 1; exit;
-            end if;
-         end loop;
+               Start := N + 1; exit; end if; end loop;
          if 2 * Unsigned_64 (Start) + Unsigned_64 (P)
            + Unsigned_64 (Code'Length - 2) <= Unsigned_64 (Values'Length)
-         then Result := (None, True, Start, P); return;
-         end if;
-      end loop;
+         then Result := (None, True, Start, P); return; end if; end loop;
    end Octal_Period;
 end Ricemath_Cgt.Octal;
