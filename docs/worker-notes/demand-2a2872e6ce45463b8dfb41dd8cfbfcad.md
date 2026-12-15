@@ -22,3 +22,4 @@ The gate rerun with system Git again passed all prerequisite and lint checks and
 The rerun continues through Rust verification without failures; system Git remains the only environment adjustment, and repository scope is unchanged.
 The rerun passed default Rust, C-wrapper, wasm and doctest suites again; the unchanged gate is continuing through no_std verification.
 The rerun is completing no_std verification with no failures; I am keeping the gate intact and waiting for the standalone Go archive check and later port checks.
+The rerun passed no_std, embedded and C checks, plus Go static analysis; Go race-detector tests are running again before the archive check.
