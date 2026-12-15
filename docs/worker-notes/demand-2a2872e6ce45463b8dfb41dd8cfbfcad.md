@@ -30,3 +30,4 @@ The rerun passed standalone Go, Ada, Perl (including its standalone tarball) and
 The third gate run uses real Git and a writable offline npm cache. Its prerequisite and lint checks passed; cached Rust test binaries are running without failures.
 - 2026-12-15T01:55:19Z launcher: no commit for 60 s; 1247 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 The third run has passed core Rust tests and is finishing the C-wrapper tests; no failures or further code changes have occurred.
+The third run passed no_std tests, doctests, documentation builds and C smoke checks; it is proceeding to the ports with the environment fixes retained.
