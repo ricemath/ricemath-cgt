@@ -13,7 +13,7 @@ is
 
    type Window is array (0 .. 63) of Interfaces.Unsigned_8;
 
-   Step_Limit : constant := 2 ** 24;
+   Step_Limit : constant := 2**24;
 
    type Period_Result (Why : Reason := Okay) is record
       Mu, Lambda : Natural := 0;

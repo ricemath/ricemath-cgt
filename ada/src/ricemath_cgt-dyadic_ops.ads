@@ -5,7 +5,7 @@
 package Ricemath_Cgt.Dyadic_Ops
   with SPARK_Mode => Off  --  128-bit intermediates are not proved
 is
-   type Int128 is range -2 ** 127 .. 2 ** 127 - 1;
+   type Int128 is range -2**127 .. 2**127 - 1;
 
    --  A dyadic or nothing (Rust Option<Dyadic>).
    type Option (Present : Boolean := False) is record

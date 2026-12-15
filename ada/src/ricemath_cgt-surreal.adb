@@ -40,9 +40,7 @@ is
          return M;
       end if;
       return
-        Interfaces.Shift_Right (M, X.Exp)
-        + 1
-        + Interfaces.Unsigned_64 (X.Exp);
+        Interfaces.Shift_Right (M, X.Exp) + 1 + Interfaces.Unsigned_64 (X.Exp);
    end Birthday;
 
    function Above_Lo (Lo : Option; X : Dyadic) return Boolean
@@ -59,8 +57,7 @@ is
    begin
       Result := Zero;
       Why := Okay;
-      if Lo.Present and then Hi.Present and then not (Lo.Value < Hi.Value)
-      then
+      if Lo.Present and then Hi.Present and then not (Lo.Value < Hi.Value) then
          Why := Hi_Not_Above;
          return;
       end if;
@@ -93,14 +90,14 @@ is
             L      : constant Dyadic := Lo.Value;
             Scaled : constant Int128 :=
               (if K >= L.Exp
-               then Int128 (L.Num) * 2 ** (K - L.Exp)
+               then Int128 (L.Num) * 2**(K - L.Exp)
                else Floor_Div (Int128 (L.Num), L.Exp - K));
          begin
             Next := Reduce (Scaled + 1, K);
             if not Next.Present
-              or else (Scaled + 1) not in
-                        Int128 (Long_Long_Integer'First)
-                        .. Int128 (Long_Long_Integer'Last)
+              or else (Scaled + 1)
+                      not in Int128 (Long_Long_Integer'First)
+                           .. Int128 (Long_Long_Integer'Last)
             then
                return;
             end if;
@@ -191,8 +188,10 @@ is
       if Is_Integer (X) then
          declare
             Toward : constant Dyadic :=
-              (Num => X.Num - Long_Long_Integer (Boolean'Pos (X.Num > 0))
-                      + Long_Long_Integer (Boolean'Pos (X.Num < 0)),
+              (Num =>
+                 X.Num
+                 - Long_Long_Integer (Boolean'Pos (X.Num > 0))
+                 + Long_Long_Integer (Boolean'Pos (X.Num < 0)),
                Exp => 0);
          begin
             return

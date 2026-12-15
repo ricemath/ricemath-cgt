@@ -179,7 +179,9 @@ package body Surreal_Tests is
       Assert (Win (0) = 1, "window moved");
       for Expected in Sub.Step_Limit + 1 .. Sub.Step_Limit + 2 loop
          Sub.Advance (One, Win, 1, Steps, Why);
-         Assert (Why = Sub.Budget and Steps = Expected, "later step");
+         Assert
+           (Why = Sub.Budget and Steps = Long_Long_Integer (Expected),
+            "later step");
          Assert (Win (0) = 1, "window kept");
       end loop;
    end Test_Budget;

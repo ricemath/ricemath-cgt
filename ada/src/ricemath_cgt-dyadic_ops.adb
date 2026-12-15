@@ -12,7 +12,7 @@ is
       if E > Max_Exp
         or else N
                 not in Int128 (Long_Long_Integer'First)
-                       .. Int128 (Long_Long_Integer'Last)
+                     .. Int128 (Long_Long_Integer'Last)
       then
          return (Present => False, Value => Zero);
       end if;
@@ -28,8 +28,8 @@ is
    procedure Align (A, B : Dyadic; X, Y : out Int128; E : out Natural) is
    begin
       E := Natural'Max (A.Exp, B.Exp);
-      X := Int128 (A.Num) * 2 ** (E - A.Exp);
-      Y := Int128 (B.Num) * 2 ** (E - B.Exp);
+      X := Int128 (A.Num) * 2**(E - A.Exp);
+      Y := Int128 (B.Num) * 2**(E - B.Exp);
    end Align;
 
    function "<" (A, B : Dyadic) return Boolean is
@@ -60,7 +60,7 @@ is
    is (Reduce (Int128 (A.Num), A.Exp + 1));
 
    function Floor_Div (N : Int128; E : Natural) return Int128 is
-      D : constant Int128 := 2 ** E;
+      D : constant Int128 := 2**E;
       Q : constant Int128 := N / D;
    begin
       return (if N < 0 and then N rem D /= 0 then Q - 1 else Q);
