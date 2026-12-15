@@ -20,3 +20,4 @@ The worker Git shim produced a non-tar stream, while /usr/bin/git produced a val
 The gate rerun with system Git again passed all prerequisite and lint checks and is progressing through the cached Rust tests.
 - 2026-12-15T01:47:13Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 The rerun continues through Rust verification without failures; system Git remains the only environment adjustment, and repository scope is unchanged.
+The rerun passed default Rust, C-wrapper, wasm and doctest suites again; the unchanged gate is continuing through no_std verification.
