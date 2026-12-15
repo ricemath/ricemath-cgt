@@ -8,8 +8,7 @@ is
    Max_Width : constant := 2589;
 
    type Prime_List is array (1 .. 7) of Nimber;
-   Primes : constant Prime_List :=
-     [3, 5, 17, 257, 641, 65_537, 6_700_417];
+   Primes : constant Prime_List := [3, 5, 17, 257, 641, 65_537, 6_700_417];
 
    type Pair is record
       Item     : Nimber := 0;
@@ -74,11 +73,11 @@ is
    end Modular_Power;
 
    function Prime_Log (Base, A, Prime : Nimber) return Log_Result is
-      Width   : Nimber := 0;
-      Babies  : Pair_Array;
-      Value   : Nimber := 1;
-      Giant   : Nimber := A;
-      Step    : Nimber;
+      Width  : Nimber := 0;
+      Babies : Pair_Array;
+      Value  : Nimber := 1;
+      Giant  : Nimber := A;
+      Step   : Nimber;
    begin
       for W in 1 .. Nimber (Max_Width) loop
          if W * W >= Prime then

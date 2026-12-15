@@ -6,19 +6,19 @@ is
    function To_Error (Why : Reason) return Error is
    begin
       case Why is
-         when Zero_Inverse      =>
+         when Zero_Inverse       =>
             return Invalid ("a", "the nimber 0 has no inverse");
 
-         when Zero_Order        =>
+         when Zero_Order         =>
             return Invalid ("a", "the nimber 0 has no multiplicative order");
 
-         when Zero_Base         =>
+         when Zero_Base          =>
             return Invalid ("base", "the logarithm base must be nonzero");
 
-         when Zero_Target       =>
+         when Zero_Target        =>
             return Invalid ("a", "the logarithm target must be nonzero");
 
-         when Outside_Subgroup  =>
+         when Outside_Subgroup   =>
             return No_Value ("the target is outside the base subgroup");
 
          when Exceeds_U64 | None =>
