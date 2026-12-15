@@ -40,3 +40,4 @@ Installed-wheel tests and user-page checks passed. MATLAB/Octave replay reported
 The third run passed Python, MATLAB and Excel lint but Excel runtime tests failed because /usr/bin-first PATH selected Node without TypeScript support. I am checking the installed default Node to retain it while selecting real Git.
 The default /usr/local/bin/node has TypeScript stripping support. The next full gate run keeps /usr/local/bin ahead of /usr/bin, selecting that Node and real Git, with the same writable offline npm cache.
 The fourth full run passed prerequisite and lint checks with the intended Node and Git binaries; Rust tests are progressing, with no implementation changes since the focused tests passed.
+The fourth run passed default Rust and wrapper suites and continues through no_std verification; no new failures have appeared with the corrected tool selection.
