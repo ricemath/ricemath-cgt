@@ -34,3 +34,4 @@ The third run passed no_std tests, doctests, documentation builds and C smoke ch
 Go race-detector tests are still running on the third gate attempt; no new errors have been reported, and the patch remains unchanged.
 The third run passed all Go checks, including standalone-module tests, then passed Ada checks and reached Perl formatting; npm cache validation is still ahead.
 - 2026-12-15T01:59:52Z launcher: no commit for 60 s; 1519 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
+The writable offline npm cache resolved the packaging failure: all wasm README tests now pass. Perl standalone packaging also passed, and the gate has reached Python/PyO3 checks.
