@@ -48,3 +48,4 @@ The fourth run passed Perl repository and standalone-package tests and has reach
 - 2026-12-15T02:08:56Z launcher: no commit for 60 s; 2064 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 The fourth run passed wasm packaging/examples and Python ctypes tests (165 passed, 3 skipped); the installed-wheel checks are running before MATLAB and Excel validation.
 About five minutes remain. Python and installed-wheel tests passed, and MATLAB tests are running; I am waiting for Excel/XLL and the final gate result, with all task changes already complete.
+MATLAB/Octave tests passed with zero replay differences. Excel metadata and TypeScript checks passed; lint and runtime tests are next with the TypeScript-capable Node binary.
