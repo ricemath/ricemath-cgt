@@ -81,7 +81,10 @@ fn main() {
         heaps[index] = remaining;
     }
     println!("heaps after the move: {heaps:?}");
-    println!("move for the other player: {:?}", nim_winning_move(&heaps));
+    println!(
+        "move for the other player: {:?}",
+        nim_winning_move(&heaps)
+    );
 }
 ```
 
@@ -101,7 +104,9 @@ use ricemath_cgt::{Error, nim_inverse};
 fn main() {
     match nim_inverse(0) {
         Ok(value) => println!("inverse: {value}"),
-        Err(Error::InvalidInput { name, reason }) => println!("wrong input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("wrong input {name}: {reason}")
+        }
         Err(other) => println!("error: {other}"),
     }
 }
