@@ -72,11 +72,11 @@ package body Position_Tests is
    --  Given generated rows, when replayed, then all fields and errors agree.
    --  Integer APIs are identical for Float and Long_Float: tolerance is zero.
    procedure Replay (T : Table) is
-      procedure Check (N : String; Table : Table) is
+      procedure Check (N : String; Data : Table) is
          Rep : Report;
       begin
          Name := To_Unbounded_String (N);
-         Rep := Replay (Table, N, Row'Access);
+         Rep := Fixture_Reader.Replay (Data, N, Row'Access);
          Assert (Rep.Rows > 0 and Rep.Failures = 0, N); end Check;
    begin
       for N of Split
