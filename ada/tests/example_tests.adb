@@ -119,8 +119,47 @@ package body Example_Tests is
       Compare ("output", Output, Split (Cgt_Example.Report), Start);
    end Test_Example_Matches_Page;
 
-   function Contains (Text, Part : String) return Boolean
-   is (Ada.Strings.Fixed.Index (Text, Part) > 0);
+   function Starts (Line, Prefix : String) return Boolean
+   is (Line'Length >= Prefix'Length
+       and then Line (Line'First .. Line'First + Prefix'Length - 1) = Prefix);
+
+   --  The section of Name has a heading, then each label of Labels.
+   procedure Check_Section (Page : Lines; Name : String) is
+      Head : Natural := 0;
+      Last : Natural := Page.Last_Index;
+      From : Positive := Labels'First + 1;
+   begin
+      for K in Page.First_Index .. Page.Last_Index loop
+         if Starts (Page (K), "### " & Name & " (") then
+            Head := K;
+            exit;
+         end if;
+      end loop;
+      Assert (Head > 0, Page_Path & ": no section for " & Name);
+      for K in Head + 1 .. Page.Last_Index loop
+         if Starts (Page (K), "#") then
+            Last := K - 1;
+            exit;
+         end if;
+      end loop;
+      for I in Labels'First + 1 .. Labels'Last loop
+         if Labels (I) = '|' then
+            declare
+               Label : constant String := Labels (From .. I - 1);
+               Found : Boolean := False;
+            begin
+               for K in Head + 1 .. Last loop
+                  Found := Found or else Starts (Page (K), Label);
+               end loop;
+               Assert
+                 (Found,
+                  Page_Path & " line " & Image (Head) & ": section " & Name
+                  & " has no " & Label);
+               From := I + 1;
+            end;
+         end if;
+      end loop;
+   end Check_Section;
 
    procedure Test_Every_Function_Documented is
       Page  : constant Lines := Read_Lines (Page_Path);
@@ -135,14 +174,49 @@ package body Example_Tests is
    end Test_Every_Function_Documented;
 
    procedure Test_Alire_Fields is
-      Text : Unbounded_String;
       Toml : constant Lines := Read_Lines (Alire_Path);
+
+      function Has (Prefix : String) return Boolean is
+      begin
+         for L of Toml loop
+            if Starts (L, Prefix) then
+               return True;
+            end if;
+         end loop;
+         return False;
+      end Has;
+
+      function Value_Of (Key : String) return String is
+      begin
+         for L of Toml loop
+            if Starts (L, Key & " = """) then
+               return L (L'First + Key'Length + 4 .. L'Last - 1);
+            end if;
+         end loop;
+         return "";
+      end Value_Of;
+
+      Link : constant String := "https://ricemath.com/cgt";
+      Long : Boolean := False;
    begin
+      Assert (Has ("description = """), Alire_Path & ": no description");
+      Assert
+        (Value_Of ("description")'Length in 1 .. 72,
+         Alire_Path & ": the description is empty or above 72 characters");
+      Assert (Has ("long-description = "), Alire_Path & ": no long-description");
       for L of Toml loop
-         Append (Text, L & Ada.Characters.Latin_1.LF);
+         Long := Long or else Ada.Strings.Fixed.Index (L, Link) > 0;
       end loop;
-      for Key in Keys'Range loop
-         null;
-      end loop;
+      Assert (Long, Alire_Path & ": the long-description has no link");
+      Assert (Has ("website = """ & Link), Alire_Path & ": website");
+      Assert (Has ("authors = [""Kevin J. Rice""]"), Alire_Path & ": authors");
+      Assert
+        (Has ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
+         Alire_Path & ": maintainers");
+      Assert
+        (Has ("maintainers-logins = [""justanyone""]"),
+         Alire_Path & ": maintainers-logins");
+      Assert (Has ("licenses = "), Alire_Path & ": licenses");
+      Assert (Has ("tags = ["), Alire_Path & ": tags");
    end Test_Alire_Fields;
 end Example_Tests;

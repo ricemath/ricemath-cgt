@@ -4,6 +4,7 @@ with Ada.Containers;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
+with Example_Tests;
 with Fixture_Reader;
 with Hackenbush_Tests;
 with Nim_Tests;
@@ -383,6 +384,13 @@ begin
    Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
    Run ("Wythoff fixture replay", Test_Wythoff_Replay'Access);
    Run ("Wythoff properties", Wythoff_Tests.Properties'Access);
+   Run
+     ("Example equals docs/ada.md",
+      Example_Tests.Test_Example_Matches_Page'Access);
+   Run
+     ("Every function is in docs/ada.md",
+      Example_Tests.Test_Every_Function_Documented'Access);
+   Run ("Alire index fields", Example_Tests.Test_Alire_Fields'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
