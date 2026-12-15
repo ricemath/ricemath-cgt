@@ -9,6 +9,7 @@ with Hackenbush_Tests;
 with Nim_Tests;
 with Position_Tests;
 with Surreal_Tests;
+with Wythoff_Tests;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cgt;     use Ricemath_Cgt;
 
@@ -335,6 +336,11 @@ procedure Run_Tests is
       Surreal_Tests.Replay (Oracle_Table);
    end Test_Surreal_Replay;
 
+   procedure Test_Wythoff_Replay is
+   begin
+      Wythoff_Tests.Replay (Oracle_Table);
+   end Test_Wythoff_Replay;
+
    procedure Test_Nim_Replay is
    begin
       Nim_Tests.Test_Replay (Oracle_Table);
@@ -375,6 +381,8 @@ begin
    Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
    Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
    Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
+   Run ("Wythoff fixture replay", Test_Wythoff_Replay'Access);
+   Run ("Wythoff properties", Wythoff_Tests.Properties'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
