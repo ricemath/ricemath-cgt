@@ -22,3 +22,4 @@ Confirmed system /usr/bin/git produces a valid Go archive; the launcher git shim
 The second full gate is running with system git selected. Focused Ada tests are complete; no further source changes are needed.
 System-git gate rerun continues through the existing repository tests. The Wythoff diff is final and thermograph remains intentionally unimplemented at the authorized continuation boundary.
 Gate rerun is progressing through the Rust verification tests without failure. No new code changes or fixture changes.
+Rust and C gate checks have passed again. The gate is now running Go race tests; awaiting the remaining platform checks and Ada gate steps.
