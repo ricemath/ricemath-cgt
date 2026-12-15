@@ -8,7 +8,7 @@ is
 
    None : constant Option := (Present => False, Value => Zero);
 
-   function Some (X : Dyadic) return Option
+   function Just (X : Dyadic) return Option
    is (Present => True, Value => X);
 
    function To_Error (Why : Reason) return Error is
@@ -161,9 +161,9 @@ is
       end if;
       for S of Signs loop
          if S > 0 then
-            Lo := Some (X);
+            Lo := Just (X);
          else
-            Hi := Some (X);
+            Hi := Just (X);
          end if;
          if Lo.Present and then Hi.Present then
             Next := Add (Lo.Value, Hi.Value);
@@ -175,7 +175,7 @@ is
          elsif Hi.Present then
             Next := Sub (Hi.Value, One);
          else
-            Next := Some (Zero);
+            Next := Just (Zero);
          end if;
          if not Next.Present then
             Why := Overflow;
@@ -197,9 +197,9 @@ is
          begin
             return
               (if X.Num > 0
-               then (Some (Toward), None)
+               then (Just (Toward), None)
                elsif X.Num < 0
-               then (None, Some (Toward))
+               then (None, Just (Toward))
                else (None, None));
          end;
       end if;

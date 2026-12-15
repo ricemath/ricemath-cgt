@@ -22,6 +22,8 @@ is
    function Make (Num : Long_Long_Integer; Exp : Natural) return Option
    is (Reduce (Int128 (Num), Exp));
 
+   procedure Align (A, B : Dyadic; X, Y : out Int128; E : out Natural);
+
    --  Both numerators on the larger exponent, as the Rust aligned.
    procedure Align (A, B : Dyadic; X, Y : out Int128; E : out Natural) is
    begin
