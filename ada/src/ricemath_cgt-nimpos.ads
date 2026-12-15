@@ -21,11 +21,4 @@ is
    --  k=0 gives K_Error (Ok false), checked first.
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Interfaces.Unsigned_32) return Bool_Result;
-   --  First even-index zero-xor transfer: index, coins moved; no errors.
-   function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move;
-   --  n mod 4: 3 -> n+1, nonzero 0 -> n-1, else n. Tokens; no errors.
-   --  Saturates at Token'Last.
-   function Lasker_Nim_Grundy (N : Token) return Token;
-   --  Exact 65-bit Grundy xor equals zero. Units: tokens; no errors.
-   function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
 end Ricemath_Cgt.Nimpos;

@@ -1,14 +1,12 @@
 with Interfaces; use Interfaces;
 
 package body Ricemath_Cgt.Nimpos is
-   function Sum (H : Heap_Array; Stair : Boolean := False) return Token;
-   function Sum (H : Heap_Array; Stair : Boolean := False) return Token is
+   function Sum (H : Heap_Array) return Token;
+   function Sum (H : Heap_Array) return Token is
       S : Token := 0;
    begin
-      for I in H'Range loop
-         if not Stair or else (I - H'First) mod 2 = 0 then
-            S := S xor H (I);
-         end if;
+      for Value of H loop
+         S := S xor Value;
       end loop;
       return S;
    end Sum;
@@ -45,42 +43,4 @@ package body Ricemath_Cgt.Nimpos is
       end loop;
       return (True, True);
    end Moore_Nim_Is_P_Position;
-   function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move is
-      S       : constant Token := Sum (Coins, True);
-      T, Prev : Token;
-   begin
-      for I in Coins'Range loop
-         if (I - Coins'First) mod 2 = 0 then
-            T := Coins (I) xor S;
-            if T < Coins (I) then
-               return (True, I - Coins'First, Coins (I) - T);
-            end if;
-         else
-            Prev := Coins (I - 1);
-            T := Prev xor S;
-            if T > Prev and then T - Prev <= Coins (I) then
-               return (True, I - Coins'First, T - Prev);
-            end if;
-         end if;
-      end loop;
-      return (Found => False, others => <>);
-   end Staircase_Nim_Winning_Move;
-   function Lasker_Nim_Grundy (N : Token) return Token
-   is (if N mod 4 = 3 and N /= Token'Last
-       then N + 1
-       elsif N mod 4 = 0 and N > 0
-       then N - 1
-       else N);
-   function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean is
-      S : Unsigned_128 := 0;
-   begin
-      for H of Heaps loop
-         S :=
-           S
-           xor (if H = Token'Last
-                then 2**64
-                else Unsigned_128 (Lasker_Nim_Grundy (H)));
-      end loop;
-      return S = 0;
-   end Lasker_Nim_Is_P_Position;
 end Ricemath_Cgt.Nimpos;
