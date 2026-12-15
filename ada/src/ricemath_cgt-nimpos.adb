@@ -34,11 +34,11 @@ package body Ricemath_Cgt.Nimpos is
          Count := 0;
          for H of Heaps loop
             Count := Count + (Shift_Right (H, B) and 1);
-      end loop;
+         end loop;
          if Count mod (Token (K) + 1) /= 0 then
             return (True, False);
          end if;
-         end if;
+      end loop;
       return (True, True);
    end Moore_Nim_Is_P_Position;
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move is
@@ -50,13 +50,14 @@ package body Ricemath_Cgt.Nimpos is
             T := Coins (I) xor S;
             if T < Coins (I) then
                return (True, I - Coins'First, Coins (I) - T);
-         end if;
+            end if;
          else
             Prev := Coins (I - 1);
             T := Prev xor S;
             if T > Prev and then T - Prev <= Coins (I) then
                return (True, I - Coins'First, T - Prev);
-            end if; end if;
+            end if;
+         end if;
       end loop;
       return (Found => False, others => <>);
    end Staircase_Nim_Winning_Move;
