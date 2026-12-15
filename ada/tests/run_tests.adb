@@ -6,6 +6,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Hackenbush_Tests;
+with Nim_Tests;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cgt;     use Ricemath_Cgt;
 
@@ -322,6 +323,11 @@ procedure Run_Tests is
       Hackenbush_Tests.Test_Replay (Oracle_Table);
    end Test_Hackenbush_Replay;
 
+   procedure Test_Nim_Replay is
+   begin
+      Nim_Tests.Test_Replay (Oracle_Table);
+   end Test_Nim_Replay;
+
    procedure Run (Name : String; Test : not null access procedure) is
    begin
       Test.all;
@@ -351,6 +357,12 @@ begin
    Run
      ("Hackenbush ground low link",
       Hackenbush_Tests.Test_Ground_Low_Link'Access);
+   Run ("Nim fixture replay", Test_Nim_Replay'Access);
+   Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
+   Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
+   Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
+   Run ("Nimfield functions", Nim_Tests.Test_Field_Functions'Access);
+   Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
