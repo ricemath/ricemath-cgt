@@ -10,11 +10,10 @@ with Nim_Tests;
 with Position_Tests;
 with Surreal_Tests;
 with Wythoff_Tests;
-with AUnit.Assertions;      use AUnit.Assertions;
-with Ricemath_Cgt;          use Ricemath_Cgt;
+with AUnit.Assertions; use AUnit.Assertions;
+with Ricemath_Cgt;     use Ricemath_Cgt;
 
 --  The tests run in one main. A failed Assert sets the exit status.
-
 procedure Run_Tests is
    Failed : Natural := 0;
 
@@ -93,8 +92,7 @@ procedure Run_Tests is
 
    --  The row count named in the file header and the count of other lines, as the
    --  Go reader finds them (comment lines skipped, the column line not a row).
-   procedure Count_Lines (Header_Rows : out Natural; Data_Rows : out Integer)
-   is
+   procedure Count_Lines (Header_Rows : out Natural; Data_Rows : out Integer) is
       File : Ada.Text_IO.File_Type;
    begin
       Header_Rows := 0;
@@ -124,14 +122,12 @@ procedure Run_Tests is
    procedure Test_Fixture_Rows is
       Header_Rows : Natural;
       Data_Rows   : Integer;
-      T           : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read (Fixture_Path);
+      T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
    begin
       Count_Lines (Header_Rows, Data_Rows);
       Assert (Header_Rows > 1000, "header row count");
       Assert (Natural (T.Rows.Length) = Data_Rows, "rows equal data lines");
-      Assert
-        (Natural (T.Rows.Length) = Header_Rows, "rows equal header count");
+      Assert (Natural (T.Rows.Length) = Header_Rows, "rows equal header count");
       Assert (Natural (T.Columns.Length) = 6, "six columns");
       Assert (Fixture_Reader.Col (T, "x") = 6, "column x");
    end Test_Fixture_Rows;
@@ -144,19 +140,8 @@ procedure Run_Tests is
          T : constant Fixture_Reader.Table :=
            Fixture_Reader.Parse
              ("t.tsv",
-              "# c"
-              & ASCII.LF
-              & "a"
-              & Tab
-              & "b"
-              & ASCII.CR
-              & ASCII.LF
-              & Tab
-              & "NaN"
-              & ASCII.LF
-              & "-inf"
-              & Tab
-              & ASCII.LF);
+              "# c" & ASCII.LF & "a" & Tab & "b" & ASCII.CR & ASCII.LF
+              & Tab & "NaN" & ASCII.LF & "-inf" & Tab & ASCII.LF);
       begin
          Assert (T.Rows.Length = 2, "two rows");
          Assert (Fixture_Reader.Field (T.Rows (1), 1) = "", "empty field");
@@ -168,19 +153,8 @@ procedure Run_Tests is
          declare
             T : constant Fixture_Reader.Table :=
               Fixture_Reader.Parse
-                ("t.tsv",
-                 "# c"
-                 & ASCII.LF
-                 & "a"
-                 & Tab
-                 & "b"
-                 & ASCII.LF
-                 & "1"
-                 & Tab
-                 & "2"
-                 & ASCII.LF
-                 & "3"
-                 & ASCII.LF);
+                ("t.tsv", "# c" & ASCII.LF & "a" & Tab & "b" & ASCII.LF
+                 & "1" & Tab & "2" & ASCII.LF & "3" & ASCII.LF);
          begin
             Assert (False, "bad row accepted" & T.Rows.Length'Image);
          end;
@@ -204,8 +178,7 @@ procedure Run_Tests is
    end Wrong;
 
    procedure Test_Replay is
-      T   : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read (Fixture_Path);
+      T   : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture_Path);
       Rep : constant Fixture_Reader.Report :=
         Fixture_Reader.Replay (T, "nim_product", Wrong'Unrestricted_Access);
    begin
@@ -217,18 +190,13 @@ procedure Run_Tests is
    end Test_Replay;
 
    --  Replay itself is tested against oracle fields, not an Ada math port.
-   Oracle_Row   : Fixture_Reader.Row;
+   Oracle_Row : Fixture_Reader.Row;
    Oracle_Table : constant Fixture_Reader.Table :=
      Fixture_Reader.Read (Fixture_Path);
    type Replay_Mode is
-     (Exact,
-      Wrong_Kind,
-      Wrong_Name,
-      Extra_Field,
-      Missing_Field,
-      Unexpected_Error,
-      Unexpected_Value);
-   Mode         : Replay_Mode := Exact;
+     (Exact, Wrong_Kind, Wrong_Name, Extra_Field, Missing_Field,
+      Unexpected_Error, Unexpected_Value);
+   Mode : Replay_Mode := Exact;
 
    function Oracle
      (Args : Fixture_Reader.Field_Vectors.Vector) return Fixture_Reader.Result
@@ -236,7 +204,7 @@ procedure Run_Tests is
       use Fixture_Reader;
       pragma Unreferenced (Args);
       Err : constant String := Field (Oracle_Row, Col (Oracle_Table, "error"));
-      R   : Result;
+      R : Result;
    begin
       if Mode = Unexpected_Error then
          return Failure (No_Value ("test reason"));
@@ -265,7 +233,7 @@ procedure Run_Tests is
    --  Given all rows, replay accepts their O, X and typed error results.
    procedure Test_Replay_Accepts is
       use Fixture_Reader;
-      T       : Table := Oracle_Table;
+      T : Table := Oracle_Table;
       Checked : Natural := 0;
    begin
       Mode := Exact;
@@ -274,13 +242,10 @@ procedure Run_Tests is
          T.Rows.Clear;
          T.Rows.Append (R);
          declare
-            Rep       : constant Report :=
-              Replay
-                (T,
-                 Field (R, Col (T, "function")),
-                 Oracle'Unrestricted_Access);
+            Rep : constant Report := Replay
+              (T, Field (R, Col (T, "function")), Oracle'Unrestricted_Access);
             Has_Error : constant Boolean := Field (R, Col (T, "error")) /= "-";
-            Has_X     : constant Boolean :=
+            Has_X : constant Boolean :=
               not Has_Error and then Field (R, Col (T, "x")) /= "-";
          begin
             Assert (Rep.Rows = 1 and then Rep.Failures = 0, "oracle replay");
@@ -289,26 +254,22 @@ procedure Run_Tests is
             Checked := Checked + Rep.Rows;
          end;
       end loop;
-      Assert
-        (Checked = Natural (Oracle_Table.Rows.Length), "every row replayed");
+      Assert (Checked = Natural (Oracle_Table.Rows.Length), "every row replayed");
    end Test_Replay_Accepts;
 
    --  Given one row of each shape, corrupt each output route and error tag.
    procedure Test_Replay_Guards is
       use Fixture_Reader;
-      T                                                    : Table :=
-        Oracle_Table;
+      T : Table := Oracle_Table;
       Value_Checked, X_Checked, Kind_Checked, Name_Checked : Boolean := False;
 
       procedure Reject (M : Replay_Mode; Failures : Positive := 1) is
          Rep : Report;
       begin
          Mode := M;
-         Rep :=
-           Replay
-             (T,
-              Field (Oracle_Row, Col (T, "function")),
-              Oracle'Unrestricted_Access);
+         Rep := Replay
+           (T, Field (Oracle_Row, Col (T, "function")),
+            Oracle'Unrestricted_Access);
          Assert (Rep.Failures = Failures, "rejected " & M'Image);
       end Reject;
    begin
@@ -328,15 +289,13 @@ procedure Run_Tests is
                Reject (Wrong_Kind);
                Reject (Unexpected_Value);
                Kind_Checked := True;
-            elsif Err /= "-"
-              and then Err /= "NoValue"
+            elsif Err /= "-" and then Err /= "NoValue"
               and then not Name_Checked
             then
                Reject (Wrong_Name);
                Name_Checked := True;
             end if;
-            if Err = "-"
-              and then Field (R, Col (T, "x")) /= "-"
+            if Err = "-" and then Field (R, Col (T, "x")) /= "-"
               and then not X_Checked
             then
                Reject (Extra_Field, 2);
@@ -353,87 +312,14 @@ procedure Run_Tests is
             end if;
          end;
       end loop;
-      Assert
-        (Value_Checked and X_Checked and Kind_Checked and Name_Checked,
-         "all replay guards exercised");
+      Assert (Value_Checked and X_Checked and Kind_Checked and Name_Checked,
+              "all replay guards exercised");
       declare
-         Rep : constant Report :=
-           Replay (T, "absent", Wrong'Unrestricted_Access);
+         Rep : constant Report := Replay (T, "absent", Wrong'Unrestricted_Access);
       begin
          Assert (Rep.Rows = 0 and then Rep.Failures = 1, "missing function");
       end;
    end Test_Replay_Guards;
 
-   procedure Test_Hackenbush_Replay is
-   begin
-      Hackenbush_Tests.Test_Replay (Oracle_Table);
-   end Test_Hackenbush_Replay;
-
-   procedure Test_Position_Replay is
-   begin
-      Position_Tests.Replay (Oracle_Table);
-   end Test_Position_Replay;
-
-   procedure Test_Surreal_Replay is
-   begin
-      Surreal_Tests.Replay (Oracle_Table);
-   end Test_Surreal_Replay;
-
-   procedure Test_Wythoff_Replay is
-   begin
-      Wythoff_Tests.Replay (Oracle_Table);
-   end Test_Wythoff_Replay;
-
-   procedure Test_Nim_Replay is
-   begin
-      Nim_Tests.Test_Replay (Oracle_Table);
-   end Test_Nim_Replay;
-
-   procedure Run (Name : String; Test : not null access procedure) is
-   begin
-      Test.all;
-      Ada.Text_IO.Put_Line ("OK: " & Name);
-   exception
-      when E : Assertion_Error =>
-         Failed := Failed + 1;
-         Ada.Text_IO.Put_Line
-           ("FAILED: " & Name & ": " & Ada.Exceptions.Exception_Message (E));
-   end Run;
-begin
-   Run ("Version equals Cargo.toml", Test_Version'Access);
-   Run ("Error texts equal Rust", Test_Errors'Access);
-   Run ("Typed error identifiers", Test_Error_Identifiers'Access);
-   Run ("Constants equal Rust", Test_Constants'Access);
-   Run ("Constants for Float, Long_Float", Test_Real'Access);
-   Run ("Fixture reader row counts", Test_Fixture_Rows'Access);
-   Run ("Fixture reader bad row", Test_Bad_Row'Access);
-   Run ("Replay rejects wrong results", Test_Replay'Access);
-   Run ("Replay accepts every oracle row", Test_Replay_Accepts'Access);
-   Run ("Replay guards O, X and typed errors", Test_Replay_Guards'Access);
-   Run ("Hackenbush fixture replay", Test_Hackenbush_Replay'Access);
-   Run ("Hackenbush Blue-Red", Hackenbush_Tests.Test_Blue_Red'Access);
-   Run
-     ("Hackenbush tree errors",
-      Hackenbush_Tests.Test_Green_Tree_Errors'Access);
-   Run ("Hackenbush graph", Hackenbush_Tests.Test_Green_Graph'Access);
-   Run
-     ("Hackenbush ground low link",
-      Hackenbush_Tests.Test_Ground_Low_Link'Access);
-   Run ("Position replay", Test_Position_Replay'Access);
-   Run ("Position properties", Position_Tests.Properties'Access);
-   Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
-   Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
-   Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
-   Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
-   Run ("Wythoff fixture replay", Test_Wythoff_Replay'Access);
-   Run ("Wythoff properties", Wythoff_Tests.Properties'Access);
-   Run ("Nim fixture replay", Test_Nim_Replay'Access);
-   Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
-   Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
-   Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
-   Run ("Nimfield functions", Nim_Tests.Test_Field_Functions'Access);
-   Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
-   if Failed > 0 then
-      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-   end if;
-end Run_Tests;
+   procedure Test
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2740 bytes)
