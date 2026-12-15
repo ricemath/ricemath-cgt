@@ -1,4 +1,5 @@
 with Interfaces; use Interfaces;
+
 package body Ricemath_Cgt.Nimpos is
    function Sum (H : Heap_Array; Stair : Boolean := False) return Token;
    function Sum (H : Heap_Array; Stair : Boolean := False) return Token is
@@ -21,15 +22,18 @@ package body Ricemath_Cgt.Nimpos is
       end loop;
       return (Found => False, others => <>);
    end Nim_Winning_Move;
-   function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean is
-     (if (for all H of Heaps => H <= 1)
-      then Sum (Heaps) = 1 else Sum (Heaps) = 0);
+   function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean
+   is (if (for all H of Heaps => H <= 1)
+       then Sum (Heaps) = 1
+       else Sum (Heaps) = 0);
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Unsigned_32) return Bool_Result
    is
       Count : Token;
    begin
-      if K = 0 then return (Ok => False, others => <>); end if;
+      if K = 0 then
+         return (Ok => False, others => <>);
+      end if;
       for B in 0 .. 63 loop
          Count := 0;
          for H of Heaps loop
@@ -42,7 +46,7 @@ package body Ricemath_Cgt.Nimpos is
       return (True, True);
    end Moore_Nim_Is_P_Position;
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move is
-      S : constant Token := Sum (Coins, True);
+      S       : constant Token := Sum (Coins, True);
       T, Prev : Token;
    begin
       for I in Coins'Range loop
@@ -61,15 +65,21 @@ package body Ricemath_Cgt.Nimpos is
       end loop;
       return (Found => False, others => <>);
    end Staircase_Nim_Winning_Move;
-   function Lasker_Nim_Grundy (N : Token) return Token is
-     (if N mod 4 = 3 and N /= Token'Last then N + 1
-      elsif N mod 4 = 0 and N > 0 then N - 1 else N);
+   function Lasker_Nim_Grundy (N : Token) return Token
+   is (if N mod 4 = 3 and N /= Token'Last
+       then N + 1
+       elsif N mod 4 = 0 and N > 0
+       then N - 1
+       else N);
    function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean is
       S : Unsigned_128 := 0;
    begin
       for H of Heaps loop
-         S := S xor (if H = Token'Last then 2 ** 64
-                     else Unsigned_128 (Lasker_Nim_Grundy (H)));
+         S :=
+           S
+           xor (if H = Token'Last
+                then 2**64
+                else Unsigned_128 (Lasker_Nim_Grundy (H)));
       end loop;
       return S = 0;
    end Lasker_Nim_Is_P_Position;

@@ -1,5 +1,8 @@
 with Interfaces;
-package Ricemath_Cgt.Nimpos with SPARK_Mode => On is
+
+package Ricemath_Cgt.Nimpos
+  with SPARK_Mode => On
+is
    subtype Token is Interfaces.Unsigned_64;
    type Heap_Array is array (Natural range <>) of Token;
    type Move (Found : Boolean := False) is record

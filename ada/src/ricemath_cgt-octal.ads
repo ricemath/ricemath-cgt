@@ -1,13 +1,17 @@
 with Interfaces;
-package Ricemath_Cgt.Octal with SPARK_Mode => On is
+
+package Ricemath_Cgt.Octal
+  with SPARK_Mode => On
+is
    type Value_Array is array (Natural range <>) of Interfaces.Unsigned_32;
    type Reason is
      (None, Prefix, Hex_Prefix, Initial, Bad_Octal, Bad_Hex, Overflow, Mex);
    type Game_Result (Why : Reason := None) is record
-      Found : Boolean := False;
+      Found         : Boolean := False;
       Start, Period : Natural := 0;
    end record;
-   function To_Error (Why : Reason) return Error with Pre => Why /= None;
+   function To_Error (Why : Reason) return Error
+   with Pre => Why /= None;
    --  G(n)=mex of reachable heap xors. Units: tokens, index relative to first.
    --  Code errors precede writes; NoValue on mex >=8192 or overflow.
    procedure Octal_Grundy
