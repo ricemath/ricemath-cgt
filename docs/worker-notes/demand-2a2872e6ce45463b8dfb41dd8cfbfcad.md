@@ -27,3 +27,4 @@ The rerun passed no_std, embedded and C checks, plus Go static analysis; Go race
 System Git resolved the archive failure: the rerun passed Go race tests, benchmarks and cross builds and entered standalone-module tests successfully.
 Standalone Go tests passed. Ada build, formatting, proofs and tests passed (gnatcheck unavailable and skipped by the gate); Perl syntax, lint and formatting passed, with Perl tests running now.
 The rerun passed standalone Go, Ada, Perl (including its standalone tarball) and wasm fixture replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target/ and npm offline mode, retaining system Git.
+The third gate run uses real Git and a writable offline npm cache. Its prerequisite and lint checks passed; cached Rust test binaries are running without failures.
