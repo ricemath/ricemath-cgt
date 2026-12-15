@@ -1,9 +1,10 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Interfaces; use Interfaces;
-with Ada.Containers; use type Ada.Containers.Count_Type;
-with Ricemath_Cgt.Wythoff; use Ricemath_Cgt.Wythoff;
+with Interfaces;            use Interfaces;
+with Ada.Containers;
+use type Ada.Containers.Count_Type;
+with Ricemath_Cgt.Wythoff;  use Ricemath_Cgt.Wythoff;
 
 package body Wythoff_Tests is
    use Fixture_Reader;
@@ -14,7 +15,8 @@ package body Wythoff_Tests is
    function Row (Args : Field_Vectors.Vector) return Result is
       A : constant Unsigned_64 := Unsigned_64'Value (To_String (Args (1)));
       B : constant Unsigned_64 :=
-        (if Args.Length = 1 then 0
+        (if Args.Length = 1
+         then 0
          else Unsigned_64'Value (To_String (Args (2))));
       R : Result;
       P : Pair_Result;
@@ -45,24 +47,26 @@ package body Wythoff_Tests is
    --  Given each fixture row, when replayed, then every O/X field and error
    --  agrees exactly. No Real arithmetic occurs, so both profiles share this.
    procedure Replay (T : Table) is
-      Rep : Report;
+      Rep      : Report;
       Expected : Natural;
    begin
-      for N of Split
-        ("wythoff_pair;is_wythoff_p_position;wythoff_winning_move")
+      for N of
+        Split ("wythoff_pair;is_wythoff_p_position;wythoff_winning_move")
       loop
          Name := N;
          Rep := Fixture_Reader.Replay (T, To_String (N), Row'Access);
          Expected := (if To_String (N) = "wythoff_pair" then 32 else 206);
          Assert (Rep.Rows = Expected and Rep.Failures = 0, To_String (N));
-         Assert (Rep.Error_Rows =
-                   (if To_String (N) = "wythoff_pair" then 3 else 0),
-                 "error coverage");
+         Assert
+           (Rep.Error_Rows = (if To_String (N) = "wythoff_pair" then 3 else 0),
+            "error coverage");
       end loop;
    end Replay;
 
    function Legal (A, B, X, Y : Unsigned_64) return Boolean
-   is (X <= A and then Y <= B and then (X /= A or Y /= B)
+   is (X <= A
+       and then Y <= B
+       and then (X /= A or Y /= B)
        and then (X = A or else Y = B or else A - X = B - Y));
 
    --  Given small heaps, when compared with exhaustive legal destinations,
@@ -73,13 +77,16 @@ package body Wythoff_Tests is
       for A in Unsigned_64 range 0 .. 39 loop
          for B in Unsigned_64 range 0 .. 39 loop
             Best := (Found => False);
-            Assert (Is_Wythoff_P_Position (A, B) =
-                      Is_Wythoff_P_Position (B, A), "symmetry");
+            Assert
+              (Is_Wythoff_P_Position (A, B) = Is_Wythoff_P_Position (B, A),
+               "symmetry");
             for X in 0 .. A loop
                for Y in 0 .. B loop
-                  if Legal (A, B, X, Y) and then Is_Wythoff_P_Position (X, Y)
-                    and then (not Best.Found or else X + Y > Best.A + Best.B
-                      or else (X + Y = Best.A + Best.B and X > Best.A))
+                  if Legal (A, B, X, Y)
+                    and then Is_Wythoff_P_Position (X, Y)
+                    and then (not Best.Found
+                              or else X + Y > Best.A + Best.B
+                              or else (X + Y = Best.A + Best.B and X > Best.A))
                   then
                      Best := (True, X, Y);
                   end if;
@@ -87,19 +94,21 @@ package body Wythoff_Tests is
             end loop;
             Found := Wythoff_Winning_Move (A, B);
             Assert (Found = Best, "best move " & Image (A) & "," & Image (B));
-            Assert (not Found.Found = Is_Wythoff_P_Position (A, B), "P iff none");
+            Assert
+              (not Found.Found = Is_Wythoff_P_Position (A, B), "P iff none");
          end loop;
       end loop;
    end Small_Positions;
 
    --  Ports of complementary_pairs and full_width_boundaries in Rust.
    procedure Properties is
-      Counts : array (Unsigned_64 range 1 .. 5_999) of Natural := [others => 0];
-      P : Pair_Result;
-      M : Move_Result;
+      Counts : array (Unsigned_64 range 1 .. 5_999) of Natural :=
+        [others => 0];
+      P      : Pair_Result;
+      M      : Move_Result;
       type Heaps is array (Positive range <>) of Unsigned_64;
-      Inputs : constant Heaps := [0, Unsigned_64'Last, Unsigned_64'Last,
-                                  Unsigned_64'Last - 1, 1];
+      Inputs : constant Heaps :=
+        [0, Unsigned_64'Last, Unsigned_64'Last, Unsigned_64'Last - 1, 1];
    begin
       for K in Unsigned_64 range 1 .. 2_000 loop
          P := Wythoff_Pair (K);
@@ -125,11 +134,15 @@ package body Wythoff_Tests is
             B : constant Unsigned_64 :=
               (if I = 2 then 0 else Unsigned_64'Last);
          begin
-            Assert (Is_Wythoff_P_Position (A, B) =
-                      Is_Wythoff_P_Position (B, A), "wide symmetry");
+            Assert
+              (Is_Wythoff_P_Position (A, B) = Is_Wythoff_P_Position (B, A),
+               "wide symmetry");
             M := Wythoff_Winning_Move (A, B);
-            Assert (M.Found and then Legal (A, B, M.A, M.B)
-                      and then Is_Wythoff_P_Position (M.A, M.B), "wide move");
+            Assert
+              (M.Found
+               and then Legal (A, B, M.A, M.B)
+               and then Is_Wythoff_P_Position (M.A, M.B),
+               "wide move");
          end;
       end loop;
       Small_Positions;
