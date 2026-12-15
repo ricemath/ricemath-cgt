@@ -3,3 +3,4 @@ I will first adjust the release-workflow checks and prove rejection of a misplac
 I will preserve the existing release safeguards and run the focused checks and project gate.
 Only the workflow, its test files, and this required work record will change.
 The focused test rejected the original OIDC workflow; the workflow now uses the organisation secret, and I am checking the positive and misplaced-token cases before the full gate.
+The three focused release tests pass, including duplicate and moved tokens at job level and in another step; all 78 prerequisite tests pass, and the full offline gate is progressing through the language checks.

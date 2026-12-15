@@ -403,7 +403,6 @@ for (const location of ['job level', 'second step']) {
   });
 }
 
-
 // Each tool of the gate comes from the runner image or from one marker in the setup script.
 const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find', 'g++', 'gcc', 'git',
   'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustc', 'rustup', 'sed', 'tar'];
