@@ -29,6 +29,7 @@ is
       case Why is
          when None =>
             Value : Dyadic;
+
          when others =>
             null;
       end case;
@@ -38,6 +39,7 @@ is
       case Why is
          when None =>
             Value : Interfaces.Unsigned_64;
+
          when others =>
             null;
       end case;

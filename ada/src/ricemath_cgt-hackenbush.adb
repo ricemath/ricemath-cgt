@@ -1,6 +1,7 @@
 with Interfaces; use Interfaces;
 
 --  The body has no proof: it walks arrays with wide sums.
+
 package body Ricemath_Cgt.Hackenbush
   with SPARK_Mode => Off
 is
@@ -21,13 +22,13 @@ is
          when Too_Many_Edges =>
             return Invalid ("parent", Too_Many_Text);
 
-         when Bad_Parent =>
+         when Bad_Parent     =>
             return Invalid ("parent", Bad_Index_Text);
 
-         when Bad_Edges =>
+         when Bad_Edges      =>
             return Invalid ("edges", Bad_Edges_Text);
 
-         when others =>
+         when others         =>
             return No_Value (Overflow_Text);
       end case;
    end To_Error;
@@ -37,15 +38,15 @@ is
    function Check_Parents (Parent : Parent_Array) return Reason;
 
    --  +1 for a blue edge and -1 for a red edge.
-   function Edge_Sign (Blue_Edge : Boolean) return Long_Long_Integer is
-     (if Blue_Edge then 1 else -1);
+   function Edge_Sign (Blue_Edge : Boolean) return Long_Long_Integer
+   is (if Blue_Edge then 1 else -1);
 
    --  Dyadic sum, exact. Overflow when the numerator leaves 64 bits.
    function Try_Add (A, B : Dyadic) return Dyadic_Result is
       subtype Wide is Long_Long_Long_Integer;
       E   : constant Natural := Natural'Max (A.Exp, B.Exp);
       Sum : Wide :=
-        Wide (A.Num) * 2 ** (E - A.Exp) + Wide (B.Num) * 2 ** (E - B.Exp);
+        Wide (A.Num) * 2**(E - A.Exp) + Wide (B.Num) * 2**(E - B.Exp);
       Exp : Natural := E;
    begin
       while Exp > 0 and then Sum mod 2 = 0 loop
@@ -57,8 +58,8 @@ is
       then
          return (Why => Overflow);
       end if;
-      return (Why => None, Value => (Num => Long_Long_Integer (Sum),
-                                     Exp => Exp));
+      return
+        (Why => None, Value => (Num => Long_Long_Integer (Sum), Exp => Exp));
    end Try_Add;
 
    function Blue_Red_String_Value (Blue : Bool_Array) return Dyadic_Result is
@@ -72,8 +73,8 @@ is
       while Run < Blue'Length and then Blue (First + Run) = Blue (First) loop
          Run := Run + 1;
       end loop;
-      Value := (Num => Edge_Sign (Blue (First)) * Long_Long_Integer (Run),
-                Exp => 0);
+      Value :=
+        (Num => Edge_Sign (Blue (First)) * Long_Long_Integer (Run), Exp => 0);
       for I in Run .. Blue'Length - 1 loop
          declare
             Exp  : constant Natural := I + 1 - Run;
@@ -245,8 +246,7 @@ is
       end loop;
    end Graph_Bridges;
 
-   function Graph_Class
-     (Classes : Class_Array; Start : Natural) return Natural
+   function Graph_Class (Classes : Class_Array; Start : Natural) return Natural
    is
       Vertex : Natural := Start;
    begin
@@ -257,8 +257,8 @@ is
    end Graph_Class;
 
    --  Copies the edges to Pairs. False if too many or a label above 256.
-   function Convert
-     (Edges : Edge_Array; Pairs : out Pair_Array) return Boolean is
+   function Convert (Edges : Edge_Array; Pairs : out Pair_Array) return Boolean
+   is
    begin
       Pairs := [others => (0, 0)];
       if Edges'Length > Max_Edges then

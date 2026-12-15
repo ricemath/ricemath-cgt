@@ -117,14 +117,22 @@ package body Hackenbush_Tests is
    procedure Test_Green_Tree_Errors is
       Many : constant Parent_Array (0 .. 256) := [others => 5];
       Wide : constant Parent_Array (0 .. 255) := [others => 0];
+      Stalk : Parent_Array (0 .. 255);
    begin
       Assert (Green_Tree_Value ([0, 2]).Why = Bad_Parent, "self parent");
       Assert (Green_Tree_Value (Many).Why = Too_Many_Edges, "size first");
       Assert (Green_Tree_Value (Wide).Why = None, "256 edges fit");
       Assert
         (Green_Tree_Value (Wide).Why = None
-         and then Green_Tree_Value (Wide).Value = 256,
+         and then Green_Tree_Value (Wide).Value = 0,
          "star of 256");
+      for I in Stalk'Range loop
+         Stalk (I) := Interfaces.Unsigned_32 (I);
+      end loop;
+      Assert
+        (Green_Tree_Value (Stalk).Why = None
+         and then Green_Tree_Value (Stalk).Value = 256,
+         "stalk of 256");
       Assert
         (Identifier (To_Error (Bad_Parent)) = "InvalidInput:parent",
          "error name parent");
