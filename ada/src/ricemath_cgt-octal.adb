@@ -27,7 +27,9 @@ package body Ricemath_Cgt.Octal is
    begin
       D := [others => 0];
       if Code'Length < 2 or else Code (Code'First + 1) /= '.' then
-         return (if Hex then Hex_Prefix else Prefix);
+         return (if not Hex then Prefix
+                 elsif (for some C of Code => C = '.') then Initial
+                 else Hex_Prefix);
       end if;
       case Code (Code'First) is
          when '0' => null;

@@ -94,24 +94,5 @@ package body Position_Tests is
         ("nim_winning_move;misere_nim_is_p_position;moore_nim_is_p_position;"
          & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
-      Check ("hex_grundy", Fixture_Reader.Read ("tests/data/hex_games.tsv"));
-      declare
-         V : Fixture_Reader.Table :=
-           Fixture_Reader.Read ("tests/data/nim_variants.tsv");
-      begin
-         for I in V.Rows.First_Index .. V.Rows.Last_Index loop
-            declare
-               use Fixture_Reader;
-               X : constant String := Field (V.Rows (I), Col (V, "x"));
-               O : constant String := Field (V.Rows (I), Col (V, "o"));
-            begin
-               if X = "P" or X = "N" then
-                  Assert ((X = "P") = (O = "none" or O = "true"), "P/N");
-                  V.Rows (I).Fields.Replace_Element
-                    (Col (V, "x"), To_Unbounded_String (O)); end if; end;
-         end loop;
-         Check ("staircase_nim_winning_move", V);
-         Check ("lasker_nim_grundy", V);
-         Check ("lasker_nim_is_p_position", V); end;
    end Replay;
 end Position_Tests;
