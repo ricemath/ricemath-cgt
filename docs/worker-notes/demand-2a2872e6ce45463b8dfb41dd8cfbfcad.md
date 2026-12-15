@@ -12,3 +12,4 @@ The no_std host suites continue to pass; the full gate is still running, with no
 The no_std tests, documentation checks, embedded builds and C API checks passed; the gate is now running the Go checks and remaining port checks.
 Go formatting and static analysis passed with zero issues; the gate is running race-detector tests and benchmarks before the remaining language checks.
 - 2026-12-15T01:42:39Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
+Go race-detector tests are still running without new output; I am waiting for the required gate rather than skipping its checks.
