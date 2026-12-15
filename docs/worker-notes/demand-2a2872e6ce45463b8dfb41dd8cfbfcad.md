@@ -26,3 +26,4 @@ The rerun passed no_std, embedded and C checks, plus Go static analysis; Go race
 - 2026-12-15T01:51:17Z launcher: no commit for 60 s; 1005 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 System Git resolved the archive failure: the rerun passed Go race tests, benchmarks and cross builds and entered standalone-module tests successfully.
 Standalone Go tests passed. Ada build, formatting, proofs and tests passed (gnatcheck unavailable and skipped by the gate); Perl syntax, lint and formatting passed, with Perl tests running now.
+The rerun passed standalone Go, Ada, Perl (including its standalone tarball) and wasm fixture replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target/ and npm offline mode, retaining system Git.
