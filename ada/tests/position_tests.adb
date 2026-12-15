@@ -121,9 +121,6 @@ package body Position_Tests is
            Fixture_Reader.Read ("tests/data/nim_variants.tsv");
       begin
          --  x holds P/N labels for positions, rather than output fields.
-         for R of V.Rows loop
-            null;
-         end loop;
          for I in V.Rows.First_Index .. V.Rows.Last_Index loop
             V.Rows (I).Fields.Replace_Element
               (Fixture_Reader.Col (V, "x"), To_Unbounded_String ("-"));
