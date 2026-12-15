@@ -59,6 +59,10 @@ package body Example_Tests is
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
 
+   function Starts (Line, Prefix : String) return Boolean
+   is (Line'Length >= Prefix'Length
+       and then Line (Line'First .. Line'First + Prefix'Length - 1) = Prefix);
+
    --  The fenced block after the line Marker; Start is its first line.
    procedure Block
      (Page : Lines; Marker : String; Result : out Lines; Start : out Positive)
@@ -74,8 +78,7 @@ package body Example_Tests is
       end loop;
       Assert (I > 0, Page_Path & ": the marker " & Marker & " is missing");
       Assert
-        (I < Page.Last_Index and then Page (I + 1)'Length >= 3
-         and then Page (I + 1) (1 .. 3) = "```",
+        (I < Page.Last_Index and then Starts (Page (I + 1), "```"),
          Page_Path & " line " & Image (I) & ": no code block after marker");
       Start := I + 2;
       for K in Start .. Page.Last_Index loop
@@ -118,10 +121,6 @@ package body Example_Tests is
       Block (Page, "<!-- example-output -->", Output, Start);
       Compare ("output", Output, Split (Cgt_Example.Report), Start);
    end Test_Example_Matches_Page;
-
-   function Starts (Line, Prefix : String) return Boolean
-   is (Line'Length >= Prefix'Length
-       and then Line (Line'First .. Line'First + Prefix'Length - 1) = Prefix);
 
    --  The section of Name has a heading, then each label of Labels.
    procedure Check_Section (Page : Lines; Name : String) is
