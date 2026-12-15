@@ -32,3 +32,4 @@ The third gate run uses real Git and a writable offline npm cache. Its prerequis
 The third run has passed core Rust tests and is finishing the C-wrapper tests; no failures or further code changes have occurred.
 The third run passed no_std tests, doctests, documentation builds and C smoke checks; it is proceeding to the ports with the environment fixes retained.
 Go race-detector tests are still running on the third gate attempt; no new errors have been reported, and the patch remains unchanged.
+The third run passed all Go checks, including standalone-module tests, then passed Ada checks and reached Perl formatting; npm cache validation is still ahead.
