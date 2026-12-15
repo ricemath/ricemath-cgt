@@ -21,6 +21,17 @@ is
          Reason     => Reason);
    end No_Value;
 
+   function Identifier (E : Error) return String is
+   begin
+      case E.Kind is
+         when Invalid_Input         =>
+            return "InvalidInput:" & E.Name;
+
+         when Ricemath_Cgt.No_Value =>
+            return "NoValue";
+      end case;
+   end Identifier;
+
    function Display (E : Error) return String is
    begin
       case E.Kind is
