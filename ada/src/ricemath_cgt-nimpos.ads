@@ -10,8 +10,7 @@ package Ricemath_Cgt.Nimpos with SPARK_Mode => On is
       Value : Boolean := False;
    end record;
    K_Error : constant Error := Invalid ("k", "k must be at least 1");
-   --  First h xor sum < h, zero based index, new tokens. No errors;
-   --  Found false for zero sum, including empty heaps.
+   --  First h xor sum < h: zero based index, new tokens; no errors.
    function Nim_Winning_Move (Heaps : Heap_Array) return Move;
    --  Odd unit parity loses, else xor zero. Units: tokens; no errors.
    function Misere_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
@@ -19,8 +18,7 @@ package Ricemath_Cgt.Nimpos with SPARK_Mode => On is
    --  k=0 gives K_Error (Ok false), checked first.
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Interfaces.Unsigned_32) return Bool_Result;
-   --  First zero-xor transfer on even indexes; coins moved, zero based index.
-   --  No errors; Found false for zero xor.
+   --  First even-index zero-xor transfer: index, coins moved; no errors.
    function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move;
    --  n mod 4: 3 -> n+1, nonzero 0 -> n-1, else n. Tokens; no errors.
    --  Saturates at Token'Last.

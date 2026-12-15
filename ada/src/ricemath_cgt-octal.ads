@@ -7,7 +7,6 @@ package Ricemath_Cgt.Octal with SPARK_Mode => On is
       Found : Boolean := False;
       Start, Period : Natural := 0;
    end record;
-   --  Error values and exact Rust texts; None is not an error.
    function To_Error (Why : Reason) return Error with Pre => Why /= None;
    --  G(n)=mex of reachable heap xors. Units: tokens, index relative to first.
    --  Code errors precede writes; NoValue on mex >=8192 or overflow.
