@@ -14,3 +14,5 @@ Go formatting and static analysis passed with zero issues; the gate is running r
 - 2026-12-15T01:42:39Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 Go race-detector tests are still running without new output; I am waiting for the required gate rather than skipping its checks.
 The Go core and cgo race-detector tests passed; the gate remains active and I am waiting for its remaining checks.
+Go benchmarks passed and cross-platform Go builds are running; all implementation work is complete, pending the required full-gate result.
+The gate stopped at the standalone Go-module copy: tar rejected its archive. All earlier checks passed; I am inspecting that gate command to identify an environment issue without changing unrelated files.
