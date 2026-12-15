@@ -28,3 +28,4 @@ System Git resolved the archive failure: the rerun passed Go race tests, benchma
 Standalone Go tests passed. Ada build, formatting, proofs and tests passed (gnatcheck unavailable and skipped by the gate); Perl syntax, lint and formatting passed, with Perl tests running now.
 The rerun passed standalone Go, Ada, Perl (including its standalone tarball) and wasm fixture replay, then npm pack failed because the home cache is read-only. I will rerun with npm_config_cache under target/ and npm offline mode, retaining system Git.
 The third gate run uses real Git and a writable offline npm cache. Its prerequisite and lint checks passed; cached Rust test binaries are running without failures.
+- 2026-12-15T01:55:19Z launcher: no commit for 60 s; 1247 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
