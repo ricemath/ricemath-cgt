@@ -5,3 +5,4 @@ Only the workflow, its test files, and this required work record will change.
 The focused test rejected the original OIDC workflow; the workflow now uses the organisation secret, and I am checking the positive and misplaced-token cases before the full gate.
 The three focused release tests pass, including duplicate and moved tokens at job level and in another step; all 78 prerequisite tests pass, and the full offline gate is progressing through the language checks.
 - 2026-12-15T01:37:03Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
+The offline gate has passed workflow checks, fixture/spec validation, formatting and linting; Rust test suites are passing so far, and I am waiting for the remaining gate stages.
