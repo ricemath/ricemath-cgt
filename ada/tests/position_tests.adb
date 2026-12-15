@@ -32,11 +32,9 @@ package body Position_Tests is
          R.Values.Append (if B then "true" else "false");
       end Bool;
    begin
-      if N = "nim_winning_move" or N = "staircase_nim_winning_move" then
+      if N = "nim_winning_move" then
          declare
-            M : constant Move := (if N = "nim_winning_move"
-              then Nim_Winning_Move (Heaps (A))
-              else Staircase_Nim_Winning_Move (Heaps (A)));
+            M : constant Move := Nim_Winning_Move (Heaps (A));
          begin
             if M.Found then
                R.Values.Append (Image (Unsigned_64 (M.Index)));
@@ -44,10 +42,6 @@ package body Position_Tests is
             else R.Values.Append ("none"); end if; end;
       elsif N = "misere_nim_is_p_position" then
          Bool (Misere_Nim_Is_P_Position (Heaps (A)));
-      elsif N = "lasker_nim_is_p_position" then
-         Bool (Lasker_Nim_Is_P_Position (Heaps (A)));
-      elsif N = "lasker_nim_grundy" then
-         R.Values.Append (Image (Lasker_Nim_Grundy (Unsigned_64'Value (A))));
       elsif N = "moore_nim_is_p_position" then
          declare
             B : constant Bool_Result := Moore_Nim_Is_P_Position
@@ -62,7 +56,6 @@ package body Position_Tests is
             Text : Unbounded_String;
          begin
             if N = "octal_period" then Octal_Period (A, Values, S);
-            elsif N = "hex_grundy" then Hex_Grundy (A, Values, S);
             else Octal_Grundy (A, Values, S); end if;
             if S.Why /= None then
                return Fixture_Reader.Failure (To_Error (S.Why)); end if;
