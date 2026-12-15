@@ -100,7 +100,8 @@ package body Ricemath_Cgt.Octal is
          if Result.Why /= None then return; end if;
          V := 0;
          while V < 8192 and then
-           (Seen (Natural (V / 64)) and Shift_Left (1, Natural (V mod 64))) /= 0
+           (Seen (Natural (V / 64))
+            and Shift_Left (1, Natural (V mod 64))) /= 0
          loop V := V + 1; end loop;
          if V = 8192 then
             Result := (Why => Mex, others => <>); return;
