@@ -7,7 +7,9 @@ is
 
    --  Split 5*s/r before multiplication: 5*v*v can need 131 bits.
    function Quotient (Square, Root : Wide) return Wide
-   is ((Square / Root) * 5 + ((Square mod Root) * 5) / Root);
+   is (if Root = 0
+       then 0
+       else (Square / Root) * 5 + ((Square mod Root) * 5) / Root);
 
    function Root_Five_Square (V : Heap) return Wide;
    function Root_Five_Square (V : Heap) return Wide is
@@ -20,14 +22,17 @@ is
          return 0;
       end if;
       loop
+         pragma Loop_Variant (Decreases => Root);
          Next := (Root + Quotient (Square, Root)) / 2;
          exit when Next >= Root;
          Root := Next;
       end loop;
       while Root > Quotient (Square, Root) loop
+         pragma Loop_Variant (Decreases => Root);
          Root := Root - 1;
       end loop;
       loop
+         pragma Loop_Variant (Increases => Root);
          Next := Root + 1;
          exit when Next > Quotient (Square, Next);
          Root := Next;
@@ -56,7 +61,7 @@ is
    end Is_Wythoff_P_Position;
 
    function Wythoff_Winning_Move (A, B : Heap) return Move_Result is
-      Best : Move_Result;
+      Best : Move_Result := (Found => False);
       type Heap_Array is array (Positive range <>) of Heap;
       type Wide_Array is array (Positive range <>) of Wide;
       procedure Consider (X, Y : Heap);
@@ -97,6 +102,9 @@ is
          begin
             for Estimate of Wide_Array'[(Root - W) / 2, (3 * W - Root) / 2]
             loop
+               if Estimate > Wide (Heap'Last) then
+                  return (Found => False);
+               end if;
                declare
                   J  : constant Heap := Heap (Estimate);
                   Lo : constant Heap := (if J < 3 then 0 else J - 3);
