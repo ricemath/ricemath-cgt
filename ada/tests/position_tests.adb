@@ -84,4 +84,35 @@ package body Position_Tests is
          & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
    end Replay;
+   --  Given small positions, winning moves reduce one heap to zero xor.
+   procedure Properties is
+      H : Heap_Array (0 .. 2);
+      G, P : Value_Array (0 .. 199);
+      S : Game_Result;
+   begin
+      for A in Unsigned_64 range 0 .. 7 loop
+         for B in Unsigned_64 range 0 .. 7 loop
+            for C in Unsigned_64 range 0 .. 7 loop
+               H := (A, B, C);
+               declare
+                  M : constant Move := Nim_Winning_Move (H);
+               begin
+                  Assert (M.Found = ((A xor B xor C) /= 0), "move exists");
+                  if M.Found then
+                     Assert (M.Count < H (M.Index), "legal move");
+                     H (M.Index) := M.Count;
+                     Assert ((H (0) xor H (1) xor H (2)) = 0, "zero sum");
+                  end if;
+                  Assert (Moore_Nim_Is_P_Position ((A, B, C), 1).Value
+                          = ((A xor B xor C) = 0), "Moore one");
+                  Assert (Misere_Nim_Is_P_Position ((A, B, C, 2))
+                          = ((A xor B xor C xor 2) = 0), "misere");
+               end;
+            end loop;
+         end loop;
+      end loop;
+      Octal_Grundy ("0.77", G, S);
+      Octal_Period ("0.77", P, S);
+      Assert (G = P and S.Found and S.Start = 71 and S.Period = 12, "Kayles");
+   end Properties;
 end Position_Tests;
