@@ -6,8 +6,6 @@ with Interfaces;
 package Ricemath_Cgt.Hackenbush
   with SPARK_Mode => On
 is
-   use type Interfaces.Unsigned_32;
-
    --  Largest number of edges of a Green Hackenbush tree or graph.
    Max_Edges : constant := 256;
 

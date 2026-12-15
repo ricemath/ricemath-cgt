@@ -32,9 +32,13 @@ is
       end case;
    end To_Error;
 
+   function Edge_Sign (Blue_Edge : Boolean) return Long_Long_Integer;
+   function Try_Add (A, B : Dyadic) return Dyadic_Result;
+   function Check_Parents (Parent : Parent_Array) return Reason;
+
    --  +1 for a blue edge and -1 for a red edge.
-   function Edge_Sign (Blue_Edge : Boolean) return Long_Long_Integer
-   is (if Blue_Edge then 1 else -1);
+   function Edge_Sign (Blue_Edge : Boolean) return Long_Long_Integer is
+     (if Blue_Edge then 1 else -1);
 
    --  Dyadic sum, exact. Overflow when the numerator leaves 64 bits.
    function Try_Add (A, B : Dyadic) return Dyadic_Result is
@@ -109,8 +113,10 @@ is
       Val : array (0 .. Vertices - 1) of Unsigned_64 := [others => 0];
       Bad : constant Reason := Check_Parents (Parent);
    begin
-      if Bad /= None then
-         return (Why => Bad);
+      if Bad = Too_Many_Edges then
+         return (Why => Too_Many_Edges);
+      elsif Bad = Bad_Parent then
+         return (Why => Bad_Parent);
       end if;
       for Vertex in reverse 1 .. Parent'Length loop
          if Val (Vertex) = Unsigned_64'Last then
@@ -141,6 +147,26 @@ is
       V : Natural;
    end record;
    type Pair_Array is array (0 .. Max_Edges - 1) of Pair;
+
+   type Class_Array is array (0 .. Vertices - 1) of Natural;
+
+   procedure Next_Edge
+     (Edges   : Pair_Array;
+      Count   : Natural;
+      Current : Natural;
+      Node    : Graph_Vertex;
+      Found   : out Boolean;
+      Edge_No : out Natural;
+      Other   : out Natural);
+   procedure Graph_Bridges
+     (Edges   : Pair_Array;
+      Count   : Natural;
+      Nodes   : out Node_Array;
+      Bridges : out Bridge_Array);
+   function Graph_Class
+     (Classes : Class_Array; Start : Natural) return Natural;
+   function Convert
+     (Edges : Edge_Array; Pairs : out Pair_Array) return Boolean;
 
    --  The first edge from Current at an index of Node.Next or more, not the
    --  incoming one. Other is the far end; Found is False when none is left.
@@ -218,8 +244,6 @@ is
          end;
       end loop;
    end Graph_Bridges;
-
-   type Class_Array is array (0 .. Vertices - 1) of Natural;
 
    function Graph_Class
      (Classes : Class_Array; Start : Natural) return Natural
