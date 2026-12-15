@@ -180,10 +180,8 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 0 to 2^64 - 1 |
-  | `b` | `u64` | none | a nimber | 0 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
+  - `b` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
 
 - **Result:** `u64`, no unit. the nim product, a whole number from 0 to 2^64 - 1.
 - **Errors:** none. This function never gives an error.
@@ -213,9 +211,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 0 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
 
 - **Result:** `u64`, no unit. the nim square, a whole number from 0 to 2^64 - 1.
 - **Errors:** none. This function never gives an error.
@@ -245,10 +241,8 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 0 to 2^64 - 1 |
-  | `e` | `u64` | none | the exponent | 0 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
+  - `e` (`u64`, no unit): the exponent. Limits: 0 to 2^64 - 1.
 
 - **Result:** `u64`, no unit. the nim power. An exponent of 0 gives 1, also when `a` is 0.
 - **Errors:** none. This function never gives an error.
@@ -278,9 +272,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 1 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 1 to 2^64 - 1.
 
 - **Result:** `Result<u64, Error>`. The `Ok` value has no unit. the nimber `x` with `a` times `x` equal to 1.
 - **Errors:**
@@ -318,9 +310,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 0 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
 
 - **Result:** `u64`, no unit. the nimber whose nim square is `a`.
 - **Errors:** none. This function never gives an error.
@@ -350,9 +340,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 0 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 0 to 2^64 - 1.
 
 - **Result:** `u64`, no unit. The value is 0 or 1. 0 or 1, as a whole number.
 - **Errors:** none. This function never gives an error.
@@ -382,9 +370,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | none | a nimber | 1 to 2^64 - 1 |
+  - `a` (`u64`, no unit): a nimber. Limits: 1 to 2^64 - 1.
 
 - **Result:** `Result<u64, Error>`. The `Ok` value is a count of multiplications. the smallest exponent `e` above 0 with `a` to the power `e` equal to 1.
 - **Errors:**
@@ -415,9 +401,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `heaps` | `&[u64]` | tokens | the size of each heap | each 0 to 2^64 - 1; any length |
+  - `heaps` (`&[u64]`, unit tokens): the size of each heap. Limits: each 0 to 2^64 - 1; any length.
 
 - **Result:** `Option<(usize, u64)>`: the heap index, counted from 0, and the new size of that heap in tokens. `None` means that you are already in a losing position. the heap index (from 0) and the new size of that heap, or nothing when you are already in a losing position. The result is not the number of tokens to take.
 - **Errors:** none. This function never gives an error.
@@ -447,9 +431,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `heaps` | `&[u64]` | tokens | the size of each heap | each 0 to 2^64 - 1; any length |
+  - `heaps` (`&[u64]`, unit tokens): the size of each heap. Limits: each 0 to 2^64 - 1; any length.
 
 - **Result:** `bool`, no unit. true when the player to move loses, and false if not. An empty list gives false.
 - **Errors:** none. This function never gives an error.
@@ -474,15 +456,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error>
+  pub fn moore_nim_is_p_position(
+      heaps: &[u64],
+      k: u32,
+  ) -> Result<bool, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `heaps` | `&[u64]` | tokens | the size of each heap | each 0 to 2^64 - 1; any length |
-  | `k` | `u32` | heaps | how many heaps one move may touch | 1 to 2^32 - 1 |
+  - `heaps` (`&[u64]`, unit tokens): the size of each heap. Limits: each 0 to 2^64 - 1; any length.
+  - `k` (`u32`, unit heaps): how many heaps one move may touch. Limits: 1 to 2^32 - 1.
 
 - **Result:** `Result<bool, Error>`. true when the player to move loses. An empty list gives true.
 - **Errors:**
@@ -508,15 +491,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error>
+  pub fn subtraction_grundy(
+      set: &[u32],
+      out: &mut [u32],
+  ) -> Result<(), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `set` | `&[u32]` | tokens | the allowed numbers of tokens to remove | not empty; strictly increasing; each 1 to 64 |
-  | `out` | `&mut [u32]` | none (Grundy values) | the list to fill; entry `n` is the value for a heap of `n` tokens | any length, also empty |
+  - `set` (`&[u32]`, unit tokens): the allowed numbers of tokens to remove. Limits: not empty; strictly increasing; each 1 to 64.
+  - `out` (`&mut [u32]`, unit none (Grundy values)): the list to fill; entry `n` is the value for a heap of `n` tokens. Limits: any length, also empty.
 
 - **Result:** `Result<(), Error>`. The result holds no value. The function fills `out`. nothing, but `out` is filled. Each value is at most the length of `set`.
 - **Errors:**
@@ -545,14 +529,14 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error>
+  pub fn subtraction_period(
+      set: &[u32],
+  ) -> Result<(usize, usize), Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `set` | `&[u32]` | tokens | the allowed numbers of tokens to remove | not empty; strictly increasing; each 1 to 64 |
+  - `set` (`&[u32]`, unit tokens): the allowed numbers of tokens to remove. Limits: not empty; strictly increasing; each 1 to 64.
 
 - **Result:** `Result<(usize, usize), Error>`. The pair is the start of the repeat and the length of the repeat, both in heap sizes. two whole numbers: where the repeat starts and the length of the repeat, both counted in heap sizes.
 - **Errors:**
@@ -584,10 +568,8 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `code` | `&str` | none | the rule code, for example `0.77` | `0.`, then 1 to 32 digits from 0 to 7; the last digit is not 0 |
-  | `out` | `&mut [u32]` | none (Grundy values) | the list to fill; entry `n` is the value for a heap of `n` tokens | any length, also empty |
+  - `code` (`&str`, no unit): the rule code, for example `0.77`. Limits: `0.`, then 1 to 32 digits from 0 to 7; the last digit is not 0.
+  - `out` (`&mut [u32]`, unit none (Grundy values)): the list to fill; entry `n` is the value for a heap of `n` tokens. Limits: any length, also empty.
 
 - **Result:** `Result<(), Error>`. The result holds no value. The function fills `out`. nothing, but `out` is filled.
 - **Errors:**
@@ -616,15 +598,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error>
+  pub fn octal_period(
+      code: &str,
+      out: &mut [u32],
+  ) -> Result<Option<(usize, usize)>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `code` | `&str` | none | the rule code, for example `0.77` | `0.`, then 1 to 32 digits from 0 to 7; the last digit is not 0 |
-  | `out` | `&mut [u32]` | none (Grundy values) | the list to fill; a longer list gives more proof | any length |
+  - `code` (`&str`, no unit): the rule code, for example `0.77`. Limits: `0.`, then 1 to 32 digits from 0 to 7; the last digit is not 0.
+  - `out` (`&mut [u32]`, unit none (Grundy values)): the list to fill; a longer list gives more proof. Limits: any length.
 
 - **Result:** `Result<Option<(usize, usize)>, Error>`. The pair is the start of the repeat and its length, both in heap sizes. `None` means that the list is too short to prove a repeat. the start and the length of the repeat, or nothing when the list is too short to prove a repeat. Nothing does not prove that no repeat exists.
 - **Errors:**
@@ -657,9 +640,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `Dyadic` | none | a dyadic rational `m / 2^k` | `m` a 64-bit signed whole number; `k` 0 to 62 |
+  - `x` (`Dyadic`, no unit): a dyadic rational `m / 2^k`. Limits: `m` a 64-bit signed whole number; `k` 0 to 62.
 
 - **Result:** `u64`, in days. the birthday, a whole number of days. Zero has birthday 0.
 - **Errors:** none. This function never gives an error.
@@ -695,15 +676,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error>
+  pub fn simplest_between(
+      lo: Option<Dyadic>,
+      hi: Option<Dyadic>,
+  ) -> Result<Dyadic, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `lo` | `Option<Dyadic>` | none | the lower bound; `None` means no bound | below `hi` when both exist |
-  | `hi` | `Option<Dyadic>` | none | the upper bound; `None` means no bound | above `lo` when both exist |
+  - `lo` (`Option<Dyadic>`, no unit): the lower bound; `None` means no bound. Limits: below `hi` when both exist.
+  - `hi` (`Option<Dyadic>`, no unit): the upper bound; `None` means no bound. Limits: above `lo` when both exist.
 
 - **Result:** `Result<Dyadic, Error>`. The `Ok` value has no unit. the number with the smallest birthday that lies strictly between the bounds. With no bounds, the result is 0.
 - **Errors:**
@@ -732,15 +714,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error>
+  pub fn sign_expansion(
+      x: Dyadic,
+      out: &mut [i8],
+  ) -> Result<usize, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `Dyadic` | none | a dyadic rational | any value |
-  | `out` | `&mut [i8]` | none | the list of signs to fill | at least `birthday(x)` places |
+  - `x` (`Dyadic`, no unit): a dyadic rational. Limits: any value.
+  - `out` (`&mut [i8]`, no unit): the list of signs to fill. Limits: at least `birthday(x)` places.
 
 - **Result:** `Result<usize, Error>`. The `Ok` value is the count of signs written. Each sign is +1 or -1. the count of signs written. The signs are +1 or -1.
 - **Errors:**
@@ -774,9 +757,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `signs` | `&[i8]` | none | the path of steps | each entry +1 or -1; any length; empty means 0 |
+  - `signs` (`&[i8]`, no unit): the path of steps. Limits: each entry +1 or -1; any length; empty means 0.
 
 - **Result:** `Result<Dyadic, Error>`. The `Ok` value has no unit. the dyadic rational at the end of the path.
 - **Errors:**
@@ -803,14 +784,14 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>)
+  pub fn canonical_options(
+      x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>,
+  )
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `Dyadic` | none | a dyadic rational | any value |
+  - `x` (`Dyadic`, no unit): a dyadic rational. Limits: any value.
 
 - **Result:** `(Option<Dyadic>, Option<Dyadic>)`: the left option and the right option. `None` means that a side has no option. a pair. Each side is a number or nothing. Zero has no options. A whole number has only the option toward zero.
 - **Errors:** none. This function never gives an error.
@@ -842,9 +823,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `blue` | `&[bool]` | none | the edge colours from the ground up; `true` is blue, `false` is red | any length, also empty |
+  - `blue` (`&[bool]`, no unit): the edge colours from the ground up; `true` is blue, `false` is red. Limits: any length, also empty.
 
 - **Result:** `Result<Dyadic, Error>`. The `Ok` value is the exact game value, with no unit. the exact value, a dyadic rational. An empty list gives 0.
 - **Errors:**
@@ -875,9 +854,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `parent` | `&[u32]` | vertex index | entry `i - 1` is the parent of vertex `i`; vertex 0 is the ground | each parent below its vertex; at most 256 edges |
+  - `parent` (`&[u32]`, unit vertex index): entry `i - 1` is the parent of vertex `i`; vertex 0 is the ground. Limits: each parent below its vertex; at most 256 edges.
 
 - **Result:** `Result<u64, Error>`. The `Ok` value is a nimber with no unit. the nimber of the tree. An empty list gives 0.
 - **Errors:**
@@ -909,9 +886,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `k` | `u64` | none | the index of the pair | 0 to 2^64 - 1 |
+  - `k` (`u64`, no unit): the index of the pair. Limits: 0 to 2^64 - 1.
 
 - **Result:** `Result<(u64, u64), Error>`. The pair holds two heap sizes in tokens, the smaller first. two heap sizes in tokens, the smaller first. The index 0 gives (0, 0).
 - **Errors:**
@@ -942,10 +917,8 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | tokens | the size of one heap | 0 to 2^64 - 1 |
-  | `b` | `u64` | tokens | the size of the other heap | 0 to 2^64 - 1 |
+  - `a` (`u64`, unit tokens): the size of one heap. Limits: 0 to 2^64 - 1.
+  - `b` (`u64`, unit tokens): the size of the other heap. Limits: 0 to 2^64 - 1.
 
 - **Result:** `bool`, no unit. true when the player to move loses. The position (0, 0) gives true.
 - **Errors:** none. This function never gives an error.
@@ -975,10 +948,8 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `a` | `u64` | tokens | the size of the first heap | 0 to 2^64 - 1 |
-  | `b` | `u64` | tokens | the size of the second heap | 0 to 2^64 - 1 |
+  - `a` (`u64`, unit tokens): the size of the first heap. Limits: 0 to 2^64 - 1.
+  - `b` (`u64`, unit tokens): the size of the second heap. Limits: 0 to 2^64 - 1.
 
 - **Result:** `Option<(u64, u64)>`: the new heap sizes in tokens, in the same order as the input. `None` means that the position is already losing. the new heap sizes, in the same order as the input. The result is nothing when the position is already losing.
 - **Errors:** none. This function never gives an error.
@@ -1008,9 +979,7 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `x` | `Dyadic` | none | a dyadic rational | any value |
+  - `x` (`Dyadic`, no unit): a dyadic rational. Limits: any value.
 
 - **Result:** `Result<Thermograph, Error>`. a `Thermograph`. A whole number has temperature -1. Another number `m / 2^k` has temperature -1 / 2^k.
 - **Errors:**
@@ -1045,15 +1014,16 @@ The [guide index](https://github.com/ricemath/ricemath-cgt/blob/main/docs/guide/
 - **Call:**
 
   ```rust
-  pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error>
+  pub fn thermograph(
+      left: &[Thermograph],
+      right: &[Thermograph],
+  ) -> Result<Thermograph, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `left` | `&[Thermograph]` | none | the thermographs of the left options | not empty |
-  | `right` | `&[Thermograph]` | none | the thermographs of the right options | not empty |
+  - `left` (`&[Thermograph]`, no unit): the thermographs of the left options. Limits: not empty.
+  - `right` (`&[Thermograph]`, no unit): the thermographs of the right options. Limits: not empty.
 
 - **Result:** `Result<Thermograph, Error>`. The `Ok` value has a mast and a temperature. a `Thermograph` with a mast and a temperature.
 - **Errors:**
