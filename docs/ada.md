@@ -76,10 +76,10 @@ This is the file `ada/examples/cgt_example.adb`. The program `ada/examples/cgt_e
 
 <!-- example-output -->
 ```text
-nim_product (3, 7) = 0
-nim_winning_move: heap 0 to 0
-wythoff_pair (5) = (0, 0)
-nim_inverse (0): x
+nim_product (3, 7) = 14
+nim_winning_move: heap 0 to 2
+wythoff_pair (5) = (8, 13)
+nim_inverse (0): invalid input a: the nimber 0 has no inverse
 ```
 
 A test in `ada/tests/example_tests.adb` runs the example. It fails and names the line of this page when the code or the output here is not the same as the real one.
