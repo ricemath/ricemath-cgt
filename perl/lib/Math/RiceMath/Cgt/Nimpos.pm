@@ -172,6 +172,10 @@ Grundy value of one heap of Lasker's nim; for 2**64 - 1 the result is 2**64 - 1.
 
 True for a P-position of Lasker's nim; exact for every heap.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

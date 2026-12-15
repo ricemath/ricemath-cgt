@@ -170,6 +170,10 @@ or the empty list when the buffer holds no certificate.
 
 Fills C<$out> for a hexadecimal game, such as C<4.77>.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

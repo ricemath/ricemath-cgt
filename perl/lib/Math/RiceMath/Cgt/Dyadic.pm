@@ -190,6 +190,10 @@ The result, or a thrown C<NoValue> error.
 
 The text C<n> or C<n/d> with C<d = 2^k>.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.

@@ -101,6 +101,10 @@ The C<Display> text.
 
 Same as C<message>.
 
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
 =head1 LICENSE
 
 Licensed under MIT OR Apache-2.0, at your option.
