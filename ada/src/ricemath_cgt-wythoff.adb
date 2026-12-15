@@ -7,7 +7,7 @@ is
 
    --  Split 5*s/r before multiplication: 5*v*v can need 131 bits.
    function Quotient (Square, Root : Wide) return Wide
-     with Pre => Root /= 0;
+   with Pre => Root /= 0;
    function Quotient (Square, Root : Wide) return Wide
    is ((Square / Root) * 5 + ((Square mod Root) * 5) / Root);
 
