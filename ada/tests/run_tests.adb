@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Containers;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -183,6 +184,138 @@ procedure Run_Tests is
          "wrong function fails every value row");
    end Test_Replay;
 
+   --  Replay itself is tested against oracle fields, not an Ada math port.
+   Oracle_Row : Fixture_Reader.Row;
+   Oracle_Table : constant Fixture_Reader.Table :=
+     Fixture_Reader.Read (Fixture_Path);
+   type Replay_Mode is
+     (Exact, Wrong_Kind, Wrong_Name, Extra_Field, Missing_Field,
+      Unexpected_Error, Unexpected_Value);
+   Mode : Replay_Mode := Exact;
+
+   function Oracle
+     (Args : Fixture_Reader.Field_Vectors.Vector) return Fixture_Reader.Result
+   is
+      use Fixture_Reader;
+      pragma Unreferenced (Args);
+      Err : constant String := Field (Oracle_Row, Col (Oracle_Table, "error"));
+      R : Result;
+   begin
+      if Mode = Unexpected_Error then
+         return Failure (No_Value ("test reason"));
+      elsif Err /= "-" and then Mode /= Unexpected_Value then
+         if Mode = Wrong_Kind then
+            return Failure (Invalid ("wrong", "test reason"));
+         elsif Mode = Wrong_Name then
+            return Failure (Invalid ("wrong", "test reason"));
+         elsif Err = "NoValue" then
+            return Failure (No_Value ("test reason"));
+         else
+            return Failure (Invalid (Err (14 .. Err'Last), "test reason"));
+         end if;
+      end if;
+      for V of Split (Field (Oracle_Row, Col (Oracle_Table, "o"))) loop
+         R.Values.Append (To_String (V));
+      end loop;
+      if Mode = Extra_Field then
+         R.Values.Append ("extra");
+      elsif Mode = Missing_Field then
+         R.Values.Clear;
+      end if;
+      return R;
+   end Oracle;
+
+   --  Given all rows, replay accepts their O, X and typed error results.
+   procedure Test_Replay_Accepts is
+      use Fixture_Reader;
+      T : Table := Oracle_Table;
+      Checked : Natural := 0;
+   begin
+      Mode := Exact;
+      for R of Oracle_Table.Rows loop
+         Oracle_Row := R;
+         T.Rows.Clear;
+         T.Rows.Append (R);
+         declare
+            Rep : constant Report := Replay
+              (T, Field (R, Col (T, "function")), Oracle'Unrestricted_Access);
+            Has_Error : constant Boolean := Field (R, Col (T, "error")) /= "-";
+            Has_X : constant Boolean :=
+              not Has_Error and then Field (R, Col (T, "x")) /= "-";
+         begin
+            Assert (Rep.Rows = 1 and then Rep.Failures = 0, "oracle replay");
+            Assert (Rep.Error_Rows = Boolean'Pos (Has_Error), "error count");
+            Assert (Rep.X_Rows = Boolean'Pos (Has_X), "X count");
+            Checked := Checked + Rep.Rows;
+         end;
+      end loop;
+      Assert (Checked = Natural (Oracle_Table.Rows.Length), "every row replayed");
+   end Test_Replay_Accepts;
+
+   --  Given one row of each shape, corrupt each output route and error tag.
+   procedure Test_Replay_Guards is
+      use Fixture_Reader;
+      T : Table := Oracle_Table;
+      Value_Checked, X_Checked, Kind_Checked, Name_Checked : Boolean := False;
+
+      procedure Reject (M : Replay_Mode; Failures : Positive := 1) is
+         Rep : Report;
+      begin
+         Mode := M;
+         Rep := Replay
+           (T, Field (Oracle_Row, Col (T, "function")),
+            Oracle'Unrestricted_Access);
+         Assert (Rep.Failures = Failures, "rejected " & M'Image);
+      end Reject;
+   begin
+      for R of Oracle_Table.Rows loop
+         Oracle_Row := R;
+         T.Rows.Clear;
+         T.Rows.Append (R);
+         declare
+            Err : constant String := Field (R, Col (T, "error"));
+         begin
+            if Err = "-" and then not Value_Checked then
+               Reject (Extra_Field);
+               Reject (Missing_Field);
+               Reject (Unexpected_Error);
+               Value_Checked := True;
+            elsif Err = "NoValue" and then not Kind_Checked then
+               Reject (Wrong_Kind);
+               Reject (Unexpected_Value);
+               Kind_Checked := True;
+            elsif Err /= "-" and then Err /= "NoValue"
+              and then not Name_Checked
+            then
+               Reject (Wrong_Name);
+               Name_Checked := True;
+            end if;
+            if Err = "-" and then Field (R, Col (T, "x")) /= "-"
+              and then not X_Checked
+            then
+               Reject (Extra_Field, 2);
+               Mode := Exact;
+               declare
+                  Changed : Row := R;
+               begin
+                  Changed.Fields.Replace_Element
+                    (Col (T, "x"), To_Unbounded_String ("changed"));
+                  T.Rows.Replace_Element (1, Changed);
+                  Reject (Exact);
+               end;
+               X_Checked := True;
+            end if;
+         end;
+      end loop;
+      Assert (Value_Checked and X_Checked and Kind_Checked and Name_Checked,
+              "all replay guards exercised");
+      declare
+         Rep : constant Report := Replay (T, "absent", Wrong'Unrestricted_Access);
+      begin
+         Assert (Rep.Rows = 0 and then Rep.Failures = 1, "missing function");
+      end;
+   end Test_Replay_Guards;
+
    procedure Run (Name : String; Test : not null access procedure) is
    begin
       Test.all;
@@ -202,6 +335,8 @@ begin
    Run ("Fixture reader row counts", Test_Fixture_Rows'Access);
    Run ("Fixture reader bad row", Test_Bad_Row'Access);
    Run ("Replay rejects wrong results", Test_Replay'Access);
+   Run ("Replay accepts every oracle row", Test_Replay_Accepts'Access);
+   Run ("Replay guards O, X and typed errors", Test_Replay_Guards'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
