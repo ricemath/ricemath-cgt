@@ -20,3 +20,4 @@ Full gate passed Rust, C, and Go checks, then exited 2 at the standalone-Go arch
 Confirmed system /usr/bin/git produces a valid Go archive; the launcher git shim corrupts archive output. Rerun the unchanged gate with a temporary PATH entry selecting system git. No git write or protected-file edit is needed.
 - 2026-12-15T10:26:30Z launcher: no commit for 60 s; 704 s elapsed. Files changed so far: ada/src/ricemath_cgt-wythoff.adb, ada/src/ricemath_cgt-wythoff.ads, ada/tests/run_tests.adb, ada/tests/wythoff_tests.adb, ada/tests/wythoff_tests.ads, docs/worker-notes/demand-678b21af35da441bb78e2adb36c6fee5.md.
 The second full gate is running with system git selected. Focused Ada tests are complete; no further source changes are needed.
+System-git gate rerun continues through the existing repository tests. The Wythoff diff is final and thermograph remains intentionally unimplemented at the authorized continuation boundary.
