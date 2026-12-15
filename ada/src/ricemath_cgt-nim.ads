@@ -9,8 +9,14 @@ is
    subtype Nimber is Interfaces.Unsigned_64;
 
    --  Why a call fails. None means that it did not fail.
-   type Reason is (None, Zero_Inverse, Zero_Order, Zero_Base, Zero_Target,
-                   Outside_Subgroup, Exceeds_U64);
+   type Reason is
+     (None,
+      Zero_Inverse,
+      Zero_Order,
+      Zero_Base,
+      Zero_Target,
+      Outside_Subgroup,
+      Exceeds_U64);
 
    --  The library error of a reason (Rust texts); Pre: Why /= None.
    function To_Error (Why : Reason) return Error

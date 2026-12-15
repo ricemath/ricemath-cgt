@@ -16,6 +16,7 @@ is
    end record;
    type Pair_Array is array (1 .. Max_Width) of Pair;
 
+   Top : constant Nimber := Interfaces.Shift_Left (1, 63);
    Low_Mask : constant Nimber_128 := 16#FFFF_FFFF_FFFF_FFFF#;
 
    function Nim_Sqrt (A : Nimber) return Nimber is
@@ -38,6 +39,10 @@ is
       return Trace;
    end Nim_Trace;
 
+   --  True when the nim power a**e is 1.
+   function Is_One (A, E : Nimber) return Boolean
+   is (Nim.Nim_Power (A, E) = 1);
+
    function Nim_Order (A : Nimber) return Nim.Nimber_Result is
       Order : Nimber := Nimber'Last;
    begin
@@ -45,9 +50,7 @@ is
          return (Why => Nim.Zero_Order);
       end if;
       for Prime of Primes loop
-         while Order mod Prime = 0
-           and then Nim.Nim_Power (A, Order / Prime) = 1
-         loop
+         while Order mod Prime = 0 and then Is_One (A, Order / Prime) loop
             Order := Order / Prime;
          end loop;
       end loop;
@@ -78,6 +81,7 @@ is
       Value  : Nimber := 1;
       Giant  : Nimber := A;
       Step   : Nimber;
+      Answer : Nimber;
    begin
       for W in 1 .. Nimber (Max_Width) loop
          if W * W >= Prime then
@@ -96,9 +100,8 @@ is
       for I in 0 .. Width - 1 loop
          for J in 1 .. Natural (Width) loop
             if Babies (J).Item = Giant then
-               return
-                 (Found => True,
-                  Value => (I * Width + Babies (J).Exponent) mod Prime);
+               Answer := (I * Width + Babies (J).Exponent) mod Prime;
+               return (Found => True, Value => Answer);
             end if;
          end loop;
          Giant := Nim.Nim_Product (Giant, Step);
@@ -121,22 +124,20 @@ is
          if Order mod Prime = 0 then
             declare
                Cofactor : constant Nimber := Order / Prime;
+               Small    : constant Nimber := Nim.Nim_Power (Base, Cofactor);
+               Target   : constant Nimber := Nim.Nim_Power (A, Cofactor);
                Residue  : constant Log_Result :=
-                 Prime_Log
-                   (Nim.Nim_Power (Base, Cofactor),
-                    Nim.Nim_Power (A, Cofactor),
-                    Prime);
+                 Prime_Log (Small, Target, Prime);
                Inverse  : Nimber;
+               Term     : Nimber_128;
             begin
                if not Residue.Found then
                   return (Why => Nim.Outside_Subgroup);
                end if;
                Inverse := Modular_Power (Cofactor mod Prime, Prime - 2, Prime);
-               Exponent :=
-                 (Exponent
-                  + Nimber_128 (Residue.Value) * Nimber_128 (Cofactor)
-                    * Nimber_128 (Inverse))
-                 mod Nimber_128 (Order);
+               Term := Nimber_128 (Residue.Value) * Nimber_128 (Cofactor);
+               Term := Term * Nimber_128 (Inverse);
+               Exponent := (Exponent + Term) mod Nimber_128 (Order);
             end;
          end if;
       end loop;
@@ -163,23 +164,20 @@ is
       Lo  : constant Nimber := Nim.Nim_Product (A0, B0);
       Hi  : constant Nimber := Nim.Nim_Product (A1, B1);
       Mid : constant Nimber := Nim.Nim_Product (A0 xor A1, B0 xor B1);
+      Fix : constant Nimber := Nim.Nim_Product (Hi, Top);
+      Low : constant Nimber_128 := Nimber_128 (Lo xor Fix);
    begin
-      return
-        Interfaces.Shift_Left (Nimber_128 (Mid xor Lo), 64)
-        xor Nimber_128
-              (Lo xor Nim.Nim_Product (Hi, Interfaces.Shift_Left (1, 63)));
+      return Interfaces.Shift_Left (Nimber_128 (Mid xor Lo), 64) xor Low;
    end Nim_Product_128;
 
    function Nim_Square_128 (A : Nimber_128) return Nimber_128 is
       A0 : constant Nimber := Nimber (A and Low_Mask);
       A1 : constant Nimber := Nimber (Interfaces.Shift_Right (A, 64));
       Hi : constant Nimber := Nim.Nim_Square (A1);
+      Fix : constant Nimber := Nim.Nim_Product (Hi, Top);
+      Low : constant Nimber_128 := Nimber_128 (Nim.Nim_Square (A0) xor Fix);
    begin
-      return
-        Interfaces.Shift_Left (Nimber_128 (Hi), 64)
-        xor Nimber_128
-              (Nim.Nim_Square (A0)
-               xor Nim.Nim_Product (Hi, Interfaces.Shift_Left (1, 63)));
+      return Interfaces.Shift_Left (Nimber_128 (Hi), 64) xor Low;
    end Nim_Square_128;
 
    function Nim_Power_128 (A, E : Nimber_128) return Nimber_128 is
