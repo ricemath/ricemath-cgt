@@ -8,6 +8,7 @@ with Fixture_Reader;
 with Hackenbush_Tests;
 with Nim_Tests;
 with Position_Tests;
+with Surreal_Tests;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cgt;     use Ricemath_Cgt;
 
@@ -329,6 +330,11 @@ procedure Run_Tests is
       Position_Tests.Replay (Oracle_Table);
    end Test_Position_Replay;
 
+   procedure Test_Surreal_Replay is
+   begin
+      Surreal_Tests.Replay (Oracle_Table);
+   end Test_Surreal_Replay;
+
    procedure Test_Nim_Replay is
    begin
       Nim_Tests.Test_Replay (Oracle_Table);
@@ -365,6 +371,10 @@ begin
       Hackenbush_Tests.Test_Ground_Low_Link'Access);
    Run ("Position replay", Test_Position_Replay'Access);
    Run ("Position properties", Position_Tests.Properties'Access);
+   Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
+   Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
+   Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
+   Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
