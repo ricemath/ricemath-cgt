@@ -5,26 +5,24 @@ with Interfaces; use Interfaces;
 with Ricemath_Cgt.Nimpos; use Ricemath_Cgt.Nimpos;
 with Ricemath_Cgt.Octal; use Ricemath_Cgt.Octal;
 package body Position_Tests is
+   use Fixture_Reader;
    Name : Unbounded_String;
    function Image (N : Unsigned_64) return String is
      (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
    function Heaps (Text : String) return Heap_Array is
       Copy : String := Text;
-      Parts : Fixture_Reader.Field_Vectors.Vector;
+      Parts : Field_Vectors.Vector;
    begin
       if Text = "empty" then return (1 .. 0 => 0); end if;
       for C of Copy loop
          if C = ',' then C := ';'; end if; end loop;
-      Parts := Fixture_Reader.Split (Copy);
+      Parts := Split (Copy);
       return H : Heap_Array (0 .. Natural (Parts.Length) - 1) do
          for I in H'Range loop
             H (I) := Unsigned_64'Value (To_String (Parts (I + 1))); end loop;
-      end return;
-   end Heaps;
-   function Row (Args : Fixture_Reader.Field_Vectors.Vector)
-      return Fixture_Reader.Result
-   is
-      R : Fixture_Reader.Result;
+      end return; end Heaps;
+   function Row (Args : Field_Vectors.Vector) return Result is
+      R : Result;
       N : constant String := To_String (Name);
       A : constant String := To_String (Args (1));
       procedure Bool (B : Boolean) is
@@ -47,7 +45,7 @@ package body Position_Tests is
             B : constant Bool_Result := Moore_Nim_Is_P_Position
               (Heaps (A), Unsigned_32'Value (To_String (Args (2))));
          begin
-            if not B.Ok then return Fixture_Reader.Failure (K_Error); end if;
+            if not B.Ok then return Failure (K_Error); end if;
             Bool (B.Value); end;
       else
          declare
@@ -58,7 +56,7 @@ package body Position_Tests is
             if N = "octal_period" then Octal_Period (A, Values, S);
             else Octal_Grundy (A, Values, S); end if;
             if S.Why /= None then
-               return Fixture_Reader.Failure (To_Error (S.Why)); end if;
+               return Failure (To_Error (S.Why)); end if;
             if N = "octal_period" then
                if S.Found then
                   R.Values.Append (Image (Unsigned_64 (S.Start)));
@@ -70,20 +68,18 @@ package body Position_Tests is
                   Append (Text, Image (Unsigned_64 (V))); end loop;
                R.Values.Append (if Values'Length = 0 then "empty"
                                 else To_String (Text)); end if; end; end if;
-      return R;
-   end Row;
+      return R; end Row;
    --  Given generated rows, when replayed, then all fields and errors agree.
    --  Integer APIs are identical for Float and Long_Float: tolerance is zero.
-   procedure Replay (T : Fixture_Reader.Table) is
-      procedure Check (N : String; Table : Fixture_Reader.Table) is
-         Rep : Fixture_Reader.Report;
+   procedure Replay (T : Table) is
+      procedure Check (N : String; Table : Table) is
+         Rep : Report;
       begin
          Name := To_Unbounded_String (N);
-         Rep := Fixture_Reader.Replay (Table, N, Row'Access);
-         Assert (Rep.Rows > 0 and Rep.Failures = 0, N);
-      end Check;
+         Rep := Replay (Table, N, Row'Access);
+         Assert (Rep.Rows > 0 and Rep.Failures = 0, N); end Check;
    begin
-      for N of Fixture_Reader.Split
+      for N of Split
         ("nim_winning_move;misere_nim_is_p_position;moore_nim_is_p_position;"
          & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
