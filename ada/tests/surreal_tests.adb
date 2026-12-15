@@ -19,6 +19,9 @@ package body Surreal_Tests is
    function Image (N : Long_Long_Integer) return String is
      (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
 
+   function Unsigned_Image (N : Unsigned_64) return String is
+     (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
+
    function Show (X : Ricemath_Cgt.Dyadic) return String is
      (if X.Exp = 0 then Image (X.Num)
       else Image (X.Num) & "/" & Image (2 ** X.Exp));
@@ -71,12 +74,14 @@ package body Surreal_Tests is
 
    function Signs_Of (Text : String) return Sur.Sign_Array is
      (if Text = "empty" then (1 .. 0 => 0)
-      else [for C of Text => (if C = '+' then 1 else -1)]);
+      else [for C of Text =>
+        (if C = '+' then 1 elsif C = '-' then -1 else 0)]);
 
    function Row (Args : Field_Vectors.Vector) return Result is
       R : Result;
       N : constant String := To_String (Name);
-      A : constant String := To_String (Args (1));
+      A : constant String :=
+        (if Args.Is_Empty then "-" else To_String (Args (1)));
       Sw : Sub.Reason;
       Sr : Sur.Reason := Sur.Okay;
       D : Ricemath_Cgt.Dyadic;
@@ -110,7 +115,7 @@ package body Surreal_Tests is
             R.Values.Append (Image (Long_Long_Integer (P.Lambda)));
          end;
       elsif N = "birthday" then
-         R.Values.Append (Image (Long_Long_Integer (Sur.Birthday (Parse (A)))));
+         R.Values.Append (Unsigned_Image (Sur.Birthday (Parse (A))));
       elsif N = "simplest_between" then
          Sur.Simplest_Between
            (Bound (A), Bound (To_String (Args (2))), D, Sr);
@@ -139,7 +144,8 @@ package body Surreal_Tests is
                Append (Text, (if O (I) > 0 then "+" else "-"));
             end loop;
             R.Values.Append (Image (Long_Long_Integer (L)));
-            R.Values.Append (To_String (Text));
+            R.Values.Append
+              (if L = 0 then "empty" else To_String (Text));
          end;
       else
          declare
