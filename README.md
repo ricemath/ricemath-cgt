@@ -64,7 +64,7 @@ Import line for a function, for example:
 use ricemath_cgt::nim_winning_move;
 ```
 
-Other languages: see the Languages line at the top. For JavaScript (Node 22 or later), run `npm install @ricemath/cgt`. For Python, run `pip install pyrmathcgt`. For Perl, run `cpanm Math::RiceMath::Cgt`; see [docs/perl.md](docs/perl.md). Go, C, MATLAB and Octave, and Excel are not in a package registry. Build them from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-cgt/blob/main/docs/go.md) and the other pages of the repository give it.
+Other languages: see the Languages line at the top. For JavaScript (Node 22 or later), run `npm install @ricemath/cgt`. For Python, run `pip install pyrmathcgt`. For Perl, run `cpanm Math::RiceMath::Cgt`; see [docs/perl.md](docs/perl.md). For Ada, run `alr with ricemath_cgt`; see [docs/ada.md](docs/ada.md). Go, C, MATLAB and Octave, and Excel are not in a package registry. Build them from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-cgt/blob/main/docs/go.md) and the other pages of the repository give it.
 
 ## Quick start
 
