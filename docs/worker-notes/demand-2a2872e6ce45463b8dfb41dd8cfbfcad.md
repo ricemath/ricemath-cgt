@@ -25,3 +25,4 @@ The rerun is completing no_std verification with no failures; I am keeping the g
 The rerun passed no_std, embedded and C checks, plus Go static analysis; Go race-detector tests are running again before the archive check.
 - 2026-12-15T01:51:17Z launcher: no commit for 60 s; 1005 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/release.yml, docs/worker-notes/demand-2a2872e6ce45463b8dfb41dd8cfbfcad.md.
 System Git resolved the archive failure: the rerun passed Go race tests, benchmarks and cross builds and entered standalone-module tests successfully.
+Standalone Go tests passed. Ada build, formatting, proofs and tests passed (gnatcheck unavailable and skipped by the gate); Perl syntax, lint and formatting passed, with Perl tests running now.
