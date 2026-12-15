@@ -1,18 +1,27 @@
 with Interfaces;
 
 --  Exact Wythoff positions. Integer APIs are shared by both Real profiles.
-package Ricemath_Cgt.Wythoff with SPARK_Mode => On is
+
+package Ricemath_Cgt.Wythoff
+  with SPARK_Mode => On
+is
    subtype Heap is Interfaces.Unsigned_64;
    type Pair_Result (Ok : Boolean := False) is record
       case Ok is
-         when True => A, B : Heap;
-         when False => null;
+         when True =>
+            A, B : Heap;
+
+         when False =>
+            null;
       end case;
    end record;
    type Move_Result (Found : Boolean := False) is record
       case Found is
-         when True => A, B : Heap;
-         when False => null;
+         when True =>
+            A, B : Heap;
+
+         when False =>
+            null;
       end case;
    end record;
 
