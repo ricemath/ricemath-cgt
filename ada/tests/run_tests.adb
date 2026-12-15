@@ -44,6 +44,23 @@ procedure Run_Tests is
       Assert (No_Value ("r").Kind = Ricemath_Cgt.No_Value, "kind no_value");
    end Test_Errors;
 
+   --  Given typed errors, their identifiers preserve the kind and input name.
+   procedure Test_Error_Identifiers is
+   begin
+      Assert
+        (Identifier (Invalid ("out", "short")) = "InvalidInput:out",
+         "identifier keeps the input name");
+      Assert
+        (Identifier (Invalid ("", "")) = "InvalidInput:",
+         "identifier keeps an empty input name");
+      Assert
+        (Identifier (No_Value ("overflow")) = "NoValue",
+         "identifier keeps the no-value kind");
+      Assert
+        (Identifier (No_Value ("")) = Identifier (No_Value ("overflow")),
+         "identifier does not compare reasons");
+   end Test_Error_Identifiers;
+
    procedure Test_Constants is
    begin
       Assert (Max_Exp = 62, "Max_Exp");
@@ -179,6 +196,7 @@ procedure Run_Tests is
 begin
    Run ("Version equals Cargo.toml", Test_Version'Access);
    Run ("Error texts equal Rust", Test_Errors'Access);
+   Run ("Typed error identifiers", Test_Error_Identifiers'Access);
    Run ("Constants equal Rust", Test_Constants'Access);
    Run ("Constants for Float, Long_Float", Test_Real'Access);
    Run ("Fixture reader row counts", Test_Fixture_Rows'Access);

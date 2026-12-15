@@ -46,6 +46,13 @@ is
      Pre  => E.Name_Len <= Max_Text and then E.Reason_Len <= Max_Text,
      Post => Display'Result'First = 1;
 
+   --  The exact error identifier used by fixture replays across the ports.
+   --  InvalidInput includes the argument name. NoValue has no argument name.
+   function Identifier (E : Error) return String
+   with
+     Pre  => E.Name_Len <= Max_Text,
+     Post => Identifier'Result'First = 1;
+
    --  The status of a call: a result or an error.
    type Status (Ok : Boolean) is null record;
 

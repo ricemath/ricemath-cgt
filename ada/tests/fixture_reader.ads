@@ -3,6 +3,7 @@
 --  the column names, every row has as many fields as the columns, empty fields are kept
 --  and every comparison is exact text equality.
 
+with Ricemath_Cgt;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
@@ -51,6 +52,9 @@ package Fixture_Reader is
       Error  : Unbounded_String;
    end record;
 
+   --  Adapt a library error without copying its identifier into each test.
+   function Failure (E : Ricemath_Cgt.Error) return Result;
+
    type Function_Under_Test is
      access function (Args : Field_Vectors.Vector) return Result;
 
@@ -61,7 +65,7 @@ package Fixture_Reader is
       Failures   : Natural := 0;
    end record;
 
-   --  Run F on the rows of Function_Name. Equal bits means equal text; no tolerance.
+   --  Run F on the rows of Function_Name. All outputs use exact text equality.
    --  Failure texts are written to Standard_Error.
    function Replay
      (T : Table; Function_Name : String; F : Function_Under_Test) return Report;

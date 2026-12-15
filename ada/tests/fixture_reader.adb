@@ -148,6 +148,10 @@ package body Fixture_Reader is
       return True;
    end Same;
 
+   function Failure (E : Ricemath_Cgt.Error) return Result is
+     ((Values => String_Vectors.Empty_Vector,
+       Error  => To_Unbounded_String (Ricemath_Cgt.Identifier (E))));
+
    function Replay
      (T : Table; Function_Name : String; F : Function_Under_Test) return Report
    is
