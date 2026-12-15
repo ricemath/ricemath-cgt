@@ -117,6 +117,8 @@
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
 
+12. The Ada crate `ada/` (`ricemath_cgt`, Ada 2022, generic over `Real`, errors as values) is a port of `src/`; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`; only the first Ada row edits the Ada steps of `tools/gate.sh`), add at most 6 new files, keep the Ada steps of `tools/gate.sh` green (a missing tool prints `SKIPPED: <tool>`), build into `target/ada` (variable `RICEMATH_ADA_OBJ`) and write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` (and `Exempt_Off`) or `pragma Warnings (Off, "<text>", Reason => "<reason>");` on the smallest item.
+
 ## C library error details
 The last argument of each fallible C export is a caller-owned detail pointer; null is allowed.
 `rm_cgt_error_kind`, `rm_cgt_error_kind_name`, and `rm_cgt_version` have no detail argument.

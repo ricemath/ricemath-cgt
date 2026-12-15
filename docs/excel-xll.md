@@ -6,6 +6,8 @@ The XLL supports **64-bit Excel for Windows only**. It is not published.
 It is not signed and is never code-signed (owner decision D55). The build has
 no signing step and requires no certificate.
 
+The main page, with every function in plain words, is [excel.md](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
+
 ## Which route
 
 Use the Office.js add-in in `excel/` where supported by Excel on the web, Mac

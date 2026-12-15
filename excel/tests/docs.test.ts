@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+const exactUrl = new URL("../../tests/fixtures/exact.tsv", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 function block(document: string, language: string): { text: string; line: number } {
@@ -79,15 +80,20 @@ await test("Given one changed output line, when checked, then the failure names 
 await test("Given the document, when read, then all sections, IDs and owner steps exist without unfinished text", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
+  }
+  for (const section of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(document.includes(`### ${section}\n`), section);
   }
   assert.doesNotMatch(document, /TODO/);
   assert.match(document, /owner steps/i);
@@ -101,5 +107,29 @@ await test("Given the document, when read, then all sections, IDs and owner step
     assert.ok(document.includes(`\x60CGT.${item.id}\x60`), item.id);
   }
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.equal(
+    readme.split("[Excel](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md)")
+      .length,
+    2,
+  );
+});
+
+await test("Given the page examples, when compared with the exact table, then every result matches", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const rows = (await readFile(exactUrl, "utf8"))
+    .split("\n")
+    .map((line): string[] => line.split("\t"));
+  const pattern =
+    /<!-- example (\w+) (\S+) -->\s+```text\n[^\n]*\n\s*```\s+```text\n\s*exact result: ([^\n]*)\n\s*```/g;
+  const found = [...document.matchAll(pattern)];
+  assert.ok(found.length >= 20, "too few examples");
+  for (const [, name, args, result] of found) {
+    assert.ok(
+      rows.some(
+        (row): boolean => row[0] === name && row[2] === args && row[3] === "-" && row[4] === result,
+      ),
+      `example differs from the exact table: ${String(name)}`,
+    );
+  }
+  assert.ok(document.includes("=CGT.NIM_PRODUCT(12345,6789)\n```\n\n```text\n8226\n```"));
 });

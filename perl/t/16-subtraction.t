@@ -4,7 +4,6 @@ use strict;
 use warnings;
 
 use Carp    qw(croak);
-use Cwd     qw(abs_path);
 use English qw(-no_match_vars);
 use File::Spec;
 use FindBin qw($Bin);
@@ -20,7 +19,6 @@ my @NAMES = qw(
 Math::RiceMath::Cgt->import(@NAMES);
 my $D = 'Math::RiceMath::Cgt::Dyadic';
 
-my $repo = abs_path( File::Spec->catdir( $Bin, q{..}, q{..} ) );
 my %want = map { $_ => 1 } @NAMES;
 my ( %counts, %errors );
 
@@ -92,7 +90,7 @@ my %run = (
 );
 
 # Given the generated rows, when replayed, then each result is exact or the typed error agrees.
-my $file = File::Spec->catfile( $repo, 'tests', 'fixtures', 'exact.tsv' );
+my $file = File::Spec->catfile( $Bin, 'fixtures', 'exact.tsv' );
 for my $row ( @{ fixture_rows($file) } ) {
     my $f = $row->{function};
     next if !$want{$f};

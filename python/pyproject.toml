@@ -5,22 +5,41 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathcgt"
-version = "0.1.1"
-description = "Exact combinatorial game theory: nim arithmetic, Grundy values, Wythoff, Hackenbush and surreal numbers."
+version = "0.1.2"
+description = "Exact answers for two-player games with no luck: nim, Grundy values, Wythoff, Hackenbush and surreal numbers."
 readme = "README.md"
+keywords = [
+    "combinatorial game theory",
+    "nim",
+    "nimber",
+    "Grundy value",
+    "Sprague-Grundy",
+    "Wythoff",
+    "Hackenbush",
+    "surreal numbers",
+    "exact arithmetic",
+    "game solver",
+]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Games/Entertainment :: Puzzle Games",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
@@ -28,7 +47,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-cgt"
 Documentation = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-cgt-rust"
+Repository = "https://github.com/ricemath/ricemath-cgt"
 Issues = "https://github.com/ricemath/ricemath-cgt/issues"
 Install = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-cgt/blob/main/docs/python-wheels.md"

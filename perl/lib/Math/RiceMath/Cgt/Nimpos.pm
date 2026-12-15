@@ -7,7 +7,7 @@ use Exporter qw(import);
 
 use Math::RiceMath::Cgt::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(
     nim_winning_move misere_nim_is_p_position moore_nim_is_p_position
     staircase_nim_winning_move lasker_nim_grundy lasker_nim_is_p_position
@@ -171,6 +171,10 @@ Grundy value of one heap of Lasker's nim; for 2**64 - 1 the result is 2**64 - 1.
 =head2 lasker_nim_is_p_position( $heaps )
 
 True for a P-position of Lasker's nim; exact for every heap.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
 
 =head1 LICENSE
 

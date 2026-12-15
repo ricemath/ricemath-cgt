@@ -19,7 +19,7 @@ fn readme_quick_start_block_1() {
 
 // Given the root exports, when reading the README, then every function is indexed.
 #[test]
-fn readme_indexes_every_root_function_and_mirrors_example() {
+fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     for statement in include_str!("../src/lib.rs").split("pub use ").skip(1) {
         let Some((exports, _)) = statement.split_once(';') else {
@@ -34,19 +34,6 @@ fn readme_indexes_every_root_function_and_mirrors_example() {
             }
         }
     }
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap_or_default();
-        assert_eq!(body.lines().count(), 10);
-        let indented = body.lines().fold(String::new(), |mut text, line| {
-            text.push_str("    ");
-            text.push_str(line);
-            text.push('\n');
-            text
-        });
-        assert!(include_str!("doc_examples.rs").contains(&indented));
-    }
 }
 
 // Given the README, when scanning task headings, then the required sections stay ordered.
@@ -56,13 +43,14 @@ fn readme_sections_follow_task_order() {
     let mut previous = 0;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
+        "## Quick start",
         "## Functions",
-        "## Errors and exact inputs",
-        "## Accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let position = readme.find(heading);
         assert!(
@@ -231,7 +219,10 @@ fn guide_index_covers_readme_tasks() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     assert!(index.contains("## Which function do I need?"));
-    for tail in include_str!("../README.md").split("](docs/guide/").skip(1) {
+    for tail in include_str!("../README.md")
+        .split("/blob/main/docs/guide/")
+        .skip(1)
+    {
         let name = tail.split(')').next().unwrap();
         assert!(
             name == "index.md" || index.contains(name),
@@ -244,7 +235,7 @@ fn guide_index_covers_readme_tasks() {
 #[test]
 fn readme_and_guide_links_resolve() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut pages = vec![root.join("README.md")];
+    let mut pages = Vec::new();
     for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|ext| ext == "md") {
@@ -319,4 +310,173 @@ fn thermograph_mean_and_temperature_block_1() {
         game.mast(),
         game.temperature()
     );
+}
+
+/// One README example: the program text and the printed result that follows it.
+struct Example {
+    code: String,
+    printed: String,
+}
+
+/// Every `rust` block of the README that is followed by "Printed result:" and a `text` block.
+fn readme_examples() -> Vec<Example> {
+    let lines: Vec<&str> = include_str!("../README.md").lines().collect();
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        if lines.get(i).is_some_and(|line| line.trim() == "```rust") {
+            let (code, next) = fenced(&lines, i + 1);
+            let after_code = lines
+                .iter()
+                .skip(next)
+                .find(|line| !line.trim().is_empty())
+                .map(|line| line.trim());
+            if after_code == Some("Printed result:") {
+                let at = lines
+                    .iter()
+                    .skip(next)
+                    .position(|line| line.trim() == "```text")
+                    .map_or(next, |offset| next + offset);
+                let (printed, after) = fenced(&lines, at + 1);
+                found.push(Example { code, printed });
+                i = after;
+            } else {
+                i = next;
+            }
+        } else {
+            i += 1;
+        }
+    }
+    found
+}
+
+/// The text from `start` to the closing fence, without the indent of a list item, and the next index.
+fn fenced(lines: &[&str], start: usize) -> (String, usize) {
+    let mut text = String::new();
+    let mut at = start;
+    while let Some(line) = lines.get(at) {
+        at += 1;
+        if line.trim() == "```" {
+            break;
+        }
+        text.push_str(line.strip_prefix("  ").unwrap_or(line));
+        text.push('\n');
+    }
+    (text, at)
+}
+
+/// Collect the library `rlib` files below `dir`.
+fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default();
+        if path.is_dir() {
+            collect_rlibs(&path, found);
+        } else if name.starts_with("libricemath_cgt-")
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        {
+            found.push(path);
+        }
+    }
+}
+
+/// The newest library `rlib` of the build, and the folder that holds it.
+fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
+    let exe = std::env::current_exe().unwrap();
+    let build = exe
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "build" || name == "deps")
+        })
+        .and_then(|path| path.parent())
+        .expect("the build folder");
+    let mut found = Vec::new();
+    collect_rlibs(build, &mut found);
+    let rlib = found
+        .into_iter()
+        .max_by_key(|path| {
+            std::fs::metadata(path)
+                .and_then(|data| data.modified())
+                .ok()
+        })
+        .expect("the library rlib");
+    let deps = rlib.parent().unwrap().to_path_buf();
+    (rlib, deps)
+}
+
+// Given the README examples, when they are built and run, then each prints the block after it.
+#[test]
+fn readme_examples_print_their_results() {
+    use core::fmt::Write as _;
+    let examples = readme_examples();
+    assert!(examples.len() >= 28, "found {} examples", examples.len());
+    let mut program = String::new();
+    let mut calls = String::new();
+    for (index, example) in examples.iter().enumerate() {
+        let body = if example.code.contains("fn main()") {
+            example.code.replace("fn main()", "pub fn main()")
+        } else {
+            format!("pub fn main() {{\n{}}}\n", example.code)
+        };
+        writeln!(program, "mod ex{index} {{\n{body}}}").unwrap();
+        writeln!(
+            calls,
+            "    println!(\"@@{index}\");\n    ex{index}::main();"
+        )
+        .unwrap();
+    }
+    writeln!(program, "fn main() {{\n{calls}}}").unwrap();
+    let (rlib, deps) = library_rlib();
+    let dir = std::env::temp_dir().join(format!("readme_examples_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("main.rs");
+    let binary = dir.join("main_bin");
+    std::fs::write(&source, program).unwrap();
+    let build = std::process::Command::new("rustc")
+        .args(["--edition", "2024", "--crate-name", "readme_examples"])
+        .args(["-A", "warnings", "-o"])
+        .arg(&binary)
+        .arg("-L")
+        .arg(format!("dependency={}", deps.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_cgt={}", rlib.display()))
+        .arg(&source)
+        .output()
+        .unwrap();
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
+    let run = std::process::Command::new(&binary).output().unwrap();
+    assert!(run.status.success());
+    let stdout = String::from_utf8(run.stdout).unwrap();
+    let actual: Vec<String> = stdout
+        .split("@@")
+        .skip(1)
+        .map(|part| part.split_once('\n').unwrap().1.trim_end().to_owned())
+        .collect();
+    // The actual output stays in target/ so that a failure can be read in full.
+    std::fs::write(
+        deps.join("readme_examples_actual.txt"),
+        actual.join("\u{1}"),
+    )
+    .unwrap();
+    assert_eq!(actual.len(), examples.len());
+    for (example, got) in examples.iter().zip(&actual) {
+        assert_eq!(
+            example.printed.trim_end(),
+            got,
+            "example:\n{}",
+            example.code
+        );
+    }
 }

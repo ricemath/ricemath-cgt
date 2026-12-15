@@ -11,7 +11,7 @@
 go get ricemath.com/cgt@latest
 ```
 
-To use a fixed version, run `go get ricemath.com/cgt@v0.1.1`.
+To use a fixed version, run `go get ricemath.com/cgt@v0.1.2`.
 
 Import the package with:
 

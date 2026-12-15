@@ -1,0 +1,10 @@
+name = "ricemath_cgt"
+description = "Exact combinatorial game theory arithmetic: Ada port of the ricemath-cgt crate"
+version = "0.1.2"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_cgt.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinjrice"]
+
+[build-switches]
+"*".ada_version = "Ada2022"
