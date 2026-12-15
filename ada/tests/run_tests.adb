@@ -5,6 +5,7 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
+with Hackenbush_Tests;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cgt;     use Ricemath_Cgt;
 
@@ -316,6 +317,11 @@ procedure Run_Tests is
       end;
    end Test_Replay_Guards;
 
+   procedure Test_Hackenbush_Replay is
+   begin
+      Hackenbush_Tests.Test_Replay (Oracle_Table);
+   end Test_Hackenbush_Replay;
+
    procedure Run (Name : String; Test : not null access procedure) is
    begin
       Test.all;
@@ -337,6 +343,14 @@ begin
    Run ("Replay rejects wrong results", Test_Replay'Access);
    Run ("Replay accepts every oracle row", Test_Replay_Accepts'Access);
    Run ("Replay guards O, X and typed errors", Test_Replay_Guards'Access);
+   Run ("Hackenbush fixture replay", Test_Hackenbush_Replay'Access);
+   Run ("Hackenbush Blue-Red", Hackenbush_Tests.Test_Blue_Red'Access);
+   Run
+     ("Hackenbush tree errors", Hackenbush_Tests.Test_Green_Tree_Errors'Access);
+   Run ("Hackenbush graph", Hackenbush_Tests.Test_Green_Graph'Access);
+   Run
+     ("Hackenbush ground low link",
+      Hackenbush_Tests.Test_Ground_Low_Link'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
