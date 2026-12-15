@@ -1,10 +1,11 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;      use AUnit.Assertions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
-with Interfaces; use Interfaces;
+with Interfaces;            use Interfaces;
 with Ricemath_Cgt.Dyadic_Ops;
 with Ricemath_Cgt.Subtraction;
 with Ricemath_Cgt.Surreal;
+
 package body Surreal_Tests is
    use Fixture_Reader;
    package Sub renames Ricemath_Cgt.Subtraction;
@@ -16,18 +17,19 @@ package body Surreal_Tests is
 
    Name : Unbounded_String;
 
-   function Image (N : Long_Long_Integer) return String is
-     (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
+   function Image (N : Long_Long_Integer) return String
+   is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
 
-   function Unsigned_Image (N : Unsigned_64) return String is
-     (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
+   function Unsigned_Image (N : Unsigned_64) return String
+   is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Both));
 
-   function Show (X : Ricemath_Cgt.Dyadic) return String is
-     (if X.Exp = 0 then Image (X.Num)
-      else Image (X.Num) & "/" & Image (2 ** X.Exp));
+   function Show (X : Ricemath_Cgt.Dyadic) return String
+   is (if X.Exp = 0
+       then Image (X.Num)
+       else Image (X.Num) & "/" & Image (2**X.Exp));
 
-   function Show (X : Ops.Option) return String is
-     (if X.Present then Show (X.Value) else "none");
+   function Show (X : Ops.Option) return String
+   is (if X.Present then Show (X.Value) else "none");
 
    function Parse (Text : String) return Ricemath_Cgt.Dyadic is
       Slash : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
@@ -48,9 +50,10 @@ package body Surreal_Tests is
       return (Long_Long_Integer'Value (Text (Text'First .. Slash - 1)), Exp);
    end Parse;
 
-   function Bound (Text : String) return Ops.Option is
-     (if Text = "none" then (Present => False, Value => <>)
-      else (Present => True, Value => Parse (Text)));
+   function Bound (Text : String) return Ops.Option
+   is (if Text = "none"
+       then (Present => False, Value => <>)
+       else (Present => True, Value => Parse (Text)));
 
    function Set_Of (Text : String) return Sub.Set_Array is
       Copy  : String := Text;
@@ -72,24 +75,25 @@ package body Surreal_Tests is
       end return;
    end Set_Of;
 
-   function Signs_Of (Text : String) return Sur.Sign_Array is
-     (if Text = "empty" then (1 .. 0 => 0)
-      else [for C of Text =>
-        (if C = '+' then 1 elsif C = '-' then -1 else 0)]);
+   function Signs_Of (Text : String) return Sur.Sign_Array
+   is (if Text = "empty"
+       then (1 .. 0 => 0)
+       else
+         [for C of Text => (if C = '+' then 1 elsif C = '-' then -1 else 0)]);
 
    function Row (Args : Field_Vectors.Vector) return Result is
-      R : Result;
-      N : constant String := To_String (Name);
-      A : constant String :=
+      R  : Result;
+      N  : constant String := To_String (Name);
+      A  : constant String :=
         (if Args.Is_Empty then "-" else To_String (Args (1)));
       Sw : Sub.Reason;
       Sr : Sur.Reason := Sur.Okay;
-      D : Ricemath_Cgt.Dyadic;
+      D  : Ricemath_Cgt.Dyadic;
    begin
       if N = "subtraction_grundy" then
          declare
-            G : Sub.Grundy_Array
-              (1 .. Natural'Value (To_String (Args (2))));
+            G    :
+              Sub.Grundy_Array (1 .. Natural'Value (To_String (Args (2))));
             Text : Unbounded_String;
          begin
             Sub.Subtraction_Grundy (Set_Of (A), G, Sw);
@@ -97,11 +101,13 @@ package body Surreal_Tests is
                return Failure (Sub.To_Error (Sw));
             end if;
             for V of G loop
-               Append (Text, (if Length (Text) > 0 then "," else "")
-                       & Image (Long_Long_Integer (V)));
+               Append
+                 (Text,
+                  (if Length (Text) > 0 then "," else "")
+                  & Image (Long_Long_Integer (V)));
             end loop;
-            R.Values.Append (if G'Length = 0 then "empty"
-                             else To_String (Text));
+            R.Values.Append
+              (if G'Length = 0 then "empty" else To_String (Text));
          end;
       elsif N = "subtraction_period" then
          declare
@@ -117,8 +123,7 @@ package body Surreal_Tests is
       elsif N = "birthday" then
          R.Values.Append (Unsigned_Image (Sur.Birthday (Parse (A))));
       elsif N = "simplest_between" then
-         Sur.Simplest_Between
-           (Bound (A), Bound (To_String (Args (2))), D, Sr);
+         Sur.Simplest_Between (Bound (A), Bound (To_String (Args (2))), D, Sr);
          if Sr /= Sur.Okay then
             return Failure (Sur.To_Error (Sr));
          end if;
@@ -131,9 +136,10 @@ package body Surreal_Tests is
          R.Values.Append (Show (D));
       elsif N = "sign_expansion" then
          declare
-            O : Sur.Sign_Array
-              (1 .. Natural'Value (To_String (Args (2)))) := [others => 0];
-            L : Natural;
+            O    :
+              Sur.Sign_Array (1 .. Natural'Value (To_String (Args (2)))) :=
+                [others => 0];
+            L    : Natural;
             Text : Unbounded_String;
          begin
             Sur.Sign_Expansion (Parse (A), O, L, Sr);
@@ -144,8 +150,7 @@ package body Surreal_Tests is
                Append (Text, (if O (I) > 0 then "+" else "-"));
             end loop;
             R.Values.Append (Image (Long_Long_Integer (L)));
-            R.Values.Append
-              (if L = 0 then "empty" else To_String (Text));
+            R.Values.Append (if L = 0 then "empty" else To_String (Text));
          end;
       else
          declare
@@ -163,9 +168,10 @@ package body Surreal_Tests is
    procedure Replay (T : Table) is
       Rep : Report;
    begin
-      for N of Split
-        ("subtraction_grundy;subtraction_period;birthday;simplest_between;"
-         & "from_sign_expansion;sign_expansion;canonical_options")
+      for N of
+        Split
+          ("subtraction_grundy;subtraction_period;birthday;simplest_between;"
+           & "from_sign_expansion;sign_expansion;canonical_options")
       loop
          Name := N;
          Rep := Fixture_Reader.Replay (T, To_String (N), Row'Access);
@@ -196,49 +202,49 @@ package body Surreal_Tests is
    procedure Test_Round_Trip is
    begin
       for K in 0 .. 5 loop
-       for M in -63 .. 63 loop
-         declare
-            X : constant Ricemath_Cgt.Dyadic :=
-              Ops.Make (Long_Long_Integer (M), K).Value;
-            O, Neg : Sur.Sign_Array (1 .. 64) := [others => 0];
-            L, N : Natural;
-            Why : Sur.Reason;
-            Back : Ricemath_Cgt.Dyadic;
-            Bounds : constant Sur.Options := Sur.Canonical_Options (X);
-         begin
-            Sur.Sign_Expansion (X, O, L, Why);
-            Assert (Why = Sur.Okay, "expansion");
-            Assert (Unsigned_64 (L) = Sur.Birthday (X), "length");
-            Sur.From_Sign_Expansion (O (1 .. L), Back, Why);
-            Assert (Why = Sur.Okay and Back = X, "round trip " & Show (X));
-            Sur.Sign_Expansion ((-X.Num, X.Exp), Neg, N, Why);
-            Assert (Why = Sur.Okay and N = L, "negative length");
-            for I in 1 .. L loop
-               Assert (O (I) = -Neg (I), "negative sign");
-            end loop;
-            if X.Exp > 0 then
-               Assert
-                 (Sur.Birthday (Bounds.Left.Value) < Sur.Birthday (X)
-                  and Sur.Birthday (Bounds.Right.Value) < Sur.Birthday (X),
-                  "older options");
-               Sur.Simplest_Between (Bounds.Left, Bounds.Right, Back, Why);
-               Assert (Why = Sur.Okay and Back = X, "simplest options");
-            end if;
-         end;
-       end loop;
+         for M in -63 .. 63 loop
+            declare
+               X      : constant Ricemath_Cgt.Dyadic :=
+                 Ops.Make (Long_Long_Integer (M), K).Value;
+               O, Neg : Sur.Sign_Array (1 .. 64) := [others => 0];
+               L, N   : Natural;
+               Why    : Sur.Reason;
+               Back   : Ricemath_Cgt.Dyadic;
+               Bounds : constant Sur.Options := Sur.Canonical_Options (X);
+            begin
+               Sur.Sign_Expansion (X, O, L, Why);
+               Assert (Why = Sur.Okay, "expansion");
+               Assert (Unsigned_64 (L) = Sur.Birthday (X), "length");
+               Sur.From_Sign_Expansion (O (1 .. L), Back, Why);
+               Assert (Why = Sur.Okay and Back = X, "round trip " & Show (X));
+               Sur.Sign_Expansion ((-X.Num, X.Exp), Neg, N, Why);
+               Assert (Why = Sur.Okay and N = L, "negative length");
+               for I in 1 .. L loop
+                  Assert (O (I) = -Neg (I), "negative sign");
+               end loop;
+               if X.Exp > 0 then
+                  Assert
+                    (Sur.Birthday (Bounds.Left.Value) < Sur.Birthday (X)
+                     and Sur.Birthday (Bounds.Right.Value) < Sur.Birthday (X),
+                     "older options");
+                  Sur.Simplest_Between (Bounds.Left, Bounds.Right, Back, Why);
+                  Assert (Why = Sur.Okay and Back = X, "simplest options");
+               end if;
+            end;
+         end loop;
       end loop;
    end Test_Round_Trip;
 
    --  Given consecutive moves, when evaluated, then values are modular.
    procedure Test_Subtraction is
-      Why : Sub.Reason;
-      P : Sub.Period_Result;
+      Why   : Sub.Reason;
+      P     : Sub.Period_Result;
       Empty : Sub.Grundy_Array (1 .. 0);
    begin
       for K in 1 .. 64 loop
          declare
             Set : Sub.Set_Array (1 .. K);
-            G : Sub.Grundy_Array (0 .. 199);
+            G   : Sub.Grundy_Array (0 .. 199);
          begin
             for I in Set'Range loop
                Set (I) := Unsigned_32 (I);
@@ -259,7 +265,7 @@ package body Surreal_Tests is
       for Text of Split ("empty;0;2,1;1,1;65") loop
          declare
             Set : constant Sub.Set_Array := Set_Of (To_String (Text));
-            G : Sub.Grundy_Array (1 .. 8) := [others => Unsigned_32'Last];
+            G   : Sub.Grundy_Array (1 .. 8) := [others => Unsigned_32'Last];
          begin
             Sub.Subtraction_Grundy (Set, G, Why);
             Assert (Why in Sub.Bad_Set | Sub.Empty_Set, "invalid set");
@@ -293,7 +299,8 @@ package body Surreal_Tests is
                for Shorter in 1 .. P.Lambda - 1 loop
                   Assert
                     ((for some I in P.Mu .. P.Mu + P.Lambda - 1 =>
-                        G (I) /= G (I + Shorter)), "minimal period");
+                        G (I) /= G (I + Shorter)),
+                     "minimal period");
                end loop;
             end;
          end;
