@@ -16,7 +16,7 @@ is
    end record;
    type Pair_Array is array (1 .. Max_Width) of Pair;
 
-   Top : constant Nimber := Interfaces.Shift_Left (1, 63);
+   Top      : constant Nimber := Interfaces.Shift_Left (1, 63);
    Low_Mask : constant Nimber_128 := 16#FFFF_FFFF_FFFF_FFFF#;
 
    function Nim_Sqrt (A : Nimber) return Nimber is
@@ -171,9 +171,9 @@ is
    end Nim_Product_128;
 
    function Nim_Square_128 (A : Nimber_128) return Nimber_128 is
-      A0 : constant Nimber := Nimber (A and Low_Mask);
-      A1 : constant Nimber := Nimber (Interfaces.Shift_Right (A, 64));
-      Hi : constant Nimber := Nim.Nim_Square (A1);
+      A0  : constant Nimber := Nimber (A and Low_Mask);
+      A1  : constant Nimber := Nimber (Interfaces.Shift_Right (A, 64));
+      Hi  : constant Nimber := Nim.Nim_Square (A1);
       Fix : constant Nimber := Nim.Nim_Product (Hi, Top);
       Low : constant Nimber_128 := Nimber_128 (Nim.Nim_Square (A0) xor Fix);
    begin
@@ -201,7 +201,6 @@ is
          return (Why => Nim.Zero_Inverse);
       end if;
       return
-        (Why   => Nim.None,
-         Value => Nim_Power_128 (A, Nimber_128'Last - 1));
+        (Why => Nim.None, Value => Nim_Power_128 (A, Nimber_128'Last - 1));
    end Nim_Inverse_128;
 end Ricemath_Cgt.Nimfield;
