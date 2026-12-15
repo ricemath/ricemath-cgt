@@ -321,5 +321,75 @@ procedure Run_Tests is
       end;
    end Test_Replay_Guards;
 
-   procedure Test
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2740 bytes)
+   procedure Test_Hackenbush_Replay is
+   begin
+      Hackenbush_Tests.Test_Replay (Oracle_Table);
+   end Test_Hackenbush_Replay;
+
+   procedure Test_Position_Replay is
+   begin
+      Position_Tests.Replay (Oracle_Table);
+   end Test_Position_Replay;
+
+   procedure Test_Surreal_Replay is
+   begin
+      Surreal_Tests.Replay (Oracle_Table);
+   end Test_Surreal_Replay;
+
+   procedure Test_Wythoff_Replay is
+   begin
+      Wythoff_Tests.Replay (Oracle_Table);
+   end Test_Wythoff_Replay;
+
+   procedure Test_Nim_Replay is
+   begin
+      Nim_Tests.Test_Replay (Oracle_Table);
+   end Test_Nim_Replay;
+
+   procedure Run (Name : String; Test : not null access procedure) is
+   begin
+      Test.all;
+      Ada.Text_IO.Put_Line ("OK: " & Name);
+   exception
+      when E : Assertion_Error =>
+         Failed := Failed + 1;
+         Ada.Text_IO.Put_Line
+           ("FAILED: " & Name & ": " & Ada.Exceptions.Exception_Message (E));
+   end Run;
+begin
+   Run ("Version equals Cargo.toml", Test_Version'Access);
+   Run ("Error texts equal Rust", Test_Errors'Access);
+   Run ("Typed error identifiers", Test_Error_Identifiers'Access);
+   Run ("Constants equal Rust", Test_Constants'Access);
+   Run ("Constants for Float, Long_Float", Test_Real'Access);
+   Run ("Fixture reader row counts", Test_Fixture_Rows'Access);
+   Run ("Fixture reader bad row", Test_Bad_Row'Access);
+   Run ("Replay rejects wrong results", Test_Replay'Access);
+   Run ("Replay accepts every oracle row", Test_Replay_Accepts'Access);
+   Run ("Replay guards O, X and typed errors", Test_Replay_Guards'Access);
+   Run ("Hackenbush fixture replay", Test_Hackenbush_Replay'Access);
+   Run ("Hackenbush Blue-Red", Hackenbush_Tests.Test_Blue_Red'Access);
+   Run
+     ("Hackenbush tree errors", Hackenbush_Tests.Test_Green_Tree_Errors'Access);
+   Run ("Hackenbush graph", Hackenbush_Tests.Test_Green_Graph'Access);
+   Run
+     ("Hackenbush ground low link",
+      Hackenbush_Tests.Test_Ground_Low_Link'Access);
+   Run ("Position replay", Test_Position_Replay'Access);
+   Run ("Position properties", Position_Tests.Properties'Access);
+   Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
+   Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
+   Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
+   Run ("Subtraction properties", Surreal_Tests.Test_Subtraction'Access);
+   Run ("Wythoff fixture replay", Test_Wythoff_Replay'Access);
+   Run ("Wythoff properties", Wythoff_Tests.Properties'Access);
+   Run ("Nim fixture replay", Test_Nim_Replay'Access);
+   Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
+   Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
+   Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
+   Run ("Nimfield functions", Nim_Tests.Test_Field_Functions'Access);
+   Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
+   if Failed > 0 then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
+end Run_Tests;
