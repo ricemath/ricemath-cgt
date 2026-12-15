@@ -24,6 +24,9 @@ is
       end case;
    end To_Error;
 
+   procedure Width (Set : Set_Array; W : out Natural; Why : out Reason);
+   function Mex (Options : Unsigned_128) return Unsigned_32;
+
    --  The largest entry, after the checks of the Rust width.
    procedure Width (Set : Set_Array; W : out Natural; Why : out Reason) is
       Previous : Unsigned_32 := 0;
@@ -122,6 +125,7 @@ is
       Tortoise, Hare    : Window;
       Power, Lambda, Mu : Natural;
 
+      procedure Step (Win : in out Window);
       procedure Step (Win : in out Window) is
       begin
          Advance (Set, Win, W, Steps, Why);

@@ -1,5 +1,6 @@
 --  Dyadic_Ops: the arithmetic of dyadic.rs that surreal.rs calls.
---  Units: exact rationals Num / 2**Exp; no float. A failure is Present = False.
+--  Units: exact rationals Num / 2**Exp; no float.
+--  A failure is Present = False.
 
 package Ricemath_Cgt.Dyadic_Ops
   with SPARK_Mode => Off  --  128-bit intermediates are not proved
