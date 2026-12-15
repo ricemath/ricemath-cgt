@@ -22,11 +22,9 @@ package body Position_Tests is
             H (I) := Unsigned_64'Value (To_String (Parts (I + 1))); end loop;
       end return; end Heaps;
    function Row (Args : Field_Vectors.Vector) return Result is
-      R : Result;
-      N : constant String := To_String (Name);
+      R : Result; N : constant String := To_String (Name);
       A : constant String := To_String (Args (1));
-      procedure Bool (B : Boolean) is
-      begin
+      procedure Bool (B : Boolean) is begin
          R.Values.Append (if B then "true" else "false");
       end Bool;
    begin
@@ -84,7 +82,6 @@ package body Position_Tests is
          & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
    end Replay;
-   --  Given small positions, winning moves reduce one heap to zero xor.
    procedure Properties is
       H : Heap_Array (0 .. 2);
    begin
