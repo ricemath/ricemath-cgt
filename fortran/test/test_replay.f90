@@ -48,13 +48,6 @@ contains
     text = trim(buffer)
   end function dec
 
-  function size_text(v) result(text)
-    integer(c_size_t), intent(in) :: v
-    character(len=:), allocatable :: text
-
-    text = dec(int(v, c_int64_t))
-  end function size_text
-
   function bool_text(v) result(text)
     integer(c_int32_t), intent(in) :: v
     character(len=:), allocatable :: text
@@ -146,9 +139,10 @@ contains
     integer(c_int32_t), intent(out) :: status
     type(rm_cgt_error_detail), intent(inout) :: detail
     character(len=:), allocatable, intent(out) :: o
+    procedure(rm_cgt_unary), pointer :: unary
     integer(c_int64_t) :: v
-    integer(c_int32_t) :: flag
     integer(c_int64_t), allocatable :: list(:)
+    integer(c_int32_t) :: flag, has_lo, has_hi
     integer(c_int32_t), allocatable :: small(:), out(:)
     logical(c_bool), allocatable :: blue(:)
     integer(c_int8_t), allocatable :: signs(:)
@@ -159,7 +153,6 @@ contains
     type(rm_cgt_options) :: options
     type(rm_cgt_thermograph) :: graph
     integer(c_size_t) :: n
-    integer(c_int32_t) :: has_lo, has_hi
     integer :: i
 
     o = ""
@@ -167,23 +160,16 @@ contains
     case ("nim_product")
       status = rm_cgt_nim_product(u64(a(1)%s), u64(a(2)%s), v, detail)
       o = cgt_unsigned_text(v)
-    case ("nim_square")
-      status = rm_cgt_nim_square(u64(a(1)%s), v, detail)
+    case ("nim_square", "nim_inverse", "nim_sqrt", "nim_trace", "nim_order")
+      if (fn == "nim_square") unary => rm_cgt_nim_square
+      if (fn == "nim_inverse") unary => rm_cgt_nim_inverse
+      if (fn == "nim_sqrt") unary => rm_cgt_nim_sqrt
+      if (fn == "nim_trace") unary => rm_cgt_nim_trace
+      if (fn == "nim_order") unary => rm_cgt_nim_order
+      status = unary(u64(a(1)%s), v, detail)
       o = cgt_unsigned_text(v)
     case ("nim_power")
       status = rm_cgt_nim_power(u64(a(1)%s), u64(a(2)%s), v, detail)
-      o = cgt_unsigned_text(v)
-    case ("nim_inverse")
-      status = rm_cgt_nim_inverse(u64(a(1)%s), v, detail)
-      o = cgt_unsigned_text(v)
-    case ("nim_sqrt")
-      status = rm_cgt_nim_sqrt(u64(a(1)%s), v, detail)
-      o = cgt_unsigned_text(v)
-    case ("nim_trace")
-      status = rm_cgt_nim_trace(u64(a(1)%s), v, detail)
-      o = cgt_unsigned_text(v)
-    case ("nim_order")
-      status = rm_cgt_nim_order(u64(a(1)%s), v, detail)
       o = cgt_unsigned_text(v)
     case ("wythoff_pair")
       status = rm_cgt_wythoff_pair(u64(a(1)%s), pair, detail)
@@ -198,7 +184,7 @@ contains
       call u64_list(a(1)%s, list)
       status = rm_cgt_nim_winning_move(list, size(list, kind=c_size_t), move, detail)
       o = "none"
-      if (move%found == 1) o = size_text(move%heap) // ";" // cgt_unsigned_text(move%size)
+      if (move%found == 1) o = dec(int(move%heap, c_int64_t)) // ";" // cgt_unsigned_text(move%size)
     case ("misere_nim_is_p_position")
       call u64_list(a(1)%s, list)
       status = rm_cgt_misere_nim_is_p_position(list, size(list, kind=c_size_t), flag, detail)
@@ -219,7 +205,7 @@ contains
       call u64_list(a(1)%s, list)
       small = int(list, c_int32_t)
       status = rm_cgt_subtraction_period(small, size(small, kind=c_size_t), period, detail)
-      o = size_text(period%start) // ";" // size_text(period%period)
+      o = dec(int(period%start, c_int64_t)) // ";" // dec(int(period%period, c_int64_t))
     case ("octal_grundy")
       allocate(out(u64(a(2)%s)))
       status = rm_cgt_octal_grundy(a(1)%s // c_null_char, out, size(out, kind=c_size_t), detail)
@@ -229,7 +215,7 @@ contains
       status = rm_cgt_octal_period(a(1)%s // c_null_char, out, size(out, kind=c_size_t), &
           period, detail)
       o = "none"
-      if (period%found == 1) o = size_text(period%start) // ";" // size_text(period%period)
+      if (period%found == 1) o = dec(int(period%start, c_int64_t)) // ";" // dec(int(period%period, c_int64_t))
     case ("birthday")
       status = rm_cgt_birthday(dyadic(a(1)%s), v, detail)
       o = cgt_unsigned_text(v)
@@ -246,7 +232,7 @@ contains
       allocate(signs(u64(a(2)%s)))
       status = rm_cgt_sign_expansion(dyadic(a(1)%s), signs, size(signs, kind=c_size_t), n, detail)
       if (status /= RM_CGT_OK) return
-      o = size_text(n) // ";"
+      o = dec(int(n, c_int64_t)) // ";"
       do i = 1, int(n)
         o = o // merge("+", "-", signs(i) > 0)
       end do

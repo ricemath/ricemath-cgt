@@ -17,61 +17,55 @@ module ricemath_cgt
   integer(c_size_t), parameter :: RM_CGT_MAX_POINTS = 32
 
   type, bind(c) :: rm_cgt_error_detail
-    integer(c_int32_t) :: code = 0
-    integer(c_int32_t) :: set = 0
-    integer(c_int64_t) :: expected = 0
-    integer(c_int64_t) :: found = 0
-    integer(c_int64_t) :: index = 0
-    real(c_double) :: expected_value = 0
-    real(c_double) :: found_value = 0
-    character(kind=c_char) :: field(32) = c_null_char
-    character(kind=c_char) :: reason(128) = c_null_char
+    integer(c_int32_t) :: code = 0, set = 0
+    integer(c_int64_t) :: expected = 0, found = 0, index = 0
+    real(c_double) :: expected_value = 0, found_value = 0
+    character(kind=c_char) :: field(32) = c_null_char, reason(128) = c_null_char
   end type rm_cgt_error_detail
-
   type, bind(c) :: rm_cgt_dyadic
     integer(c_int64_t) :: num = 0
     integer(c_int32_t) :: exp = 0
   end type rm_cgt_dyadic
-
   type, bind(c) :: rm_cgt_u128
-    integer(c_int64_t) :: lo = 0
-    integer(c_int64_t) :: hi = 0
+    integer(c_int64_t) :: lo = 0, hi = 0
   end type rm_cgt_u128
-
   type, bind(c) :: rm_cgt_pair
     integer(c_int32_t) :: found = 0
-    integer(c_int64_t) :: a = 0
-    integer(c_int64_t) :: b = 0
+    integer(c_int64_t) :: a = 0, b = 0
   end type rm_cgt_pair
-
   type, bind(c) :: rm_cgt_nim_move
     integer(c_int32_t) :: found = 0
     integer(c_size_t) :: heap = 0
     integer(c_int64_t) :: size = 0
   end type rm_cgt_nim_move
-
   type, bind(c) :: rm_cgt_period
     integer(c_int32_t) :: found = 0
-    integer(c_size_t) :: start = 0
-    integer(c_size_t) :: period = 0
+    integer(c_size_t) :: start = 0, period = 0
   end type rm_cgt_period
-
   type, bind(c) :: rm_cgt_options
-    integer(c_int32_t) :: has_left = 0
-    integer(c_int32_t) :: has_right = 0
-    type(rm_cgt_dyadic) :: left
-    type(rm_cgt_dyadic) :: right
+    integer(c_int32_t) :: has_left = 0, has_right = 0
+    type(rm_cgt_dyadic) :: left, right
   end type rm_cgt_options
 
   !> The walls are left(part, point): part 1 is the temperature, part 2 the value.
   type, bind(c) :: rm_cgt_thermograph
-    type(rm_cgt_dyadic) :: mast
-    type(rm_cgt_dyadic) :: temperature
-    integer(c_size_t) :: left_len = 0
-    integer(c_size_t) :: right_len = 0
-    type(rm_cgt_dyadic) :: left(2, RM_CGT_MAX_POINTS)
-    type(rm_cgt_dyadic) :: right(2, RM_CGT_MAX_POINTS)
+    type(rm_cgt_dyadic) :: mast, temperature, left(2, RM_CGT_MAX_POINTS), right(2, RM_CGT_MAX_POINTS)
+    integer(c_size_t) :: left_len = 0, right_len = 0
   end type rm_cgt_thermograph
+
+  !> A function of one unsigned 64-bit number with an unsigned 64-bit result.
+  abstract interface
+    integer(c_int32_t) function rm_cgt_unary(a, out, detail) bind(c)
+      import
+      integer(c_int64_t), value :: a
+      integer(c_int64_t), intent(inout) :: out
+      type(rm_cgt_error_detail), intent(inout), optional :: detail
+    end function
+  end interface
+  public :: rm_cgt_unary
+
+  procedure(rm_cgt_unary), bind(c) :: rm_cgt_nim_square, rm_cgt_nim_inverse, rm_cgt_nim_sqrt, &
+      rm_cgt_nim_trace, rm_cgt_nim_order, rm_cgt_lasker_nim_grundy
 
   interface
     integer(c_int32_t) function rm_cgt_nim_product(a, b, out, detail) bind(c)
@@ -80,39 +74,9 @@ module ricemath_cgt
       integer(c_int64_t), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
-    integer(c_int32_t) function rm_cgt_nim_square(a, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a
-      integer(c_int64_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
     integer(c_int32_t) function rm_cgt_nim_power(a, e, out, detail) bind(c)
       import
       integer(c_int64_t), value :: a, e
-      integer(c_int64_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_nim_inverse(a, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a
-      integer(c_int64_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_nim_sqrt(a, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a
-      integer(c_int64_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_nim_trace(a, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a
-      integer(c_int64_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_nim_order(a, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a
       integer(c_int64_t), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
@@ -291,12 +255,6 @@ module ricemath_cgt
       integer(c_int64_t), intent(in) :: coins(*)
       integer(c_size_t), value :: coins_len
       type(rm_cgt_nim_move), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_lasker_nim_grundy(n, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: n
-      integer(c_int64_t), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
     integer(c_int32_t) function rm_cgt_lasker_nim_is_p_position( &
