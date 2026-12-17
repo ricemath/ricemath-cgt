@@ -4,9 +4,11 @@ import "slices"
 
 // Thermograph holds the mast LS(T), temperature T >= -1 and scaffold walls.
 // All coordinates are exact game-value units; construction can return errors.
+// The walls are pointed-to arrays so a Thermograph value stays small enough to
+// pass by value; constructors do not write a wall after they return it.
 type Thermograph struct {
 	mast, temp  Dyadic
-	left, right [32][2]Dyadic
+	left, right *[32][2]Dyadic
 	nl, nr      int
 }
 
@@ -19,11 +21,19 @@ func (g Thermograph) Temperature() Dyadic { return g.temp }
 
 // LeftWall returns independent [t,LS(t)] points from -1 to T, in game-value
 // units; interpolate linearly, then use Mast above T. Errors: none.
-func (g Thermograph) LeftWall() [][2]Dyadic { return slices.Clone(g.left[:g.nl]) }
+func (g Thermograph) LeftWall() [][2]Dyadic { return cloneWall(g.left, g.nl) }
 
 // RightWall returns independent [t,RS(t)] points from -1 to T, in game-value
 // units; interpolate linearly, then use Mast above T. Errors: none.
-func (g Thermograph) RightWall() [][2]Dyadic { return slices.Clone(g.right[:g.nr]) }
+func (g Thermograph) RightWall() [][2]Dyadic { return cloneWall(g.right, g.nr) }
+
+// cloneWall copies the first n points. A nil wall matches the empty embedded array.
+func cloneWall(w *[32][2]Dyadic, n int) [][2]Dyadic {
+	if w == nil || n <= 0 {
+		return slices.Clone([][2]Dyadic{})
+	}
+	return slices.Clone(w[:n])
+}
 
 // thermoCalc retains the first arithmetic error in evaluation order.
 type thermoCalc struct{ err error }
@@ -63,10 +73,14 @@ func (c *thermoCalc) fail(reason string) {
 }
 
 func (g *Thermograph) side(left bool) [][2]Dyadic {
+	w, n := g.left, g.nl
 	if left {
-		return g.right[:g.nr]
+		w, n = g.right, g.nr
 	}
-	return g.left[:g.nl]
+	if w == nil || n <= 0 {
+		return [][2]Dyadic{}
+	}
+	return w[:n]
 }
 
 func (c *thermoCalc) wall(points [][2]Dyadic, t Dyadic) Dyadic {
@@ -206,9 +220,10 @@ func (c *thermoCalc) point(w *[32][2]Dyadic, n *int, t, v Dyadic) {
 // for unrepresentable intermediate dyadics; recursive options are checked left first.
 func ThermographOfNumber(x Dyadic) (Thermograph, error) {
 	if x.IsInteger() {
-		g := Thermograph{mast: x, temp: DyadicFromInt(-1), nl: 1, nr: 1}
-		g.left[0] = [2]Dyadic{g.temp, x}
-		g.right = g.left
+		temp := DyadicFromInt(-1)
+		wall := [32][2]Dyadic{{temp, x}}
+		left, right := wall, wall
+		g := Thermograph{mast: x, temp: temp, left: &left, right: &right, nl: 1, nr: 1}
 		return g, nil
 	}
 	d, err := NewDyadic(1, x.Exponent())
@@ -279,15 +294,18 @@ func NewThermograph(left, right []Thermograph) (Thermograph, error) {
 	if c.err != nil {
 		return Thermograph{}, c.err
 	}
-	g := Thermograph{mast: c.scaffold(left, true, temp), temp: temp}
+	g := Thermograph{
+		mast: c.scaffold(left, true, temp), temp: temp,
+		left: &[32][2]Dyadic{}, right: &[32][2]Dyadic{},
+	}
 	for _, t := range times {
 		if t.Cmp(temp) < 0 {
-			c.point(&g.left, &g.nl, t, c.scaffold(left, true, t))
-			c.point(&g.right, &g.nr, t, c.scaffold(right, false, t))
+			c.point(g.left, &g.nl, t, c.scaffold(left, true, t))
+			c.point(g.right, &g.nr, t, c.scaffold(right, false, t))
 		}
 	}
-	c.point(&g.left, &g.nl, temp, g.mast)
-	c.point(&g.right, &g.nr, temp, g.mast)
+	c.point(g.left, &g.nl, temp, g.mast)
+	c.point(g.right, &g.nr, temp, g.mast)
 	if c.err != nil {
 		return Thermograph{}, c.err
 	}
