@@ -7,7 +7,7 @@ is
    --  Longest name or reason an error can hold.
    Max_Text : constant := 1_000_000;
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    --  The kinds of Error. Same variants as the Rust enum.
    type Error_Kind is (Invalid_Input, No_Value);
@@ -45,6 +45,11 @@ is
    with
      Pre  => E.Name_Len <= Max_Text and then E.Reason_Len <= Max_Text,
      Post => Display'Result'First = 1;
+
+   --  The exact error identifier used by fixture replays across the ports.
+   --  InvalidInput includes the argument name. NoValue has no argument name.
+   function Identifier (E : Error) return String
+   with Pre => E.Name_Len <= Max_Text, Post => Identifier'Result'First = 1;
 
    --  The status of a call: a result or an error.
    type Status (Ok : Boolean) is null record;
