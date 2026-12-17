@@ -1,3 +1,0 @@
-cobol: user page, COBOL entry in the Languages line and in check_pages
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
