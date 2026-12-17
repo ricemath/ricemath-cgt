@@ -3,3 +3,4 @@
 Clear the five Go lint findings (gocritic in go/thermograph.go, errcheck in go/pages_test.go) without changing behaviour or the public API. Shrink tools/lint/baseline.txt only when an exception is removed by a real fix; keep a site only with a specific written reason.
 
 The baseline currently lists one NOLINT in excel-xll/tests/harness.c. Next: run golangci-lint on the Go package, read the two files, and fix the findings in place.
+- 2026-12-17T15:24:47Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-a39df5db1fb644b988ef8c3c87d1f684.md.
