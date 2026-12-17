@@ -8,7 +8,7 @@ import { test } from 'node:test';
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
-  'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+  'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function runGate(t, { missing, target, rustupFails, module, component, workflow, jsMissing } = {}) {
@@ -409,7 +409,7 @@ const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find',
 const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
   goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
-  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', mkoctfile: 'octave-dev',
+  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', R: 'r-base', Rscript: 'r-base', mkoctfile: 'octave-dev',
   octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
   staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
   gprbuild: 'gprbuild', gnat: 'gnat', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',

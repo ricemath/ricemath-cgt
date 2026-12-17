@@ -14,7 +14,7 @@ _LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"), ("R (under construction)", UC + "r"),
+    ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
     ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
@@ -37,7 +37,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "docs/*.md", "docs/pages/*.md"]
+         "r/README.md", "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
