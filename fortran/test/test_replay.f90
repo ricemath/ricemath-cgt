@@ -284,7 +284,7 @@ program test_replay
   character(len=:), allocatable :: got, want_field
   integer(c_int32_t) :: status, want
   integer :: unit, io, rows, failures
-  logical :: header, good
+  logical :: header, row_ok
 
   open(newunit=unit, file="../tests/fixtures/exact.tsv", status="old", action="read")
   rows = 0
@@ -305,7 +305,7 @@ program test_replay
     call run_row(cols(1)%s, args, status, detail, got)
     rows = rows + 1
     if (cols(4)%s == "-") then
-      good = status == RM_CGT_OK .and. got == cols(5)%s .and. len(got) == len(cols(5)%s)
+      row_ok = status == RM_CGT_OK .and. got == cols(5)%s .and. len(got) == len(cols(5)%s)
     else
       want = RM_CGT_NO_VALUE
       want_field = ""
@@ -313,10 +313,10 @@ program test_replay
         want = RM_CGT_INVALID_INPUT
         want_field = cols(4)%s(index(cols(4)%s, ":") + 1:)
       end if
-      good = cgt_error_kind(status) == want
-      if (want_field /= "") good = good .and. cgt_string(detail%field) == want_field
+      row_ok = cgt_error_kind(status) == want
+      if (want_field /= "") row_ok = row_ok .and. cgt_string(detail%field) == want_field
     end if
-    if (.not. good) then
+    if (.not. row_ok) then
       failures = failures + 1
       print *, cols(1)%s, " ", cols(2)%s, ": status ", status, " got ", got
     end if
