@@ -24,6 +24,7 @@ _LANGS = [
     ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UC + "php"),
     ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
+    ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -37,7 +38,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "r/README.md", "fortran/README.md", "docs/*.md", "docs/pages/*.md"]
+         "r/README.md", "fortran/README.md", "cobol/README.md", "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
