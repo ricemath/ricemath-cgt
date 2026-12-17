@@ -73,7 +73,9 @@ func TestPageExamplesRunAndMatch(t *testing.T) {
 	}
 	var body strings.Builder
 	for i, ex := range snippets {
-		fmt.Fprintf(&body, "\tfmt.Println(\"@@%d\")\n\t{\n%s\n\t}\n", i, ex.code)
+		if _, err := fmt.Fprintf(&body, "\tfmt.Println(\"@@%d\")\n\t{\n%s\n\t}\n", i, ex.code); err != nil {
+			t.Fatal(err)
+		}
 	}
 	source := "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tcgt \"ricemath.com/cgt\"\n)\n\nvar _ = errors.Is\n\nfunc main() {\n" + body.String() + "}\n"
 	got := map[string][]string{}

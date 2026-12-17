@@ -2,6 +2,7 @@ package cgt
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -41,6 +42,14 @@ func thermographFields(g *Thermograph) []string {
 		return strings.Join(out, ",")
 	}
 	return []string{g.Mast().String(), g.Temperature().String(), wall(g.LeftWall()), wall(g.RightWall())}
+}
+
+func TestThermographValueStaysSmall(t *testing.T) {
+	// gocritic hugeParam flags a value at 80 bytes. Mast and the wall methods keep
+	// a Thermograph receiver so the value method set stays unchanged.
+	if n := reflect.TypeOf(Thermograph{}).Size(); n >= 80 {
+		t.Fatalf("Thermograph value is %d bytes", n)
+	}
 }
 
 func TestThermographReplay(t *testing.T) {
