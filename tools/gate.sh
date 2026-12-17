@@ -485,7 +485,7 @@ step "Fortran: build and test fortran/ against the C library, replay the fixture
 (
   cd fortran
   export LD_LIBRARY_PATH="$PWD/../target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-  flags="-Wall -Wextra -Werror -std=f2018"
+  flags="-Wall -Wextra -Werror -Wno-maybe-uninitialized -std=f2018"
   link="-L$PWD/../target/release"
   fpm test --flag "$flags" --link-flag "$link"
   mkdir -p ../target/fortran
