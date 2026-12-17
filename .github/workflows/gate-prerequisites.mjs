@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
+const tools = ['c++', 'cargo', 'cc', 'cobc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'prove',
   'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
