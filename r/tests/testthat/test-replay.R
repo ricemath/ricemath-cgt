@@ -16,6 +16,7 @@ read_rows <- function(path) {
 }
 
 num_text <- function(x) sprintf("%.0f", x)
+list_text <- function(x) if (length(x) == 0L) "empty" else paste(num_text(x), collapse = ",")
 list_arg <- function(s) if (s == "empty") character(0) else strsplit(s, ",", fixed = TRUE)[[1]]
 num_list <- function(s) as.numeric(list_arg(s))
 bound <- function(s) if (s == "none") NULL else s
@@ -39,13 +40,13 @@ run_row <- function(fn, a) {
     moore_nim_is_p_position =
       tolower(moore_nim_is_p_position(list_arg(a[1]), as.numeric(a[2]))),
     subtraction_grundy =
-      paste(num_text(subtraction_grundy(num_list(a[1]), as.numeric(a[2]))), collapse = ","),
+      list_text(subtraction_grundy(num_list(a[1]), as.numeric(a[2]))),
     subtraction_period = {
       p <- subtraction_period(num_list(a[1]))
       paste(num_text(p$start), num_text(p$period), sep = ";")
     },
     octal_grundy =
-      paste(num_text(octal_grundy(a[1], as.numeric(a[2]))), collapse = ","),
+      list_text(octal_grundy(a[1], as.numeric(a[2]))),
     octal_period = or_none(octal_period(a[1], as.numeric(a[2])),
                            function(p) paste(num_text(p$start), num_text(p$period), sep = ";")),
     birthday = birthday(a[1]),
