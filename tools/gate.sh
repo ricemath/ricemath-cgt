@@ -85,6 +85,9 @@ done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
+require_tool gfortran
+require_tool fpm
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -477,6 +480,23 @@ step "R: install the package from r/ against the C library, replay the fixtures 
 mkdir -p target/rlib
 R CMD INSTALL --no-docs --library=target/rlib r
 R_LIBS="$PWD/target/rlib" Rscript -e 'library(testthat); library(ricemath.cgt); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
+step "Fortran: build and test fortran/ against the C library, replay the fixtures, run the example"
+(
+  cd fortran
+  export LD_LIBRARY_PATH="$PWD/../target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  flags="-Wall -Wextra -Werror -Wno-maybe-uninitialized -std=f2018"
+  link="-L$PWD/../target/release"
+  fpm test --flag "$flags" --link-flag "$link"
+  mkdir -p ../target/fortran
+  fpm run --example demo --flag "$flags" --link-flag "$link" > ../target/fortran/demo.actual
+)
+awk '/^<!-- expected output of fortran\/example\/demo.f90 -->$/ { marked = 1; next }
+     marked && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' fortran/README.md > target/fortran/demo.expected
+test -s target/fortran/demo.expected
+diff -u target/fortran/demo.expected target/fortran/demo.actual
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm

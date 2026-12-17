@@ -18,7 +18,7 @@ _LANGS = [
     ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
     ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
+    ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET (under construction)", UC + "csharp"),
     ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UC + "php"),
@@ -37,7 +37,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-         "r/README.md", "docs/*.md", "docs/pages/*.md"]
+         "r/README.md", "fortran/README.md", "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 

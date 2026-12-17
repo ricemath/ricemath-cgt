@@ -1,0 +1,17 @@
+name = "ricemath_cgt"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding of the ricemath-cgt C library"
+
+[build]
+link = ["ricemath_cgt_capi", "dl", "pthread", "m"]
+auto-executables = false
+auto-examples = true
+auto-tests = true
+
+[fortran]
+implicit-typing = false
+implicit-external = false
