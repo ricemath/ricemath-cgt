@@ -30,7 +30,8 @@ test_that("nim_is_primitive agrees with nim_order", {
 
 test_that("nim_discrete_log inverts nim_power", {
   base <- NULL
-  for (a in 2:200) {
+  # Small nimbers lie in small subfields, so look for a primitive element among large ones.
+  for (a in 2^40 + (1:2000)) {
     if (nim_is_primitive(a)) {
       base <- a
       break
