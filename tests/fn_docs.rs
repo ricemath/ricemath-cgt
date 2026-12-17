@@ -6,6 +6,18 @@ mod common;
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
+/// True when `python3` does not run. The test then prints a reason and skips.
+fn python_missing() -> bool {
+    let found = Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if !found {
+        eprintln!("SKIP: python3 is not available, so this repository tool test does not run");
+    }
+    !found
+}
+
 fn check(source: &str) -> Output {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py");
     let mut child = Command::new("python3")
@@ -36,6 +48,9 @@ const SECTIONS: &str =
 
 #[test]
 fn given_missing_required_sections_when_checked_then_reports_each_heading() {
+    if python_missing() {
+        return;
+    }
     let output = check("pub fn undocumented() {}\n");
     assert_eq!(output.status.code(), Some(1));
     let message = String::from_utf8(output.stdout).unwrap();
@@ -65,6 +80,9 @@ fn given_missing_required_sections_when_checked_then_reports_each_heading() {
 
 #[test]
 fn given_rust_sources_when_checked_then_only_attached_unfenced_headings_count() {
+    if python_missing() {
+        return;
+    }
     let source = format!(
         "impl Value {{\n{SECTIONS}#[must_use]\n    pub const fn value(self) -> u64 {{ 0 }}\n}}
          {SECTIONS}/// # Errors\n/// Invalid input.\n#[cfg(\n feature = \"std\"\n)]
@@ -118,6 +136,9 @@ fn given_rust_sources_when_checked_then_only_attached_unfenced_headings_count() 
 
 #[test]
 fn given_crate_sources_when_gate_checker_runs_then_passes() {
+    if python_missing() {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
