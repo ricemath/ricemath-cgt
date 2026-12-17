@@ -2,7 +2,7 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-cgt/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cgt/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cgt/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cgt/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cgt/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-cgt/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cgt/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-cgt/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cgt/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cgt/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/under-construction.md#vb)
 
-This library does exact calculations for combinatorial games: nimber arithmetic, winning moves in nim and Wythoff's game, Grundy values, surreal numbers and Hackenbush. The Fortran module `ricemath_cgt` calls the C library of this project. The source is in the [fortran folder](https://github.com/ricemath/ricemath-cgt/tree/main/fortran).
+This library does exact calculations for combinatorial games: nimber arithmetic, winning moves in nim and Wythoff's game, Grundy values, surreal numbers, thermographs of numbers and Hackenbush. The Fortran module `ricemath_cgt` calls the C library of this project. The source is in the [fortran folder](https://github.com/ricemath/ricemath-cgt/tree/main/fortran).
 
 ## Install
 
@@ -546,7 +546,7 @@ The name of each function in Fortran is `rm_cgt_` and the name in the header bel
 
 **It fails when:** a coordinate does not fit a dyadic rational, or a wall needs more than 32 points (`NoValue`).
 
-Not in this language: thermograph, mast, temperature, left_wall, right_wall, new, from_int
+Not in this language: thermograph. The thermograph of a general game is not in the C library. Use `thermograph_of_number` for a number.
 
 ## Release notes
 
