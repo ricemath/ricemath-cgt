@@ -87,6 +87,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 require_tool gfortran
 require_tool fpm
+require_tool cobc
+cobc_version=$(cobc --version) || fail "cobc --version failed"
+cobc_version=${cobc_version%%$'\n'*}
+[[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || fail "cobc must be GnuCOBOL 3 or later"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -497,6 +501,22 @@ awk '/^<!-- expected output of fortran\/example\/demo.f90 -->$/ { marked = 1; ne
      block { print }' fortran/README.md > target/fortran/demo.expected
 test -s target/fortran/demo.expected
 diff -u target/fortran/demo.expected target/fortran/demo.actual
+
+step "COBOL: build and test cobol/ against the C library, replay the fixtures, run the example"
+mkdir -p target/cobol
+awk -F'\t' 'BEGIN { n = split("nim_square nim_inverse nim_sqrt nim_trace nim_order nim_product nim_power wythoff_pair is_wythoff_p_position wythoff_winning_move birthday nim_winning_move misere_nim_is_p_position moore_nim_is_p_position subtraction_grundy subtraction_period octal_grundy", names, " "); for (i = 1; i <= n; i++) wanted[names[i]] = 1 }
+     !/^#/ && ($1 in wanted) { print $1 "\t" $2 "\t" $3 "\t" $4 "\t" $5 }' tests/fixtures/exact.tsv > target/cobol/cases.tsv
+test -s target/cobol/cases.tsv
+cobc_link="target/release/libricemath_cgt_capi.a -ldl -lpthread -lm"
+cobc -x -j -free -I cobol/copy -o target/cobol/replay cobol/test/replay.cob $cobc_link
+cobc -x -free -I cobol/copy -o target/cobol/demo cobol/example/demo.cob $cobc_link
+target/cobol/demo > target/cobol/demo.actual
+awk '/^<!-- expected output of cobol\/example\/demo.cob -->$/ { marked = 1; next }
+     marked && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' cobol/README.md > target/cobol/demo.expected
+test -s target/cobol/demo.expected
+diff -u target/cobol/demo.expected target/cobol/demo.actual
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm
