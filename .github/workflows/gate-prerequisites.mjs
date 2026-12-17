@@ -409,7 +409,7 @@ const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find',
 const providers = {
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
   goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
-  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', mkoctfile: 'octave-dev',
+  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', R: 'r-base', Rscript: 'r-base', mkoctfile: 'octave-dev',
   octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
   staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
   gprbuild: 'gprbuild', gnat: 'gnat', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',

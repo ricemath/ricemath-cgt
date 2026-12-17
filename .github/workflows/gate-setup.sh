@@ -7,7 +7,7 @@ export CARGO_BUILD_JOBS=2 GOMAXPROCS=2 GOFLAGS=-p=2
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64
+  octave perltidy r-base r-cran-testthat wine wine64
 # Ada tools: compiler, builder, AUnit, then the Alire tools for format, rules and proof.
 sudo apt-get install -y gnat gprbuild libaunit-dev
 # gnatformat, gnatcheck and gnatprove: the gate prints SKIPPED when a host lacks them.
