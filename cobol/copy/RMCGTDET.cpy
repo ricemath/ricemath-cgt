@@ -1,0 +1,11 @@
+*> struct rm_cgt_error_detail (208 bytes). Pass it BY REFERENCE as the last argument.
+01 RM-CGT-ERROR-DETAIL.
+   05 RM-DET-CODE            BINARY-LONG.
+   05 RM-DET-SET             BINARY-LONG UNSIGNED.
+   05 RM-DET-EXPECTED        BINARY-DOUBLE UNSIGNED.
+   05 RM-DET-FOUND           BINARY-DOUBLE UNSIGNED.
+   05 RM-DET-INDEX           BINARY-DOUBLE UNSIGNED.
+   05 RM-DET-EXPECTED-VALUE  COMP-2.
+   05 RM-DET-FOUND-VALUE     COMP-2.
+   05 RM-DET-FIELD           PIC X(32).
+   05 RM-DET-REASON          PIC X(128).
