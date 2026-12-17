@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -69,7 +69,7 @@ select_toolchain_with_targets() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
 select_toolchain_with_targets
@@ -78,6 +78,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || fail "required R package testthat is missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
 done
@@ -471,6 +472,11 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
         subprocess.run(command, cwd=unpacked, check=True, timeout=60)
 PY_CPAN
+
+step "R: install the package from r/ against the C library, replay the fixtures with testthat"
+mkdir -p target/rlib
+R CMD INSTALL --no-docs --library=target/rlib r
+R_LIBS="$PWD/target/rlib" Rscript -e 'library(testthat); library(ricemath.cgt); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cgt-wasm

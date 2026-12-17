@@ -1,0 +1,5 @@
+# The C library of capi/ is built first: cargo build --release -p ricemath-cgt-capi
+RICEMATH_CGT_INC ?= ../../capi/include
+RICEMATH_CGT_LIB ?= ../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_CGT_INC)
+PKG_LIBS = $(RICEMATH_CGT_LIB)/libricemath_cgt_capi.a -ldl -lpthread -lm

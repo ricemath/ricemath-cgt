@@ -1,0 +1,14 @@
+Package: ricemath.cgt
+Type: Package
+Title: Exact Results for Two-Player Games with No Luck
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
+Description: Calls the C library of ricemath-cgt. It gives exact answers for nim and
+    its variants, nimber arithmetic, subtraction, octal and hexadecimal games,
+    Wythoff's game, Hackenbush and surreal numbers. It never rounds a result.
+License: MIT + file LICENSE
+SystemRequirements: GNU make; the static library of capi/, built with cargo
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-cgt/tree/main/r
