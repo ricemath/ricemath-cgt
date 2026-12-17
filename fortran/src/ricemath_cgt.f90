@@ -49,11 +49,12 @@ module ricemath_cgt
 
   !> The walls are left(part, point): part 1 is the temperature, part 2 the value.
   type, bind(c) :: rm_cgt_thermograph
-    type(rm_cgt_dyadic) :: mast, temperature, left(2, RM_CGT_MAX_POINTS), right(2, RM_CGT_MAX_POINTS)
+    type(rm_cgt_dyadic) :: mast, temperature
     integer(c_size_t) :: left_len = 0, right_len = 0
+    type(rm_cgt_dyadic) :: left(2, RM_CGT_MAX_POINTS), right(2, RM_CGT_MAX_POINTS)
   end type rm_cgt_thermograph
 
-  !> A function of one unsigned 64-bit number with an unsigned 64-bit result.
+  !> Argument lists that more than one function of the header has.
   abstract interface
     integer(c_int32_t) function rm_cgt_unary(a, out, detail) bind(c)
       import
@@ -61,8 +62,32 @@ module ricemath_cgt
       integer(c_int64_t), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
+    integer(c_int32_t) function rm_cgt_heaps_test( &
+        heaps, heaps_len, out, detail) bind(c)
+      import
+      integer(c_int64_t), intent(in) :: heaps(*)
+      integer(c_size_t), value :: heaps_len
+      integer(c_int32_t), intent(inout) :: out
+      type(rm_cgt_error_detail), intent(inout), optional :: detail
+    end function
+    integer(c_int32_t) function rm_cgt_unary_128(a_lo, a_hi, out, detail) bind(c)
+      import
+      integer(c_int64_t), value :: a_lo, a_hi
+      type(rm_cgt_u128), intent(inout) :: out
+      type(rm_cgt_error_detail), intent(inout), optional :: detail
+    end function
+    integer(c_int32_t) function rm_cgt_code_values(code, out, out_len, detail) bind(c)
+      import
+      character(kind=c_char), intent(in) :: code(*)
+      integer(c_int32_t), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_cgt_error_detail), intent(inout), optional :: detail
+    end function
   end interface
   public :: rm_cgt_unary
+  procedure(rm_cgt_code_values), bind(c) :: rm_cgt_octal_grundy, rm_cgt_hex_grundy
+  procedure(rm_cgt_unary_128), bind(c) :: rm_cgt_nim_square_128, rm_cgt_nim_inverse_128
+  procedure(rm_cgt_heaps_test), bind(c) :: rm_cgt_misere_nim_is_p_position, rm_cgt_lasker_nim_is_p_position
 
   procedure(rm_cgt_unary), bind(c) :: rm_cgt_nim_square, rm_cgt_nim_inverse, rm_cgt_nim_sqrt, &
       rm_cgt_nim_trace, rm_cgt_nim_order, rm_cgt_lasker_nim_grundy
@@ -111,14 +136,6 @@ module ricemath_cgt
       type(rm_cgt_nim_move), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
-    integer(c_int32_t) function rm_cgt_misere_nim_is_p_position( &
-        heaps, heaps_len, out, detail) bind(c)
-      import
-      integer(c_int64_t), intent(in) :: heaps(*)
-      integer(c_size_t), value :: heaps_len
-      integer(c_int32_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
     integer(c_int32_t) function rm_cgt_moore_nim_is_p_position( &
         heaps, heaps_len, k, out, detail) bind(c)
       import
@@ -141,13 +158,6 @@ module ricemath_cgt
       integer(c_int32_t), intent(in) :: moves(*)
       integer(c_size_t), value :: set_len
       type(rm_cgt_period), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_octal_grundy(code, out, out_len, detail) bind(c)
-      import
-      character(kind=c_char), intent(in) :: code(*)
-      integer(c_int32_t), intent(inout) :: out(*)
-      integer(c_size_t), value :: out_len
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
     integer(c_int32_t) function rm_cgt_octal_period(code, out, out_len, period, detail) bind(c)
@@ -231,21 +241,9 @@ module ricemath_cgt
       type(rm_cgt_u128), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
-    integer(c_int32_t) function rm_cgt_nim_square_128(a_lo, a_hi, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a_lo, a_hi
-      type(rm_cgt_u128), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
     integer(c_int32_t) function rm_cgt_nim_power_128(a_lo, a_hi, e_lo, e_hi, out, detail) bind(c)
       import
       integer(c_int64_t), value :: a_lo, a_hi, e_lo, e_hi
-      type(rm_cgt_u128), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_nim_inverse_128(a_lo, a_hi, out, detail) bind(c)
-      import
-      integer(c_int64_t), value :: a_lo, a_hi
       type(rm_cgt_u128), intent(inout) :: out
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
@@ -255,21 +253,6 @@ module ricemath_cgt
       integer(c_int64_t), intent(in) :: coins(*)
       integer(c_size_t), value :: coins_len
       type(rm_cgt_nim_move), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_lasker_nim_is_p_position( &
-        heaps, heaps_len, out, detail) bind(c)
-      import
-      integer(c_int64_t), intent(in) :: heaps(*)
-      integer(c_size_t), value :: heaps_len
-      integer(c_int32_t), intent(inout) :: out
-      type(rm_cgt_error_detail), intent(inout), optional :: detail
-    end function
-    integer(c_int32_t) function rm_cgt_hex_grundy(code, out, out_len, detail) bind(c)
-      import
-      character(kind=c_char), intent(in) :: code(*)
-      integer(c_int32_t), intent(inout) :: out(*)
-      integer(c_size_t), value :: out_len
       type(rm_cgt_error_detail), intent(inout), optional :: detail
     end function
 
