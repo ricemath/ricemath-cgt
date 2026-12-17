@@ -88,7 +88,9 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 require_tool gfortran
 require_tool fpm
 require_tool cobc
-cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "cobc must be GnuCOBOL 3 or later"
+cobc_version=$(cobc --version) || fail "cobc --version failed"
+cobc_version=${cobc_version%%$'\n'*}
+[[ $cobc_version =~ GnuCOBOL\)\ ([3-9]|[1-9][0-9])\. ]] || fail "cobc must be GnuCOBOL 3 or later"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs

@@ -39,6 +39,7 @@ function runGate(t, { missing, target, rustupFails, module, component, workflow,
 fi
 echo 'unexpected cargo invocation' >&2
 exit 73`;
+    if (tool === 'cobc') body = "echo 'cobc (GnuCOBOL) 3.2.0'";
     if (tool === 'perl' && module === 'Test2::V0') body = 'exit 1';
     if (tool === 'python3' && module === 'pytest') body = 'exit 1';
     stub(tool, body);
