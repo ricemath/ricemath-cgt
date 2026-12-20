@@ -1,2 +1,3 @@
 Gate fails: Ada Version const (ada/src/ricemath_cgt.ads) is 0.1.1 vs Cargo 0.1.2. Bump it (and alire.toml) so gate passes; run gate.
 - 2026-12-20T18:12:57Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md.
+- 2026-12-20T18:13:57Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md.
