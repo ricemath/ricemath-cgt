@@ -7,7 +7,7 @@ is
    --  Longest name or reason an error can hold.
    Max_Text : constant := 1_000_000;
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  The kinds of Error. Same variants as the Rust enum.
    type Error_Kind is (Invalid_Input, No_Value);
