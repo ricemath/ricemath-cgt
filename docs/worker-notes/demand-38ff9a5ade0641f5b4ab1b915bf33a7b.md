@@ -25,3 +25,4 @@ Gate then failed on python/pyo3/Cargo.lock (--locked); bumped to 0.1.2.
 - 2026-12-20T18:36:14Z launcher: no commit for 61 s; 1487 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md, python/pyo3/Cargo.lock.
 - 2026-12-20T18:37:16Z launcher: no commit for 62 s; 1549 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md, python/pyo3/Cargo.lock.
 - 2026-12-20T18:38:18Z launcher: no commit for 61 s; 1611 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md, python/pyo3/Cargo.lock.
+- 2026-12-20T18:39:20Z launcher: no commit for 61 s; 1673 s elapsed. Files changed so far: ada/src/ricemath_cgt.ads, docs/worker-notes/demand-38ff9a5ade0641f5b4ab1b915bf33a7b.md, python/pyo3/Cargo.lock.
