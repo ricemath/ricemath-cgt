@@ -7,6 +7,12 @@ These are the release notes of `ricemath-cgt`.
 - The C library `capi/` has 25 functions (not `thermograph`), status codes and error details. The header is `capi/include/ricemath_cgt.h`.
 - Eleven more functions are available in their modules, not at the crate root: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`. The library has 37 functions in all.
 - The C header declares 39 exports: 36 functions (all 37 except `thermograph`) and 3 helpers (`rm_cgt_error_kind`, `rm_cgt_error_kind_name` and `rm_cgt_version`).
+
+## 0.1.2 (2026-12-14)
+
+- Rust crate `ricemath-cgt` and Python package `pyrmathcgt`.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- The pages also show the eleven functions that are in their modules, not at the crate root: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`. The library has 37 functions in all.
 - The README states a limit of `thermograph`: a game that hides a number, such as `{-5 | 5}`, gives `NoValue`.
 
 ## 0.1.1 (2026-12-08)

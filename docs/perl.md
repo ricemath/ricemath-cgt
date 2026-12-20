@@ -4,7 +4,7 @@
 
 `ricemath-cgt` is a library of exact answers for two-player games with no luck. In these games, two players take turns, and the player who cannot move loses. Think of a pile of coins: each player takes some coins in turn, and the one who takes the last coin wins. The library tells you who wins, which move to play, and what value a position has. It never rounds a result. When the library cannot give an exact answer, it says so and does not guess. Game designers, puzzle makers, students and researchers use it. For example, take three piles of 3, 4 and 5 coins. Call `nim_winning_move` with the list `[3, 4, 5]`. It tells you to reduce the first pile to 1 coin, and then the other player is in a losing position.
 
-This page is for the Perl dist `Math::RiceMath::Cgt` (version 0.1.1). It is pure Perl: it needs no compiler, no C library and no XS. It has the same functions as the Rust crate `ricemath-cgt`.
+This page is for the Perl dist `Math::RiceMath::Cgt` (version 0.1.2). It is pure Perl: it needs no compiler, no C library and no XS. It has the same functions as the Rust crate `ricemath-cgt`.
 
 ## Install
 

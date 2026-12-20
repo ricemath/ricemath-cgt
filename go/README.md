@@ -1283,7 +1283,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 This part is for people who work on the Go package. A user does not need it.
 
-- The module path is `ricemath.com/cgt` and the package name is `cgt`. `cgt.Version` is the library version, `0.1.1`. The `go.mod` of the module has no `require` line and no `go.sum`. A release is a git tag `go/vX.Y.Z`.
+- The module path is `ricemath.com/cgt` and the package name is `cgt`. `cgt.Version` is the library version, `0.1.2`. The `go.mod` of the module has no `require` line and no `go.sum`. A release is a git tag `go/vX.Y.Z`.
 - The Go functions follow the steps of the Rust code, with Go integer types. `math/big` gives exact wide intermediate values where needed. The Go port may allocate.
 - When a Grundy calculation returns `ErrNoValue`, the output slice can hold a computed prefix. An invalid set or code is rejected before anything is written. `Checked` methods of `Dyadic` return a false flag, not an error.
 - The Go tests replay the same rows as the Rust tests and compare every output field. Property tests add more checks.

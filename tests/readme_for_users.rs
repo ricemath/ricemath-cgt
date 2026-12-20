@@ -81,6 +81,7 @@ fn readme_has_no_repository_work_text() {
 fn readme_has_release_notes_and_footer() {
     assert!(README.contains("### 0.1.0 (2026-12-07)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("https://justanyone.com"));
     assert!(README.contains("Copyright (c) 2026"));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));

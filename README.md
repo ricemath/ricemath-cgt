@@ -1098,7 +1098,7 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-cgt/blob/main/PROVENANC
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - Eleven more functions are in their modules, not at the crate root: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`. The library has 37 functions in all.
 - This page states a limit of `thermograph`: a game that hides a number, such as `{-5 | 5}`, gives `NoValue`.

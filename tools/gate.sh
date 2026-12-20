@@ -472,10 +472,10 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-build-") as build_dir, \
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
                     ["make", "-j", "2", "dist"]):
         subprocess.run(command, cwd=dist, check=True, timeout=60)
-    archive = dist / "Math-RiceMath-Cgt-v0.1.1.tar.gz"
+    archive = dist / "Math-RiceMath-Cgt-v0.1.2.tar.gz"
     with tarfile.open(archive) as package:
         package.extractall(test_dir, filter="data")
-    unpacked = Path(test_dir) / "Math-RiceMath-Cgt-v0.1.1"
+    unpacked = Path(test_dir) / "Math-RiceMath-Cgt-v0.1.2"
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
         subprocess.run(command, cwd=unpacked, check=True, timeout=60)
 PY_CPAN
@@ -589,7 +589,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheel_file="${wheels[0]}"
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
-    pyrmathcgt-0.1.1-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
+    pyrmathcgt-0.1.2-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
     *) fail "unexpected wheel name: $wheel_file" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv

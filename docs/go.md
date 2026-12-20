@@ -37,7 +37,7 @@ import "ricemath.com/cgt"
 ```
 
 The library's own `go.mod` has no `require` directives and no `go.sum`.
-`cgt.Version` is the library version, currently `0.1.1`.
+`cgt.Version` is the library version, currently `0.1.2`.
 
 ## API
 
