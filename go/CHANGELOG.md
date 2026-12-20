@@ -2,7 +2,7 @@
 
 All notable changes to this module are in this file. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.1.1]
+## [0.1.2]
 
 - First Go release.
 - Nimber arithmetic, nimber field functions and 128-bit nimbers.
@@ -11,4 +11,4 @@ All notable changes to this module are in this file. The form follows [Keep a Ch
 - Surreal numbers, Hackenbush, thermographs and Wythoff's game.
 - The `Dyadic` type and the error types.
 
-Each release is the git tag `go/v0.1.1`.
+Each release is the git tag `go/v0.1.2`.

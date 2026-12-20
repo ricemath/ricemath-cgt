@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathcgt"
-version = "0.1.1"
+version = "0.1.2"
 description = "Exact answers for two-player games with no luck: nim, Grundy values, Wythoff, Hackenbush and surreal numbers."
 readme = "README.md"
 keywords = [
