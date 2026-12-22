@@ -126,3 +126,10 @@ Use small `Fault` errors, `run` for computation and panic handling, and `finish`
 Order: null checks, conversions, core call, outputs on success, detail write, return.
 The code identifies the C argument; `field` preserves the core field name.
 Keep no stored error state; each call in progress uses its own struct.
+
+## Java binding file set
+
+Java binding rows edit `java/`, the Java steps in `tools/gate.sh`, and the user
+pages and `tools/check_pages.py` when the row includes the Java user page.
+Use the final Java 22 Foreign Function and Memory API without JNI or third-party
+packages. Run plain Java main programs and strict compilation and Javadoc offline.
