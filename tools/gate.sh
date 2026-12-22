@@ -431,7 +431,12 @@ else
 fi
 
 step "Perl: perl -c and podchecker (perl/)"
-mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
+mapfile -d '' perl_files < <(
+  shopt -s globstar nullglob
+  for file in perl/**/*.pm perl/**/*.t perl/**/*.pl perl/**/Makefile.PL; do
+    if [[ -f "$file" && ! -L "$file" ]]; then printf '%s\0' "$file"; fi
+  done | sort -z
+)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
   if [[ "$f" == *.pm ]]; then
