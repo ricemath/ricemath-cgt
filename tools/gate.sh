@@ -330,6 +330,15 @@ bash capi/tests/doc_examples.sh target/release/libricemath_cgt_capi.a
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
+step "Java: release 22, strict compilation and Javadoc, exact replay, loader and four threads"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
+mkdir -p target/java
+cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
+bash java/check.sh target/java/fixture_results.tsv
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
@@ -367,7 +376,8 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if true; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar HEAD go > "$tmp/go.tar"
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
@@ -421,7 +431,12 @@ else
 fi
 
 step "Perl: perl -c and podchecker (perl/)"
-mapfile -d '' perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print0 | sort -z)
+mapfile -d '' perl_files < <(
+  shopt -s globstar nullglob
+  for file in perl/**/*.pm perl/**/*.t perl/**/*.pl perl/**/Makefile.PL; do
+    if [[ -f "$file" && ! -L "$file" ]]; then printf '%s\0' "$file"; fi
+  done | sort -z
+)
 for f in "${perl_files[@]}"; do
   perl -Iperl/lib -c "$f"
   if [[ "$f" == *.pm ]]; then
