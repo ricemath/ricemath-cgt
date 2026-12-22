@@ -25,6 +25,7 @@ public final class BindingTest {
             .map(m -> m.getName()).collect(Collectors.toSet());
         var declarations = Pattern.compile("\\b(rm_cgt_[a-z0-9_]+)\\(")
             .matcher(Files.readString(Path.of("capi/include/ricemath_cgt.h")));
+        String page = Files.readString(Path.of("java/README.md"));
         int count = 0;
         while (declarations.find()) {
             String c = declarations.group(1);
@@ -34,10 +35,14 @@ public final class BindingTest {
                 name.append(Character.toUpperCase(words[i].charAt(0))).append(words[i].substring(1));
             }
             check(methods.contains(name.toString()), "Missing Java method: " + c);
+            check(page.contains("### " + name), "Missing user documentation: " + c);
             count++;
         }
         check(count > 0, "No header functions found");
         check(!Cgt.version().isBlank(), "Empty version");
+        check(Cgt.errorKind(257) == CgtException.Kind.INVALID_INPUT, "Status category");
+        check(Cgt.errorKindName(257).equals("invalid_input"), "Status name");
+        check(Cgt.errorKind(9999) == CgtException.Kind.UNKNOWN_ERROR, "Unknown category");
         var move = Cgt.nimWinningMove(new long[]{3, 4, 5});
         check(move.found() && move.heap() == 0 && move.size() == 1, "README move");
         try {

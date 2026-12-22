@@ -67,7 +67,7 @@ select_toolchain_with_targets() {
   done < <(rustup toolchain list 2>/dev/null || true)
 }
 
-for tool in javac java javadoc jar c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
@@ -331,6 +331,10 @@ export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
 step "Java: release 22, strict compilation and Javadoc, exact replay, loader and four threads"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
 mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
 bash java/check.sh target/java/fixture_results.tsv
