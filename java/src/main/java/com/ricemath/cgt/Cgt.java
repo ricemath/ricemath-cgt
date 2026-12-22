@@ -13,82 +13,68 @@ import java.util.Objects;
 public final class Cgt {
     private Cgt() { }
     /** An exact value num / 2^exp.
-     *
      * @param num num component
-     *
      * @param exp exp component
      */
     public record Dyadic(long num, int exp) { }
 
     /** An unsigned 128-bit value, low half first.
-     *
      * @param lo lo component
-     *
      * @param hi hi component
      */
     public record U128(long lo, long hi) { }
 
     /** A pair of heap sizes; found says whether it exists.
-     *
      * @param found found component
-     *
      * @param a a component
-     *
      * @param b b component
      */
     public record Pair(boolean found, long a, long b) { }
 
     /** A heap index and destination size (coins moved for staircase Nim).
-     *
      * @param found found component
-     *
      * @param heap heap component
-     *
      * @param size size component
      */
     public record NimMove(boolean found, long heap, long size) { }
 
     /** The first repeating index and period length.
-     *
      * @param found found component
-     *
      * @param start start component
-     *
      * @param period period component
      */
     public record Period(boolean found, long start, long period) { }
 
     /** Canonical options; presence flags identify valid bounds.
-     *
      * @param hasLeft hasLeft component
-     *
      * @param hasRight hasRight component
-     *
      * @param left left component
-     *
      * @param right right component
      */
     public record Options(boolean hasLeft, boolean hasRight, Dyadic left, Dyadic right) { }
 
     /** A wall point with exact coordinates.
-     *
      * @param temperature temperature component
-     *
      * @param value value component
      */
     public record Point(Dyadic temperature, Dyadic value) { }
 
     /** An exact mast, temperature and immutable walls.
-     *
      * @param mast mast component
-     *
      * @param temperature temperature component
-     *
      * @param left left component
-     *
      * @param right right component
      */
-    public record Thermograph(Dyadic mast, Dyadic temperature, java.util.List<Point> left, java.util.List<Point> right) { }
+    public record Thermograph(Dyadic mast, Dyadic temperature,
+            java.util.List<Point> left, java.util.List<Point> right) {
+        /** Copy the walls into immutable lists. */
+        public Thermograph {
+            Objects.requireNonNull(mast);
+            Objects.requireNonNull(temperature);
+            left = java.util.List.copyOf(left);
+            right = java.util.List.copyOf(right);
+        }
+    }
 
     /** Read the native library version.
      * @return version text */
@@ -109,13 +95,9 @@ public final class Cgt {
     }
 
     /** The nim product of two nimbers.
-     *
      * @param a a input
-     *
      * @param b b input
-     *
      * @return The nim product of two nimbers.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimProduct(long a, long b) {
@@ -127,11 +109,8 @@ public final class Cgt {
     }
 
     /** The nim square of a nimber.
-     *
      * @param a a input
-     *
      * @return The nim square of a nimber.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimSquare(long a) {
@@ -143,13 +122,9 @@ public final class Cgt {
     }
 
     /** The nimber `a` to the power `e`.
-     *
      * @param a a input
-     *
      * @param e e input
-     *
      * @return The nimber `a` to the power `e`.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimPower(long a, long e) {
@@ -161,11 +136,8 @@ public final class Cgt {
     }
 
     /** The nim inverse of a nonzero nimber.
-     *
      * @param a a input
-     *
      * @return The nim inverse of a nonzero nimber.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimInverse(long a) {
@@ -177,11 +149,8 @@ public final class Cgt {
     }
 
     /** The nim square root.
-     *
      * @param a a input
-     *
      * @return The nim square root.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimSqrt(long a) {
@@ -193,11 +162,8 @@ public final class Cgt {
     }
 
     /** The trace of a nimber over the field of 2.
-     *
      * @param a a input
-     *
      * @return The trace of a nimber over the field of 2.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimTrace(long a) {
@@ -209,11 +175,8 @@ public final class Cgt {
     }
 
     /** The multiplicative order of a nonzero nimber.
-     *
      * @param a a input
-     *
      * @return The multiplicative order of a nonzero nimber.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimOrder(long a) {
@@ -225,13 +188,9 @@ public final class Cgt {
     }
 
     /** The discrete logarithm.
-     *
      * @param base base input
-     *
      * @param a a input
-     *
      * @return The discrete logarithm.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long nimDiscreteLog(long base, long a) {
@@ -243,11 +202,8 @@ public final class Cgt {
     }
 
     /** Whether the nimber generates the group.
-     *
      * @param a a input
-     *
      * @return Whether the nimber generates the group.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static boolean nimIsPrimitive(long a) {
@@ -259,13 +215,9 @@ public final class Cgt {
     }
 
     /** The 128-bit nim product.
-     *
      * @param a a input
-     *
      * @param b b input
-     *
      * @return The 128-bit nim product.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static U128 nimProduct128(U128 a, U128 b) {
@@ -279,11 +231,8 @@ public final class Cgt {
     }
 
     /** The 128-bit nim square.
-     *
      * @param a a input
-     *
      * @return The 128-bit nim square.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static U128 nimSquare128(U128 a) {
@@ -296,13 +245,9 @@ public final class Cgt {
     }
 
     /** The 128-bit nim power.
-     *
      * @param a a input
-     *
      * @param e e input
-     *
      * @return The 128-bit nim power.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static U128 nimPower128(U128 a, U128 e) {
@@ -316,11 +261,8 @@ public final class Cgt {
     }
 
     /** The 128-bit nim inverse.
-     *
      * @param a a input
-     *
      * @return The 128-bit nim inverse.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static U128 nimInverse128(U128 a) {
@@ -333,11 +275,8 @@ public final class Cgt {
     }
 
     /** The value of a Blue-Red string.
-     *
      * @param blue blue input
-     *
      * @return The value of a Blue-Red string.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Dyadic blueRedStringValue(byte[] blue) {
@@ -351,11 +290,8 @@ public final class Cgt {
     }
 
     /** The nimber of a Green Hackenbush tree.
-     *
      * @param parent parent input
-     *
      * @return The nimber of a Green Hackenbush tree.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long greenTreeValue(int[] parent) {
@@ -369,11 +305,8 @@ public final class Cgt {
     }
 
     /** The nimber of a Green graph (flat pairs).
-     *
      * @param edges edges input
-     *
      * @return The nimber of a Green graph (flat pairs).
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long greenGraphValue(int[] edges) {
@@ -387,11 +320,8 @@ public final class Cgt {
     }
 
     /** Winning heap and size.
-     *
      * @param heaps heaps input
-     *
      * @return Winning heap and size.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static NimMove nimWinningMove(long[] heaps) {
@@ -405,11 +335,8 @@ public final class Cgt {
     }
 
     /** Misere P-position.
-     *
      * @param heaps heaps input
-     *
      * @return Misere P-position.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static boolean misereNimIsPPosition(long[] heaps) {
@@ -423,13 +350,9 @@ public final class Cgt {
     }
 
     /** Moore P-position.
-     *
      * @param heaps heaps input
-     *
      * @param k k input
-     *
      * @return Moore P-position.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static boolean mooreNimIsPPosition(long[] heaps, int k) {
@@ -443,11 +366,8 @@ public final class Cgt {
     }
 
     /** Step and coins moved.
-     *
      * @param coins coins input
-     *
      * @return Step and coins moved.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static NimMove staircaseNimWinningMove(long[] coins) {
@@ -461,11 +381,8 @@ public final class Cgt {
     }
 
     /** Saturating heap Grundy value.
-     *
      * @param n n input
-     *
      * @return Saturating heap Grundy value.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long laskerNimGrundy(long n) {
@@ -477,11 +394,8 @@ public final class Cgt {
     }
 
     /** Lasker P-position.
-     *
      * @param heaps heaps input
-     *
      * @return Lasker P-position.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static boolean laskerNimIsPPosition(long[] heaps) {
@@ -495,11 +409,8 @@ public final class Cgt {
     }
 
     /** Fill the octal Grundy prefix.
-     *
      * @param code code input
-     *
      * @param out output buffer
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static void octalGrundy(String code, int[] out) {
@@ -514,13 +425,9 @@ public final class Cgt {
     }
 
     /** Fill prefix; find period.
-     *
      * @param code code input
-     *
      * @param out output buffer
-     *
      * @return Fill prefix; find period.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Period octalPeriod(String code, int[] out) {
@@ -537,11 +444,8 @@ public final class Cgt {
     }
 
     /** Fill hex Grundy prefix.
-     *
      * @param code code input
-     *
      * @param out output buffer
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static void hexGrundy(String code, int[] out) {
@@ -556,11 +460,8 @@ public final class Cgt {
     }
 
     /** Fill Grundy prefix.
-     *
      * @param set_ set_ input
-     *
      * @param out output buffer
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static void subtractionGrundy(int[] set_, int[] out) {
@@ -575,11 +476,8 @@ public final class Cgt {
     }
 
     /** Preperiod and period.
-     *
      * @param set_ set_ input
-     *
      * @return Preperiod and period.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Period subtractionPeriod(int[] set_) {
@@ -593,11 +491,8 @@ public final class Cgt {
     }
 
     /** Birthday of a finite surreal.
-     *
      * @param x x input
-     *
      * @return Birthday of a finite surreal.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static long birthday(Dyadic x) {
@@ -611,13 +506,9 @@ public final class Cgt {
     }
 
     /** Simplest between bounds.
-     *
      * @param lo nullable bound
-     *
      * @param hi nullable bound
-     *
      * @return Simplest between bounds.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Dyadic simplestBetween(Dyadic lo, Dyadic hi) {
@@ -631,13 +522,9 @@ public final class Cgt {
     }
 
     /** Fill signs; return length.
-     *
      * @param x x input
-     *
      * @param out output buffer
-     *
      * @return Fill signs; return length.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static int signExpansion(Dyadic x, byte[] out) {
@@ -654,11 +541,8 @@ public final class Cgt {
     }
 
     /** Value of signs.
-     *
      * @param signs signs input
-     *
      * @return Value of signs.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Dyadic fromSignExpansion(byte[] signs) {
@@ -672,11 +556,8 @@ public final class Cgt {
     }
 
     /** Canonical options.
-     *
      * @param x x input
-     *
      * @return Canonical options.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Options canonicalOptions(Dyadic x) {
@@ -690,11 +571,8 @@ public final class Cgt {
     }
 
     /** Mast, temperature, walls.
-     *
      * @param x x input
-     *
      * @return Mast, temperature, walls.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Thermograph thermographOfNumber(Dyadic x) {
@@ -708,11 +586,8 @@ public final class Cgt {
     }
 
     /** Wythoff P-position at index k.
-     *
      * @param k k input
-     *
      * @return Wythoff P-position at index k.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Pair wythoffPair(long k) {
@@ -724,13 +599,9 @@ public final class Cgt {
     }
 
     /** Wythoff P-position.
-     *
      * @param a a input
-     *
      * @param b b input
-     *
      * @return Wythoff P-position.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static boolean isWythoffPPosition(long a, long b) {
@@ -742,13 +613,9 @@ public final class Cgt {
     }
 
     /** Winning destination.
-     *
      * @param a a input
-     *
      * @param b b input
-     *
      * @return Winning destination.
-     *
      * @throws CgtException if the C library rejects the call
      */
     public static Pair wythoffWinningMove(long a, long b) {
