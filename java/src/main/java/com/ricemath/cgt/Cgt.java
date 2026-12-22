@@ -507,7 +507,7 @@ public final class Cgt {
             Objects.requireNonNull(code);
             MemorySegment codeMemory = Native.text(arena, code);
             Objects.requireNonNull(out);
-            MemorySegment outMemory = Native.ints(arena, result);
+            MemorySegment outMemory = Native.ints(arena, out);
             Native.call(arena, "octal_grundy", codeMemory, outMemory, (long) out.length);
             MemorySegment.copy(outMemory, Native.U32, 0, out, 0, out.length);
         }
@@ -528,7 +528,7 @@ public final class Cgt {
             Objects.requireNonNull(code);
             MemorySegment codeMemory = Native.text(arena, code);
             Objects.requireNonNull(out);
-            MemorySegment outMemory = Native.ints(arena, result);
+            MemorySegment outMemory = Native.ints(arena, out);
             MemorySegment result = arena.allocate(24, 8);
             Native.call(arena, "octal_period", codeMemory, outMemory, (long) out.length, result);
             MemorySegment.copy(outMemory, Native.U32, 0, out, 0, out.length);
@@ -549,7 +549,7 @@ public final class Cgt {
             Objects.requireNonNull(code);
             MemorySegment codeMemory = Native.text(arena, code);
             Objects.requireNonNull(out);
-            MemorySegment outMemory = Native.ints(arena, result);
+            MemorySegment outMemory = Native.ints(arena, out);
             Native.call(arena, "hex_grundy", codeMemory, outMemory, (long) out.length);
             MemorySegment.copy(outMemory, Native.U32, 0, out, 0, out.length);
         }
@@ -568,7 +568,7 @@ public final class Cgt {
             Objects.requireNonNull(set_);
             MemorySegment set_Memory = Native.ints(arena, set_);
             Objects.requireNonNull(out);
-            MemorySegment outMemory = Native.ints(arena, result);
+            MemorySegment outMemory = Native.ints(arena, out);
             Native.call(arena, "subtraction_grundy", set_Memory, (long) set_.length, outMemory, (long) out.length);
             MemorySegment.copy(outMemory, Native.U32, 0, out, 0, out.length);
         }
@@ -645,7 +645,7 @@ public final class Cgt {
             Objects.requireNonNull(x);
             MemorySegment xMemory = Native.dyadic(arena, x);
             Objects.requireNonNull(out);
-            MemorySegment outMemory = Native.bytes(arena, result);
+            MemorySegment outMemory = Native.bytes(arena, out);
             MemorySegment result = arena.allocate(8, 8);
             Native.call(arena, "sign_expansion", xMemory, outMemory, (long) out.length, result);
             MemorySegment.copy(outMemory, Native.BYTE, 0, out, 0, out.length);
