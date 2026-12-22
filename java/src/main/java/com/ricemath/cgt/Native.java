@@ -24,6 +24,8 @@ final class Native {
     static final SymbolLookup LIB = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
+    // FFM access is intentional; callers enable native access when launching Java.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         // The records below mirror the 64-bit C ABI, including tail padding.
         if (ValueLayout.ADDRESS.byteSize() != 8
@@ -64,6 +66,8 @@ final class Native {
         throw error;
     }
 
+    // FFM access is intentional; callers enable native access when launching Java.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, MemoryLayout result, Object... args) {
         var layouts = new MemoryLayout[args.length];
         for (int i = 0; i < args.length; i++) {
@@ -116,6 +120,8 @@ final class Native {
     static Cgt.Dyadic dyadic(MemorySegment memory, long offset) {
         return new Cgt.Dyadic(memory.get(U64, offset), memory.get(U32, offset + 8));
     }
+    // FFM access is intentional; callers enable native access when launching Java.
+    @SuppressWarnings("restricted")
     static String string(MemorySegment address) { return address.reinterpret(4096).getString(0); }
     static String textField(MemorySegment memory, long offset, int size) {
         byte[] bytes = memory.asSlice(offset, size).toArray(BYTE);

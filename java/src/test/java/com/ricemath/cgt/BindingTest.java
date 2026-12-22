@@ -17,7 +17,9 @@ public final class BindingTest {
         if (!condition) throw new AssertionError(message);
     }
 
-    /** Run the binding checks. @param args unused @throws Exception on failure */
+    /** Run the binding checks.
+     * @param args unused
+     * @throws Exception on failure */
     public static void main(String[] args) throws Exception {
         Set<String> methods = Arrays.stream(Cgt.class.getMethods())
             .map(m -> m.getName()).collect(Collectors.toSet());
