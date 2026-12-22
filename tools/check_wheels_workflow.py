@@ -188,7 +188,7 @@ MUTATIONS = (
     ("packages-dir: dist", "packages-dir: wheelhouse"),
     ("      name: pypi\n", "      name: release\n"),
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
-    ("os: macos-15-intel, arch: x86_64", "os: macos-13, arch: x86_64"),
+    ("os: macos-15-intel, arch: x64", "os: macos-13, arch: x64"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
 )

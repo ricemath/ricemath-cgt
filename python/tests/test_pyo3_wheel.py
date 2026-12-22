@@ -19,11 +19,15 @@ ROOT = Path(__file__).resolve().parents[2]
 WHEEL_ENV = "RICEMATH_CGT_WHEEL"
 # The platforms of wheels.yml, as (os, arch).
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    ("linux-x86_64", "ubuntu-24.04"),
+    ("linux-aarch64", "ubuntu-24.04-arm"),
+    ("linux-i686", "ubuntu-24.04"),
+    ("musllinux-x86_64", "ubuntu-24.04"),
+    ("musllinux-aarch64", "ubuntu-24.04-arm"),
+    ("macos-x86_64", "macos-15-intel"),
+    ("macos-arm64", "macos-15"),
+    ("windows-x64", "windows-2025"),
+    ("windows-arm64", "windows-11-arm"),
 }
 
 
@@ -52,10 +56,11 @@ def test_pyproject_uses_maturin() -> None:
 def test_workflow_publishes_on_py_tag() -> None:
     """Scenario "workflow publishes on a py-v tag": platforms, pins, trusted publishing."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    platforms = set(re.findall(r"^ +- \{ os: ([\w.-]+), arch: (\w+)\b", text, re.MULTILINE))
+    platforms = set(re.findall(r"^ +- \{ name: ([\w.-]+), os: ([\w.-]+),", text, re.MULTILINE))
     assert platforms == PLATFORMS
     uses = re.findall(r"^ +(?:- )?uses: (\S+)", text, re.MULTILINE)
-    assert any(u.startswith("PyO3/maturin-action@") for u in uses)
+    assert "maturin build" in text
+    assert not any(u.startswith("ricemath/") for u in uses)
     assert any(u.startswith("pypa/gh-action-pypi-publish@") for u in uses)
     for use in uses:
         assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", use), use
