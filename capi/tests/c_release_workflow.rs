@@ -16,7 +16,7 @@ mod common {
             }
         }
         for line in w.lines().filter(|l| l.contains("uses:")) {
-            let spec = line.split("uses:").nth(1).unwrap().trim();
+            let spec = line.split("uses:").nth(1).unwrap_or("").trim();
             let sha = spec
                 .split('@')
                 .nth(1)
