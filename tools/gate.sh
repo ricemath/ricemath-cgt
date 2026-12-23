@@ -330,11 +330,12 @@ bash capi/tests/doc_examples.sh target/release/libricemath_cgt_capi.a
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
-step "Java: release 22, strict compilation and Javadoc, exact replay, loader and four threads"
+step "Java: release 22, Maven metadata, jar-only replay, private loader cleanup and four threads"
 require_tool javac
 require_tool java
 require_tool javadoc
 require_tool jar
+ruff check --config tools/lint/ruff-baseline.toml java/*.py
 mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
 bash java/check.sh target/java/fixture_results.tsv

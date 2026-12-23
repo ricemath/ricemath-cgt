@@ -8,30 +8,54 @@ Call static methods in `com.ricemath.cgt.Cgt`. No third-party Java package is ne
 
 ## Install
 
-Use JDK 22 or later and a 64-bit C ABI (Linux, macOS or Windows).
-Get the Java sources and matching C library from the
-[Java directory](https://github.com/ricemath/ricemath-cgt/tree/main/java).
-Build the C library with `cargo build --offline --locked --release -p ricemath-cgt-capi`
-if you use the source distribution. This step needs Rust and its cached dependencies.
-Compile the Java package and make a jar:
+Use JDK 22 or later. Add one dependency; the jar includes the C library.
+No separate C installation is needed. Maven:
 
-```sh
-mkdir -p target/java
-javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/cgt/*.java
-jar --create --file target/ricemath-cgt.jar -C target/java com/ricemath/cgt
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-cgt</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Set `-Dricemath.cgt.lib` to the full path of the matching C library.
-The expected file is `libricemath_cgt_capi.so` on Linux,
-`libricemath_cgt_capi.dylib` on macOS, or `ricemath_cgt_capi.dll` on Windows.
-The loader tries the property, then `RICEMATH_CGT_LIB`, then a packed library,
+Gradle (Kotlin or Groovy):
+
+```gradle
+implementation("com.ricemath:ricemath-cgt:0.1.2")
+```
+
+Bundled platforms (64-bit):
+
+| OS | Architectures |
+|---|---|
+| Linux (glibc) | x86_64, aarch64 |
+| macOS | x86_64, aarch64 (Apple Silicon) |
+| Windows | x86_64 |
+
+Always launch with `--enable-native-access=ALL-UNNAMED` for a class-path application.
+The loader tries `-Dricemath.cgt.lib=/absolute/path/to/library`, then
+`RICEMATH_CGT_LIB`, then `native/<os>-<arch>/<filename>` inside the jar,
 then the system library path. A failed candidate falls through to the next place.
-A jar may hold a native file at `com/ricemath/cgt/native/<filename>` or at
-`com/ricemath/cgt/native/<os>-<arch>/<filename>`. The OS is the lower-case
-`os.name`, with each run of non-letter or non-digit characters replaced by `-`;
-the architecture is `os.arch`. A packed file is extracted to a temporary file
-and removed when the JVM exits.
-Always launch with `--enable-native-access=ALL-UNNAMED`.
+`amd64` maps to `x86_64`, and `arm64` maps to `aarch64`.
+The file is `libricemath_cgt_capi.so`, `libricemath_cgt_capi.dylib`, or
+`ricemath_cgt_capi.dll`. Extraction uses a private temporary directory for this JVM.
+The JVM unloads the library and removes the directory at shutdown.
+A missing library error names the platform and the `ricemath.cgt.lib` property.
+On another platform, build the matching C library and set that property.
+
+To build locally without Maven downloads, build the C library with
+`cargo build --offline --locked --release -j 2 -p ricemath-cgt-capi`.
+Stage it under `target/java/resources/native/<os>-<arch>/`, then run
+`bash java/pack.sh target/java/resources`. This creates `target/java/ricemath-cgt.jar`.
+The offline gate also builds and tests a jar for its host.
+
+The Maven workflow builds all five native platforms, combines them in one jar,
+and replays that jar on each runner. A manual run builds and tests only.
+Only a `v<version>` tag can publish, through the `maven-central` environment.
+The environment needs `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+`MAVEN_GPG_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
+A version already on Maven Central is skipped. No credentials are part of the jar.
 
 ## Example
 
@@ -57,8 +81,8 @@ public class Example {
 On Linux, compile and run it with:
 
 ```sh
-javac --release 22 -cp target/ricemath-cgt.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.cgt.lib="$PWD/target/release/libricemath_cgt_capi.so" -cp target/ricemath-cgt.jar:. Example
+javac --release 22 -cp target/java/ricemath-cgt.jar Example.java
+java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath-cgt.jar:. Example
 ```
 
 On Windows, use `;` between class path entries. The output is:
