@@ -68,9 +68,11 @@ elif response in ("404", "503"):
     result = patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("test", int(response), "test", {}, None))
 else:
     result = patch("urllib.request.urlopen", return_value=contextlib.nullcontext(io.BytesIO()))
-with result as request:
+output = io.StringIO()
+with result as request, patch("builtins.open", return_value=contextlib.nullcontext(output)):
     runpy.run_path("java/central-status.py", run_name="__main__")
     request.assert_called_once()
+print(output.getvalue())
 `;
     const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
     assert.ifError(result.error);
