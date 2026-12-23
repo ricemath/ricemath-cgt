@@ -85,38 +85,40 @@ static ulong[] Call(string name, ulong[] a)
             return SD(Cgt.SimplestBetween(Num(a[0]) == 0 ? null : Dy(a, 1), Num(a[3]) == 0 ? null : Dy(a, 4)));
         case "subtraction_period": return SP(Cgt.SubtractionPeriod(Ints(a, 0)));
         case "octal_period":
-        {
-            var o = new uint[Num(a[0])];
-            var p = Cgt.OctalPeriod(Txt(a), o);
-            return Cat(Flag(p.Found), SP(p), Grundy(o));
-        }
-        case "octal_grundy": case "hex_grundy": case "subtraction_grundy":
-        {
-            var o = new uint[Num(a[0])];
-            if (name == "subtraction_grundy") Cgt.SubtractionGrundy(Ints(a, 1), o);
-            else if (name == "octal_grundy") Cgt.OctalGrundy(Txt(a), o);
-            else Cgt.HexGrundy(Txt(a), o);
-            return Grundy(o);
-        }
+            {
+                var o = new uint[Num(a[0])];
+                var p = Cgt.OctalPeriod(Txt(a), o);
+                return Cat(Flag(p.Found), SP(p), Grundy(o));
+            }
+        case "octal_grundy":
+        case "hex_grundy":
+        case "subtraction_grundy":
+            {
+                var o = new uint[Num(a[0])];
+                if (name == "subtraction_grundy") Cgt.SubtractionGrundy(Ints(a, 1), o);
+                else if (name == "octal_grundy") Cgt.OctalGrundy(Txt(a), o);
+                else Cgt.HexGrundy(Txt(a), o);
+                return Grundy(o);
+            }
         case "sign_expansion":
-        {
-            var o = new sbyte[Num(a[2])];
-            var n = Cgt.SignExpansion(Dy(a, 0), o);
-            return o.Take(n).Select(x => Slot(x)).ToArray();
-        }
+            {
+                var o = new sbyte[Num(a[2])];
+                var n = Cgt.SignExpansion(Dy(a, 0), o);
+                return o.Take(n).Select(x => Slot(x)).ToArray();
+            }
         case "canonical_options":
-        {
-            var o = Cgt.CanonicalOptions(Dy(a, 0));
-            return Cat([Slot(o.HasLeft ? 1 : 0), Slot(o.HasRight ? 1 : 0)], SD(o.Left), SD(o.Right));
-        }
+            {
+                var o = Cgt.CanonicalOptions(Dy(a, 0));
+                return Cat([Slot(o.HasLeft ? 1 : 0), Slot(o.HasRight ? 1 : 0)], SD(o.Left), SD(o.Right));
+            }
         case "thermograph_of_number":
-        {
-            var g = Cgt.ThermographOfNumber(Dy(a, 0));
-            var parts = new List<ulong[]> { SD(g.Mast), SD(g.Temperature), new ulong[] { Slot(g.Left.Length), Slot(g.Right.Length) } };
-            foreach (var w in new[] { g.Left, g.Right })
-                foreach (var pt in w) { parts.Add(SD(pt.Temperature)); parts.Add(SD(pt.Value)); }
-            return Cat(parts.ToArray());
-        }
+            {
+                var g = Cgt.ThermographOfNumber(Dy(a, 0));
+                var parts = new List<ulong[]> { SD(g.Mast), SD(g.Temperature), new ulong[] { Slot(g.Left.Length), Slot(g.Right.Length) } };
+                foreach (var w in new[] { g.Left, g.Right })
+                    foreach (var pt in w) { parts.Add(SD(pt.Temperature)); parts.Add(SD(pt.Value)); }
+                return Cat(parts.ToArray());
+            }
         case "wythoff_pair": { var p = Cgt.WythoffPair(a[0]); return [p.A, p.B]; }
         case "wythoff_winning_move": { var p = Cgt.WythoffWinningMove(a[0], a[1]); return [Slot(p.Found ? 1 : 0), p.A, p.B]; }
         case "is_wythoff_p_position": return Flag(Cgt.IsWythoffPPosition(a[0], a[1]));
