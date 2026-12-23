@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay program as csharp/tests, run against the packed RiceMath.Cgt package.
+       Pass -p:PackageVersion=<version> and -p:RestoreSources=<folder of the .nupkg>. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Cgt.Tests</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Cgt" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>

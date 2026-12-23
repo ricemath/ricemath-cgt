@@ -353,6 +353,36 @@ dotnet target/csharp/bin/RiceMath.Cgt.Tests/Release/net10.0/RiceMath.Cgt.Tests.d
   capi/include/ricemath_cgt.h csharp/README.md
 test -z "$(git ls-files csharp | grep -E '(^|/)(obj|bin)/')" || fail "build output of csharp/ is tracked"
 
+step "C#: pack the NuGet package for this platform and replay against it from a local folder"
+cs_version=$(sed -n '0,/^version = "\(.*\)"/s//\1/p' Cargo.toml)
+cs_rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
+test -n "$cs_rid" || fail "cannot read the .NET runtime identifier"
+rm -rf target/csharp/native-stage target/csharp/nupkg target/csharp/package-source
+mkdir -p "target/csharp/native-stage/runtimes/$cs_rid/native" target/csharp/nupkg target/csharp/package-source
+cp target/release/libricemath_cgt_capi.so "target/csharp/native-stage/runtimes/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.Cgt.csproj -c Release "$CS_SOURCE" -p:NativeStage="$PWD/target/csharp/native-stage" -o target/csharp/nupkg
+cs_pkg="target/csharp/nupkg/RiceMath.Cgt.$cs_version.nupkg"
+test -f "$cs_pkg" || fail "package version is not the version of Cargo.toml ($cs_version)"
+python3 - "$cs_pkg" "$cs_version" "$cs_rid" <<'PY'
+import re, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+names = z.namelist()
+spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for want in ("<id>RiceMath.Cgt</id>", f"<version>{sys.argv[2]}</version>", "<readme>README.md</readme>",
+             'type="expression">MIT OR Apache-2.0<', "https://ricemath.com", "<repository ", "<description>"):
+    assert want in spec, f"nuspec lacks {want}"
+assert "<dependency " not in spec.replace('<dependencies>', ''), "package has a dependency"
+assert "README.md" in names
+assert f"runtimes/{sys.argv[3]}/native/libricemath_cgt_capi.so" in names, "native library missing"
+assert any(n.endswith("RiceMath.Cgt.xml") for n in names), "XML documentation missing"
+PY
+cp "$cs_pkg" target/csharp/package-source/
+dotnet build csharp/package-tests/RiceMath.Cgt.PackageTests.csproj -c Release \
+  "-p:RestoreSources=$PWD/target/csharp/package-source" "-p:PackageVersion=$cs_version" \
+  -p:RestorePackagesPath="$PWD/target/csharp/package-cache" -warnaserror
+env -u RICEMATH_CGT_LIB dotnet target/csharp/bin/RiceMath.Cgt.PackageTests/Release/net10.0/RiceMath.Cgt.Tests.dll \
+  - target/java/fixture_results.tsv capi/include/ricemath_cgt.h csharp/README.md
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
