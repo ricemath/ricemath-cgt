@@ -41,18 +41,28 @@ final class Native {
                 catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
             }
         }
-        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-            .replaceAll("[^a-z0-9]+", "-") + "-" + System.getProperty("os.arch");
-        for (String resource : new String[]{"/com/ricemath/cgt/native/" + platform + "/" + filename,
-                "/com/ricemath/cgt/native/" + filename}) {
-            try (var in = Native.class.getResourceAsStream(resource)) {
-                if (in == null) continue;
-                Path copy = Files.createTempFile("ricemath-cgt-", "-" + filename);
-                copy.toFile().deleteOnExit();
-                Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(copy, Arena.global());
-            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
-        }
+        String platform = NativePlatform.name(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = "/native/" + platform + "/" + filename;
+        try (var in = Native.class.getResourceAsStream(resource)) {
+            if (in != null) {
+                Path directory = privateDirectory();
+                Path copy = directory.resolve(filename);
+                Arena lifetime = Arena.ofShared();
+                try {
+                    Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
+                    SymbolLookup lookup = SymbolLookup.libraryLookup(copy, lifetime);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        lifetime.close(); // Unload before deleting, including on Windows.
+                        remove(copy, directory);
+                    }, "ricemath-cgt-native-cleanup"));
+                    return lookup;
+                } catch (IOException | RuntimeException | UnsatisfiedLinkError e) {
+                    lifetime.close();
+                    remove(copy, directory);
+                    throw e;
+                }
+            }
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         for (String directory : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
             if (directory.isBlank()) continue;
             try { return SymbolLookup.libraryLookup(Path.of(directory, filename), Arena.global()); }
@@ -60,10 +70,44 @@ final class Native {
         }
         try { return SymbolLookup.libraryLookup(filename, Arena.global()); }
         catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
-        var error = new UnsatisfiedLinkError("Cannot load " + filename
+        var error = new UnsatisfiedLinkError("Cannot load " + filename + " for platform " + platform
+            + " (jar resource " + resource + ")"
             + "; set -Dricemath.cgt.lib=/path/" + filename + " or RICEMATH_CGT_LIB");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    private static Path privateDirectory() throws IOException {
+        Path directory = Files.createTempDirectory("ricemath-cgt-");
+        try {
+            var posix = Files.getFileAttributeView(directory, java.nio.file.attribute.PosixFileAttributeView.class);
+            if (posix != null) {
+                posix.setPermissions(java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+            } else {
+                var acl = Files.getFileAttributeView(directory, java.nio.file.attribute.AclFileAttributeView.class);
+                if (acl == null) throw new IOException("Cannot restrict native temporary directory permissions");
+                var entry = java.nio.file.attribute.AclEntry.newBuilder()
+                    .setType(java.nio.file.attribute.AclEntryType.ALLOW).setPrincipal(acl.getOwner())
+                    .setPermissions(java.util.EnumSet.allOf(java.nio.file.attribute.AclEntryPermission.class))
+                    .setFlags(java.nio.file.attribute.AclEntryFlag.FILE_INHERIT,
+                        java.nio.file.attribute.AclEntryFlag.DIRECTORY_INHERIT).build();
+                acl.setAcl(java.util.List.of(entry));
+            }
+            return directory;
+        } catch (IOException | RuntimeException e) {
+            Files.deleteIfExists(directory);
+            throw e;
+        }
+    }
+
+    private static void remove(Path copy, Path directory) {
+        try {
+            Files.deleteIfExists(copy);
+            Files.deleteIfExists(directory);
+        } catch (IOException e) {
+            directory.toFile().deleteOnExit();
+            copy.toFile().deleteOnExit();
+        }
     }
 
     // FFM access is intentional; callers enable native access when launching Java.
