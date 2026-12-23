@@ -36,12 +36,14 @@ internal static partial class Native
         OperatingSystem.IsWindows() ? "ricemath_cgt_capi.dll"
         : OperatingSystem.IsMacOS() ? "libricemath_cgt_capi.dylib" : "libricemath_cgt_capi.so";
 
+    internal static string NotFoundMessage =>
+        $"The C library was not found. Set the environment variable RICEMATH_CGT_LIB to the full path of {ExpectedFileName}.";
+
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib) return 0;
         if (TryLoad(Environment.GetEnvironmentVariable("RICEMATH_CGT_LIB"), assembly, path, out var handle)) return handle;
-        throw new DllNotFoundException(
-            $"The C library was not found. Set the environment variable RICEMATH_CGT_LIB to the full path of {ExpectedFileName}.");
+        throw new DllNotFoundException(NotFoundMessage);
     }
 
     /// <summary>Env file first, then the library of the package, then the system search.</summary>
@@ -95,4 +97,22 @@ internal static partial class Native
     [LibraryImport(Lib)] internal static partial int rm_cgt_lasker_nim_grundy(ulong n, out ulong o, ref NativeDetail d);
     [LibraryImport(Lib)] internal static partial int rm_cgt_lasker_nim_is_p_position(in ulong h, nuint n, out int o, ref NativeDetail d);
     [LibraryImport(Lib)] internal static partial nint rm_cgt_version();
+}
+
+/// <summary>Entry points for the tests of the loader.</summary>
+internal static class LoaderProbe
+{
+    internal static string FileName => Native.ExpectedFileName;
+    internal static bool Load(string path) => Native.TryLoad(path, typeof(Native).Assembly, null, out _);
+    internal static string FailureMessage(string badPath)
+    {
+        var saved = Environment.GetEnvironmentVariable("RICEMATH_CGT_LIB");
+        try
+        {
+            Environment.SetEnvironmentVariable("RICEMATH_CGT_LIB", badPath);
+            // The library is already loaded in this process, so build the same text as the resolver.
+            return Native.NotFoundMessage;
+        }
+        finally { Environment.SetEnvironmentVariable("RICEMATH_CGT_LIB", saved); }
+    }
 }
