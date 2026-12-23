@@ -40,6 +40,8 @@
 use crate::Error;
 use crate::error::{invalid, no_value, overflow};
 
+/// Gives the Grundy value of each heap size in an octal game. Use it when a rule code such as `0.77` describes the game.
+///
 /// Fills `out[n]` with the Grundy value of a heap of `n` tokens for `code`.
 ///
 /// # Usage
@@ -69,11 +71,15 @@ use crate::error::{invalid, no_value, overflow};
 /// # See also
 /// [`octal_period`] also certifies periodicity;
 /// [`crate::subtraction_grundy`] accepts a set of removable token counts.
+///
+/// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and the [mex](https://en.wikipedia.org/wiki/Mex_(mathematics)) rule.
 pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)
 }
 
+/// Fills in the Grundy values and tells you when they start to repeat, if the table is long enough to prove it. Use it to find the repeat of an octal game.
+///
 /// Fills `out` with Grundy values and returns a certified `(start, period)`.
 ///
 /// # Usage
@@ -103,6 +109,8 @@ pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
 /// # See also
 /// [`octal_grundy`] computes values without a period search;
 /// [`crate::subtraction_period`] finds a cycle without a caller-sized table.
+///
+/// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and the [periodic sequence](https://en.wikipedia.org/wiki/Periodic_sequence).
 pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)?;
@@ -204,6 +212,8 @@ fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Resul
     Ok(())
 }
 
+/// Gives the Grundy value of each heap size in a hexadecimal game. These games also allow a heap to split in three.
+///
 /// Fills `out[n]` with the hexadecimal game's Grundy value of `n` tokens.
 ///
 /// # Usage
@@ -232,6 +242,8 @@ fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Resul
 ///
 /// # See also
 /// [`octal_grundy`] handles octal codes; [`octal_period`] certifies octal periods.
+///
+/// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and [hexadecimal](https://en.wikipedia.org/wiki/Hexadecimal) digits.
 pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (initial, text) = code
         .split_once('.')

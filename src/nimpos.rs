@@ -40,6 +40,8 @@ fn nim_sum(heaps: &[u64]) -> u64 {
     heaps.iter().fold(0, |s, &h| s ^ h)
 }
 
+/// Tells you which heap to reduce, and to what size, so that you win at nim. Use it when it is your turn and the last token wins.
+///
 /// A winning move of nim, as the index of the heap and its new size.
 ///
 /// # Usage
@@ -58,6 +60,8 @@ fn nim_sum(heaps: &[u64]) -> u64 {
 /// # See also
 /// [`misere_nim_is_p_position`] tests misere play;
 /// [`moore_nim_is_p_position`] tests play allowing several heaps per move.
+///
+/// See [nim](https://en.wikipedia.org/wiki/Nim) and the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
 #[must_use]
 pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
     let s = nim_sum(heaps);
@@ -68,6 +72,8 @@ pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
         .find_map(|(i, &h)| (h ^ s < h).then_some((i, h ^ s)))
 }
 
+/// Tells you if the player to move loses at nim when the last token loses. Use it for the misere rule.
+///
 /// Whether the position is a P-position of misere nim (the player who takes the last token
 /// loses), by Bouton's rule.
 ///
@@ -88,6 +94,8 @@ pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
 /// # See also
 /// [`nim_winning_move`] finds a normal-play move;
 /// [`moore_nim_is_p_position`] tests the multiple-heap variant.
+///
+/// The rule is due to [Bouton](https://en.wikipedia.org/wiki/Charles_L._Bouton); see [nim](https://en.wikipedia.org/wiki/Nim).
 #[must_use]
 pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
     let s = nim_sum(heaps);
@@ -99,6 +107,8 @@ pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
     }
 }
 
+/// Tells you if the player to move loses at Moore's nim, where a move takes tokens from up to `k` heaps at once.
+///
 /// Whether the position is a P-position of Moore's `Nim_k`, where a move takes tokens from
 /// at least 1 and at most `k` heaps.
 ///
@@ -125,6 +135,8 @@ pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
 /// # See also
 /// [`nim_winning_move`] handles one heap per move;
 /// [`misere_nim_is_p_position`] tests last-token-loses play.
+///
+/// See [nim](https://en.wikipedia.org/wiki/Nim).
 pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
     if k == 0 {
         return Err(invalid("k", "k must be at least 1"));
@@ -137,6 +149,8 @@ pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
     }))
 }
 
+/// Tells you which move wins at staircase nim, where a move takes coins from a step to the step below.
+///
 /// A winning move of staircase nim, as the index of the step and the number of coins moved.
 ///
 /// # Usage
@@ -156,6 +170,8 @@ pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
 /// # See also
 /// [`nim_winning_move`] gives the move of plain nim;
 /// [`lasker_nim_is_p_position`] tests the split variant.
+///
+/// See [nim](https://en.wikipedia.org/wiki/Nim).
 #[must_use]
 pub fn staircase_nim_winning_move(coins: &[u64]) -> Option<(usize, u64)> {
     // Only the coins on odd steps (even indexes) form the nim heaps.
@@ -187,6 +203,8 @@ fn lasker_value(n: u64) -> u128 {
     }
 }
 
+/// Gives the Grundy value of one heap in Lasker's nim, where a move takes tokens or splits a heap in two.
+///
 /// The Grundy value of a heap of Lasker's nim (a move removes tokens from a heap or splits
 /// it into two nonempty heaps).
 ///
@@ -208,11 +226,15 @@ fn lasker_value(n: u64) -> u128 {
 /// # See also
 /// [`lasker_nim_is_p_position`] tests a whole position;
 /// [`staircase_nim_winning_move`] handles staircase nim.
+///
+/// See the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
 #[must_use]
 pub fn lasker_nim_grundy(n: u64) -> u64 {
     u64::try_from(lasker_value(n)).unwrap_or(u64::MAX)
 }
 
+/// Tells you if the player to move loses at Lasker's nim. Use it to check a whole position.
+///
 /// Whether the position is a P-position of Lasker's nim.
 ///
 /// # Usage
@@ -231,6 +253,8 @@ pub fn lasker_nim_grundy(n: u64) -> u64 {
 /// # See also
 /// [`lasker_nim_grundy`] gives the value of one heap;
 /// [`nim_winning_move`] handles plain nim.
+///
+/// See the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
 #[must_use]
 pub fn lasker_nim_is_p_position(heaps: &[u64]) -> bool {
     heaps.iter().fold(0, |s, &h| s ^ lasker_value(h)) == 0

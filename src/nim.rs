@@ -33,6 +33,8 @@ fn product(a: u64, b: u64, bits: u32) -> u64 {
     ((mid ^ lo) << h) ^ lo ^ product(hi, 1_u64 << (h - 1), h)
 }
 
+/// Multiplies two nimbers by the nimber rules. Use it when you work with Grundy values and need their nim product.
+///
 /// The nim product `a (x) b` of two nimbers below `2^64`.
 ///
 /// The product is commutative and associative, distributes over the nim sum `^`, has the
@@ -59,11 +61,15 @@ fn product(a: u64, b: u64, bits: u32) -> u64 {
 /// # See also
 ///
 /// [`nim_square`] squares one nimber; [`nim_inverse`] finds a multiplicative inverse.
+///
+/// The nimbers below `2^64` with XOR and this product form a [finite field](https://en.wikipedia.org/wiki/Finite_field); see also [nimbers](https://en.wikipedia.org/wiki/Nimber).
 #[must_use]
 pub fn nim_product(a: u64, b: u64) -> u64 {
     product(a, b, 64)
 }
 
+/// Gives the nim product of a nimber with itself. Use it when you need `a` times `a` under the nimber rules.
+///
 /// The nim square `a (x) a`.
 ///
 /// The square is additive (`(a ^ b)` squared is the nim sum of the squares), so it is a
@@ -86,11 +92,15 @@ pub fn nim_product(a: u64, b: u64) -> u64 {
 /// # See also
 ///
 /// [`nim_product`] multiplies distinct operands; [`crate::nim_sqrt`] reverses squaring.
+///
+/// The map is the [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism) of the nimber field.
 #[must_use]
 pub fn nim_square(a: u64) -> u64 {
     product(a, a, 64)
 }
 
+/// Multiplies a nimber by itself `e` times under the nimber rules. Use it for repeated nimber products.
+///
 /// The nim power `a^e` (the nim product of `e` factors `a`; `a^0 = 1`, also for `a = 0`).
 ///
 /// Method: square and multiply over the bits of `e`, from the lowest bit.
@@ -113,6 +123,8 @@ pub fn nim_square(a: u64) -> u64 {
 /// # See also
 ///
 /// [`nim_square`] squares; [`nim_inverse`] inverts; [`crate::nim_order`] finds the least exponent giving 1.
+///
+/// The method is [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
 #[must_use]
 pub fn nim_power(a: u64, e: u64) -> u64 {
     let (mut base, mut e, mut r) = (a, e, 1_u64);
@@ -126,6 +138,8 @@ pub fn nim_power(a: u64, e: u64) -> u64 {
     r
 }
 
+/// Finds the nimber that gives 1 when you multiply it with `a`. Use it to divide in nimber arithmetic.
+///
 /// The nim inverse `1 / a`: the nimber `x` with `a (x) x = 1`.
 ///
 /// Method: `a^(2^64 - 2)` (the group of the nonzero nimbers has `2^64 - 1` elements).
@@ -153,6 +167,8 @@ pub fn nim_power(a: u64, e: u64) -> u64 {
 /// # See also
 ///
 /// [`nim_product`] checks the inverse identity; [`nim_power`] computes general powers.
+///
+/// See the [multiplicative inverse](https://en.wikipedia.org/wiki/Multiplicative_inverse).
 pub fn nim_inverse(a: u64) -> Result<u64, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no inverse"));

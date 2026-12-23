@@ -25,6 +25,8 @@ const fn edge_sign(blue_edge: bool) -> i64 {
     if blue_edge { 1 } else { -1 }
 }
 
+/// Gives the value of a stalk of blue and red edges. Blue edges help the left player. Red edges help the right player.
+///
 /// The value of a Blue-Red Hackenbush string, by Berlekamp's rule.
 ///
 /// `blue[i]` is `true` for a blue (Left) edge and `false` for a red (Right) edge.
@@ -57,6 +59,8 @@ const fn edge_sign(blue_edge: bool) -> i64 {
 /// # See also
 ///
 /// [`green_tree_value`] evaluates green trees; [`crate::from_sign_expansion`] reads surreal signs.
+///
+/// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush).
 pub fn blue_red_string_value(blue: &[bool]) -> Result<Dyadic, Error> {
     let Some(&first) = blue.first() else {
         return Ok(Dyadic::ZERO);
@@ -100,6 +104,8 @@ fn check_parents(parent: &[u32]) -> Result<(), Error> {
     Ok(())
 }
 
+/// Gives the nimber of a green tree. Both players may cut any edge of a green tree. Use it to find who wins.
+///
 /// The nimber of a Green Hackenbush tree, by the colon principle.
 ///
 /// `parent` lists one edge per entry. Vertex 0 is the ground. Vertex `i` (`i` from 1
@@ -133,6 +139,8 @@ fn check_parents(parent: &[u32]) -> Result<(), Error> {
 /// # See also
 ///
 /// [`blue_red_string_value`] evaluates coloured stalks; [`crate::nim_product`] multiplies resulting nimbers.
+///
+/// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush) and the [tree](https://en.wikipedia.org/wiki/Tree_(graph_theory)).
 pub fn green_tree_value(parent: &[u32]) -> Result<u64, Error> {
     check_parents(parent)?;
     let mut val = [0_u64; VERTICES];
@@ -233,6 +241,8 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
         vertex = parent;
     }
 }
+/// Gives the nimber of a green drawing that may have loops and cycles. Use it when the picture is not a tree.
+///
 /// The nimber of a Green Hackenbush graph by fusion, using fixed stack arrays.
 /// An iterative edge-indexed low-link walk finds bridges. Non-bridge endpoints
 /// fuse into classes with value `(loops mod 2) xor XOR_children(value + 1)`.
@@ -254,6 +264,8 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
 ///
 /// # See also
 /// [`green_tree_value`] accepts rooted trees as parent lists.
+///
+/// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush) and the [bridge](https://en.wikipedia.org/wiki/Bridge_(graph_theory)) of a graph.
 pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
     if edges.len() > MAX_EDGES || edges.iter().any(|&(u, v)| u > 256 || v > 256) {
         return Err(invalid(
