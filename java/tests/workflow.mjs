@@ -82,3 +82,39 @@ with tempfile.TemporaryDirectory() as temporary:
     assert.ok((result.stdout + result.stderr).includes(expectedText), result.stdout + result.stderr);
   });
 }
+
+for (const mode of ['complete', 'missing', 'empty', 'extra']) {
+  test(`Native resource set rejects incomplete artifacts: ${mode}`, () => {
+    const program = `
+import os
+import runpy
+import tempfile
+from pathlib import Path
+script = Path("java/check-native-set.py").resolve()
+mode = ${JSON.stringify(mode)}
+with tempfile.TemporaryDirectory() as temporary:
+    os.chdir(temporary)
+    root = Path("java/src/main/resources/native")
+    names = [
+        "linux-x86_64/libricemath_cgt_capi.so",
+        "linux-aarch64/libricemath_cgt_capi.so",
+        "macos-x86_64/libricemath_cgt_capi.dylib",
+        "macos-aarch64/libricemath_cgt_capi.dylib",
+        "windows-x86_64/ricemath_cgt_capi.dll",
+    ]
+    if mode == "missing":
+        names.pop()
+    if mode == "extra":
+        names.append("other/library")
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"" if mode == "empty" else b"test-library")
+    runpy.run_path(str(script), run_name="__main__")
+`;
+    const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, mode === 'complete' ? 0 : 1, result.stdout + result.stderr);
+    assert.match(result.stdout + result.stderr, mode === 'complete' ? /all five platforms/ : /mismatch|Empty/);
+  });
+}

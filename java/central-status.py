@@ -3,7 +3,6 @@ import os
 import tomllib
 import urllib.error
 import urllib.request
-
 from pathlib import Path
 
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]

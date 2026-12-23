@@ -335,6 +335,7 @@ require_tool javac
 require_tool java
 require_tool javadoc
 require_tool jar
+ruff check --config tools/lint/ruff-baseline.toml java/*.py
 mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
 bash java/check.sh target/java/fixture_results.tsv
