@@ -8,13 +8,16 @@ var failures = new List<string>();
 void Check(bool ok, string what) { if (!ok) failures.Add(what); }
 
 if (args.Length != 4) { Console.Error.WriteLine("usage: tests <library> <results.tsv> <header> <readme>"); return 2; }
-Environment.SetEnvironmentVariable("RICEMATH_CGT_LIB", Path.GetFullPath(args[0]));
+// The library argument "-" is the package mode: no library variable is set and the package supplies the library.
+var packageMode = args[0] == "-";
+if (!packageMode) Environment.SetEnvironmentVariable("RICEMATH_CGT_LIB", Path.GetFullPath(args[0]));
 
 Coverage(args[2], args[3]);
 var rows = Replay(args[1]);
 ErrorDetail();
 Threads(args[1]);
-Loader(args[0]);
+if (!packageMode) Loader(args[0]);
+else Check(Environment.GetEnvironmentVariable("RICEMATH_CGT_LIB") is null, "package mode: library variable must be unset");
 
 foreach (var f in failures.Take(20)) Console.Error.WriteLine("FAIL: " + f);
 Console.WriteLine(failures.Count == 0 ? $"C# tests: PASS ({rows} replay rows)" : $"C# tests: {failures.Count} FAILED");
