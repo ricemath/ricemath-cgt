@@ -95,7 +95,7 @@ fn check_nuget(w: &str) -> Result<(), String> {
         return Err("missing v* tag or manual trigger".into());
     }
     for line in w.lines().filter(|l| l.contains("uses:")) {
-        let spec = line.split("uses:").nth(1).unwrap().trim();
+        let spec = line.split("uses:").nth(1).ok_or("no uses spec")?.trim();
         if spec.starts_with("ricemath/") {
             return Err(format!("uses a workflow of another repository: {line}"));
         }
