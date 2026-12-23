@@ -12,12 +12,14 @@ test('Maven publication requires a v tag and the protected environment', () => {
   assert.match(publish, /needs: \[assemble, replay\]/);
   assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
   assert.match(publish, /environment: maven-central/);
-  assert.match(publish, /GITHUB_REF_NAME.*version/);
+  assert.match(publish, /run: python3 java\/central-status\.py/);
+  const status = readFileSync("java/central-status.py", "utf8");
+  assert.match(status, /GITHUB_REF_NAME.*version/);
   assert.match(publish, /MAVEN_CENTRAL_USERNAME/);
   assert.match(publish, /MAVEN_CENTRAL_PASSWORD/);
   assert.match(publish, /MAVEN_GPG_KEY/);
   assert.match(publish, /Missing Maven Central secret:/);
-  assert.match(publish, /already exists on Maven Central/);
+  assert.match(status, /already exists on Maven Central/);
   assert.match(publish, /if: steps.central.outputs.exists != 'true'/);
   assert.doesNotMatch(workflow.slice(0, workflow.indexOf('\n  publish:')), /mvn.*deploy/);
 });
