@@ -1,0 +1,191 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            library: libricemath_cgt_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            library: libricemath_cgt_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            library: libricemath_cgt_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            library: libricemath_cgt_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            library: ricemath_cgt_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build on the native runner and stage the library
+        env:
+          TARGET: ${{ matrix.target }}
+          PLATFORM: ${{ matrix.platform }}
+          LIBRARY: ${{ matrix.library }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          cargo build --offline --locked --release -j 2 --target "$TARGET" -p ricemath-cgt-capi
+          mkdir -p "staging/native/$PLATFORM"
+          cp "target/$TARGET/release/$LIBRARY" "staging/native/$PLATFORM/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.platform }}
+          path: staging/native
+          if-no-files-found: error
+
+  assemble:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash java/select-jdk.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Validate metadata, native set and build main, sources and Javadoc jars
+        run: |
+          python3 java/check-native-set.py
+          mvn -B -f java/pom.xml package
+          mkdir -p target/java/test
+          javac --release 22 -Xlint:all -Werror -cp java/target/classes -d target/java/test java/src/test/java/com/ricemath/cgt/*.java
+          java -cp java/target/classes:target/java/test com.ricemath.cgt.PackagingTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash java/select-jdk.sh
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: java/target
+      - name: Replay from the combined jar with no native override
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          jar="java/target/ricemath-cgt-$version.jar"
+          mkdir -p target/java/test
+          javac --release 22 -Xlint:all -Werror -cp "$jar" -d target/java/test java/src/test/java/com/ricemath/cgt/*.java
+          cargo run --locked -j 2 --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          cp_path="$jar${separator}target/java/test"
+          unset RICEMATH_CGT_LIB JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.ReplayTest target/java/fixture_results.tsv
+          java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.BindingTest
+          java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.ExtractionTest
+          java --enable-native-access=ALL-UNNAMED -Dos.arch=not-packaged -Djava.library.path= -cp "$cp_path" com.ricemath.cgt.LoaderTest failure
+
+  publish:
+    needs: [assemble, replay]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash java/select-jdk.sh
+      - name: Check tag and skip a version already on Maven Central
+        id: central
+        run: python3 java/central-status.py
+      - name: Require the publishing and signing secrets
+        if: steps.central.outputs.exists != 'true'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!name}" ]; then echo "Missing Maven Central secret: $name" >&2; exit 1; fi
+          done
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.exists != 'true'
+        with:
+          name: java-jars
+          path: verified
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.central.outputs.exists != 'true'
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Sign, confirm the replayed jar and publish to Maven Central
+        if: steps.central.outputs.exists != 'true'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          mvn -B -f java/pom.xml -Pcentral verify
+          cmp "verified/ricemath-cgt-$version.jar" "java/target/ricemath-cgt-$version.jar"
+          # Maven resolves environment references; no credential file is written.
+          mvn -B -f java/pom.xml -Pcentral --settings <(cat <<'XML'
+          <settings><servers><server><id>central</id>
+          <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+          <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+          </server></servers></settings>
+          XML
+          ) deploy
