@@ -11,7 +11,9 @@ EXPECTED = {
 root = Path("java/src/main/resources/native")
 actual = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
 if actual != EXPECTED:
-    raise SystemExit(f"Native resource mismatch: missing={EXPECTED - actual}, extra={actual - EXPECTED}")
+    message = f"Native resource mismatch: missing={EXPECTED - actual}, extra={actual - EXPECTED}"
+    raise SystemExit(message)
 if any((root / name).stat().st_size == 0 for name in EXPECTED):
-    raise SystemExit("Empty native library resource")
+    message = "Empty native library resource"
+    raise SystemExit(message)
 print("Maven native resources: all five platforms present")

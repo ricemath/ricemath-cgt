@@ -55,24 +55,26 @@ import io
 import os
 import runpy
 import tomllib
+import tempfile
 import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
 response = ${JSON.stringify(String(response))}
 os.environ["GITHUB_REF_NAME"] = "wrong" if response == "wrong-tag" else f"v{version}"
-os.environ["GITHUB_OUTPUT"] = "/dev/stdout"
 if response == "timeout":
     result = patch("urllib.request.urlopen", side_effect=urllib.error.URLError("unavailable"))
 elif response in ("404", "503"):
     result = patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("test", int(response), "test", {}, None))
 else:
     result = patch("urllib.request.urlopen", return_value=contextlib.nullcontext(io.BytesIO()))
-output = io.StringIO()
-with result as request, patch("builtins.open", return_value=contextlib.nullcontext(output)):
-    runpy.run_path("java/central-status.py", run_name="__main__")
-    request.assert_called_once()
-print(output.getvalue())
+with tempfile.TemporaryDirectory() as temporary:
+    output = Path(temporary) / "output"
+    os.environ["GITHUB_OUTPUT"] = str(output)
+    with result as request:
+        runpy.run_path("java/central-status.py", run_name="__main__")
+        request.assert_called_once()
+    print(output.read_text())
 `;
     const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
     assert.ifError(result.error);
