@@ -73,6 +73,8 @@ fn sqrt_five_square(v: u64) -> Option<u128> {
     }
 }
 
+/// Gives the `k`-th losing position of Wythoff's game. Use it to list all losing positions in order.
+///
 /// Returns the ordered P-position `(a_k, b_k)` with `a_k = floor(k*phi)`
 /// and `b_k = a_k + k`. Every `u64` index is valid, including zero.
 ///
@@ -100,6 +102,8 @@ fn sqrt_five_square(v: u64) -> Option<u128> {
 /// # See also
 /// - [`is_wythoff_p_position`] tests a supplied pair of heaps.
 /// - [`wythoff_winning_move`] finds a move to a P-position from existing heaps.
+///
+/// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game) and the [golden ratio](https://en.wikipedia.org/wiki/Golden_ratio).
 pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
     let root = sqrt_five_square(k).ok_or_else(overflow)?;
     let a = u128::from(k).checked_add(root).ok_or_else(overflow)? / 2;
@@ -110,6 +114,8 @@ pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
     ))
 }
 
+/// Tells you if the player to move loses at Wythoff's game. Use it to check a position.
+///
 /// Tests whether heaps `(a, b)` form a P-position, in either order.
 /// Every pair of `u64` heaps is valid; `(0, 0)` is a P-position.
 ///
@@ -131,6 +137,8 @@ pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
 /// # See also
 /// - [`wythoff_pair`] generates the ordered pair for a given index.
 /// - [`wythoff_winning_move`] returns a winning destination when one exists.
+///
+/// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game).
 #[must_use]
 pub fn is_wythoff_p_position(a: u64, b: u64) -> bool {
     let x = a.min(b);
@@ -159,6 +167,8 @@ fn consider_pair(a: u64, b: u64, k: u64, best: &mut Option<(u64, u64)>) {
     }
 }
 
+/// Tells you what heap sizes to leave so that you win at Wythoff's game.
+///
 /// Returns a winning move in the original heap order, or `None` for a
 /// P-position. Every pair of `u64` heaps is valid. The move reaches a
 /// P-position, keeping the most tokens, then the larger first heap.
@@ -181,6 +191,8 @@ fn consider_pair(a: u64, b: u64, k: u64, best: &mut Option<(u64, u64)>) {
 /// # See also
 /// - [`is_wythoff_p_position`] tests whether a position has no winning move.
 /// - [`wythoff_pair`] generates a P-position without starting from existing heaps.
+///
+/// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game).
 #[must_use]
 pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
     if is_wythoff_p_position(a, b) {

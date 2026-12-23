@@ -36,6 +36,8 @@ use crate::nim::{nim_power, nim_product, nim_square};
 
 const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
 
+/// Finds the square root of a nimber. Every nimber has exactly one root, so you can always ask.
+///
 /// The unique nimber `s` whose nim square is `a`.
 ///
 /// Every `u64` is a valid input, including zero. The inverse Frobenius map is
@@ -57,6 +59,8 @@ const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
 /// # See also
 ///
 /// [`nim_square`] reverses this map; [`nim_power`] computes other nim powers.
+///
+/// This is the inverse of the [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism).
 #[must_use]
 pub fn nim_sqrt(a: u64) -> u64 {
     let mut root = a;
@@ -66,6 +70,8 @@ pub fn nim_sqrt(a: u64) -> u64 {
     root
 }
 
+/// Reduces a nimber to one bit, 0 or 1. Use it when you study the structure of the nimber field.
+///
 /// The trace of `a` from the nimber field of size `2^64` to `GF(2)`.
 ///
 /// Every `u64` is a valid input. The result is 0 or 1: the nim sum of the
@@ -87,6 +93,8 @@ pub fn nim_sqrt(a: u64) -> u64 {
 /// # See also
 ///
 /// [`nim_square`] preserves the trace; [`nim_power`] computes individual powers.
+///
+/// See the [field trace](https://en.wikipedia.org/wiki/Field_trace).
 #[must_use]
 pub fn nim_trace(a: u64) -> u64 {
     let mut term = a;
@@ -98,6 +106,8 @@ pub fn nim_trace(a: u64) -> u64 {
     trace
 }
 
+/// Tells you how many times you must multiply a nimber by itself to get 1. Use it to learn the cycle length of a nimber.
+///
 /// The least positive exponent `n` for which the nim power `a^n` is 1.
 ///
 /// The input must be nonzero. Starting with `2^64 - 1`, remove each prime
@@ -123,6 +133,8 @@ pub fn nim_trace(a: u64) -> u64 {
 /// # See also
 ///
 /// [`nim_power`] evaluates powers; [`crate::nim_inverse`] finds the multiplicative inverse.
+///
+/// See the [multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
 pub fn nim_order(a: u64) -> Result<u64, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no multiplicative order"));
@@ -136,6 +148,8 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
     Ok(order)
 }
 
+/// Finds the exponent that turns one nimber into another. Use it when you know `base` and the target `a`, and you want the power.
+///
 /// The smallest exponent `e >= 0` with nim power `base^e = a`.
 ///
 /// Pohlig–Hellman uses sorted stack BSGS tables (at most 2589 pairs), exact
@@ -160,6 +174,8 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
 /// # See also
 ///
 /// [`nim_power`] evaluates the result; [`nim_is_primitive`] tests full order.
+///
+/// The method is the [Pohlig-Hellman algorithm](https://en.wikipedia.org/wiki/Pohlig%E2%80%93Hellman_algorithm); see the [discrete logarithm](https://en.wikipedia.org/wiki/Discrete_logarithm).
 pub fn nim_discrete_log(base: u64, a: u64) -> Result<u64, Error> {
     if base == 0 {
         return Err(invalid("base", "the logarithm base must be nonzero"));
@@ -221,6 +237,8 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
     None
 }
 
+/// Tells you if the powers of a nimber give every nonzero nimber. Use it to find a good base for [`nim_discrete_log`].
+///
 /// Whether `a` generates every nonzero nimber below `2^64`.
 ///
 /// # Usage
@@ -237,10 +255,14 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
 /// # See also
 ///
 /// [`nim_order`] gives the cycle length; [`nim_discrete_log`] recovers exponents.
+///
+/// See the [primitive element](https://en.wikipedia.org/wiki/Primitive_element_(finite_field)) of a finite field.
 #[must_use]
 pub fn nim_is_primitive(a: u64) -> bool {
     nim_order(a) == Ok(u64::MAX)
 }
+/// Multiplies two large nimbers by the nimber rules. Use it when 64 bits are not enough.
+///
 /// The nim product of any two `u128` nimbers, below `2^128`.
 /// Uses the half split of [`crate::nim`] with `h = 64` and `F = 2^64`.
 /// # Usage
@@ -264,6 +286,8 @@ pub fn nim_product_128(a: u128, b: u128) -> u128 {
     let mid = nim_product(a0 ^ a1, b0 ^ b1);
     (u128::from(mid ^ lo) << 64) ^ u128::from(lo ^ nim_product(hi, 1 << 63))
 }
+/// Gives the nim square of a large nimber. Use it when 64 bits are not enough.
+///
 /// The nim square `a (x) a` for any `u128` nimber.
 /// # Usage
 /// Square a dimensionless nimber by two half-size squares and a correction product.
@@ -280,6 +304,8 @@ pub fn nim_square_128(a: u128) -> u128 {
     let hi = nim_square(a1);
     (u128::from(hi) << 64) ^ u128::from(nim_square(a0) ^ nim_product(hi, 1 << 63))
 }
+/// Raises a large nimber to a power. Use it when 64 bits are not enough.
+///
 /// The nim power `a^e`, using square and multiply over the bits of `e`.
 /// # Usage
 /// Raise any dimensionless `u128` nimber to an integer exponent; `0^0 = 1`.
@@ -289,6 +315,8 @@ pub fn nim_square_128(a: u128) -> u128 {
 /// ```
 /// # See also
 /// [`nim_square_128`] squares; [`nim_inverse_128`] inverts nonzero nimbers.
+///
+/// The method is [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
 #[must_use]
 pub fn nim_power_128(a: u128, e: u128) -> u128 {
     let (mut base, mut exponent, mut value) = (a, e, 1);
@@ -301,6 +329,8 @@ pub fn nim_power_128(a: u128, e: u128) -> u128 {
     }
     value
 }
+/// Finds the inverse of a large nimber. Use it to divide when 64 bits are not enough.
+///
 /// The nim inverse `1 / a`, computed as `a^(2^128 - 2)`.
 /// # Usage
 /// Invert a nonzero dimensionless `u128` nimber for nim multiplication.

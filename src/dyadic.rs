@@ -38,6 +38,8 @@ impl Dyadic {
     /// The number 1.
     pub const ONE: Self = Self { num: 1, exp: 0 };
 
+    /// Makes an exact fraction `num / 2^exp`. Use it to give a number to the surreal and thermograph functions.
+    ///
     /// The dyadic rational `num / 2^exp`, reduced to lowest terms.
     ///
     /// # Usage
@@ -61,11 +63,15 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::from_int`] constructs integers; [`Self::exponent`] reads the reduced exponent.
+    ///
+    /// See the [dyadic rational](https://en.wikipedia.org/wiki/Dyadic_rational).
     pub fn new(num: i64, exp: u32) -> Result<Self, Error> {
         Self::reduce(i128::from(num), exp)
             .ok_or_else(|| invalid("exp", "the denominator in lowest terms is above 2^62"))
     }
 
+    /// Makes an exact fraction from a whole number. Use it when you have an integer and a function wants a fraction.
+    ///
     /// The integer `n`.
     ///
     /// # Usage
@@ -83,6 +89,8 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::new`] constructs fractions; [`Self::is_integer`] tests an existing value.
+    ///
+    /// See the [dyadic rational](https://en.wikipedia.org/wiki/Dyadic_rational).
     #[must_use]
     pub const fn from_int(n: i64) -> Self {
         Self { num: n, exp: 0 }

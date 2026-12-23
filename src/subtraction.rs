@@ -55,6 +55,8 @@ fn width(set: &[u32]) -> Result<usize, Error> {
     usize::try_from(previous).map_err(|_| overflow())
 }
 
+/// Gives the Grundy value of each heap size in a game where a move removes a number of tokens from a fixed list. Use it to find which heap sizes lose.
+///
 /// Fill `out[n]` with the Grundy value `G(n)` of the subtraction game.
 ///
 /// # Usage
@@ -84,6 +86,8 @@ fn width(set: &[u32]) -> Result<usize, Error> {
 /// # See also
 /// [`subtraction_period`] finds the exact preperiod and period;
 /// [`crate::octal_grundy`] also supports splitting heaps.
+///
+/// See the [subtraction game](https://en.wikipedia.org/wiki/Subtraction_game) and the [mex](https://en.wikipedia.org/wiki/Mex_(mathematics)) rule.
 pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error> {
     width(set)?;
     for n in 0..out.len() {
@@ -123,6 +127,8 @@ fn advance(set: &[u32], window: &mut [u8; 64], w: usize, steps: &mut usize) -> R
     Ok(())
 }
 
+/// Tells you when the Grundy values of a subtraction game start to repeat and how long the repeating part is. Use it to describe all heap sizes at once.
+///
 /// Return the exact preperiod `mu` and period `lambda` of the Grundy sequence.
 ///
 /// # Usage
@@ -151,6 +157,8 @@ fn advance(set: &[u32], window: &mut [u8; 64], w: usize, steps: &mut usize) -> R
 /// # See also
 /// [`subtraction_grundy`] fills a finite table;
 /// [`crate::octal_period`] requires a certificate in a caller-sized table.
+///
+/// See the [subtraction game](https://en.wikipedia.org/wiki/Subtraction_game) and the [periodic sequence](https://en.wikipedia.org/wiki/Periodic_sequence).
 pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error> {
     let w = width(set)?;
     let mut values = [0_u32; 64];

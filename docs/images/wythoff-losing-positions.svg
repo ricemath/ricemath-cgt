@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 560" width="520" height="560" role="img">
+<title>Losing positions of Wythoff's game for heaps up to 13</title>
+<desc>A grid. The horizontal axis is the size of heap one and the vertical axis is the size of heap two, both from 0 to 13. Dots mark the losing positions for the player to move: (0,0), (1,2), (3,5), (4,7), (6,10), (8,13) and the same pairs with the two heaps swapped.</desc>
+<rect x="0" y="0" width="520" height="560" rx="8" fill="#f4f4ef" stroke="#8a8a8a"/>
+<g font-family="sans-serif" font-size="14" fill="#222">
+<line x1="60" y1="500" x2="60" y2="110" stroke="#c4c4bc"/><line x1="60" y1="500" x2="450" y2="500" stroke="#c4c4bc"/>
+<line x1="90" y1="500" x2="90" y2="110" stroke="#c4c4bc"/><line x1="60" y1="470" x2="450" y2="470" stroke="#c4c4bc"/>
+<line x1="120" y1="500" x2="120" y2="110" stroke="#c4c4bc"/><line x1="60" y1="440" x2="450" y2="440" stroke="#c4c4bc"/>
+<line x1="150" y1="500" x2="150" y2="110" stroke="#c4c4bc"/><line x1="60" y1="410" x2="450" y2="410" stroke="#c4c4bc"/>
+<line x1="180" y1="500" x2="180" y2="110" stroke="#c4c4bc"/><line x1="60" y1="380" x2="450" y2="380" stroke="#c4c4bc"/>
+<line x1="210" y1="500" x2="210" y2="110" stroke="#c4c4bc"/><line x1="60" y1="350" x2="450" y2="350" stroke="#c4c4bc"/>
+<line x1="240" y1="500" x2="240" y2="110" stroke="#c4c4bc"/><line x1="60" y1="320" x2="450" y2="320" stroke="#c4c4bc"/>
+<line x1="270" y1="500" x2="270" y2="110" stroke="#c4c4bc"/><line x1="60" y1="290" x2="450" y2="290" stroke="#c4c4bc"/>
+<line x1="300" y1="500" x2="300" y2="110" stroke="#c4c4bc"/><line x1="60" y1="260" x2="450" y2="260" stroke="#c4c4bc"/>
+<line x1="330" y1="500" x2="330" y2="110" stroke="#c4c4bc"/><line x1="60" y1="230" x2="450" y2="230" stroke="#c4c4bc"/>
+<line x1="360" y1="500" x2="360" y2="110" stroke="#c4c4bc"/><line x1="60" y1="200" x2="450" y2="200" stroke="#c4c4bc"/>
+<line x1="390" y1="500" x2="390" y2="110" stroke="#c4c4bc"/><line x1="60" y1="170" x2="450" y2="170" stroke="#c4c4bc"/>
+<line x1="420" y1="500" x2="420" y2="110" stroke="#c4c4bc"/><line x1="60" y1="140" x2="450" y2="140" stroke="#c4c4bc"/>
+<line x1="450" y1="500" x2="450" y2="110" stroke="#c4c4bc"/><line x1="60" y1="110" x2="450" y2="110" stroke="#c4c4bc"/>
+<text x="60" y="520" text-anchor="middle">0</text><text x="48" y="505" text-anchor="end">0</text>
+<text x="120" y="520" text-anchor="middle">2</text><text x="48" y="445" text-anchor="end">2</text>
+<text x="180" y="520" text-anchor="middle">4</text><text x="48" y="385" text-anchor="end">4</text>
+<text x="240" y="520" text-anchor="middle">6</text><text x="48" y="325" text-anchor="end">6</text>
+<text x="300" y="520" text-anchor="middle">8</text><text x="48" y="265" text-anchor="end">8</text>
+<text x="360" y="520" text-anchor="middle">10</text><text x="48" y="205" text-anchor="end">10</text>
+<text x="420" y="520" text-anchor="middle">12</text><text x="48" y="145" text-anchor="end">12</text>
+<circle cx="60" cy="500" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="90" cy="440" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="120" cy="470" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="150" cy="350" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="180" cy="290" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="210" cy="410" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="240" cy="200" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="270" cy="380" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="300" cy="110" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="360" cy="320" r="7" fill="#e8a050" stroke="#555"/>
+<circle cx="450" cy="260" r="7" fill="#e8a050" stroke="#555"/>
+<text x="240" y="544" text-anchor="middle">heap one (tokens)</text>
+<text x="14" y="320" transform="rotate(-90 14 320)" text-anchor="middle">heap two (tokens)</text>
+<text x="120" y="28">Dots: positions where the player to move loses.</text>
+<text x="120" y="48">Pair k is (floor(k * phi), floor(k * phi) + k).</text>
+</g>
+</svg>

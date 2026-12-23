@@ -43,6 +43,8 @@
 use crate::Dyadic;
 use crate::error::{Error, invalid, overflow};
 
+/// Tells you on which day a surreal number is made. A small number is made early. Use it to size the list for [`sign_expansion`].
+///
 /// The birthday of `x = m / 2^k` (lowest terms): `|x|` for an integer, else
 /// `floor(|x|) + 1 + k`. Every `Dyadic` is a valid input.
 ///
@@ -65,6 +67,8 @@ use crate::error::{Error, invalid, overflow};
 /// # See also
 /// [`sign_expansion`] writes the path whose length is the birthday;
 /// [`simplest_between`] chooses the smallest birthday in an open interval.
+///
+/// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
 #[must_use]
 pub fn birthday(x: Dyadic) -> u64 {
     let magnitude = x.numerator().unsigned_abs();
@@ -77,6 +81,8 @@ pub fn birthday(x: Dyadic) -> u64 {
     }
 }
 
+/// Finds the simplest surreal number between two bounds. Use it when you know an open range and want the number that is made first.
+///
 /// The number of the smallest birthday strictly between `lo` and `hi` (`None`: no bound).
 ///
 /// # Usage
@@ -106,6 +112,8 @@ pub fn birthday(x: Dyadic) -> u64 {
 /// # See also
 /// [`birthday`] measures simplicity;
 /// [`canonical_options`] gives a number's canonical left and right options.
+///
+/// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
 pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error> {
     if lo.zip(hi).is_some_and(|(l, h)| l >= h) {
         return Err(invalid("hi", "must be above lo"));
@@ -145,6 +153,8 @@ pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic
     Err(overflow())
 }
 
+/// Writes a surreal number as a path of up and down steps from 0. Use it to see the number as a list of signs.
+///
 /// The sign expansion of `x`: the path of `+1` (up) and `-1` (down) from 0 to `x` in the
 /// tree of the surreal numbers. Writes it to the front of `out` and returns its length,
 /// which is the birthday of `x`.
@@ -174,6 +184,8 @@ pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic
 /// # See also
 /// [`from_sign_expansion`] reverses this encoding;
 /// [`birthday`] gives the required buffer length.
+///
+/// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
 pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
     let short = || invalid("out", "shorter than the birthday of x");
     let len = usize::try_from(birthday(x)).map_err(|_| short())?;
@@ -204,6 +216,8 @@ pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
     Ok(len)
 }
 
+/// Turns a path of up and down steps back into a surreal number. Use it to read a list of signs.
+///
 /// The number with the sign expansion `signs`: each `+1` or `-1` goes one step up or down
 /// the tree of the surreal numbers from 0. The empty slice gives 0.
 ///
@@ -231,6 +245,8 @@ pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
 /// # See also
 /// [`sign_expansion`] encodes a number;
 /// [`birthday`] counts the signs in its expansion.
+///
+/// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
 pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
     if signs.iter().any(|&s| s != 1 && s != -1) {
         return Err(invalid("signs", "each entry must be +1 or -1"));
@@ -254,6 +270,8 @@ pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
     Ok(x)
 }
 
+/// Gives the left and right options that build a surreal number in its simplest form. Use it to see which two numbers make `x`.
+///
 /// The options `(left, right)` of the canonical form of `x`: 0 has none; a positive integer
 /// `n` has the left option `n - 1`; a negative integer `n` has the right option `n + 1`;
 /// `m / 2^k` with `k >= 1` has `x - 1/2^k` and `x + 1/2^k`.
@@ -278,6 +296,8 @@ pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
 /// # See also
 /// [`simplest_between`] recovers the number from these open bounds;
 /// [`crate::thermograph_of_number`] constructs the number's walls.
+///
+/// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
 #[must_use]
 pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>) {
     if x.is_integer() {

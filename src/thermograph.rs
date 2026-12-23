@@ -36,6 +36,8 @@ pub struct Thermograph {
 }
 
 impl Thermograph {
+    /// Gives the mean value of a game. Use it to see how much a game is worth on average.
+    ///
     /// The value of the mast (the mean).
     ///
     /// # Usage
@@ -57,11 +59,15 @@ impl Thermograph {
     /// # See also
     /// [`Self::temperature`] gives where the walls meet;
     /// [`Self::left_wall`] gives the left wall below the mast.
+    ///
+    /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
     #[must_use]
     pub const fn mast(&self) -> Dyadic {
         self.mast
     }
 
+    /// Gives the temperature of a game, the point where the two walls meet.
+    ///
     /// The temperature: where the walls meet (at least -1).
     ///
     /// # Usage
@@ -83,11 +89,15 @@ impl Thermograph {
     /// # See also
     /// [`Self::mast`] gives the mean;
     /// [`Self::right_wall`] gives the right wall ending at this temperature.
+    ///
+    /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
     #[must_use]
     pub const fn temperature(&self) -> Dyadic {
         self.temp
     }
 
+    /// Gives the points of the left wall. Use it to draw the thermograph.
+    ///
     /// The points `[t, v]` of the left wall, `t` from -1 up.
     ///
     /// # Usage
@@ -115,6 +125,8 @@ impl Thermograph {
         self.left.get(..self.nl).unwrap_or(&[])
     }
 
+    /// Gives the points of the right wall. Use it to draw the thermograph.
+    ///
     /// The points `[t, v]` of the right wall, `t` from -1 up.
     ///
     /// # Usage
@@ -258,6 +270,8 @@ fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<()
     Ok(())
 }
 
+/// Builds the thermograph of a surreal number. Use it as a base to build the thermograph of a game.
+///
 /// The thermograph of the number `x`.
 ///
 /// # Usage
@@ -287,6 +301,8 @@ fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<()
 /// [`fn@thermograph`] builds from option thermographs;
 /// [`Thermograph::mast`] reads the mean;
 /// [`crate::canonical_options`] gives a number's canonical options.
+///
+/// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
 pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
     let minus_one = Dyadic::from_int(-1);
     if x.is_integer() {
@@ -307,6 +323,8 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
     thermograph(&[lo], &[hi])
 }
 
+/// Builds the thermograph of a game from the thermographs of its left and right options. Use it to find the mean value and the temperature of a game.
+///
 /// The thermograph of `{left | right}` from the thermographs of the options.
 ///
 /// # Usage
@@ -340,6 +358,8 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
 /// # See also
 /// [`thermograph_of_number`] starts from a number;
 /// [`Thermograph::left_wall`] and [`Thermograph::right_wall`] expose wall points.
+///
+/// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
 pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error> {
     for (o, name) in [(left, "left"), (right, "right")] {
         if o.is_empty() {

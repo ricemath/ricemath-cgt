@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" width="560" height="400" role="img">
+<title>Thermograph of the game {1 | -1}: two walls that meet at temperature 1</title>
+<desc>A graph. The horizontal axis is the value from minus 2 to 2. The vertical axis is the temperature from minus 1 to 1.5. The left wall runs from value 2 at temperature minus 1 to value 0 at temperature 1. The right wall runs from value minus 2 at temperature minus 1 to value 0 at temperature 1. Above the meeting point a vertical line, the mast, stays at value 0. The temperature of the game is 1 and its mean value is 0. Illustration, not to scale.</desc>
+<rect x="0" y="0" width="560" height="400" rx="8" fill="#f4f4ef" stroke="#8a8a8a"/>
+<g font-family="sans-serif" font-size="14" fill="#222">
+<line x1="50.00000000000003" y1="330" x2="510.0" y2="330" stroke="#777"/><line x1="280" y1="330" x2="280" y2="44.0" stroke="#e8a050" stroke-width="4"/>
+<line x1="480" y1="330" x2="280" y2="110" stroke="#2f6fb0" stroke-width="3"/><line x1="80" y1="330" x2="280" y2="110" stroke="#b04a2f" stroke-width="3"/>
+<circle cx="280" cy="110" r="6" fill="#222"/>
+<text x="80" y="352" text-anchor="middle">-2</text>
+<text x="180" y="352" text-anchor="middle">-1</text>
+<text x="280" y="352" text-anchor="middle">0</text>
+<text x="380" y="352" text-anchor="middle">1</text>
+<text x="480" y="352" text-anchor="middle">2</text>
+<text x="42.00000000000003" y="335" text-anchor="end">-1</text><line x1="50.00000000000003" y1="330" x2="56.00000000000003" y2="330" stroke="#777"/>
+<text x="42.00000000000003" y="225" text-anchor="end">0</text><line x1="50.00000000000003" y1="220" x2="56.00000000000003" y2="220" stroke="#777"/>
+<text x="42.00000000000003" y="115" text-anchor="end">1</text><line x1="50.00000000000003" y1="110" x2="56.00000000000003" y2="110" stroke="#777"/>
+<text x="296" y="106">walls meet: temperature 1</text>
+<text x="292" y="60.5">mast: value 0 (mean value)</text>
+<text x="389.0" y="210" fill="#2f6fb0">left wall</text><text x="171.0" y="210" text-anchor="end" fill="#b04a2f">right wall</text>
+<text x="280" y="378" text-anchor="middle">value</text><text x="16" y="220" transform="rotate(-90 16 220)" text-anchor="middle">temperature</text>
+<text x="20" y="28">Game {1 | -1}: wall points at temperature -1 are (-1, 2) and (-1, -2).</text>
+</g>
+</svg>
