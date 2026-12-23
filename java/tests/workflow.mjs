@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 
 const workflow = readFileSync('.github/workflows/maven.yml', 'utf8');
 const cRelease = readFileSync('.github/workflows/c-release.yml', 'utf8');
@@ -39,3 +40,41 @@ test('Maven matrix matches real C runners and all actions have full pins', () =>
   assert.match(workflow, /com\.ricemath\.cgt\.ReplayTest/);
   assert.doesNotMatch(workflow, /-Dricemath\.cgt\.lib|LD_LIBRARY_PATH=/);
 });
+
+for (const [response, expectedStatus, expectedText] of [
+  [200, 0, 'exists=true'],
+  [404, 0, 'exists=false'],
+  [503, 1, 'HTTP 503'],
+  ['timeout', 1, 'unavailable'],
+  ['wrong-tag', 1, 'Tag must be'],
+]) {
+  test(`Central preflight handles ${response} without publishing or network access`, () => {
+    const program = `
+import contextlib
+import io
+import os
+import runpy
+import tomllib
+import urllib.error
+from pathlib import Path
+from unittest.mock import patch
+version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+response = ${JSON.stringify(String(response))}
+os.environ["GITHUB_REF_NAME"] = "wrong" if response == "wrong-tag" else f"v{version}"
+os.environ["GITHUB_OUTPUT"] = "/dev/stdout"
+if response == "timeout":
+    result = patch("urllib.request.urlopen", side_effect=urllib.error.URLError("unavailable"))
+elif response in ("404", "503"):
+    result = patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("test", int(response), "test", {}, None))
+else:
+    result = patch("urllib.request.urlopen", return_value=contextlib.nullcontext(io.BytesIO()))
+with result as request:
+    runpy.run_path("java/central-status.py", run_name="__main__")
+    request.assert_called_once()
+`;
+    const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, expectedStatus, result.stdout + result.stderr);
+    assert.ok((result.stdout + result.stderr).includes(expectedText), result.stdout + result.stderr);
+  });
+}

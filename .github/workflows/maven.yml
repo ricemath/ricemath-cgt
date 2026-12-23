@@ -132,7 +132,10 @@ jobs:
           java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.ReplayTest target/java/fixture_results.tsv
           java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.BindingTest
           java --enable-native-access=ALL-UNNAMED -cp "$cp_path" com.ricemath.cgt.ExtractionTest
-          java --enable-native-access=ALL-UNNAMED -Dos.arch=not-packaged -Djava.library.path= -cp "$cp_path" com.ricemath.cgt.LoaderTest failure
+          mkdir -p target/java/plain
+          javac --release 22 -Xlint:all -Werror -d target/java/plain java/src/main/java/com/ricemath/cgt/*.java
+          jar --create --file target/java/no-native.jar -C target/java/plain .
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= -cp "target/java/no-native.jar${separator}target/java/test" com.ricemath.cgt.LoaderTest failure
 
   publish:
     needs: [assemble, replay]

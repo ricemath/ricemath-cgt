@@ -44,7 +44,6 @@ clean_java() {
 clean_java -cp "$cp_path" com.ricemath.cgt.ReplayTest "$1"
 clean_java -cp "$cp_path" com.ricemath.cgt.BindingTest
 clean_java -cp "$cp_path" com.ricemath.cgt.ExtractionTest
-clean_java -Dos.arch=not-packaged -Djava.library.path=/nonexistent -cp "$cp_path" com.ricemath.cgt.LoaderTest failure
 # Compile the exact complete example in the user page and compare its output.
 awk '/^```java$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > target/java/example/Example.java
 awk '/^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > target/java/example/expected.txt
