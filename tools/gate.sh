@@ -357,7 +357,7 @@ step "C#: pack the NuGet package for this platform and replay against it from a 
 cs_version=$(sed -n '0,/^version = "\(.*\)"/s//\1/p' Cargo.toml)
 cs_rid=$(dotnet --info | sed -n 's/^ *RID: *//p' | head -n 1)
 test -n "$cs_rid" || fail "cannot read the .NET runtime identifier"
-rm -rf target/csharp/native-stage target/csharp/nupkg target/csharp/package-source
+rm -rf target/csharp/native-stage target/csharp/nupkg target/csharp/package-source target/csharp/package-cache
 mkdir -p "target/csharp/native-stage/runtimes/$cs_rid/native" target/csharp/nupkg target/csharp/package-source
 cp target/release/libricemath_cgt_capi.so "target/csharp/native-stage/runtimes/$cs_rid/native/"
 dotnet pack csharp/src/RiceMath.Cgt.csproj -c Release "$CS_SOURCE" -p:NativeStage="$PWD/target/csharp/native-stage" -o target/csharp/nupkg
