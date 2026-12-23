@@ -9,7 +9,17 @@ The assembly `RiceMath.Cgt` targets `net10.0` and calls the C library `ricemath_
 
 ## Install
 
-Use the .NET 10 SDK or later. Build the assembly and the C library, and reference the assembly:
+Use the .NET 10 SDK or later. Add the package. It holds the C library, so nothing else is to install:
+
+```text
+dotnet add package RiceMath.Cgt
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`,
+`osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the release workflows have no
+Windows Arm build), so the package has no library for it; set `RICEMATH_CGT_LIB` there.
+
+To build from the source tree instead, build the assembly and the C library, and reference the assembly:
 
 ```text
 cargo build --release -p ricemath-cgt-capi
