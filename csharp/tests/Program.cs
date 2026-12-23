@@ -42,10 +42,10 @@ void Coverage(string header, string readme)
 static int Num(ulong bits) => (int)BitConverter.UInt64BitsToDouble(bits);
 static ulong Slot(long v) => BitConverter.DoubleToUInt64Bits(v);
 static Dyadic Dy(ulong[] a, int o) => new((long)a[o], (uint)Num(a[o + 1]));
-static ulong[] Sl(Dyadic d) => [(ulong)d.Num, Slot(d.Exp)];
-static ulong[] Sl(U128 u) => [u.Lo, u.Hi];
-static ulong[] Sl(NimMove m) => [Slot(m.Found ? 1 : 0), Slot((long)m.Heap), m.Size];
-static ulong[] Sl(Period p) => [Slot((long)p.Start), Slot((long)p.Length)];
+static ulong[] SD(Dyadic d) => [(ulong)d.Num, Slot(d.Exp)];
+static ulong[] SU(U128 u) => [u.Lo, u.Hi];
+static ulong[] SM(NimMove m) => [Slot(m.Found ? 1 : 0), Slot((long)m.Heap), m.Size];
+static ulong[] SP(Period p) => [Slot((long)p.Start), Slot((long)p.Length)];
 static ulong[] One(ulong v) => [v];
 static ulong[] Flag(bool b) => [Slot(b ? 1 : 0)];
 static uint[] Ints(ulong[] a, int o) => a.Skip(o).Select(x => (uint)Num(x)).ToArray();
@@ -66,29 +66,29 @@ static ulong[] Call(string name, ulong[] a)
         case "nim_order": return One(Cgt.NimOrder(a[0]));
         case "nim_discrete_log": return One(Cgt.NimDiscreteLog(a[0], a[1]));
         case "nim_is_primitive": return Flag(Cgt.NimIsPrimitive(a[0]));
-        case "nim_product_128": return Sl(Cgt.NimProduct128(new(a[0], a[1]), new(a[2], a[3])));
-        case "nim_square_128": return Sl(Cgt.NimSquare128(new(a[0], a[1])));
-        case "nim_power_128": return Sl(Cgt.NimPower128(new(a[0], a[1]), new(a[2], a[3])));
-        case "nim_inverse_128": return Sl(Cgt.NimInverse128(new(a[0], a[1])));
-        case "nim_winning_move": return Sl(Cgt.NimWinningMove(a));
-        case "staircase_nim_winning_move": return Sl(Cgt.StaircaseNimWinningMove(a));
+        case "nim_product_128": return SU(Cgt.NimProduct128(new(a[0], a[1]), new(a[2], a[3])));
+        case "nim_square_128": return SU(Cgt.NimSquare128(new(a[0], a[1])));
+        case "nim_power_128": return SU(Cgt.NimPower128(new(a[0], a[1]), new(a[2], a[3])));
+        case "nim_inverse_128": return SU(Cgt.NimInverse128(new(a[0], a[1])));
+        case "nim_winning_move": return SM(Cgt.NimWinningMove(a));
+        case "staircase_nim_winning_move": return SM(Cgt.StaircaseNimWinningMove(a));
         case "lasker_nim_grundy": return One(Cgt.LaskerNimGrundy(a[0]));
         case "lasker_nim_is_p_position": return Flag(Cgt.LaskerNimIsPPosition(a));
         case "misere_nim_is_p_position": return Flag(Cgt.MisereNimIsPPosition(a));
         case "moore_nim_is_p_position": return Flag(Cgt.MooreNimIsPPosition(a.AsSpan(1), (uint)Num(a[0])));
         case "green_tree_value": return One(Cgt.GreenTreeValue(Ints(a, 0)));
         case "green_graph_value": return One(Cgt.GreenGraphValue(Ints(a, 0)));
-        case "blue_red_string_value": return Sl(Cgt.BlueRedStringValue(a.Select(x => (byte)Num(x)).ToArray()));
-        case "from_sign_expansion": return Sl(Cgt.FromSignExpansion(a.Select(x => (sbyte)Num(x)).ToArray()));
+        case "blue_red_string_value": return SD(Cgt.BlueRedStringValue(a.Select(x => (byte)Num(x)).ToArray()));
+        case "from_sign_expansion": return SD(Cgt.FromSignExpansion(a.Select(x => (sbyte)Num(x)).ToArray()));
         case "birthday": return One(Cgt.Birthday(Dy(a, 0)));
         case "simplest_between":
-            return Sl(Cgt.SimplestBetween(Num(a[0]) == 0 ? null : Dy(a, 1), Num(a[3]) == 0 ? null : Dy(a, 4)));
-        case "subtraction_period": return Sl(Cgt.SubtractionPeriod(Ints(a, 0)));
+            return SD(Cgt.SimplestBetween(Num(a[0]) == 0 ? null : Dy(a, 1), Num(a[3]) == 0 ? null : Dy(a, 4)));
+        case "subtraction_period": return SP(Cgt.SubtractionPeriod(Ints(a, 0)));
         case "octal_period":
         {
             var o = new uint[Num(a[0])];
             var p = Cgt.OctalPeriod(Txt(a), o);
-            return Cat(Flag(p.Found), Sl(p), Grundy(o));
+            return Cat(Flag(p.Found), SP(p), Grundy(o));
         }
         case "octal_grundy": case "hex_grundy": case "subtraction_grundy":
         {
@@ -107,14 +107,14 @@ static ulong[] Call(string name, ulong[] a)
         case "canonical_options":
         {
             var o = Cgt.CanonicalOptions(Dy(a, 0));
-            return Cat([Slot(o.HasLeft ? 1 : 0), Slot(o.HasRight ? 1 : 0)], Sl(o.Left), Sl(o.Right));
+            return Cat([Slot(o.HasLeft ? 1 : 0), Slot(o.HasRight ? 1 : 0)], SD(o.Left), SD(o.Right));
         }
         case "thermograph_of_number":
         {
             var g = Cgt.ThermographOfNumber(Dy(a, 0));
-            var parts = new List<ulong[]> { Sl(g.Mast), Sl(g.Temperature), [Slot(g.Left.Length), Slot(g.Right.Length)] };
+            var parts = new List<ulong[]> { SD(g.Mast), SD(g.Temperature), new ulong[] { Slot(g.Left.Length), Slot(g.Right.Length) } };
             foreach (var w in new[] { g.Left, g.Right })
-                foreach (var pt in w) { parts.Add(Sl(pt.Temperature)); parts.Add(Sl(pt.Value)); }
+                foreach (var pt in w) { parts.Add(SD(pt.Temperature)); parts.Add(SD(pt.Value)); }
             return Cat(parts.ToArray());
         }
         case "wythoff_pair": { var p = Cgt.WythoffPair(a[0]); return [p.A, p.B]; }
