@@ -340,6 +340,19 @@ mkdir -p target/java
 cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_results > target/java/fixture_results.tsv
 bash java/check.sh target/java/fixture_results.tsv
 
+step "C#: build with no package source, format check and replay tests (csharp/)"
+require_tool dotnet
+mkdir -p target/csharp/empty-source
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+CS_SOURCE="-p:RestoreSources=$PWD/target/csharp/empty-source"
+dotnet build csharp/tests/RiceMath.Cgt.Tests.csproj -c Release "$CS_SOURCE" -warnaserror
+dotnet format csharp/tests/RiceMath.Cgt.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Cgt.csproj --verify-no-changes --no-restore
+dotnet target/csharp/bin/RiceMath.Cgt.Tests/Release/net10.0/RiceMath.Cgt.Tests.dll \
+  "$PWD/target/release/libricemath_cgt_capi.so" target/java/fixture_results.tsv \
+  capi/include/ricemath_cgt.h csharp/README.md
+test -z "$(git ls-files csharp | grep -E '(^|/)(obj|bin)/')" || fail "build output of csharp/ is tracked"
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1

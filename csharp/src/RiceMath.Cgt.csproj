@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Cgt</AssemblyName>
+    <RootNamespace>RiceMath.Cgt</RootNamespace>
+    <Version>0.1.2</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Exact combinatorial game theory over the ricemath-cgt C library.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiceMath.Cgt.Tests" />
+  </ItemGroup>
+</Project>
