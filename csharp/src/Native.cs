@@ -30,8 +30,7 @@ internal static partial class Native
 {
     internal const string Lib = "ricemath_cgt_capi";
 
-    [ModuleInitializer]
-    internal static void Init() => NativeLibrary.SetDllImportResolver(typeof(Native).Assembly, Resolve);
+    static Native() => NativeLibrary.SetDllImportResolver(typeof(Native).Assembly, Resolve);
 
     internal static string ExpectedFileName =>
         OperatingSystem.IsWindows() ? "ricemath_cgt_capi.dll"
