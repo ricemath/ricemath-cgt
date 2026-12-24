@@ -8,7 +8,7 @@ This page is for the Go package `cgt` (module `ricemath.com/cgt`). The package i
 
 ## Install
 
-Go has no release of this module today, and `go get` does not work yet. Build it from a checkout of the repository. Use a Go workspace, so that your module finds the package in the checkout:
+Install the module with `go get ricemath.com/cgt@v0.1.2` (or `go get ricemath.com/cgt@latest`). To build it from a checkout of the repository instead, use a Go workspace, so that your module finds the package in the checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-cgt
@@ -1272,7 +1272,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - **Unreleased:** the package has 37 functions. Eleven of them are not in the Rust root: `NimDiscreteLog`, `NimIsPrimitive`, `NimProduct128`, `NimSquare128`, `NimPower128`, `NimInverse128`, `StaircaseNimWinningMove`, `LaskerNimGrundy`, `LaskerNimIsPPosition`, `HexGrundy` and `GreenGraphValue`.
 - **Unreleased:** `NewThermograph` gives `ErrNoValue` for a game that hides a number, for example `{-5 | 5}`.
-- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` is on crates.io. The Go module has the same version number, but it has no release today. `go get` does not work yet.
+- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` is on crates.io. The Go module has the same version number. Version v0.1.2 is on the module proxy, so `go get ricemath.com/cgt@v0.1.2` works.
 - **0.1.0 (2026-12-07):** first release of the Rust crate `ricemath-cgt`. Every result is exact. The library has no dependency.
 
 ## Help
