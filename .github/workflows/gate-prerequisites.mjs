@@ -397,6 +397,7 @@ for (const [name, change] of [
   ['a stored token in the publish step', (w) => w.replace('steps.auth.outputs.token', 'secrets.CARGO_REGISTRY_TOKEN')],
   ['the full gate in the check job', (w) => w.replace('      - run: cargo fetch --locked', '      - run: nice -n 10 tools/gate.sh\n      - run: cargo fetch --locked')],
   ['no id-token permission', (w) => w.replace('      id-token: write\n', '')],
+  ['no crates-io environment', (w) => w.replace('    environment: crates-io\n', '')],
 ]) {
   test(`release workflow rejects ${name}`, () => {
     const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
