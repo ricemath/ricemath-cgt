@@ -1239,7 +1239,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - **Unreleased:** the dist has 37 functions. Eleven of them are not in the Rust root: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`.
 - **Unreleased:** `thermograph` gives `NoValue` for a game that hides a number, for example `{-5 | 5}`.
-- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` is on crates.io. The Perl dist `Math::RiceMath::Cgt` has the same version number, but it is in no package registry (not on CPAN). Use it from a checkout.
+- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` is on crates.io. The Perl dist `Math::RiceMath::Cgt` has the same version number. Version 0.1.2 is on CPAN, so `cpanm Math::RiceMath::Cgt` works. You can also build it from a checkout.
 - **0.1.0 (2026-12-07):** first release of the Rust crate `ricemath-cgt`. Every result is exact. The library has no dependency.
 
 ## Help
