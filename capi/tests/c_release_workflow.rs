@@ -168,3 +168,28 @@ fn workflow_uses_native_macos_15_runners() {
         assert!(workflow.contains(&entry), "{target} must use {runner}");
     }
 }
+
+#[test]
+fn workflow_has_ten_matrix_entries_levels_and_count() {
+    let w = read(".github/workflows/c-release.yml");
+    let matrix = w.split("    runs-on:").next().unwrap_or("");
+    assert_eq!(matrix.matches("- target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("aarch64-pc-windows-msvc"));
+    assert!(w.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+}
+
+#[test]
+fn docs_list_archives_normal_first() {
+    let d = read("docs/c-api.md");
+    let normal = d.find("baseline | Normal and recommended");
+    let level = d.find("x86-64-v3 | Optional");
+    assert!(normal.is_some() && level.is_some() && normal < level);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
