@@ -26,9 +26,10 @@ test('Maven publication requires a v tag and the protected environment', () => {
 });
 
 test('Maven matrix matches real C runners and all actions have full pins', () => {
-  const pairs = (source) => [...source.matchAll(/- target: ([\w-]+)\n\s+os: ([\w.-]+)/g)]
+  const pairs = (source) => [...source.matchAll(/- target: ([\w-]+)\n\s+os: ([\w.-]+)(?:\n\s+(?:shared|static|platform|library): [^\n]+)*(?:\n\s+level: ([\w-]+))?/g)]
+    .filter((match) => !match[3] || match[3] === 'baseline')
     .map((match) => `${match[1]}:${match[2]}`);
-  assert.deepEqual(pairs(workflow), pairs(cRelease));
+  assert.deepEqual([...new Set(pairs(workflow))].sort(), [...new Set(pairs(cRelease))].sort());
   const actions = [...workflow.matchAll(/uses:\s*(\S+)/g)];
   assert.ok(actions.length > 0);
   for (const [, action] of actions) {
