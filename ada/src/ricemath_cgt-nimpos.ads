@@ -27,7 +27,7 @@ is
    --  Grundy value of one heap of Lasker's nim; u64 max saturates (no error).
    --  Rust name: nimpos::lasker_nim_grundy.
    function Lasker_Nim_Grundy (N : Token) return Token;
-   --  P-position test of Lasker's nim: XOR of Grundy values is zero; no errors.
+   --  P-position test of Lasker's nim: XOR of Grundy values is zero.
    --  Rust name: nimpos::lasker_nim_is_p_position.
    function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
 end Ricemath_Cgt.Nimpos;

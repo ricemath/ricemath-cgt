@@ -8,4 +8,6 @@ package Nim_Tests is
    procedure Test_Prime_Log;
    procedure Test_Field_Functions;
    procedure Test_Wide;
+   procedure Test_Lasker_Nim;
+   procedure Test_Staircase;
 end Nim_Tests;

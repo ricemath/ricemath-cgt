@@ -3,3 +3,4 @@
 - Then: add tests first (reference data compare, one invalid input), then native Ada code per function.
 - Then: folder coverage test vs C header; docs in ada page and functions.md; CHANGELOG line.
 - Run only focused tests; skip full gate (time limit).
+- 07:51 nimpos ads/adb: added Staircase_Nim_Winning_Move, Lasker_Nim_Grundy, Lasker_Nim_Is_P_Position. next: compile + test

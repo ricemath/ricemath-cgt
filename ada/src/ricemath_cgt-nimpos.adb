@@ -2,6 +2,7 @@ with Interfaces; use Interfaces;
 
 package body Ricemath_Cgt.Nimpos is
    function Sum (H : Heap_Array) return Token;
+   function Lasker_Value (N : Token) return Token;
    function Sum (H : Heap_Array) return Token is
       S : Token := 0;
    begin

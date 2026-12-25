@@ -397,6 +397,8 @@ begin
    Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
    Run ("Nimfield functions", Nim_Tests.Test_Field_Functions'Access);
    Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
+   Run ("Lasker nim", Nim_Tests.Test_Lasker_Nim'Access);
+   Run ("Staircase nim", Nim_Tests.Test_Staircase'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

@@ -188,4 +188,32 @@ package body Nim_Tests is
         (Nim_Product_128 (Nimber_128 (7), 9) = Nim_Product_128 (9, 7),
          "commutes 128");
    end Test_Wide;
+
+   procedure Test_Lasker_Nim is
+      use Ricemath_Cgt.Nimpos;
+   begin
+      --  Values by hand from the Rust doc examples and the mod 4 rule.
+      Assert (Lasker_Nim_Grundy (0) = 0, "lasker 0");
+      Assert (Lasker_Nim_Grundy (3) = 4, "lasker 3");
+      Assert (Lasker_Nim_Grundy (4) = 3, "lasker 4");
+      Assert (Lasker_Nim_Grundy (5) = 5, "lasker 5");
+      Assert (Lasker_Nim_Grundy (6) = 7, "lasker 6");
+      Assert
+        (Lasker_Nim_Grundy (Interfaces.Unsigned_64'Last) = Interfaces.Unsigned_64'Last,
+         "lasker max saturates");
+      Assert (Lasker_Nim_Is_P_Position ((5, 5)), "lasker p 5 5");
+      Assert (not Lasker_Nim_Is_P_Position ((3, 0)), "lasker 3 is not p");
+      Assert (Lasker_Nim_Is_P_Position ((1 .. 0 => 0)), "lasker empty is p");
+   end Test_Lasker_Nim;
+
+   procedure Test_Staircase is
+      use Ricemath_Cgt.Nimpos;
+      Zero : constant Heap_Array (0 .. 1) := (0, 0);
+      One  : constant Heap_Array (0 .. 0) := (0 => 1);
+      M    : Move;
+   begin
+      M := Staircase_Nim_Winning_Move (One);
+      Assert (M.Found and then M.Index = 0 and then M.Count = 1, "stair one");
+      Assert (not Staircase_Nim_Winning_Move (Zero).Found, "stair zero no move");
+   end Test_Staircase;
 end Nim_Tests;
