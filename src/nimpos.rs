@@ -62,6 +62,13 @@ fn nim_sum(heaps: &[u64]) -> u64 {
 /// [`moore_nim_is_p_position`] tests play allowing several heaps per move.
 ///
 /// See [nim](https://en.wikipedia.org/wiki/Nim) and the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#nim_winning_move`.
+/// - Bouton (1901), Nim, a game with a complete mathematical theory; role algorithm; locator missing; not read: no source text was read for it.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
     let s = nim_sum(heaps);
@@ -96,6 +103,12 @@ pub fn nim_winning_move(heaps: &[u64]) -> Option<(usize, u64)> {
 /// [`moore_nim_is_p_position`] tests the multiple-heap variant.
 ///
 /// The rule is due to [Bouton](https://en.wikipedia.org/wiki/Charles_L._Bouton); see [nim](https://en.wikipedia.org/wiki/Nim).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#misere_nim_is_p_position`.
+/// - Bouton (1901), Nim, a game with a complete mathematical theory; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
     let s = nim_sum(heaps);
@@ -137,6 +150,12 @@ pub fn misere_nim_is_p_position(heaps: &[u64]) -> bool {
 /// [`misere_nim_is_p_position`] tests last-token-loses play.
 ///
 /// See [nim](https://en.wikipedia.org/wiki/Nim).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#moore_nim_is_p_position`.
+/// - Moore (1910), A generalization of the game called nim; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
     if k == 0 {
         return Err(invalid("k", "k must be at least 1"));
@@ -172,6 +191,12 @@ pub fn moore_nim_is_p_position(heaps: &[u64], k: u32) -> Result<bool, Error> {
 /// [`lasker_nim_is_p_position`] tests the split variant.
 ///
 /// See [nim](https://en.wikipedia.org/wiki/Nim).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#staircase_nim_winning_move`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn staircase_nim_winning_move(coins: &[u64]) -> Option<(usize, u64)> {
     // Only the coins on odd steps (even indexes) form the nim heaps.
@@ -228,6 +253,12 @@ fn lasker_value(n: u64) -> u128 {
 /// [`staircase_nim_winning_move`] handles staircase nim.
 ///
 /// See the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#lasker_nim_grundy`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn lasker_nim_grundy(n: u64) -> u64 {
     u64::try_from(lasker_value(n)).unwrap_or(u64::MAX)
@@ -255,6 +286,12 @@ pub fn lasker_nim_grundy(n: u64) -> u64 {
 /// [`nim_winning_move`] handles plain nim.
 ///
 /// See the [Sprague-Grundy theorem](https://en.wikipedia.org/wiki/Sprague%E2%80%93Grundy_theorem).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimpos.md#lasker_nim_is_p_position`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn lasker_nim_is_p_position(heaps: &[u64]) -> bool {
     heaps.iter().fold(0, |s, &h| s ^ lasker_value(h)) == 0

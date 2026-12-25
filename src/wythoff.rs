@@ -104,6 +104,13 @@ fn sqrt_five_square(v: u64) -> Option<u128> {
 /// - [`wythoff_winning_move`] finds a move to a P-position from existing heaps.
 ///
 /// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game) and the [golden ratio](https://en.wikipedia.org/wiki/Golden_ratio).
+///
+/// # References
+///
+/// - Method: `docs/methods/wythoff.md#wythoff_pair`.
+/// - Wythoff (1907), A modification of the game of nim; role algorithm; locator missing; not read: no source text was read for it.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
     let root = sqrt_five_square(k).ok_or_else(overflow)?;
     let a = u128::from(k).checked_add(root).ok_or_else(overflow)? / 2;
@@ -139,6 +146,12 @@ pub fn wythoff_pair(k: u64) -> Result<(u64, u64), Error> {
 /// - [`wythoff_winning_move`] returns a winning destination when one exists.
 ///
 /// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game).
+///
+/// # References
+///
+/// - Method: `docs/methods/wythoff.md#is_wythoff_p_position`.
+/// - Wythoff (1907), A modification of the game of nim; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn is_wythoff_p_position(a: u64, b: u64) -> bool {
     let x = a.min(b);
@@ -193,6 +206,13 @@ fn consider_pair(a: u64, b: u64, k: u64, best: &mut Option<(u64, u64)>) {
 /// - [`wythoff_pair`] generates a P-position without starting from existing heaps.
 ///
 /// See [Wythoff's game](https://en.wikipedia.org/wiki/Wythoff%27s_game).
+///
+/// # References
+///
+/// - Method: `docs/methods/wythoff.md#wythoff_winning_move`.
+/// - Wythoff (1907), A modification of the game of nim; role algorithm; locator missing; not read: no source text was read for it.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
     if is_wythoff_p_position(a, b) {

@@ -14,6 +14,7 @@ formula: "staircase: coins[i] lie on step i + 1, P exactly when the nim sum of t
 range_note: "any coin or heap list; the Grundy value of u64::MAX (2^64) gives u64::MAX; the P test is exact"
 citations:
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
 validation:

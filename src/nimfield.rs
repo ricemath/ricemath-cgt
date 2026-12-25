@@ -61,6 +61,11 @@ const PRIMES: [u64; 7] = [3, 5, 17, 257, 641, 65_537, 6_700_417];
 /// [`nim_square`] reverses this map; [`nim_power`] computes other nim powers.
 ///
 /// This is the inverse of the [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimfield.md#nim_sqrt`.
+/// - Conway (1976), On Numbers and Games; role see-also; locator missing; not read: no source text was read for it.
 #[must_use]
 pub fn nim_sqrt(a: u64) -> u64 {
     let mut root = a;
@@ -95,6 +100,11 @@ pub fn nim_sqrt(a: u64) -> u64 {
 /// [`nim_square`] preserves the trace; [`nim_power`] computes individual powers.
 ///
 /// See the [field trace](https://en.wikipedia.org/wiki/Field_trace).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimfield.md#nim_trace`.
+/// - No outside source: the method section gives the definition or derivation.
 #[must_use]
 pub fn nim_trace(a: u64) -> u64 {
     let mut term = a;
@@ -135,6 +145,11 @@ pub fn nim_trace(a: u64) -> u64 {
 /// [`nim_power`] evaluates powers; [`crate::nim_inverse`] finds the multiplicative inverse.
 ///
 /// See the [multiplicative order](https://en.wikipedia.org/wiki/Multiplicative_order).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimfield.md#nim_order`.
+/// - Conway (1976), On Numbers and Games; role see-also; locator missing; not read: no source text was read for it.
 pub fn nim_order(a: u64) -> Result<u64, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no multiplicative order"));
@@ -176,6 +191,12 @@ pub fn nim_order(a: u64) -> Result<u64, Error> {
 /// [`nim_power`] evaluates the result; [`nim_is_primitive`] tests full order.
 ///
 /// The method is the [Pohlig-Hellman algorithm](https://en.wikipedia.org/wiki/Pohlig%E2%80%93Hellman_algorithm); see the [discrete logarithm](https://en.wikipedia.org/wiki/Discrete_logarithm).
+///
+/// # References
+///
+/// - Method: `docs/methods/nimfield.md#nim_discrete_log`.
+/// - Lenstra (1978), Nim multiplication; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: the method (baby-step giant-step with the Chinese remainder step) has no source that was read; no derivation yet.
 pub fn nim_discrete_log(base: u64, a: u64) -> Result<u64, Error> {
     if base == 0 {
         return Err(invalid("base", "the logarithm base must be nonzero"));
@@ -257,6 +278,11 @@ fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
 /// [`nim_order`] gives the cycle length; [`nim_discrete_log`] recovers exponents.
 ///
 /// See the [primitive element](https://en.wikipedia.org/wiki/Primitive_element_(finite_field)) of a finite field.
+///
+/// # References
+///
+/// - Method: `docs/methods/nimfield.md#nim_is_primitive`.
+/// - No outside source: the method section gives the definition or derivation.
 #[must_use]
 pub fn nim_is_primitive(a: u64) -> bool {
     nim_order(a) == Ok(u64::MAX)
@@ -274,6 +300,11 @@ pub fn nim_is_primitive(a: u64) -> bool {
 /// ```
 /// # See also
 /// [`nim_square_128`] squares; [`nim_inverse_128`] inverts.
+///
+/// # References
+///
+/// - Same method as [`crate::nim_product`]; see its references.
+/// - Gap: same as `nim_product`, which is not complete.
 #[must_use]
 pub fn nim_product_128(a: u128, b: u128) -> u128 {
     // Masking and shifting each leave exactly 64 bits.
@@ -297,6 +328,10 @@ pub fn nim_product_128(a: u128, b: u128) -> u128 {
 /// ```
 /// # See also
 /// [`nim_product_128`] multiplies; [`nim_power_128`] evaluates powers.
+///
+/// # References
+///
+/// - Same method as [`crate::nim_square`]; see its references.
 #[must_use]
 pub fn nim_square_128(a: u128) -> u128 {
     let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
@@ -317,6 +352,10 @@ pub fn nim_square_128(a: u128) -> u128 {
 /// [`nim_square_128`] squares; [`nim_inverse_128`] inverts nonzero nimbers.
 ///
 /// The method is [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
+///
+/// # References
+///
+/// - Same method as [`crate::nim_power`]; see its references.
 #[must_use]
 pub fn nim_power_128(a: u128, e: u128) -> u128 {
     let (mut base, mut exponent, mut value) = (a, e, 1);
@@ -342,6 +381,10 @@ pub fn nim_power_128(a: u128, e: u128) -> u128 {
 /// ```
 /// # See also
 /// [`nim_product_128`] checks the inverse; [`nim_power_128`] evaluates general powers.
+///
+/// # References
+///
+/// - Same method as [`crate::nim_inverse`]; see its references.
 pub fn nim_inverse_128(a: u128) -> Result<u128, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no inverse"));

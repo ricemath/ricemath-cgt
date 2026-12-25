@@ -88,6 +88,11 @@ fn width(set: &[u32]) -> Result<usize, Error> {
 /// [`crate::octal_grundy`] also supports splitting heaps.
 ///
 /// See the [subtraction game](https://en.wikipedia.org/wiki/Subtraction_game) and the [mex](https://en.wikipedia.org/wiki/Mex_(mathematics)) rule.
+///
+/// # References
+///
+/// - Method: `docs/methods/subtraction.md#subtraction_grundy`.
+/// - No outside source: the method section gives the definition or derivation.
 pub fn subtraction_grundy(set: &[u32], out: &mut [u32]) -> Result<(), Error> {
     width(set)?;
     for n in 0..out.len() {
@@ -159,6 +164,11 @@ fn advance(set: &[u32], window: &mut [u8; 64], w: usize, steps: &mut usize) -> R
 /// [`crate::octal_period`] requires a certificate in a caller-sized table.
 ///
 /// See the [subtraction game](https://en.wikipedia.org/wiki/Subtraction_game) and the [periodic sequence](https://en.wikipedia.org/wiki/Periodic_sequence).
+///
+/// # References
+///
+/// - Method: `docs/methods/subtraction.md#subtraction_period`.
+/// - Gap: the cycle search has no named source and no derivation yet.
 pub fn subtraction_period(set: &[u32]) -> Result<(usize, usize), Error> {
     let w = width(set)?;
     let mut values = [0_u32; 64];

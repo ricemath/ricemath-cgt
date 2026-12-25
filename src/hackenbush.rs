@@ -61,6 +61,13 @@ const fn edge_sign(blue_edge: bool) -> i64 {
 /// [`green_tree_value`] evaluates green trees; [`crate::from_sign_expansion`] reads surreal signs.
 ///
 /// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush).
+///
+/// # References
+///
+/// - Method: `docs/methods/hackenbush.md#blue_red_string_value`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Siegel (2013), Combinatorial Game Theory; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn blue_red_string_value(blue: &[bool]) -> Result<Dyadic, Error> {
     let Some(&first) = blue.first() else {
         return Ok(Dyadic::ZERO);
@@ -141,6 +148,12 @@ fn check_parents(parent: &[u32]) -> Result<(), Error> {
 /// [`blue_red_string_value`] evaluates coloured stalks; [`crate::nim_product`] multiplies resulting nimbers.
 ///
 /// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush) and the [tree](https://en.wikipedia.org/wiki/Tree_(graph_theory)).
+///
+/// # References
+///
+/// - Method: `docs/methods/hackenbush.md#green_tree_value`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn green_tree_value(parent: &[u32]) -> Result<u64, Error> {
     check_parents(parent)?;
     let mut val = [0_u64; VERTICES];
@@ -266,6 +279,12 @@ fn graph_class(classes: &[usize; VERTICES], mut vertex: usize) -> Result<usize, 
 /// [`green_tree_value`] accepts rooted trees as parent lists.
 ///
 /// See [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush) and the [bridge](https://en.wikipedia.org/wiki/Bridge_(graph_theory)) of a graph.
+///
+/// # References
+///
+/// - Method: `docs/methods/hackenbush.md#green_graph_value`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn green_graph_value(edges: &[(u32, u32)]) -> Result<u64, Error> {
     if edges.len() > MAX_EDGES || edges.iter().any(|&(u, v)| u > 256 || v > 256) {
         return Err(invalid(

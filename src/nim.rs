@@ -63,6 +63,13 @@ fn product(a: u64, b: u64, bits: u32) -> u64 {
 /// [`nim_square`] squares one nimber; [`nim_inverse`] finds a multiplicative inverse.
 ///
 /// The nimbers below `2^64` with XOR and this product form a [finite field](https://en.wikipedia.org/wiki/Finite_field); see also [nimbers](https://en.wikipedia.org/wiki/Nimber).
+///
+/// # References
+///
+/// - Method: `docs/methods/nim.md#nim_product`.
+/// - Conway (1976), On Numbers and Games; role algorithm; locator missing; not read: no source text was read for it.
+/// - Lenstra (1978), Nim multiplication; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn nim_product(a: u64, b: u64) -> u64 {
     product(a, b, 64)
@@ -94,6 +101,11 @@ pub fn nim_product(a: u64, b: u64) -> u64 {
 /// [`nim_product`] multiplies distinct operands; [`crate::nim_sqrt`] reverses squaring.
 ///
 /// The map is the [Frobenius map](https://en.wikipedia.org/wiki/Frobenius_endomorphism) of the nimber field.
+///
+/// # References
+///
+/// - Method: `docs/methods/nim.md#nim_square`.
+/// - No outside source: the method section gives the definition or derivation.
 #[must_use]
 pub fn nim_square(a: u64) -> u64 {
     product(a, a, 64)
@@ -125,6 +137,11 @@ pub fn nim_square(a: u64) -> u64 {
 /// [`nim_square`] squares; [`nim_inverse`] inverts; [`crate::nim_order`] finds the least exponent giving 1.
 ///
 /// The method is [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
+///
+/// # References
+///
+/// - Method: `docs/methods/nim.md#nim_power`.
+/// - No outside source: the method section gives the definition or derivation.
 #[must_use]
 pub fn nim_power(a: u64, e: u64) -> u64 {
     let (mut base, mut e, mut r) = (a, e, 1_u64);
@@ -169,6 +186,11 @@ pub fn nim_power(a: u64, e: u64) -> u64 {
 /// [`nim_product`] checks the inverse identity; [`nim_power`] computes general powers.
 ///
 /// See the [multiplicative inverse](https://en.wikipedia.org/wiki/Multiplicative_inverse).
+///
+/// # References
+///
+/// - Method: `docs/methods/nim.md#nim_inverse`.
+/// - Conway (1976), On Numbers and Games; role see-also; locator missing; not read: no source text was read for it.
 pub fn nim_inverse(a: u64) -> Result<u64, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no inverse"));

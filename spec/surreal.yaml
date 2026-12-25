@@ -16,15 +16,19 @@ formula: "birthday(m / 2^k) = floor(|x|) + 1 + k (|x| for an integer); the simpl
 range_note: "every Dyadic; lo >= hi is InvalidInput hi; a sign other than +1 or -1 is InvalidInput signs; a short out is InvalidInput out; results outside Dyadic are NoValue"
 citations:
   - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    work: conway1976
     locator: "missing"
     read: none
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    work: siegel2013
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

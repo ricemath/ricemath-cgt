@@ -1,0 +1,10 @@
+dyadic
+hackenbush
+nim
+nimfield
+nimpos
+octal
+subtraction
+surreal
+thermograph
+wythoff
