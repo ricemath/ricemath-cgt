@@ -1,0 +1,65 @@
+# Works named by the specs. Data (year, title) come from the spec texts; no source was read,
+# so `checked` is "no" for each work. The form is in README.md.
+
+[conway1976]
+kind = "book"
+authors = ["Conway, J. H."]
+title = "On Numbers and Games"
+year = 1976
+checked = "no"
+
+[berlekamp1982]
+kind = "book"
+authors = ["Berlekamp, E. R.", "Conway, J. H.", "Guy, R. K."]
+title = "Winning Ways for your Mathematical Plays"
+year = 1982
+checked = "no"
+
+[siegel2013]
+kind = "book"
+authors = ["Siegel, A. N."]
+title = "Combinatorial Game Theory"
+year = 2013
+checked = "no"
+
+[bouton1901]
+kind = "paper"
+authors = ["Bouton, C. L."]
+title = "Nim, a game with a complete mathematical theory"
+year = 1901
+checked = "no"
+
+[moore1910]
+kind = "paper"
+authors = ["Moore, E. H."]
+title = "A generalization of the game called nim"
+year = 1910
+checked = "no"
+
+[wythoff1907]
+kind = "paper"
+authors = ["Wythoff, W. A."]
+title = "A modification of the game of nim"
+year = 1907
+checked = "no"
+
+[lenstra1978]
+kind = "report"
+authors = ["Lenstra, H. W."]
+title = "Nim multiplication"
+year = 1978
+checked = "no"
+
+[guy1956]
+kind = "paper"
+authors = ["Guy, R. K.", "Smith, C. A. B."]
+title = "The G-values of various games"
+year = 1956
+checked = "no"
+
+[mpmath2023]
+kind = "code"
+authors = ["Johansson, F. and others"]
+title = "mpmath: a Python library for arbitrary-precision floating-point arithmetic, version 1.3.0"
+year = 2023
+checked = "no"

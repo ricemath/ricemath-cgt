@@ -1,0 +1,240 @@
+# One table per public function. The form is in README.md.
+
+["Dyadic::new"]
+kind = "definition"
+method = "docs/methods/dyadic.md#new"
+
+["Dyadic::from_int"]
+kind = "definition"
+method = "docs/methods/dyadic.md#from_int"
+
+["Dyadic::numerator"]
+kind = "definition"
+method = "docs/methods/dyadic.md#numerator"
+
+["Dyadic::exponent"]
+kind = "definition"
+method = "docs/methods/dyadic.md#exponent"
+
+["Dyadic::is_integer"]
+kind = "definition"
+method = "docs/methods/dyadic.md#is_integer"
+
+["Dyadic::floor"]
+kind = "definition"
+method = "docs/methods/dyadic.md#floor"
+
+["Dyadic::checked_add"]
+kind = "definition"
+method = "docs/methods/dyadic.md#checked_add"
+
+["Dyadic::checked_sub"]
+kind = "definition"
+method = "docs/methods/dyadic.md#checked_sub"
+
+["Dyadic::checked_neg"]
+kind = "definition"
+method = "docs/methods/dyadic.md#checked_neg"
+
+["Dyadic::checked_half"]
+kind = "definition"
+method = "docs/methods/dyadic.md#checked_half"
+
+["Dyadic::try_add"]
+kind = "same-as"
+of = "Dyadic::checked_add"
+
+["Dyadic::try_sub"]
+kind = "same-as"
+of = "Dyadic::checked_sub"
+
+["Dyadic::try_neg"]
+kind = "same-as"
+of = "Dyadic::checked_neg"
+
+["Dyadic::try_half"]
+kind = "same-as"
+of = "Dyadic::checked_half"
+
+["blue_red_string_value"]
+kind = "textbook"
+method = "docs/methods/hackenbush.md#blue_red_string_value"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }, { work = "siegel2013", locator = "missing", read = "none", role = "see-also" }]
+
+["green_tree_value"]
+kind = "textbook"
+method = "docs/methods/hackenbush.md#green_tree_value"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["green_graph_value"]
+kind = "textbook"
+method = "docs/methods/hackenbush.md#green_graph_value"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["nim_product"]
+kind = "published"
+method = "docs/methods/nim.md#nim_product"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "algorithm" }, { work = "lenstra1978", locator = "missing", read = "none", role = "algorithm" }]
+
+["nim_square"]
+kind = "definition"
+method = "docs/methods/nim.md#nim_square"
+
+["nim_power"]
+kind = "definition"
+method = "docs/methods/nim.md#nim_power"
+
+["nim_inverse"]
+kind = "derived"
+method = "docs/methods/nim.md#nim_inverse"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "see-also" }]
+
+["nim_sqrt"]
+kind = "derived"
+method = "docs/methods/nimfield.md#nim_sqrt"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "see-also" }]
+
+["nim_trace"]
+kind = "definition"
+method = "docs/methods/nimfield.md#nim_trace"
+
+["nim_order"]
+kind = "derived"
+method = "docs/methods/nimfield.md#nim_order"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "see-also" }]
+
+["nim_discrete_log"]
+kind = "algorithm"
+method = "docs/methods/nimfield.md#nim_discrete_log"
+refs = [{ work = "lenstra1978", locator = "missing", read = "none", role = "see-also" }]
+
+["nim_is_primitive"]
+kind = "definition"
+method = "docs/methods/nimfield.md#nim_is_primitive"
+
+["nim_product_128"]
+kind = "same-as"
+of = "nim_product"
+
+["nim_square_128"]
+kind = "same-as"
+of = "nim_square"
+
+["nim_power_128"]
+kind = "same-as"
+of = "nim_power"
+
+["nim_inverse_128"]
+kind = "same-as"
+of = "nim_inverse"
+
+["nim_winning_move"]
+kind = "published"
+method = "docs/methods/nimpos.md#nim_winning_move"
+refs = [{ work = "bouton1901", locator = "missing", read = "none", role = "algorithm" }, { work = "berlekamp1982", locator = "missing", read = "none", role = "see-also" }]
+
+["misere_nim_is_p_position"]
+kind = "published"
+method = "docs/methods/nimpos.md#misere_nim_is_p_position"
+refs = [{ work = "bouton1901", locator = "missing", read = "none", role = "algorithm" }]
+
+["moore_nim_is_p_position"]
+kind = "published"
+method = "docs/methods/nimpos.md#moore_nim_is_p_position"
+refs = [{ work = "moore1910", locator = "missing", read = "none", role = "algorithm" }]
+
+["staircase_nim_winning_move"]
+kind = "published"
+method = "docs/methods/nimpos.md#staircase_nim_winning_move"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["lasker_nim_grundy"]
+kind = "published"
+method = "docs/methods/nimpos.md#lasker_nim_grundy"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["lasker_nim_is_p_position"]
+kind = "published"
+method = "docs/methods/nimpos.md#lasker_nim_is_p_position"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["octal_grundy"]
+kind = "published"
+method = "docs/methods/octal.md#octal_grundy"
+refs = [{ work = "guy1956", locator = "missing", read = "none", role = "algorithm" }, { work = "berlekamp1982", locator = "missing", read = "none", role = "see-also" }]
+
+["octal_period"]
+kind = "published"
+method = "docs/methods/octal.md#octal_period"
+refs = [{ work = "guy1956", locator = "missing", read = "none", role = "algorithm" }]
+
+["hex_grundy"]
+kind = "published"
+method = "docs/methods/octal.md#hex_grundy"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["subtraction_grundy"]
+kind = "definition"
+method = "docs/methods/subtraction.md#subtraction_grundy"
+
+["subtraction_period"]
+kind = "algorithm"
+method = "docs/methods/subtraction.md#subtraction_period"
+
+["birthday"]
+kind = "textbook"
+method = "docs/methods/surreal.md#birthday"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "definition" }]
+
+["simplest_between"]
+kind = "textbook"
+method = "docs/methods/surreal.md#simplest_between"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "algorithm" }]
+
+["sign_expansion"]
+kind = "textbook"
+method = "docs/methods/surreal.md#sign_expansion"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "definition" }]
+
+["from_sign_expansion"]
+kind = "textbook"
+method = "docs/methods/surreal.md#from_sign_expansion"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "definition" }]
+
+["canonical_options"]
+kind = "textbook"
+method = "docs/methods/surreal.md#canonical_options"
+refs = [{ work = "conway1976", locator = "missing", read = "none", role = "definition" }]
+
+["Thermograph::mast"]
+kind = "definition"
+method = "docs/methods/thermograph.md#accessors"
+
+["Thermograph::*"]
+kind = "definition"
+method = "docs/methods/thermograph.md#accessors"
+
+["thermograph_of_number"]
+kind = "textbook"
+method = "docs/methods/thermograph.md#thermograph_of_number"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }]
+
+["thermograph"]
+kind = "textbook"
+method = "docs/methods/thermograph.md#thermograph"
+refs = [{ work = "berlekamp1982", locator = "missing", read = "none", role = "algorithm" }, { work = "siegel2013", locator = "missing", read = "none", role = "see-also" }]
+
+["wythoff_pair"]
+kind = "published"
+method = "docs/methods/wythoff.md#wythoff_pair"
+refs = [{ work = "wythoff1907", locator = "missing", read = "none", role = "algorithm" }, { work = "berlekamp1982", locator = "missing", read = "none", role = "see-also" }]
+
+["is_wythoff_p_position"]
+kind = "published"
+method = "docs/methods/wythoff.md#is_wythoff_p_position"
+refs = [{ work = "wythoff1907", locator = "missing", read = "none", role = "algorithm" }]
+
+["wythoff_winning_move"]
+kind = "published"
+method = "docs/methods/wythoff.md#wythoff_winning_move"
+refs = [{ work = "wythoff1907", locator = "missing", read = "none", role = "algorithm" }, { work = "berlekamp1982", locator = "missing", read = "none", role = "see-also" }]
