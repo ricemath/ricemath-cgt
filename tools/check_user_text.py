@@ -35,7 +35,8 @@ CITATION_KEY = re.compile(r"^(\s*(?:-\s+)?)(source|via|read|locator|note):")
 YAML_KEY = re.compile(r"^\s*(?:-\s+)?[A-Za-z_][A-Za-z0-9_]*:")
 
 
-def problems_in_line(text, where, line_no, out):
+def problems_in_line(text: str, where: str, line_no: int, out: list[str]) -> None:
+    """Add a problem for each forbidden pattern found in one line."""
     if PLAN_ROW.search(text):
         out.append(f"{where}:{line_no}: 'plan row' is work words, not user text")
     if TASK_NAME.search(text):
@@ -44,7 +45,8 @@ def problems_in_line(text, where, line_no, out):
         out.append(f"{where}:{line_no}: 'Row' or 'task' before a task name")
 
 
-def check_markdown(path, rel, out):
+def check_markdown(path: pathlib.Path, rel: str, out: list[str]) -> None:
+    """Check the text lines of a Markdown file, skipping code blocks."""
     in_code = False
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("```"):
@@ -54,7 +56,8 @@ def check_markdown(path, rel, out):
             problems_in_line(line, rel, n, out)
 
 
-def check_spec(path, rel, out):
+def check_spec(path: pathlib.Path, rel: str, out: list[str]) -> None:
+    """Check the citation fields of a spec file."""
     lines = path.read_text(encoding="utf-8").splitlines()
     for i, line in enumerate(lines):
         m = CITATION_KEY.match(line)
@@ -72,7 +75,8 @@ def check_spec(path, rel, out):
             problems_in_line(nxt, rel, j + 1, out)
 
 
-def check_doc_comments(path, rel, out):
+def check_doc_comments(path: pathlib.Path, rel: str, out: list[str]) -> None:
+    """Check the doc comments of a Rust file."""
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         s = line.lstrip()
         if s.startswith(("///", "//!")):
@@ -82,7 +86,7 @@ def check_doc_comments(path, rel, out):
 PAGE_SUFFIXES = (".md", ".txt", ".html", ".json", ".toml")
 
 
-def page_files(root):
+def page_files(root: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
     """Markdown and page files that users read."""
     found = [root / n for n in ("README.md", "CHANGELOG.md") if (root / n).is_file()]
     found += sorted(root.glob("*/README.md")) + sorted(root.glob("docs/*.md"))
@@ -94,7 +98,7 @@ def page_files(root):
     return [("md", p) for p in found]
 
 
-def collect(root):
+def collect(root: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
     """Yield (kind, path) for every scanned file, minus the work notes."""
     skip = {(root / p).as_posix() for p, _ in WORK_NOTES}
     files = page_files(root)
@@ -103,7 +107,8 @@ def collect(root):
     return [(k, p) for k, p in files if p.as_posix() not in skip]
 
 
-def run(root):
+def run(root: pathlib.Path) -> list[str]:
+    """Return every problem found in the scanned files."""
     out = []
     for kind, path in collect(root):
         rel = path.relative_to(root).as_posix()
@@ -116,10 +121,11 @@ def run(root):
     return out
 
 
-def self_test():
+def self_test() -> int:
+    """Check that the rules fail and pass the cases they should."""
     failures = []
 
-    def expect(label, text, want_fail):
+    def expect(label: str, text: str, *, want_fail: bool) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "docs" / "pages").mkdir(parents=True)
@@ -128,14 +134,17 @@ def self_test():
         if bool(found) != want_fail:
             failures.append(f"self-test {label}: expected fail={want_fail}, got {found}")
 
-    expect("plan row fails", "See the plan row for this.", True)
-    expect("plan rows fails", "Two plan rows differ.", True)
-    expect("task name fails", "CGT-C-EXPORT-1-THERMOGRAPH is skipped.", True)
-    expect("Row before task name fails", "Row CGT-NIMBER-FIELD-2-128 is open.", True)
-    expect("task before task name fails", "the task CGT-NIMBER-FIELD-2-128 is open.", True)
-    expect("COBOL name passes", "The COBOL name RM-ADD-OK is kept.", False)
-    expect("plain text passes", "The thermograph export is not yet in the C layer.", False)
-    expect("code block is not scanned", "```\nCGT-C-EXPORT-1-THERMOGRAPH\n```", False)
+    expect("plan row fails", "See the plan row for this.", want_fail=True)
+    expect("plan rows fails", "Two plan rows differ.", want_fail=True)
+    expect("task name fails", "CGT-C-EXPORT-1-THERMOGRAPH is skipped.", want_fail=True)
+    expect("Row before task name fails", "Row CGT-NIMBER-FIELD-2-128 is open.",
+           want_fail=True)
+    expect("task before task name fails", "the task CGT-NIMBER-FIELD-2-128 is open.",
+           want_fail=True)
+    expect("COBOL name passes", "The COBOL name RM-ADD-OK is kept.", want_fail=False)
+    expect("plain text passes",
+           "The thermograph export is not yet in the C layer.", want_fail=False)
+    expect("code block is not scanned", "```\nCGT-C-EXPORT-1-THERMOGRAPH\n```", want_fail=False)
 
     # A spec citation field fails; the row key does not.
     with tempfile.TemporaryDirectory() as tmp:
@@ -160,7 +169,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check, or its self-test with --self-test."""
     if "--self-test" in argv:
         return self_test()
     found = run(ROOT)
