@@ -42,6 +42,10 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "cobol/README.md",
          "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
+# Pages that must name every function of functions.md (a section or a 'Not in this language' line).
+# The other pages must name the functions that src/lib.rs re-exports.
+# Add a page here when it is done.
+STRICT = {"csharp/README.md"}
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
@@ -57,6 +61,12 @@ def root_functions(lib_text: str) -> list[str]:
         for n in re.findall(r"\b([a-z][a-z0-9_]*)\b", block.split("::", 1)[-1]):
             names.extend([n] if n not in ("pub", "use", "crate") else [])
     return sorted(set(names))
+
+
+def doc_functions(text: str) -> list[str]:
+    """Return the function names of the '###' headers of functions.md (plain names only)."""
+    return sorted({m.group(1) for m in re.finditer(r"^### ([a-z][a-z0-9_]*)\s*$", text,
+                                                  re.MULTILINE)})
 
 
 def plain_paragraphs(text: str) -> dict[str, str]:
@@ -142,8 +152,9 @@ def check_page_functions(head: str, text: str, funcs: list[str],
 def run(root: Path) -> int:
     """Check all pages under root and return the exit code."""
     os.chdir(root)
-    funcs = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
     ftext = Path(FUNCTIONS).read_text(encoding="utf-8")
+    funcs = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
+    strict_funcs = sorted(set(funcs) | set(doc_functions(ftext)))
     bad = [f"{FUNCTIONS}: {m}" for m in check_functions(ftext, funcs)]
     bad += [f"{FUNCTIONS}: {m}" for m in check_page(FUNCTIONS, ftext, funcs, {})]
     paras = plain_paragraphs(ftext)
@@ -155,7 +166,9 @@ def run(root: Path) -> int:
             seen.add(path)
             text = Path(path).read_text(encoding="utf-8")
             if MARK in text.splitlines():
-                bad += [f"{path}: {m}" for m in check_page(path, text, funcs, paras)]
+                bad += [f"{path}: {m}" for m in check_page(path, text,
+                                                   strict_funcs if path in STRICT else funcs,
+                                                   paras)]
     for line in bad:
         print("check_pages: FAIL " + line)
     if not bad:
@@ -189,6 +202,10 @@ def self_test() -> int:
         "no '###' header with an 'In plain words' paragraph for b"]
     lib = "pub use nim::{nim_a, Foo};\npub use x::{MAX_POINTS, y_b};"
     assert root_functions(lib) == ["nim_a", "y_b"]
+    assert doc_functions("### a_b\n\n### Thermograph.mast\n### Dyadic::new\n### c1\n") == [
+        "a_b", "c1"]
+    short = good.replace("### NewNimProduct", "### Other")
+    assert check_page("p.md", short, [*funcs, "extra_fn"], paras), "undocumented must fail"
     print("check_pages: self-test ok")
     return 0
 
