@@ -69,8 +69,9 @@ def test_pyo3_package_builds_with_root_lints() -> None:
     assert package["lib"]["crate-type"] == ["cdylib"]
     pyo3 = package["dependencies"]["pyo3"]
     assert pyo3["version"].startswith("=")
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert sorted(pyo3["features"]) == ["extension-module"]
     assert package["dependencies"]["ricemath-cgt"] == {"path": "../.."}
+    assert package["dependencies"]["ricemath-cgt-capi"] == {"path": "../../capi"}
     assert "numpy" not in package["dependencies"]
     assert "unsafe" not in (PACKAGE / "src" / "lib.rs").read_text(encoding="utf-8")
 
