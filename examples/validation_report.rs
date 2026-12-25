@@ -140,6 +140,13 @@ fn call(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
             thermograph_of_number(dyadic(arg(a, 0))?).map(|t| thermo_fields(&t))
         }
         "thermograph" => build(&game(arg(a, 0))?).map(|t| thermo_fields(&t)),
+        _ => return call_more(function, a),
+    }))
+}
+
+fn call_more(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
+    let size = |i: usize| int::<usize>(arg(a, i)).map(|n| vec![0_u32; n]);
+    Ok(Some(match function {
         "green_graph_value" => green_graph_value(&edges(arg(a, 0))?).map(one),
         "nim_discrete_log" => nim_discrete_log(int(arg(a, 0))?, int(arg(a, 1))?).map(one),
         "nim_is_primitive" => Ok(vec![boolean(nim_is_primitive(int(arg(a, 0))?))]),
