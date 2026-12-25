@@ -13,6 +13,31 @@ is
    --  Raised inside the computation; Thermograph_Of_Number turns it into NoValue.
    Fail_Error : exception;
 
+   function Plus (A, B : Dyadic) return Dyadic;
+   function Minus (A, B : Dyadic) return Dyadic;
+   function Halve (A : Dyadic) return Dyadic;
+   function Less (A, B : Dyadic) return Boolean;
+   function Max_Of (A, B : Dyadic) return Dyadic;
+   function Min_Of (A, B : Dyadic) return Dyadic;
+   function Order (A, B : Dyadic) return Integer;
+   function Slide (V0, V1, D : Dyadic) return Dyadic;
+   function Wall_At (W : Wall; N : Natural; T : Dyadic) return Dyadic;
+   function Line_At
+     (G : Thermograph; Left_Side : Boolean; T : Dyadic) return Dyadic;
+   function Scaffold
+     (Opts : Thermograph_Array; Left_Side : Boolean; T : Dyadic) return Dyadic;
+   procedure Crossing
+     (Opts      : Thermograph_Array;
+      Left_Side : Boolean;
+      A, B      : Dyadic;
+      Found     : out Boolean;
+      T         : out Dyadic);
+   procedure Normalize (Ts : in out Times; N : in out Natural);
+   procedure Push_Time (Ts : in out Times; N : in out Natural; V : Dyadic);
+   procedure Push_Point (W : in out Wall; N : in out Natural; T, V : Dyadic);
+   function Build (Left, Right : Thermograph_Array) return Thermograph;
+   function Compute (X : Dyadic) return Thermograph;
+
    function Plus (A, B : Dyadic) return Dyadic is
       R : constant Dyadic_Ops.Option := Dyadic_Ops.Add (A, B);
    begin
@@ -67,7 +92,7 @@ is
    --  The value of a wall (N points) at time T; the wall is linear between points.
    function Wall_At (W : Wall; N : Natural; T : Dyadic) return Dyadic is
       Have_Prev : Boolean := False;
-      Prev      : Point := (Zero, Zero);
+      Prev      : Point := [Zero, Zero];
    begin
       for I in 1 .. N loop
          if not Less (W (I) (1), T) then
@@ -228,12 +253,12 @@ is
          raise Fail_Error;
       end if;
       N := N + 1;
-      W (N) := (T, V);
+      W (N) := [T, V];
    end Push_Point;
 
    --  The thermograph of {Left | Right} from the thermographs of the options.
    function Build (Left, Right : Thermograph_Array) return Thermograph is
-      Ts       : Times := (others => Zero);
+      Ts       : Times := [others => Zero];
       N        : Natural := 0;
       Base     : Natural;
       Found    : Boolean;
@@ -325,8 +350,8 @@ is
       if X.Exp = 0 then
          Result.Mast := X;
          Result.Temperature := Minus_One;
-         Result.Left (1) := (Minus_One, X);
-         Result.Right (1) := (Minus_One, X);
+         Result.Left (1) := [Minus_One, X];
+         Result.Right (1) := [Minus_One, X];
          Result.Nl := 1;
          Result.Nr := 1;
          return Result;
@@ -336,7 +361,7 @@ is
          Lo : constant Thermograph := Compute (Minus (X, D));
          Hi : constant Thermograph := Compute (Plus (X, D));
       begin
-         return Build ((1 => Lo), (1 => Hi));
+         return Build ([Lo], [Hi]);
       end;
    end Compute;
 
@@ -345,7 +370,7 @@ is
       return (Ok => True, Value => Compute (X));
    exception
       when Fail_Error =>
-         return (Ok => False, Err => No_Value ("thermograph has no value"));
+         return (Ok => False, Kind => No_Value);
    end Thermograph_Of_Number;
 
 end Ricemath_Cgt.Thermographs;

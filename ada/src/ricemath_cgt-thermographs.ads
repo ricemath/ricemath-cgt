@@ -12,8 +12,8 @@ is
    type Thermograph is record
       Mast        : Dyadic := Zero;
       Temperature : Dyadic := Zero;
-      Left        : Wall := (others => (others => Zero));
-      Right       : Wall := (others => (others => Zero));
+      Left        : Wall := [others => [others => Zero]];
+      Right       : Wall := [others => [others => Zero]];
       Nl          : Natural := 0;
       Nr          : Natural := 0;
    end record;
@@ -24,7 +24,7 @@ is
             Value : Thermograph;
 
          when False =>
-            Err : Error;
+            Kind : Error_Kind;
       end case;
    end record;
 
