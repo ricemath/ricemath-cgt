@@ -9,26 +9,25 @@ package body Ricemath_Cgt.Octal is
    function To_Error (Why : Reason) return Error is
    begin
       case Why is
-         when Prefix    =>
+         when Prefix     =>
             return Invalid ("code", "expected prefix 0.");
 
-         when Bad_Octal =>
+         when Bad_Octal  =>
             return
               Invalid ("code", "expected 1 to 32 octal digits ending nonzero");
 
-         when Mex       =>
+         when Mex        =>
             return No_Value ("the Grundy value is at least 8192");
 
          when Hex_Prefix =>
-            return
-              Invalid ("code", "expected hexadecimal code d0.digits");
+            return Invalid ("code", "expected hexadecimal code d0.digits");
 
-         when Bad_Hex   =>
+         when Bad_Hex    =>
             return
               Invalid
                 ("code", "expected 1 to 32 hexadecimal digits ending nonzero");
 
-         when others    =>
+         when others     =>
             return No_Value ("arithmetic overflow");
       end case;
    end To_Error;
