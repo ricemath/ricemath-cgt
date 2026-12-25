@@ -76,35 +76,32 @@ def check_spec(path, rel, out):
 def check_doc_comments(path, rel, out):
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         s = line.lstrip()
-        if s.startswith("///") or s.startswith("//!"):
+        if s.startswith(("///", "//!")):
             problems_in_line(s, rel, n, out)
 
 
-def collect(root):
-    """Yield (kind, path, relative name) for every scanned file."""
-    def rel(p):
-        return p.relative_to(root).as_posix()
+PAGE_SUFFIXES = (".md", ".txt", ".html", ".json", ".toml")
 
-    skip = {rel(root / p) for p, _ in WORK_NOTES}
-    files = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            files.append(("md", root / name))
-    for p in sorted(root.glob("*/README.md")):
-        files.append(("md", p))
-    for p in sorted(root.glob("docs/*.md")):
-        files.append(("md", p))
+
+def page_files(root):
+    """Markdown and page files that users read."""
+    found = [root / n for n in ("README.md", "CHANGELOG.md") if (root / n).is_file()]
+    found += sorted(root.glob("*/README.md")) + sorted(root.glob("docs/*.md"))
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        d = root / folder
-        if d.is_dir():
-            for p in sorted(d.rglob("*")):
-                if p.is_file() and p.suffix in (".md", ".txt", ".html", ".json", ".toml"):
-                    files.append(("md", p))
-    for p in sorted(root.glob("spec/*.yaml")):
-        files.append(("spec", p))
-    for p in sorted(root.glob("src/**/*.rs")):
-        files.append(("rs", p))
-    return [(k, p) for k, p in files if rel(p) not in skip]
+        found += sorted(
+            p for p in (root / folder).rglob("*")
+            if p.is_file() and p.suffix in PAGE_SUFFIXES
+        )
+    return [("md", p) for p in found]
+
+
+def collect(root):
+    """Yield (kind, path) for every scanned file, minus the work notes."""
+    skip = {(root / p).as_posix() for p, _ in WORK_NOTES}
+    files = page_files(root)
+    files += [("spec", p) for p in sorted(root.glob("spec/*.yaml"))]
+    files += [("rs", p) for p in sorted(root.glob("src/**/*.rs"))]
+    return [(k, p) for k, p in files if p.as_posix() not in skip]
 
 
 def run(root):

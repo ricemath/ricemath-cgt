@@ -1,0 +1,2 @@
+- Plan: fix lint/bloat findings in tools/check_user_text.py (exec bit, startswith tuple, split collect, list comp), run its self-test only. Started 13:58
+- Named line already clean on base; checker self-test ok, repo scan ok. chmod denied; index mode set to 100755 via git update-index. Committing.
