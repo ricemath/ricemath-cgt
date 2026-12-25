@@ -332,6 +332,13 @@ procedure Run_Tests is
       Position_Tests.Replay (Oracle_Table);
    end Test_Position_Replay;
 
+   procedure Test_Hex_Replay is
+      Hex_Table : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/hex_games.tsv");
+   begin
+      Position_Tests.Replay_Hex (Hex_Table);
+   end Test_Hex_Replay;
+
    procedure Test_Surreal_Replay is
    begin
       Surreal_Tests.Replay (Oracle_Table);
@@ -378,6 +385,7 @@ begin
       Hackenbush_Tests.Test_Ground_Low_Link'Access);
    Run ("Position replay", Test_Position_Replay'Access);
    Run ("Position properties", Position_Tests.Properties'Access);
+   Run ("Hex fixture replay", Test_Hex_Replay'Access);
    Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
    Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
    Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);

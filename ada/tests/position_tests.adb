@@ -80,9 +80,17 @@ package body Position_Tests is
    begin
       for N of Split
         ("nim_winning_move;misere_nim_is_p_position;moore_nim_is_p_position;"
-         & "octal_grundy;octal_period;hex_grundy")
+         & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
    end Replay;
+   procedure Replay_Hex (T : Table) is
+      Rep : Report;
+   begin
+      Name := To_Unbounded_String ("hex_grundy");
+      Rep := Fixture_Reader.Replay (T, "hex_grundy", Row'Access);
+      Assert (Rep.Rows > 0 and Rep.Failures = 0, "hex_grundy");
+   end Replay_Hex;
+
    procedure Properties is
       H : Heap_Array (0 .. 2);
    begin
