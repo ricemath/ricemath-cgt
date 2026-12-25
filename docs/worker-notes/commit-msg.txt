@@ -1,0 +1,7 @@
+CGT-FUNCTIONS-IN-ADA: format ricemath_cgt-octal.adb for gnatformat
+
+The review failed the Ada gnatformat step on ada/src/ricemath_cgt-octal.adb.
+The file ended with an extra blank line. gnatformat rewrote the file in
+place; the diff is one line. Build with gprbuild is unchanged.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
