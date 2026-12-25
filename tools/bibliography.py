@@ -25,8 +25,7 @@ MARK = ("<!-- bibliography:start -->", "<!-- bibliography:end -->")
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading (lowercase, no punctuation, spaces to hyphens)."""
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def load(root: pathlib.Path) -> dict:
@@ -305,7 +304,7 @@ def doc_block(lines: list[str], idx: int) -> tuple[int, int]:
 def rewrite_rustdoc(lines: list[str], idx: int, ref: list[str]) -> None:
     """Replace the `# References` part of the doc comment of the function at `idx`."""
     start, end = doc_block(lines, idx)
-    ind = re.match(r"\s*", lines[idx]).group()
+    ind = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
     for k in range(start, end):
         if lines[k].strip() == "/// # References":
             cut = k - 1 if k > start and lines[k - 1].strip() == "///" else k
@@ -354,7 +353,7 @@ def functions_page(root: pathlib.Path, d: dict, pub: dict) -> dict[str, str]:
         return {}
     res: list[str] = []
     cur = None
-    for line in [*path.read_text(encoding="utf-8").split("\n"), "## end"]:
+    for line in (*path.read_text(encoding="utf-8").split("\n"), "## end"):
         m = re.match(r"^(#{2,3}) (\S+)\s*$", line)
         if m or line.startswith("## "):
             while res and not res[-1].strip():

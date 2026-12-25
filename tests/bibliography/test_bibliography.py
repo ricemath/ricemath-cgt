@@ -7,6 +7,8 @@ import unittest
 
 TOOL = pathlib.Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 SPEC = importlib.util.spec_from_file_location("bibliography", TOOL)
+assert SPEC is not None
+assert SPEC.loader is not None
 BIB = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BIB)
 
@@ -103,30 +105,22 @@ class Sample(unittest.TestCase):
         self.put("docs/bibliography/functions.toml", FUNCS.replace("smith1990", "nobody2000"))
         assert "nobody2000" in self.faults()
 
-    def test_via_without_via_key_fails(self) -> None:
-        """Fail a via ref without the via key."""
-        text = FUNCS.replace('locator = "missing", read = "none"', 'locator = "p. 1", read = "via"')
-        self.put("docs/bibliography/functions.toml", text)
-        assert "needs `via`" in self.faults()
-
     def test_missing_heading_fails(self) -> None:
         """Fail a method heading that the file lacks."""
         self.put("docs/methods/m.md", "# Methods\n\n## alpha\n\nDefinition.\n")
         assert "heading of method docs/methods/m.md#beta is missing" in self.faults()
 
-    def test_direct_ref_without_locator_fails(self) -> None:
-        """Fail a direct ref whose locator is missing."""
-        text = FUNCS.replace('read = "none"', 'read = "direct"')
-        self.put("docs/bibliography/functions.toml", text)
-        assert "needs a locator" in self.faults()
-
-    def test_direct_ref_with_locator_is_complete_and_leaves_gap_list(self) -> None:
-        """Fail a gap line for a function that a direct ref with a locator completes."""
-        text = FUNCS.replace(
-            'locator = "missing", read = "none"', 'locator = "p. 1", read = "direct"',
-        )
-        self.put("docs/bibliography/functions.toml", text)
-        assert "beta: is complete" in self.faults()
+    def test_ref_locator_rules(self) -> None:
+        """Fail via without via key and direct without locator; pass a direct ref with one."""
+        miss = 'locator = "missing", read = "none"'
+        cases = [
+            ('locator = "p. 1", read = "via"', "needs `via`"),
+            ('locator = "missing", read = "direct"', "needs a locator"),
+            ('locator = "p. 1", read = "direct"', "beta: is complete"),
+        ]
+        for new, expect in cases:
+            self.put("docs/bibliography/functions.toml", FUNCS.replace(miss, new))
+            assert expect in self.faults()
 
     def test_stale_written_file_fails(self) -> None:
         """Fail a written file that differs from what --write gives."""
