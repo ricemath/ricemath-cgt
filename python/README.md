@@ -18,6 +18,12 @@ pip install pyrmathcgt
 - A wheel has no runtime dependency. You do not need a Rust toolchain.
 - The current release is 0.1.1 (2026-12-11).
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows | wheel (abi3, Python 3.11 or later) | on PyPI |
+| Any platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for 3.14t | built in CI, not on PyPI yet |
+
 Import the package in your program:
 
 ```python
