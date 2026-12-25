@@ -153,7 +153,7 @@ def self_test():
             encoding="utf-8",
         )
         found = run(root)
-        if len(found) != 1 or ":4:" not in found[0]:
+        if len(found) != 2 or any(":4:" not in f for f in found):
             failures.append(f"self-test spec citation: got {found}")
 
     if failures:
