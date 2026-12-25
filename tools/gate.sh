@@ -241,6 +241,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography register: tests of the checker, then the check (standard-library)"
+python3 -I -m unittest discover -s tests/bibliography
+python3 -I tools/bibliography.py --check
+
 step "user text has no task names, plan rows or Row/task before a task name (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

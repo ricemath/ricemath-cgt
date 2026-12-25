@@ -8,7 +8,13 @@
    source was read for the formulas). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** CGSuite (GPL) and any other GPL or LGPL
-   code, Numerical Recipes (any edition, book code or text). Papers, reports and books may be read.
+   code, Numerical Recipes (any edition, book code or text). Owner decision of 2026-12-25. Use only
+   public academic papers, government publications, and open source works whose licence fits MIT OR
+   Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of
+   one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to
+   a source that was read; a number from memory is not a source. A free paper gives us the formula,
+   not the right to copy its text, tables or figures. Write "the formula is published in ..."; never
+   write that a paper makes a work public domain.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub
    doc. Do not write CGSuite, Combinatorial Game Suite scripts or other game libraries from memory.
 4. Dependencies of the library: none (every result is exact integer arithmetic; `PLAN.md`
@@ -76,6 +82,11 @@
    (Berlekamp, Conway and Guy), On Numbers and Games (Conway), Combinatorial Game Theory (Siegel), and
    the papers of Bouton, Moore, Wythoff, Guy and Smith, and Lenstra were not read (they were not on
    the machine of the seed session).
+
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+   section in `docs/methods/<module>.md`; an incomplete function is also a line of
+   `docs/missing-citations.txt` with its reason. `python3 -I tools/bibliography.py --check` (in the gate)
+   fails otherwise; `--write` makes the generated files. The form is in `docs/bibliography/README.md`.
 
 ## 6. Quality rules
 
