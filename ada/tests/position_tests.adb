@@ -52,6 +52,7 @@ package body Position_Tests is
             Text : Unbounded_String;
          begin
             if N = "octal_period" then Octal_Period (A, Values, S);
+            elsif N = "hex_grundy" then Hex_Grundy (A, Values, S);
             else Octal_Grundy (A, Values, S); end if;
             if S.Why /= None then
                return Failure (To_Error (S.Why)); end if;
@@ -82,6 +83,14 @@ package body Position_Tests is
          & "octal_grundy;octal_period")
       loop Check (To_String (N), T); end loop;
    end Replay;
+   procedure Replay_Hex (T : Table) is
+      Rep : Report;
+   begin
+      Name := To_Unbounded_String ("hex_grundy");
+      Rep := Fixture_Reader.Replay (T, "hex_grundy", Row'Access);
+      Assert (Rep.Rows > 0 and Rep.Failures = 0, "hex_grundy");
+   end Replay_Hex;
+
    procedure Properties is
       H : Heap_Array (0 .. 2);
    begin

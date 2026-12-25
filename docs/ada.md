@@ -474,6 +474,27 @@ Result : Octal.Game_Result;
 Octal.Octal_Period ("0.77", Values, Result);
 ```
 
+### Hex_Grundy (hex_grundy)
+
+**In plain words:** Fills in the Grundy values of a hexadecimal game, for heap sizes 0 and up. The code starts with the first digit `0`, `4`, `8` or `c`, then a dot, then 1 to 32 hexadecimal digits. The last digit is not `0`, except the code `d0.0` when `d0` is not `0`. Bit 8 of a digit lets a heap split in three.
+
+**Ada call:** `procedure Hex_Grundy (Code : String; Values : in out Value_Array; Result : out Game_Result)` in the package `Ricemath_Cgt.Octal`. The same `Value_Array` and `Game_Result` as `Octal_Grundy`.
+
+**It fails when:** the code does not have a valid first digit and dot, has a wrong number of digits, has a wrong digit, or ends in 0 (`Hex_Prefix`, `Bad_Hex`; `InvalidInput` for `code`). It fails with `NoValue` (`Overflow` or `Mex`) when a value reaches 8192.
+
+**Example:**
+
+```ada
+Values : Octal.Value_Array (0 .. 2);
+Result : Octal.Game_Result;
+...
+Octal.Hex_Grundy ("4.0", Values, Result);
+--  Values = (0, 0, 1)
+```
+
+**Other names:** the Rust function `octal::hex_grundy`; the C function `rm_cgt_hex_grundy` is this function.
+
+
 ### Birthday (birthday)
 
 **In plain words:** Tells you on which day a surreal number is made. A small number is made early. Use it to size the list for `sign_expansion`.

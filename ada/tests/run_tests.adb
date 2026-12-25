@@ -8,6 +8,7 @@ with Example_Tests;
 with Fixture_Reader;
 with Hackenbush_Tests;
 with Nim_Tests;
+with Thermograph_Tests;
 with Position_Tests;
 with Surreal_Tests;
 with Wythoff_Tests;
@@ -332,6 +333,13 @@ procedure Run_Tests is
       Position_Tests.Replay (Oracle_Table);
    end Test_Position_Replay;
 
+   procedure Test_Hex_Replay is
+      Hex_Table : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/hex_games.tsv");
+   begin
+      Position_Tests.Replay_Hex (Hex_Table);
+   end Test_Hex_Replay;
+
    procedure Test_Surreal_Replay is
    begin
       Surreal_Tests.Replay (Oracle_Table);
@@ -346,6 +354,11 @@ procedure Run_Tests is
    begin
       Nim_Tests.Test_Replay (Oracle_Table);
    end Test_Nim_Replay;
+
+   procedure Test_Thermograph_Replay is
+   begin
+      Thermograph_Tests.Test_Replay (Oracle_Table);
+   end Test_Thermograph_Replay;
 
    procedure Run (Name : String; Test : not null access procedure) is
    begin
@@ -378,6 +391,7 @@ begin
       Hackenbush_Tests.Test_Ground_Low_Link'Access);
    Run ("Position replay", Test_Position_Replay'Access);
    Run ("Position properties", Position_Tests.Properties'Access);
+   Run ("Hex fixture replay", Test_Hex_Replay'Access);
    Run ("Subtraction and surreal fixture replay", Test_Surreal_Replay'Access);
    Run ("Subtraction transition budget", Surreal_Tests.Test_Budget'Access);
    Run ("Surreal round trip", Surreal_Tests.Test_Round_Trip'Access);
@@ -392,11 +406,15 @@ begin
       Example_Tests.Test_Every_Function_Documented'Access);
    Run ("Alire index fields", Example_Tests.Test_Alire_Fields'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
+   Run ("Thermograph fixture replay", Test_Thermograph_Replay'Access);
+   Run ("Thermograph invalid input", Thermograph_Tests.Test_Invalid_Input'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
    Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
    Run ("Nimfield functions", Nim_Tests.Test_Field_Functions'Access);
    Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
+   Run ("Lasker nim", Nim_Tests.Test_Lasker_Nim'Access);
+   Run ("Staircase nim", Nim_Tests.Test_Staircase'Access);
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
