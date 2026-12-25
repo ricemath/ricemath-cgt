@@ -3,6 +3,7 @@ with Interfaces; use Interfaces;
 package body Ricemath_Cgt.Octal is
    type Rules is array (Natural range 0 .. 32) of Unsigned_32;
    function Parse (Code : String; D : out Rules) return Reason;
+   function Parse_Hex (Code : String; D : out Rules) return Reason;
    procedure Fill
      (D : Rules; Values : in out Value_Array; Result : out Game_Result);
    function To_Error (Why : Reason) return Error is

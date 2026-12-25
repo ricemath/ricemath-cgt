@@ -4,7 +4,8 @@ package Ricemath_Cgt.Octal
   with SPARK_Mode => On
 is
    type Value_Array is array (Natural range <>) of Interfaces.Unsigned_32;
-   type Reason is (None, Prefix, Bad_Octal, Overflow, Mex, Hex_Prefix, Bad_Hex);
+   type Reason is
+     (None, Prefix, Bad_Octal, Overflow, Mex, Hex_Prefix, Bad_Hex);
    type Game_Result (Why : Reason := None) is record
       Found         : Boolean := False;
       Start, Period : Natural := 0;
