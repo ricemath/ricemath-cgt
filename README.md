@@ -1094,6 +1094,10 @@ The [validation report](https://github.com/ricemath/ricemath-cgt/blob/main/docs/
 
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-cgt/blob/main/PROVENANCE.md) for details.
 
+<!-- bibliography:start -->
+Sources: 29 of 55 public functions of the checked modules name a complete source or method; the others are listed with a reason. See the [bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ## Release notes
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
@@ -1122,7 +1126,3 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography:start -->
-Sources: 29 of 55 public functions of the checked modules name a complete source or method; the others are listed with a reason. See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->

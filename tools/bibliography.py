@@ -380,7 +380,11 @@ def readme_file(root: pathlib.Path, done: int, total: int) -> dict[str, str]:
         pattern = re.escape(MARK[0]) + ".*?" + re.escape(MARK[1])
         text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
     else:
-        text = text.rstrip("\n") + "\n\n" + line + "\n"
+        anchor = "\n## Release notes"
+        if anchor in text:
+            text = text.replace(anchor, "\n" + line + "\n" + anchor, 1)
+        else:
+            text = text.rstrip("\n") + "\n\n" + line + "\n"
     return {"README.md": text}
 
 
