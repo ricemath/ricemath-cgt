@@ -9,22 +9,27 @@ The assembly `RiceMath.Cgt` targets `net10.0` and calls the C library `ricemath_
 
 ## Install
 
-Use the .NET 10 SDK or later. Add the package. It holds the C library, so nothing else is to install:
+Use the .NET 10 SDK or later. The package is not on NuGet yet.
+
+Until then, build it from the source. Run these steps in a copy of this repository:
+
+```text
+cargo build --release -p ricemath-cgt-capi
+dotnet build csharp/src/RiceMath.Cgt.csproj
+dotnet add reference csharp/src/RiceMath.Cgt.csproj
+```
+
+Run `dotnet add reference` in the folder of your own project. Use the path of the project file in your copy.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Cgt
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`,
+The package will have the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`,
 `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built (the release workflows have no
 Windows Arm build), so the package has no library for it; set `RICEMATH_CGT_LIB` there.
-
-To build from the source tree instead, build the assembly and the C library, and reference the assembly:
-
-```text
-cargo build --release -p ricemath-cgt-capi
-dotnet build csharp/src/RiceMath.Cgt.csproj
-```
 
 Tell the assembly where the C library is. Set the environment variable `RICEMATH_CGT_LIB` to the full path of
 `libricemath_cgt_capi.so` (Linux), `libricemath_cgt_capi.dylib` (macOS) or `ricemath_cgt_capi.dll` (Windows).
