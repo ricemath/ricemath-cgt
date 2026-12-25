@@ -8,6 +8,7 @@ with Example_Tests;
 with Fixture_Reader;
 with Hackenbush_Tests;
 with Nim_Tests;
+with Thermograph_Tests;
 with Position_Tests;
 with Surreal_Tests;
 with Wythoff_Tests;
@@ -354,6 +355,11 @@ procedure Run_Tests is
       Nim_Tests.Test_Replay (Oracle_Table);
    end Test_Nim_Replay;
 
+   procedure Test_Thermograph_Replay is
+   begin
+      Thermograph_Tests.Test_Replay (Oracle_Table);
+   end Test_Thermograph_Replay;
+
    procedure Run (Name : String; Test : not null access procedure) is
    begin
       Test.all;
@@ -400,6 +406,8 @@ begin
       Example_Tests.Test_Every_Function_Documented'Access);
    Run ("Alire index fields", Example_Tests.Test_Alire_Fields'Access);
    Run ("Nim fixture replay", Test_Nim_Replay'Access);
+   Run ("Thermograph fixture replay", Test_Thermograph_Replay'Access);
+   Run ("Thermograph invalid input", Thermograph_Tests.Test_Invalid_Input'Access);
    Run ("Nim small field", Nim_Tests.Test_Small_Field'Access);
    Run ("Nim Fermat squares", Nim_Tests.Test_Fermat_Squares'Access);
    Run ("Nimfield prime log", Nim_Tests.Test_Prime_Log'Access);
