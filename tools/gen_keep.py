@@ -14,8 +14,6 @@ CRATE = "ricemath_cgt_capi"
 def names() -> list[str]:
     """Return the exported function names of the C header, in header order."""
     found = re.findall(r"^\w[\w \*]*?\b(rm_cgt_\w+)\(", HEADER.read_text(), re.MULTILINE)
-    if not found:
-        raise SystemExit("no function found in the C header")
     return found
 
 
@@ -42,7 +40,11 @@ def main() -> int:
     """Write keep.rs, or with --check compare it."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    text = render(names())
+    functions = names()
+    if not functions:
+        print("no function found in the C header")
+        return 1
+    text = render(functions)
     if parser.parse_args().check:
         if not TARGET.is_file() or TARGET.read_text() != text:
             print("python/pyo3/src/keep.rs is not current: run python3 -I tools/gen_keep.py")
