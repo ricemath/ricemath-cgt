@@ -52,6 +52,7 @@ package body Position_Tests is
             Text : Unbounded_String;
          begin
             if N = "octal_period" then Octal_Period (A, Values, S);
+            elsif N = "hex_grundy" then Hex_Grundy (A, Values, S);
             else Octal_Grundy (A, Values, S); end if;
             if S.Why /= None then
                return Failure (To_Error (S.Why)); end if;
@@ -79,7 +80,7 @@ package body Position_Tests is
    begin
       for N of Split
         ("nim_winning_move;misere_nim_is_p_position;moore_nim_is_p_position;"
-         & "octal_grundy;octal_period")
+         & "octal_grundy;octal_period;hex_grundy")
       loop Check (To_String (N), T); end loop;
    end Replay;
    procedure Properties is
