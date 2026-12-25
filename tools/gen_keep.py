@@ -13,8 +13,7 @@ CRATE = "ricemath_cgt_capi"
 
 def names() -> list[str]:
     """Return the exported function names of the C header, in header order."""
-    found = re.findall(r"^\w[\w \*]*?\b(rm_cgt_\w+)\(", HEADER.read_text(), re.MULTILINE)
-    return found
+    return re.findall(r"^\w[\w \*]*?\b(rm_cgt_\w+)\(", HEADER.read_text(), re.MULTILINE)
 
 
 def render(functions: list[str]) -> str:

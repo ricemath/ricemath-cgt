@@ -176,9 +176,7 @@ def check(text: str) -> list[str]:
     lines = text.splitlines()
     errors: list[str] = []
     if RETIRED_RUNNER.search(text):
-        errors.append(
-            "macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15"
-        )
+        errors.append("macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15")
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)

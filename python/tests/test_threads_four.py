@@ -20,12 +20,21 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_lock_state() -> None:
     """Given the lock is off before the import, when pyrmathcgt loads, then it is still off."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else None\n"
-        "import pyrmathcgt\n"
-        "assert before is not False or not check(), 'the import turned the lock on'\n"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "before = getattr(sys, '_is_gil_enabled', lambda: True)()\n"
+                "import pyrmathcgt\n"
+                "after = getattr(sys, '_is_gil_enabled', lambda: True)()\n"
+                "assert before or not after, 'the import turned the lock on'\n"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
     )
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
-    assert result.returncode == 0, result.stderr
+    assert completed.returncode == 0, completed.stderr
