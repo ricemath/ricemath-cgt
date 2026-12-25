@@ -92,7 +92,7 @@ def lookup(funcs: dict, name: str) -> dict | None:
     """Find the entry of a function; `Type::*` covers a type's plain accessors."""
     if name in funcs:
         return funcs[name]
-    return funcs.get(name.split("::")[0] + "::*") if "::" in name else None
+    return funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
 
 
 def complete(root: pathlib.Path, funcs: dict, name: str, seen=()) -> bool:
@@ -132,7 +132,7 @@ def check(root: pathlib.Path) -> list[str]:
         if e.get("kind") != "same-as" and e.get("method") and section(root, e["method"]) is None:
             errs.append(f"{name}: the heading of method {e['method']} is missing; write the section")
         if e.get("kind") != "same-as" and not e.get("method"):
-            errs.append(f"{name}: needs method = \"docs/methods/<module>.md#<heading>\"")
+            errs.append(f'{name}: needs method = "docs/methods/<module>.md#<heading>"')
         for r in e.get("refs", []):
             if r.get("work") not in works:
                 errs.append(f"{name}: ref names work {r.get('work')!r} that works.toml lacks")
@@ -156,7 +156,7 @@ def check(root: pathlib.Path) -> list[str]:
     errs.extend(check_specs(root, works, funcs))
     errs.extend(f"{path}: differs from `--write`; run python3 -I tools/bibliography.py --write"
                 for path, text in outputs(root).items()
-                if (root / path).is_file() and (root / path).read_text(encoding="utf-8") != text
+                if ((root / path).is_file() and (root / path).read_text(encoding="utf-8") != text)
                 or not (root / path).is_file())
     return errs
 
@@ -173,8 +173,8 @@ def check_specs(root: pathlib.Path, works: dict, funcs: dict) -> list[str]:
     for path in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
         text = path.read_text(encoding="utf-8")
         for block in re.split(r"(?m)^\s+- source:", text)[1:]:
-            work = re.search(r"^\s+work:\s*(\S+)", block, re.M)
-            read = re.search(r"^\s+read:\s*(\S+)", block, re.M)
+            work = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
+            read = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
             if work and work.group(1) not in works:
                 errs.append(f"{path.name}: citation names work {work.group(1)!r} that works.toml lacks")
             elif work and read and READS.get(read.group(1), 0) > best_read(funcs, work.group(1)):
@@ -316,7 +316,7 @@ def page_files(root, d, pub, done, total) -> dict[str, str]:
                 f"See the [bibliography](docs/pages/bibliography.md).\n{MARK[1]}")
         if MARK[0] in text:
             text = re.sub(re.escape(MARK[0]) + ".*?" + re.escape(MARK[1]), lambda _: line, text,
-                          flags=re.S)
+                          flags=re.DOTALL)
         else:
             text = text.rstrip("\n") + "\n\n" + line + "\n"
         out["README.md"] = text
