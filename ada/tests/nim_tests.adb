@@ -4,6 +4,7 @@ with Interfaces;
 with Ricemath_Cgt;          use Ricemath_Cgt;
 with Ricemath_Cgt.Nim;      use Ricemath_Cgt.Nim;
 with Ricemath_Cgt.Nimfield; use Ricemath_Cgt.Nimfield;
+with Ricemath_Cgt.Nimpos;   use Ricemath_Cgt.Nimpos;
 
 package body Nim_Tests is
    use type Interfaces.Unsigned_64;
@@ -190,14 +191,14 @@ package body Nim_Tests is
    end Test_Wide;
 
    procedure Test_Lasker_Nim is
-      use Ricemath_Cgt.Nimpos;
+
    begin
       --  Values by hand from the Rust doc examples and the mod 4 rule.
       Assert (Lasker_Nim_Grundy (0) = 0, "lasker 0");
       Assert (Lasker_Nim_Grundy (3) = 4, "lasker 3");
       Assert (Lasker_Nim_Grundy (4) = 3, "lasker 4");
       Assert (Lasker_Nim_Grundy (5) = 5, "lasker 5");
-      Assert (Lasker_Nim_Grundy (6) = 7, "lasker 6");
+      Assert (Lasker_Nim_Grundy (6) = 6, "lasker 6");
       Assert
         (Lasker_Nim_Grundy (Interfaces.Unsigned_64'Last) = Interfaces.Unsigned_64'Last,
          "lasker max saturates");
@@ -207,7 +208,7 @@ package body Nim_Tests is
    end Test_Lasker_Nim;
 
    procedure Test_Staircase is
-      use Ricemath_Cgt.Nimpos;
+
       Zero : constant Heap_Array (0 .. 1) := (0, 0);
       One  : constant Heap_Array (0 .. 0) := (0 => 1);
       M    : Move;
