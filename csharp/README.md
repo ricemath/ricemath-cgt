@@ -58,6 +58,38 @@ Dyadic { Num = 3, Exp = 1 }
 
 `Dyadic { Num = 3, Exp = 1 }` is 3 / 2^1, which is 3/2.
 
+More examples, for the large nimbers, the nim games and the game codes:
+
+```csharp
+using RiceMath.Cgt;
+
+Console.WriteLine(Cgt.NimSquare128(new U128(2, 0)));
+Console.WriteLine(Cgt.NimInverse128(new U128(2, 0)));
+Console.WriteLine(Cgt.NimDiscreteLog(2, 3));
+Console.WriteLine(Cgt.NimIsPrimitive(0));
+Console.WriteLine(Cgt.LaskerNimGrundy(3));
+Console.WriteLine(Cgt.LaskerNimIsPPosition([5, 5]));
+Console.WriteLine(Cgt.StaircaseNimWinningMove([2, 0, 1]));
+Span<uint> hex = stackalloc uint[3];
+Cgt.HexGrundy("4.0", hex);
+Console.WriteLine($"{hex[0]} {hex[1]} {hex[2]}");
+Console.WriteLine(Cgt.GreenGraphValue([0, 1, 1, 2, 2, 0]));
+```
+
+Output:
+
+```text
+U128 { Lo = 3, Hi = 0 }
+U128 { Lo = 3, Hi = 0 }
+2
+False
+4
+True
+NimMove { Found = True, Heap = 0, Size = 1 }
+0 0 1
+1
+```
+
 ## Errors
 
 Every method throws `CgtException` when the library rejects the input. The process goes on.
@@ -147,6 +179,19 @@ These functions of the C header have no method, for the reason given:
 **It fails when:** an entry is not +1 or -1 (`InvalidInput` for `signs`). It fails with `NoValue` when the result does not fit a dyadic rational.
 
 
+### GreenGraphValue
+
+**In plain words:** Gives the nimber of a green drawing that may have loops and cycles. Use it when the picture is not a tree.
+
+**C#:** `ulong GreenGraphValue(ReadOnlySpan<uint> edges)`.
+
+**Inputs:** `edges`: a flat list of vertex labels, two for each edge, from 0 to 256. Label 0 is the ground. There are at most 256 edges.
+
+**Result:** the nimber of the drawing. An empty list gives 0.
+
+**It fails when:** there are more than 256 edges or a label is above 256 (`InvalidInput` for `edges`). It fails with `NoValue` on overflow.
+
+
 ### GreenTreeValue
 
 **In plain words:** Gives the nimber of a green tree. Both players may cut any edge of a green tree. Use it to find who wins.
@@ -160,6 +205,19 @@ These functions of the C header have no method, for the reason given:
 **It fails when:** a parent index is not below its vertex, or there are more than 256 edges (`InvalidInput` for `parent`). It fails with `NoValue` when a value does not fit.
 
 
+### HexGrundy
+
+**In plain words:** Gives the Grundy value of each heap size in a hexadecimal game. These games also allow a heap to split in three.
+
+**C#:** `void HexGrundy(string code, Span<uint> output)`.
+
+**Inputs:** `code`: text that starts with `d0.`, where `d0` is one of `0`, `4`, `8` or `c`. Then come 1 to 32 lowercase hexadecimal digits. The last digit is not 0, except that a single `0` is allowed when `d0` is not `0`. `output`: a list to fill. Entry `n` gets the value for a heap of `n` tokens. It can be empty.
+
+**Result:** nothing, but `output` is filled.
+
+**It fails when:** the code is not valid (`InvalidInput` for `code`), or a value reaches 8192 (`NoValue`).
+
+
 ### IsWythoffPPosition
 
 **In plain words:** Tells you if the player to move loses at Wythoff's game. Use it to check a position.
@@ -169,6 +227,32 @@ These functions of the C header have no method, for the reason given:
 **Inputs:** `a` and `b`: the two heap sizes in tokens, each from 0 to 2^64 - 1. The order does not matter.
 
 **Result:** true when the player to move loses. The position (0, 0) gives true.
+
+**It fails when:** it never fails.
+
+
+### LaskerNimGrundy
+
+**In plain words:** Gives the Grundy value of one heap in Lasker's nim. In this game, a move takes tokens from a heap or splits a heap in two.
+
+**C#:** `ulong LaskerNimGrundy(ulong n)`.
+
+**Inputs:** `n`: the heap size in tokens, from 0 to 2^64 - 1.
+
+**Result:** the Grundy value. For the size 2^64 - 1 the true value does not fit, and the result is 2^64 - 1.
+
+**It fails when:** it never fails.
+
+
+### LaskerNimIsPPosition
+
+**In plain words:** Tells you if the player to move loses at Lasker's nim. Use it to check a whole position.
+
+**C#:** `bool LaskerNimIsPPosition(ReadOnlySpan<ulong> heaps)`.
+
+**Inputs:** `heaps`: a list of heap sizes in tokens, each from 0 to 2^64 - 1. The list can have any length.
+
+**Result:** true when the player to move loses. An empty list gives true.
 
 **It fails when:** it never fails.
 
@@ -199,6 +283,19 @@ These functions of the C header have no method, for the reason given:
 **It fails when:** `k` is 0. The error is `InvalidInput` for `k`.
 
 
+### NimDiscreteLog
+
+**In plain words:** Finds the exponent that turns one nimber into another. Use it when you know `base` and the target `a`, and you want the power.
+
+**C#:** `ulong NimDiscreteLog(ulong @base, ulong a)`.
+
+**Inputs:** `base`: a nimber from 1 to 2^64 - 1. `a`: a nimber from 1 to 2^64 - 1. Neither has a unit.
+
+**Result:** the smallest exponent `e`, 0 or more, with `base` to the power `e` equal to `a`.
+
+**It fails when:** `base` or `a` is 0 (`InvalidInput`), or `a` is not a power of `base` (`NoValue`).
+
+
 ### NimInverse
 
 **In plain words:** Finds the nimber that gives 1 when you multiply it with `a`. Use it to divide in nimber arithmetic.
@@ -210,6 +307,32 @@ These functions of the C header have no method, for the reason given:
 **Result:** the nimber `x` with `a` times `x` equal to 1.
 
 **It fails when:** `a` is 0. The error is `InvalidInput` for `a`.
+
+
+### NimInverse128
+
+**In plain words:** Finds the inverse of a large nimber. Use it to divide when 64 bits are not enough.
+
+**C#:** `U128 NimInverse128(U128 a)`.
+
+**Inputs:** `a`: a nimber from 1 to 2^128 - 1, as `U128(Lo, Hi)`. It has no unit.
+
+**Result:** the nimber that gives 1 when you multiply it with `a`, a `U128`.
+
+**It fails when:** `a` is 0. The error is `InvalidInput` for `a`.
+
+
+### NimIsPrimitive
+
+**In plain words:** Tells you if a nimber makes all other non-zero nimbers when you take its powers. Use it to find a good base for `nim_discrete_log`.
+
+**C#:** `bool NimIsPrimitive(ulong a)`.
+
+**Inputs:** `a`: a nimber from 0 to 2^64 - 1. It has no unit.
+
+**Result:** true or false. The number 0 gives false.
+
+**It fails when:** it never fails.
 
 
 ### NimOrder
@@ -238,6 +361,19 @@ These functions of the C header have no method, for the reason given:
 **It fails when:** it never fails.
 
 
+### NimPower128
+
+**In plain words:** Raises a large nimber to a power. Use it when 64 bits are not enough.
+
+**C#:** `U128 NimPower128(U128 a, U128 e)`.
+
+**Inputs:** `a`: a nimber from 0 to 2^128 - 1. `e`: the exponent, from 0 to 2^128 - 1. Both are `U128(Lo, Hi)`. Neither has a unit.
+
+**Result:** the nim power, a `U128`. An exponent of 0 gives 1.
+
+**It fails when:** it never fails.
+
+
 ### NimProduct
 
 **In plain words:** Multiplies two nimbers by the nimber rules. Use it when you work with Grundy values and need the nimber product of two values.
@@ -247,6 +383,19 @@ These functions of the C header have no method, for the reason given:
 **Inputs:** `a` and `b`: nimbers, whole numbers from 0 to 2^64 - 1. They have no unit.
 
 **Result:** the nim product, a whole number from 0 to 2^64 - 1.
+
+**It fails when:** it never fails.
+
+
+### NimProduct128
+
+**In plain words:** Multiplies two large nimbers by the nimber rules. Use it when 64 bits are not enough.
+
+**C#:** `U128 NimProduct128(U128 a, U128 b)`.
+
+**Inputs:** `a` and `b`: nimbers from 0 to 2^128 - 1, each as `U128(Lo, Hi)`. They have no unit.
+
+**Result:** the nim product, a `U128`.
 
 **It fails when:** it never fails.
 
@@ -273,6 +422,19 @@ These functions of the C header have no method, for the reason given:
 **Inputs:** `a`: a nimber from 0 to 2^64 - 1. It has no unit.
 
 **Result:** the nim square, a whole number from 0 to 2^64 - 1.
+
+**It fails when:** it never fails.
+
+
+### NimSquare128
+
+**In plain words:** Gives the nim square of a large nimber. Use it when 64 bits are not enough.
+
+**C#:** `U128 NimSquare128(U128 a)`.
+
+**Inputs:** `a`: a nimber from 0 to 2^128 - 1, as `U128(Lo, Hi)`. It has no unit.
+
+**Result:** the nim square, a `U128`.
 
 **It fails when:** it never fails.
 
@@ -353,6 +515,19 @@ These functions of the C header have no method, for the reason given:
 **Result:** the number with the smallest birthday that lies strictly between the bounds. With no bounds, the result is 0.
 
 **It fails when:** both bounds exist and `lo` is not below `hi` (`InvalidInput` for `hi`). It fails with `NoValue` when the answer does not fit a dyadic rational.
+
+
+### StaircaseNimWinningMove
+
+**In plain words:** Tells you which move wins at staircase nim. In this game, coins sit on steps, and a move takes coins from a step to the step below.
+
+**C#:** `NimMove StaircaseNimWinningMove(ReadOnlySpan<ulong> coins)`.
+
+**Inputs:** `coins`: a list of coin counts, each from 0 to 2^64 - 1. Entry `i` is on step `i + 1`. The list can have any length.
+
+**Result:** a `NimMove`: `Heap` is the index of the step and `Size` is the number of coins to move. `Found` is false when you are in a losing position.
+
+**It fails when:** it never fails.
 
 
 ### SubtractionGrundy
