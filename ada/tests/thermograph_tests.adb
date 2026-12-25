@@ -75,7 +75,10 @@ package body Thermograph_Tests is
       if not Res.Ok then
          return Fixture_Reader.Failure (No_Value ("thermograph has no value"));
       end if;
-      R.Values.Append (Describe (Res.Value));
+      R.Values.Append (Image (Res.Value.Mast));
+      R.Values.Append (Image (Res.Value.Temperature));
+      R.Values.Append (Wall_Text (Res.Value.Left, Res.Value.Nl));
+      R.Values.Append (Wall_Text (Res.Value.Right, Res.Value.Nr));
       return R;
    end Row;
 
@@ -91,7 +94,7 @@ package body Thermograph_Tests is
    --  A numerator at the top of the range: its neighbours overflow.
    procedure Test_Invalid_Input is
       R : constant Thermograph_Result :=
-        Thermograph_Of_Number ((Num => Long_Long_Integer'Last, Exp => 1));
+        Thermograph_Of_Number ((Num => Long_Long_Integer'Last, Exp => 62));
    begin
       Assert
         (not R.Ok and then R.Kind = No_Value,
