@@ -9,14 +9,6 @@ use std::process::ExitCode;
 
 use core::fmt::Display;
 use core::str::FromStr;
-use ricemath_cgt::{
-    Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
-    from_sign_expansion, green_tree_value, is_wythoff_p_position, misere_nim_is_p_position,
-    moore_nim_is_p_position, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
-    nim_trace, nim_winning_move, octal_grundy, octal_period, sign_expansion, simplest_between,
-    subtraction_grundy, subtraction_period, thermograph, thermograph_of_number, wythoff_pair,
-    wythoff_winning_move,
-};
 use ricemath_cgt::hackenbush::green_graph_value;
 use ricemath_cgt::nimfield::{
     nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
@@ -26,6 +18,14 @@ use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
 use ricemath_cgt::octal::hex_grundy;
+use ricemath_cgt::{
+    Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
+    from_sign_expansion, green_tree_value, is_wythoff_p_position, misere_nim_is_p_position,
+    moore_nim_is_p_position, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
+    nim_trace, nim_winning_move, octal_grundy, octal_period, sign_expansion, simplest_between,
+    subtraction_grundy, subtraction_period, thermograph, thermograph_of_number, wythoff_pair,
+    wythoff_winning_move,
+};
 
 type Out = Result<Vec<String>, Error>;
 
@@ -147,9 +147,9 @@ fn call(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
         "nim_square_128" => Ok(one(nim_square_128(int(arg(a, 0))?))),
         "nim_power_128" => Ok(one(nim_power_128(int(arg(a, 0))?, int(arg(a, 1))?))),
         "nim_inverse_128" => nim_inverse_128(int(arg(a, 0))?).map(one),
-        "staircase_nim_winning_move" => Ok(pair(staircase_nim_winning_move(&list::<u64>(arg(
-            a, 0,
-        ))?))),
+        "staircase_nim_winning_move" => {
+            Ok(pair(staircase_nim_winning_move(&list::<u64>(arg(a, 0))?)))
+        }
         "lasker_nim_grundy" => Ok(one(lasker_nim_grundy(int(arg(a, 0))?))),
         "lasker_nim_is_p_position" => Ok(vec![boolean(lasker_nim_is_p_position(&list::<u64>(
             arg(a, 0),
@@ -267,7 +267,12 @@ fn report() -> Result<ExitCode, String> {
     let mut out = String::new();
     let mut bad = check_rows(&t.rows, cols, &mut counts, &mut out)?;
     for name in EXTRA {
-        bad += check_rows(&read_extra(name)?, [0, 1, 2, 3, 4, 5], &mut counts, &mut out)?;
+        bad += check_rows(
+            &read_extra(name)?,
+            [0, 1, 2, 3, 4, 5],
+            &mut counts,
+            &mut out,
+        )?;
     }
     let body: Vec<String> = counts
         .iter()
