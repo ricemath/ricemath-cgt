@@ -678,7 +678,7 @@ step "Python: source package holds the Rust sources and no built library; instal
 {
   sdist_start=$SECONDS
   rm -rf target/sdist python/pyrmathcgt/_lib
-  (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --quiet --out "$OLDPWD/target/sdist")
+  (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist")
   python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
