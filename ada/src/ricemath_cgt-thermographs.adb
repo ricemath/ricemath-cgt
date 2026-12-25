@@ -10,7 +10,7 @@ is
 
    Minus_One : constant Dyadic := (Num => -1, Exp => 0);
 
-   --  Raised inside the computation; Thermograph_Of_Number turns it into NoValue.
+   --  Raised inside the computation; the caller gets NoValue.
    Fail_Error : exception;
 
    function Plus (A, B : Dyadic) return Dyadic;
@@ -76,7 +76,7 @@ is
 
    --  Order of Rust cmp: -1, 0 or 1.
    function Order (A, B : Dyadic) return Integer
-   is (if Less (A, B) then -1 elsif Less (B, A) then 1 else 0);
+   is (if Less (A, B) then -1 elsif Less (A => B, B => A) then 1 else 0);
 
    function Slide (V0, V1, D : Dyadic) return Dyadic is
    begin
@@ -89,7 +89,7 @@ is
       end if;
    end Slide;
 
-   --  The value of a wall (N points) at time T; the wall is linear between points.
+   --  The value of a wall of N points at time T (linear between points).
    function Wall_At (W : Wall; N : Natural; T : Dyadic) return Dyadic is
       Have_Prev : Boolean := False;
       Prev      : Point := [Zero, Zero];
@@ -110,7 +110,7 @@ is
       return Prev (2);
    end Wall_At;
 
-   --  The wall of G that faces the given side (left options use the right wall).
+   --  The wall of G facing the side (left options use the right wall).
    function Line_At
      (G : Thermograph; Left_Side : Boolean; T : Dyadic) return Dyadic
    is
