@@ -1,6 +1,7 @@
 """Load the C library of `capi/` and describe its structs and functions for ctypes."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -108,21 +109,34 @@ def library_name() -> str:
     return f"libricemath_cgt_capi{suffix}"
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> c.CDLL:
-    """Open the library of `RICEMATH_CGT_LIB`, else the one in `_lib/`, else `target/release`."""
+    """Open `RICEMATH_CGT_LIB`, else `_lib/`, else `target/release`, else the pyo3 module file."""
     name = library_name()
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = Path(__file__).resolve().parents[2] / "target" / "release" / name
     given = os.environ.get(ENV)
+    module = module_file()
     if given:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
-    else:
+    elif default.is_file() or module is None:
         path = default
+    else:
+        path = module
     if not path.is_file():
         message = (
-            f"library not found: {ENV}={given!r}, package library {bundled} or default {default}"
+            f"library not found: {ENV}={given!r}, package library {bundled}, "
+            f"default {default} or pyo3 module file {module}"
         )
         raise LibraryNotFoundError(message)
     lib = c.CDLL(str(path))
