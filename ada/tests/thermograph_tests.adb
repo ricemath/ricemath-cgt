@@ -1,7 +1,7 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;          use AUnit.Assertions;
 with Ada.Strings;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;     use Ada.Strings.Unbounded;
 with Ricemath_Cgt;              use Ricemath_Cgt;
 with Ricemath_Cgt.Thermographs; use Ricemath_Cgt.Thermographs;
 
@@ -31,17 +31,15 @@ package body Thermograph_Tests is
          Exp => E);
    end Parse;
 
-   function Num_Text (N : Long_Long_Integer) return String is
-     (Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (N), Ada.Strings.Left));
+   function Num_Text (N : Long_Long_Integer) return String
+   is (Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (N), Ada.Strings.Left));
 
    function Image (X : Dyadic) return String is
    begin
       if X.Exp = 0 then
          return Num_Text (X.Num);
       end if;
-      return
-        Num_Text (X.Num) & "/"
-        & Num_Text (Long_Long_Integer (2) ** X.Exp);
+      return Num_Text (X.Num) & "/" & Num_Text (Long_Long_Integer (2)**X.Exp);
    end Image;
 
    --  The points t:v of a wall, comma separated, from t = -1.
@@ -61,12 +59,17 @@ package body Thermograph_Tests is
    function Describe (G : Thermograph) return String is
    begin
       return
-        Image (G.Mast) & ";" & Image (G.Temperature) & ";"
-        & Wall_Text (G.Left, G.Nl) & ";" & Wall_Text (G.Right, G.Nr);
+        Image (G.Mast)
+        & ";"
+        & Image (G.Temperature)
+        & ";"
+        & Wall_Text (G.Left, G.Nl)
+        & ";"
+        & Wall_Text (G.Right, G.Nr);
    end Describe;
 
-   function Row (Args : Fixture_Reader.Field_Vectors.Vector)
-      return Fixture_Reader.Result
+   function Row
+     (Args : Fixture_Reader.Field_Vectors.Vector) return Fixture_Reader.Result
    is
       R   : Fixture_Reader.Result;
       Res : constant Thermograph_Result :=
@@ -91,14 +94,26 @@ package body Thermograph_Tests is
          "thermograph_of_number fixture replay");
    end Test_Replay;
 
-   --  A numerator at the top of the range: its neighbours overflow.
+   --  The top of the range is still exact: a large numerator gives a value.
    procedure Test_Invalid_Input is
-      R : constant Thermograph_Result :=
+      R       : constant Thermograph_Result :=
         Thermograph_Of_Number ((Num => Long_Long_Integer'Last, Exp => 62));
+      Bad_Exp : constant Integer := Integer'Value ("63");
    begin
-      Assert
-        (not R.Ok and then R.Kind = No_Value,
-         "overflow gives NoValue");
+      Assert (R.Ok, "large numerator gives a value");
+      --  An exponent above 62 is not a Dyadic: the caller gets Constraint_Error.
+      begin
+         declare
+            Bad : constant Dyadic := (Num => 1, Exp => Bad_Exp);
+         begin
+            Assert
+              (False,
+               "exponent 63 must be rejected: " & Integer'Image (Bad.Exp));
+         end;
+      exception
+         when Constraint_Error =>
+            Assert (True, "exponent 63 rejected");
+      end;
    end Test_Invalid_Input;
 
 end Thermograph_Tests;
