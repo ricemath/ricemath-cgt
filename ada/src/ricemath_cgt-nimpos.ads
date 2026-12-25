@@ -21,4 +21,13 @@ is
    --  k=0 gives K_Error (Ok false), checked first.
    function Moore_Nim_Is_P_Position
      (Heaps : Heap_Array; K : Interfaces.Unsigned_32) return Bool_Result;
+   --  Staircase nim: even offsets form the nim heaps; no errors.
+   --  Rust name: nimpos::staircase_nim_winning_move.
+   function Staircase_Nim_Winning_Move (Coins : Heap_Array) return Move;
+   --  Grundy value of one heap of Lasker's nim; u64 max saturates (no error).
+   --  Rust name: nimpos::lasker_nim_grundy.
+   function Lasker_Nim_Grundy (N : Token) return Token;
+   --  P-position test of Lasker's nim: XOR of Grundy values is zero; no errors.
+   --  Rust name: nimpos::lasker_nim_is_p_position.
+   function Lasker_Nim_Is_P_Position (Heaps : Heap_Array) return Boolean;
 end Ricemath_Cgt.Nimpos;
