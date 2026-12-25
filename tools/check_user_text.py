@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text that users read has no work-planning words.
 
 Standard library only. Fails, with file and line, on:
