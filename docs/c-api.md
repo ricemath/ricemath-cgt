@@ -98,15 +98,26 @@ error: code 1025 kind 1 invalid_input position 3 (hi)
 
 Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-cgt/releases
 
-Each archive is named `ricemath-cgt-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+Each baseline archive is named `ricemath-cgt-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`. An archive for a fixed processor level adds the level: `ricemath-cgt-capi-<version>-<target>-<level>.tar.gz`.
 
-These targets are supported:
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-cgt-capi-<version>-x86_64-unknown-linux-gnu` | Linux x86-64 | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-aarch64-unknown-linux-gnu` | Linux ARM64 | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-x86_64-apple-darwin` | macOS Intel | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-aarch64-apple-darwin` | macOS ARM64 | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-x86_64-pc-windows-msvc` | Windows x86-64 | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-aarch64-pc-windows-msvc` | Windows ARM64 | baseline | Normal and recommended |
+| `ricemath-cgt-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 | x86-64-v3 | Optional |
+| `ricemath-cgt-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 | x86-64-v4 | Optional |
+| `ricemath-cgt-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | x86-64-v3 | Optional |
+| `ricemath-cgt-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | x86-64-v4 | Optional |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+Use the baseline archive unless you know the level of your processor. The level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add can change a result bit. Each level archive is replayed against the baseline results before it is packed. If the release runner has no processor of the level x86-64-v4, the release text says `<target> <level>: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The end of the output lists the levels that the processor supports, for example `x86-64-v3 (supported, searched)`.
+
+A program stops with an illegal-instruction error on a processor below the level of its archive.
 
 Each archive holds `include/ricemath_cgt.h`, the shared and static libraries in `lib/`, and the license files.
 
