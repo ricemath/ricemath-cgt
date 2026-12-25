@@ -145,6 +145,12 @@ The pyo3 module releases the GIL while the Rust code calculates (`Python::detach
 The ctypes layer releases the GIL during each call into the C library.
 Use a separate output list in each thread.
 
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the library, of `capi/` and of `python/pyo3/`, and no built library.
+The pyo3 module links the C functions of `capi/` into itself (`keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads them from the module file when it finds no other library.
+The wheels for free-threaded Python 3.14t use the Cargo feature `free-threaded` in place of `abi3`, and the module declares that it runs without the GIL.
+
 ## Differences from the Rust API
 
 - All functions are in one flat namespace. The Rust crate groups them in modules, for example `nim` and `wythoff`.

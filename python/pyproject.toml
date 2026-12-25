@@ -21,7 +21,8 @@ keywords = [
     "game solver",
 ]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# No license-files key: the sdist already holds LICENSE-MIT and LICENSE-APACHE from the root crate,
+# and a second copy from python/ makes maturin stop on a duplicate name.
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -56,13 +57,12 @@ Changelog = "https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The compiled module pyrmathcgt._native_pyo3; pyo3 has the features abi3-py311 and extension-module
-# in pyo3/Cargo.toml, so one cp311-abi3 wheel serves every CPython 3.11 or later.
+# in pyo3/Cargo.toml (feature abi3, on by default), so one cp311-abi3 wheel serves every CPython 3.11 or later.
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathcgt._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathcgt"]
-features = ["pyo3/abi3-py311"]
 # The ctypes layer needs the C library of capi/: the build copies it to pyrmathcgt/_lib/ first.
 include = [{ path = "pyrmathcgt/_lib/*", format = "wheel" }]
 exclude = ["pyrmathcgt/**/__pycache__/**"]

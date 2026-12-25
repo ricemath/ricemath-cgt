@@ -47,9 +47,10 @@ def test_pyproject_uses_maturin() -> None:
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathcgt._native_pyo3"
-    assert any(f.startswith("pyo3/abi3-py3") for f in maturin["features"])
     cargo = tomllib.loads((ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
-    assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert cargo["features"]["free-threaded"] == []
     assert "setuptools" not in data.get("tool", {})
 
 

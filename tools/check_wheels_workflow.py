@@ -86,12 +86,25 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, publish; found {names}")
         return
-    if "id-token" in "\n".join(jobs[0][1]):
+    if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:-1]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    # The extra jobs are not published: publish needs only wheels, and their artifacts say extra-.
+    for name, lines in jobs[1:3]:
+        body = "\n".join(lines)
+        uploaded = re.findall(r"^\s+name:\s*(\S.*)$", body.split("upload-artifact@", 1)[-1], ML)
+        if "upload-artifact@" not in body or not uploaded or not uploaded[0].startswith("extra-"):
+            errors.append(f"{name} must upload an artifact whose name starts with extra-")
+        if re.search(r"^    needs:", body, ML):
+            errors.append(f"{name} must not have needs")
+    if not re.search(r"^    if: .*workflow_dispatch.*\.0\.0", "\n".join(jobs[2][1]), ML):
+        errors.append("freethreaded must run only for workflow_dispatch and tags ending in .0.0")
+    sdist = "\n".join(jobs[1][1])
+    if "sdist_install_check.sh" not in sdist or "_lib" in sdist or "cargo build" in sdist:
+        errors.append("sdist must run sdist_install_check.sh and must not build the C library")
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
@@ -163,9 +176,7 @@ def check(text: str) -> list[str]:
     lines = text.splitlines()
     errors: list[str] = []
     if RETIRED_RUNNER.search(text):
-        errors.append(
-            "macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15"
-        )
+        errors.append("macos-13 and macos-14 are retired runners; use macos-15-intel or macos-15")
     top, jobs = split_jobs(lines)
     check_trigger(top, errors)
     check_jobs(jobs, errors)
@@ -191,6 +202,10 @@ MUTATIONS = (
     ("os: macos-15-intel, arch: x64", "os: macos-13, arch: x64"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("          name: extra-sdist\n", "          name: wheels-sdist\n"),
+    ("          name: extra-freethreaded-", "          name: wheels-freethreaded-"),
+    ("  sdist:\n", "  sdist2:\n"),
+    ("bash tools/python/sdist_install_check.sh", "true"),
 )
 
 

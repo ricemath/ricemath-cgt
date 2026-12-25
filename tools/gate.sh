@@ -665,6 +665,45 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   echo "wheel seconds: $((SECONDS - wheel_start))"
 }
 
+step "Python: keep.rs lists every exported C function"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature checks with the normal Python"
+(
+  cd python/pyo3
+  CARGO_TARGET_DIR="$OLDPWD/target/pyo3" cargo check --offline --locked $J --no-default-features --features free-threaded
+)
+
+step "Python: source package holds the Rust sources and no built library; install without a C library"
+{
+  sdist_start=$SECONDS
+  rm -rf target/sdist python/pyrmathcgt/_lib
+  (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist")
+  python3 -I - target/sdist <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+        "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE")
+missing = [n for n in need if n not in names]
+if missing:
+    sys.exit(f"source package misses {missing}")
+built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if built:
+    sys.exit(f"source package holds built files: {built}")
+print(f"source package: {archives[0].name}, {len(names)} files")
+PY
+  bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+  echo "source package seconds: $((SECONDS - sdist_start))"
+}
+
 step "User pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py
