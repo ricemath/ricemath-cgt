@@ -43,7 +43,8 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 # Pages that must name every function of functions.md (a section or a 'Not in this language' line).
-# The other pages must name the functions that src/lib.rs re-exports. Add a page here when it is done.
+# The other pages must name the functions that src/lib.rs re-exports.
+# Add a page here when it is done.
 STRICT = {"csharp/README.md"}
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
@@ -204,7 +205,7 @@ def self_test() -> int:
     assert doc_functions("### a_b\n\n### Thermograph.mast\n### Dyadic::new\n### c1\n") == [
         "a_b", "c1"]
     short = good.replace("### NewNimProduct", "### Other")
-    assert check_page("p.md", short, funcs + ["extra_fn"], paras), "undocumented must fail"
+    assert check_page("p.md", short, [*funcs, "extra_fn"], paras), "undocumented must fail"
     print("check_pages: self-test ok")
     return 0
 
