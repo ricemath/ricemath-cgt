@@ -1339,8 +1339,8 @@ It builds static and shared libraries, allocates nothing, and is not published.
 There are no `_f32` functions: computation uses integers, nimbers and dyadic
 rationals. `unsafe` is confined to the C boundary; the core forbids it.
 `thermograph(left: &[Thermograph], right: &[Thermograph])` is skipped for
-CGT-C-EXPORT-1-THERMOGRAPH: the core type has private fields and no public
-constructor from wall data. The existing `rm_cgt_thermograph` struct is an
+The thermograph export is not yet in the C layer: the core type has private
+fields and no public constructor from wall data. The existing `rm_cgt_thermograph` struct is an
 output mirror, not a core input type; its C layout cannot be reinterpreted as
 the Rust type. Exporting this function requires a public core constructor
 before the C layer can validate and convert option arrays and call the core.
