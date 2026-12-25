@@ -21,6 +21,8 @@ keywords = [
     "game solver",
 ]
 license = "MIT OR Apache-2.0"
+# No license-files key: the sdist already holds LICENSE-MIT and LICENSE-APACHE from the root crate,
+# and a second copy from python/ makes maturin stop on a duplicate name.
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
