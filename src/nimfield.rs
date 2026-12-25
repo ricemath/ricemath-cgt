@@ -303,7 +303,7 @@ pub fn nim_is_primitive(a: u64) -> bool {
 ///
 /// # References
 ///
-/// - Same method as [`nim_product`]; see its references.
+/// - Same method as [`crate::nim_product`]; see its references.
 /// - Gap: same as `nim_product`, which is not complete.
 #[must_use]
 pub fn nim_product_128(a: u128, b: u128) -> u128 {
@@ -331,7 +331,7 @@ pub fn nim_product_128(a: u128, b: u128) -> u128 {
 ///
 /// # References
 ///
-/// - Same method as [`nim_square`]; see its references.
+/// - Same method as [`crate::nim_square`]; see its references.
 #[must_use]
 pub fn nim_square_128(a: u128) -> u128 {
     let a0 = u64::try_from(a & u128::from(u64::MAX)).unwrap_or_default();
@@ -355,7 +355,7 @@ pub fn nim_square_128(a: u128) -> u128 {
 ///
 /// # References
 ///
-/// - Same method as [`nim_power`]; see its references.
+/// - Same method as [`crate::nim_power`]; see its references.
 #[must_use]
 pub fn nim_power_128(a: u128, e: u128) -> u128 {
     let (mut base, mut exponent, mut value) = (a, e, 1);
@@ -384,7 +384,7 @@ pub fn nim_power_128(a: u128, e: u128) -> u128 {
 ///
 /// # References
 ///
-/// - Same method as [`nim_inverse`]; see its references.
+/// - Same method as [`crate::nim_inverse`]; see its references.
 pub fn nim_inverse_128(a: u128) -> Result<u128, Error> {
     if a == 0 {
         return Err(invalid("a", "the nimber 0 has no inverse"));

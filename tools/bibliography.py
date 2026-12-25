@@ -230,7 +230,7 @@ def reference_lines(d: dict, name: str) -> list[str]:
         return []
     out = ["# References", ""]
     if e.get("kind") == "same-as":
-        out.append(f"- Same method as [`{e['of']}`]; see its references.")
+        out.append(f"- Same method as [`crate::{e['of']}`]; see its references.")
     else:
         out.append(f"- Method: `{e['method']}`.")
     out.extend(

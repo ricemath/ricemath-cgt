@@ -394,7 +394,7 @@ impl Dyadic {
     ///
     /// # References
     ///
-    /// - Same method as [`Dyadic::checked_add`]; see its references.
+    /// - Same method as [`crate::Dyadic::checked_add`]; see its references.
     pub fn try_add(self, other: Self) -> Result<Self, Error> {
         self.checked_add(other).ok_or_else(overflow)
     }
@@ -424,7 +424,7 @@ impl Dyadic {
     ///
     /// # References
     ///
-    /// - Same method as [`Dyadic::checked_sub`]; see its references.
+    /// - Same method as [`crate::Dyadic::checked_sub`]; see its references.
     pub fn try_sub(self, other: Self) -> Result<Self, Error> {
         self.checked_sub(other).ok_or_else(overflow)
     }
@@ -454,7 +454,7 @@ impl Dyadic {
     ///
     /// # References
     ///
-    /// - Same method as [`Dyadic::checked_neg`]; see its references.
+    /// - Same method as [`crate::Dyadic::checked_neg`]; see its references.
     pub fn try_neg(self) -> Result<Self, Error> {
         self.checked_neg().ok_or_else(overflow)
     }
@@ -484,7 +484,7 @@ impl Dyadic {
     ///
     /// # References
     ///
-    /// - Same method as [`Dyadic::checked_half`]; see its references.
+    /// - Same method as [`crate::Dyadic::checked_half`]; see its references.
     pub fn try_half(self) -> Result<Self, Error> {
         self.checked_half().ok_or_else(overflow)
     }
