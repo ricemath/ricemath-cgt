@@ -1077,7 +1077,7 @@ For Grundy functions, the length of the output buffer sets the calculated prefix
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-cgt/blob/main/docs/validation-report.json) covers 26 functions with 1961 test rows: 1840 rows with a correct output and 121 rows with an expected error.
+The [validation report](https://github.com/ricemath/ricemath-cgt/blob/main/docs/validation-report.json) covers 37 functions with 2331 test rows: 2192 rows with a correct output and 139 rows with an expected error.
 
 - A first check uses Python integers and fractions. It compares every output field for equality, with no floating-point tolerance.
 - A second check uses separate methods, for example brute force, independent recurrences and pointwise wall evaluation.

@@ -1,4 +1,4 @@
-//! Writes the validation report: for each of the 26 functions, the fixture rows, the error rows,
+//! Writes the validation report: for each of the 37 functions, the fixture rows, the error rows,
 //! the rows equal to `o` and the rows equal to `x`. The output has sorted keys and a fixed layout.
 //! A value that differs from its fixture makes the example print the row and exit with code 1.
 
@@ -9,6 +9,15 @@ use std::process::ExitCode;
 
 use core::fmt::Display;
 use core::str::FromStr;
+use ricemath_cgt::hackenbush::green_graph_value;
+use ricemath_cgt::nimfield::{
+    nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
+    nim_square_128,
+};
+use ricemath_cgt::nimpos::{
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+};
+use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::{
     Dyadic, Error, MAX_POINTS, Thermograph, birthday, blue_red_string_value, canonical_options,
     from_sign_expansion, green_tree_value, is_wythoff_p_position, misere_nim_is_p_position,
@@ -131,6 +140,31 @@ fn call(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
             thermograph_of_number(dyadic(arg(a, 0))?).map(|t| thermo_fields(&t))
         }
         "thermograph" => build(&game(arg(a, 0))?).map(|t| thermo_fields(&t)),
+        _ => return call_more(function, a),
+    }))
+}
+
+fn call_more(function: &str, a: &[&str]) -> Result<Option<Out>, String> {
+    let size = |i: usize| int::<usize>(arg(a, i)).map(|n| vec![0_u32; n]);
+    Ok(Some(match function {
+        "green_graph_value" => green_graph_value(&edges(arg(a, 0))?).map(one),
+        "nim_discrete_log" => nim_discrete_log(int(arg(a, 0))?, int(arg(a, 1))?).map(one),
+        "nim_is_primitive" => Ok(vec![boolean(nim_is_primitive(int(arg(a, 0))?))]),
+        "nim_product_128" => Ok(one(nim_product_128(int(arg(a, 0))?, int(arg(a, 1))?))),
+        "nim_square_128" => Ok(one(nim_square_128(int(arg(a, 0))?))),
+        "nim_power_128" => Ok(one(nim_power_128(int(arg(a, 0))?, int(arg(a, 1))?))),
+        "nim_inverse_128" => nim_inverse_128(int(arg(a, 0))?).map(one),
+        "staircase_nim_winning_move" => {
+            Ok(pair(staircase_nim_winning_move(&list::<u64>(arg(a, 0))?)))
+        }
+        "lasker_nim_grundy" => Ok(one(lasker_nim_grundy(int(arg(a, 0))?))),
+        "lasker_nim_is_p_position" => Ok(vec![boolean(lasker_nim_is_p_position(&list::<u64>(
+            arg(a, 0),
+        )?))]),
+        "hex_grundy" => {
+            let mut out = size(1)?;
+            hex_grundy(arg(a, 0), &mut out).map(|()| vec![show_list(&out)])
+        }
         _ => return Ok(None),
     }))
 }
@@ -150,14 +184,42 @@ struct Count {
     x_rows: usize,
 }
 
-fn report() -> Result<ExitCode, String> {
-    let t = Table::read()?;
-    let (cf, cc, ca) = (t.col("function")?, t.col("case")?, t.col("args")?);
-    let (ce, co, cx) = (t.col("error")?, t.col("o")?, t.col("x")?);
-    let mut counts: BTreeMap<String, Count> = BTreeMap::new();
+/// The extra reference files. Their column line is a comment or a plain line; the six columns are
+/// always `function case args error o x`.
+const EXTRA: [&str; 5] = [
+    "tests/data/hex_games.tsv",
+    "tests/data/green_graph.tsv",
+    "tests/data/nim_log.tsv",
+    "tests/data/nim128.tsv",
+    "tests/data/nim_variants.tsv",
+];
+
+fn read_extra(name: &str) -> Result<Vec<Vec<String>>, String> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
+    let text =
+        std::fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t") && !l.trim().is_empty())
+        .map(|l| {
+            let row: Vec<String> = l.split('\t').map(str::to_string).collect();
+            if row.len() == 6 {
+                Ok(row)
+            } else {
+                Err(format!("{name}: bad row {l:?}"))
+            }
+        })
+        .collect()
+}
+
+fn check_rows(
+    rows: &[Vec<String>],
+    c: [usize; 6],
+    counts: &mut BTreeMap<String, Count>,
+    out: &mut String,
+) -> Result<usize, String> {
+    let [cf, cc, ca, ce, co, cx] = c;
     let mut bad = 0_usize;
-    let mut out = String::new();
-    for r in &t.rows {
+    for r in rows {
         let function = cell(r, cf);
         let Some(got) = call(function, &fields(cell(r, ca)))? else {
             writeln!(out, "unknown function {function}").ok();
@@ -187,13 +249,37 @@ fn report() -> Result<ExitCode, String> {
             bad += 1;
         }
         if cell(r, cx) != "-" {
-            if y == fields(cell(r, cx)) {
+            if x_matches(function, &y, cell(r, cx)) {
                 c.x_rows += 1;
             } else {
                 writeln!(out, "{at}: got {y:?}, x {}", cell(r, cx)).ok();
                 bad += 1;
             }
         }
+    }
+    Ok(bad)
+}
+
+fn report() -> Result<ExitCode, String> {
+    let t = Table::read()?;
+    let cols = [
+        t.col("function")?,
+        t.col("case")?,
+        t.col("args")?,
+        t.col("error")?,
+        t.col("o")?,
+        t.col("x")?,
+    ];
+    let mut counts: BTreeMap<String, Count> = BTreeMap::new();
+    let mut out = String::new();
+    let mut bad = check_rows(&t.rows, cols, &mut counts, &mut out)?;
+    for name in EXTRA {
+        bad += check_rows(
+            &read_extra(name)?,
+            [0, 1, 2, 3, 4, 5],
+            &mut counts,
+            &mut out,
+        )?;
     }
     let body: Vec<String> = counts
         .iter()
@@ -211,7 +297,7 @@ fn report() -> Result<ExitCode, String> {
     writeln!(out, "  \"thermograph_max_points\": {MAX_POINTS}").ok();
     writeln!(out, "}}").ok();
     std::io::stdout().write_all(out.as_bytes()).ok();
-    if bad == 0 && counts.len() == 26 {
+    if bad == 0 && counts.len() == 37 {
         Ok(ExitCode::SUCCESS)
     } else {
         Ok(ExitCode::from(1))
@@ -271,6 +357,18 @@ impl Table {
     }
 }
 
+/// Route X marks a position as `P` or `N` for these functions; the output is a move or a boolean.
+fn x_matches(function: &str, y: &[String], field: &str) -> bool {
+    let none = y == ["none"];
+    match (function, field) {
+        ("staircase_nim_winning_move", "P") => none,
+        ("staircase_nim_winning_move", "N") => !none,
+        ("lasker_nim_is_p_position", "P") => y == ["true"],
+        ("lasker_nim_is_p_position", "N") => y == ["false"],
+        _ => y == fields(field),
+    }
+}
+
 fn fields(field: &str) -> Vec<&str> {
     if field == "-" {
         Vec::new()
@@ -315,6 +413,19 @@ fn signs(field: &str) -> Vec<i8> {
             '+' => 1,
             '-' => -1,
             _ => 0,
+        })
+        .collect()
+}
+
+fn edges(field: &str) -> Result<Vec<(u32, u32)>, String> {
+    if field == "empty" {
+        return Ok(Vec::new());
+    }
+    field
+        .split(',')
+        .map(|e| {
+            let (u, v) = e.split_once('-').ok_or_else(|| format!("bad edge {e:?}"))?;
+            Ok((int(u)?, int(v)?))
         })
         .collect()
 }
