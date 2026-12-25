@@ -304,7 +304,7 @@ pub fn nim_is_primitive(a: u64) -> bool {
 /// # References
 ///
 /// - Same method as [`nim_product`]; see its references.
-/// - Gap: same as nim_product, which is not complete.
+/// - Gap: same as `nim_product`, which is not complete.
 #[must_use]
 pub fn nim_product_128(a: u128, b: u128) -> u128 {
     // Masking and shifting each leave exactly 64 bits.

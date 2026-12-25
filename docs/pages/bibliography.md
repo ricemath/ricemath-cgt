@@ -101,7 +101,7 @@ Wythoff, W. A.. *A modification of the game of nim*. 1907. Kind: paper. Data che
 - `moore_nim_is_p_position`: sources named but not read (read: none, locator missing) and no derivation in the method section
 - `nim_discrete_log`: the method (baby-step giant-step with the Chinese remainder step) has no source that was read; no derivation yet
 - `nim_product`: sources named but not read (read: none, locator missing) and no derivation in the method section
-- `nim_product_128`: same as nim_product, which is not complete
+- `nim_product_128`: same as `nim_product`, which is not complete
 - `nim_winning_move`: sources named but not read (read: none, locator missing) and no derivation in the method section
 - `octal_grundy`: sources named but not read (read: none, locator missing) and no derivation in the method section
 - `octal_period`: sources named but not read (read: none, locator missing) and no derivation in the method section

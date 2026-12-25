@@ -277,7 +277,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It splits each number in two 64-bit halves and uses the nimber rules on the halves.
-**Sources:** method of `nim_product`. Status: not complete: same as nim_product, which is not complete.
+**Sources:** method of `nim_product`. Status: not complete: same as `nim_product`, which is not complete.
 
 ### nim_square_128
 
