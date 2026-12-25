@@ -94,7 +94,7 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     # The extra jobs are not published: publish needs only wheels, and their artifacts say extra-.
     for name, lines in jobs[1:3]:
         body = "\n".join(lines)
-        uploaded = re.findall(r"^\s+name:\s*(\S+)\s*$", body.split("upload-artifact@", 1)[-1], ML)
+        uploaded = re.findall(r"^\s+name:\s*(\S.*)$", body.split("upload-artifact@", 1)[-1], ML)
         if "upload-artifact@" not in body or not uploaded or not uploaded[0].startswith("extra-"):
             errors.append(f"{name} must upload an artifact whose name starts with extra-")
         if re.search(r"^    needs:", body, ML):
