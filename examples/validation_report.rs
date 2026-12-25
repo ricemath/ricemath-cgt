@@ -179,7 +179,8 @@ struct Count {
 
 /// The extra reference files. Their column line is a comment or a plain line; the six columns are
 /// always `function case args error o x`.
-const EXTRA: [&str; 4] = [
+const EXTRA: [&str; 5] = [
+    "tests/data/hex_games.tsv",
     "tests/data/green_graph.tsv",
     "tests/data/nim_log.tsv",
     "tests/data/nim128.tsv",
@@ -241,7 +242,7 @@ fn check_rows(
             bad += 1;
         }
         if cell(r, cx) != "-" {
-            if y == x_fields(function, cell(r, cx)) {
+            if x_matches(function, &y, cell(r, cx)) {
                 c.x_rows += 1;
             } else {
                 writeln!(out, "{at}: got {y:?}, x {}", cell(r, cx)).ok();
@@ -345,12 +346,14 @@ impl Table {
 }
 
 /// Route X marks a position as `P` or `N` for these functions; the output is a move or a boolean.
-fn x_fields<'a>(function: &str, field: &'a str) -> Vec<&'a str> {
+fn x_matches(function: &str, y: &[String], field: &str) -> bool {
+    let none = y == ["none"];
     match (function, field) {
-        ("staircase_nim_winning_move", "P") => vec!["none"],
-        ("lasker_nim_is_p_position", "P") => vec!["true"],
-        ("lasker_nim_is_p_position", "N") => vec!["false"],
-        _ => fields(field),
+        ("staircase_nim_winning_move", "P") => none,
+        ("staircase_nim_winning_move", "N") => !none,
+        ("lasker_nim_is_p_position", "P") => y == ["true"],
+        ("lasker_nim_is_p_position", "N") => y == ["false"],
+        _ => y == fields(field),
     }
 }
 
