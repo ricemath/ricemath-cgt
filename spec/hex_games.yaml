@@ -12,6 +12,7 @@ formula: "G(n) is the mex of reachable nim sums. Digit dj permits removal of j t
 range_note: "d0 in {0,4,8,c}, point, 1 to 32 lowercase hex digits, ending nonzero except a single 0 with d0 != 0; invalid input names code. Empty output is valid. Stack mex set has 8192 bits; NoValue on capacity or arithmetic overflow. No allocation; O(n^3 t)."
 citations:
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read)"
+    work: berlekamp1982
     locator: "missing"
     read: none
 validation:

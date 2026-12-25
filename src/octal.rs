@@ -73,6 +73,13 @@ use crate::error::{invalid, no_value, overflow};
 /// [`crate::subtraction_grundy`] accepts a set of removable token counts.
 ///
 /// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and the [mex](https://en.wikipedia.org/wiki/Mex_(mathematics)) rule.
+///
+/// # References
+///
+/// - Method: `docs/methods/octal.md#octal_grundy`.
+/// - Guy and others (1956), The G-values of various games; role algorithm; locator missing; not read: no source text was read for it.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)
@@ -111,6 +118,12 @@ pub fn octal_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
 /// [`crate::subtraction_period`] finds a cycle without a caller-sized table.
 ///
 /// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and the [periodic sequence](https://en.wikipedia.org/wiki/Periodic_sequence).
+///
+/// # References
+///
+/// - Method: `docs/methods/octal.md#octal_period`.
+/// - Guy and others (1956), The G-values of various games; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn octal_period(code: &str, out: &mut [u32]) -> Result<Option<(usize, usize)>, Error> {
     let (digits, len) = parse_code(code)?;
     fill_grundy(0, digits.get(..len).ok_or_else(overflow)?, out)?;
@@ -244,6 +257,12 @@ fn mark_splits(out: &[u32], n: usize, digit: u8, seen: &mut [u64; 128]) -> Resul
 /// [`octal_grundy`] handles octal codes; [`octal_period`] certifies octal periods.
 ///
 /// See the [octal game](https://en.wikipedia.org/wiki/Octal_game) and [hexadecimal](https://en.wikipedia.org/wiki/Hexadecimal) digits.
+///
+/// # References
+///
+/// - Method: `docs/methods/octal.md#hex_grundy`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn hex_grundy(code: &str, out: &mut [u32]) -> Result<(), Error> {
     let (initial, text) = code
         .split_once('.')

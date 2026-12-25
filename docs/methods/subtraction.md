@@ -12,4 +12,4 @@ Steps: the code checks that `S` is not empty, strictly increasing, with entries 
 
 Finds `(mu, lambda)`: the start `mu` and the least period `lambda` of the Grundy sequence of a subtraction game.
 
-Steps: the state is the window of the last `w = max(S)` values. The code computes the first `w` values with `subtraction_grundy`, then runs a cycle search (tortoise and hare with a doubling step) with the window as the state to find `lambda`; then it moves both pointers `lambda` steps apart from the start to find `mu`. More than 2^24 steps give `NoValue`. Errors: `InvalidInput` (`set`).
+Steps: the state is the window of the last `w = max(S)` values. The code computes the first `w` values with `subtraction_grundy`, then runs a cycle search (tortoise and hare with a doubling step) with the window as the state to find `lambda`; then it starts a second hare `lambda` steps ahead of the start and steps both until the windows are equal; the count of steps is `mu`. More than 2^24 steps give `NoValue`. Errors: `InvalidInput` (`set`).

@@ -13,15 +13,19 @@ formula: "G(n) = mex over the moves the digits allow of 0, G(n - j), G(a) ^ G(n 
 range_note: "code 0.d1..dt, 1 <= t <= 32, last digit not 0 (else InvalidInput code); a Grundy value >= 8192 is NoValue"
 citations:
   - source: "Guy, R. K. and Smith, C. A. B., The G-values of various games (1956; not read in the seed session)"
+    work: guy1956
     locator: "missing"
     read: none
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    work: siegel2013
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

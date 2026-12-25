@@ -14,15 +14,19 @@ formula: "nim: P exactly when the nim sum is 0, the move cuts the first heap h w
 range_note: "any heap list; k = 0 is InvalidInput k"
 citations:
   - source: "Bouton, C. L., Nim, a game with a complete mathematical theory (1901-1902; not read in the seed session)"
+    work: bouton1901
     locator: "missing"
     read: none
   - source: "Moore, E. H., A generalization of the game called nim (1910; not read in the seed session)"
+    work: moore1910
     locator: "missing"
     read: none
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

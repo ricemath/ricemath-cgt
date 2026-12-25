@@ -69,6 +69,12 @@ use crate::error::{Error, invalid, overflow};
 /// [`simplest_between`] chooses the smallest birthday in an open interval.
 ///
 /// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
+///
+/// # References
+///
+/// - Method: `docs/methods/surreal.md#birthday`.
+/// - Conway (1976), On Numbers and Games; role definition; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn birthday(x: Dyadic) -> u64 {
     let magnitude = x.numerator().unsigned_abs();
@@ -114,6 +120,12 @@ pub fn birthday(x: Dyadic) -> u64 {
 /// [`canonical_options`] gives a number's canonical left and right options.
 ///
 /// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
+///
+/// # References
+///
+/// - Method: `docs/methods/surreal.md#simplest_between`.
+/// - Conway (1976), On Numbers and Games; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic, Error> {
     if lo.zip(hi).is_some_and(|(l, h)| l >= h) {
         return Err(invalid("hi", "must be above lo"));
@@ -186,6 +198,12 @@ pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Result<Dyadic
 /// [`birthday`] gives the required buffer length.
 ///
 /// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
+///
+/// # References
+///
+/// - Method: `docs/methods/surreal.md#sign_expansion`.
+/// - Conway (1976), On Numbers and Games; role definition; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
     let short = || invalid("out", "shorter than the birthday of x");
     let len = usize::try_from(birthday(x)).map_err(|_| short())?;
@@ -247,6 +265,12 @@ pub fn sign_expansion(x: Dyadic, out: &mut [i8]) -> Result<usize, Error> {
 /// [`birthday`] counts the signs in its expansion.
 ///
 /// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
+///
+/// # References
+///
+/// - Method: `docs/methods/surreal.md#from_sign_expansion`.
+/// - Conway (1976), On Numbers and Games; role definition; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
     if signs.iter().any(|&s| s != 1 && s != -1) {
         return Err(invalid("signs", "each entry must be +1 or -1"));
@@ -298,6 +322,12 @@ pub fn from_sign_expansion(signs: &[i8]) -> Result<Dyadic, Error> {
 /// [`crate::thermograph_of_number`] constructs the number's walls.
 ///
 /// See the [surreal number](https://en.wikipedia.org/wiki/Surreal_number).
+///
+/// # References
+///
+/// - Method: `docs/methods/surreal.md#canonical_options`.
+/// - Conway (1976), On Numbers and Games; role definition; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 #[must_use]
 pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>) {
     if x.is_integer() {

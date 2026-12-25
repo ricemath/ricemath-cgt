@@ -28,15 +28,15 @@ Steps: the code checks `k >= 1`, then for each of the 64 bit positions sums the 
 
 ## staircase_nim_winning_move
 
-Finds a winning move of staircase nim: coins on steps 0, 1, 2, ..., a move takes coins from step `i` to step `i - 1`... as the code orients it: the odd-index steps move coins down onto the even-index step before them.
+Finds a winning move of staircase nim, as `(index, number of coins)`, or no move.
 
-Rule: the game equals nim on the even-index steps. Let `s` be the XOR of `coins[0], coins[2], ...`. The position is P exactly when `s = 0`.
+Rule as the code uses it: the even-index entries are the nim heaps. Let `s` be the XOR of `coins[0], coins[2], ...`. The position is P exactly when `s = 0`.
 
-Steps: if `s = 0` the code returns `None`. Otherwise it scans the indices: at an even `i` with `t = coins[i] ^ s < coins[i]` it returns `(i, coins[i] - t)`; at an odd `i` with `t = coins[i - 1] ^ s > coins[i - 1]` and `t - coins[i - 1] <= coins[i]` it returns `(i, t - coins[i - 1])`. The first index that works is returned.
+Steps: if `s = 0` the code returns `None`. Otherwise it scans the indices: at an even `i` with `t = coins[i] ^ s < coins[i]` it returns `(i, coins[i] - t)` (coins taken from the heap); at an odd `i` (coins moved to the entry before it, which grows to `t`) with `t = coins[i - 1] ^ s > coins[i - 1]` and `t - coins[i - 1] <= coins[i]` it returns `(i, t - coins[i - 1])`. The first index that works is returned.
 
 ## lasker_nim_grundy
 
-Gives the Grundy value of one heap of Lasker's nim (a move takes tokens, or splits a heap in two non-empty heaps).
+Gives the Grundy value of one heap of Lasker's nim.
 
 Rule as the code uses it: `g(n) = n + 1` when `n mod 4 = 3`, `g(n) = n - 1` when `n mod 4 = 0` and `n > 0`, else `g(n) = n`. The arithmetic is done in `u128` and saturates at `u64::MAX` (only for `n = u64::MAX`).
 

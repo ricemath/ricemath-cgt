@@ -14,12 +14,15 @@ formula: "a_k = floor(k phi) = (k + isqrt(5 k^2)) / 2, b_k = a_k + k; (a, b) is 
 range_note: "every u64; a pair above u64::MAX is NoValue"
 citations:
   - source: "Wythoff, W. A., A modification of the game of nim (1907; not read in the seed session)"
+    work: wythoff1907
     locator: "missing"
     read: none
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

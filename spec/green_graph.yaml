@@ -11,6 +11,7 @@ formula: "Discard floating components; fuse non-bridge endpoints; v(class) = (lo
 range_note: "At most 256 edges, vertex labels 0..=256, ground 0; loops and parallel edges allowed; invalid inputs name edges; overflow gives NoValue."
 citations:
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read)"
+    work: berlekamp1982
     locator: "missing"
     read: none
 validation:

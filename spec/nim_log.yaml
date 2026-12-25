@@ -12,6 +12,7 @@ formula: "n = order(base); solve prime residues by baby-step giant-step, combine
 range_note: "nonzero base and a; zero base is InvalidInput base before zero a is InvalidInput a; outside the base subgroup is NoValue; primitive(0) is false"
 citations:
   - source: "Conway, J. H., On Numbers and Games (book; source text not read)"
+    work: conway1976
     locator: "missing"
     read: none
 validation:

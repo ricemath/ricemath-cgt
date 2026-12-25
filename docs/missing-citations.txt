@@ -3,6 +3,7 @@ green_tree_value	sources named but not read (read: none, locator missing) and no
 green_graph_value	sources named but not read (read: none, locator missing) and no derivation in the method section
 nim_product	sources named but not read (read: none, locator missing) and no derivation in the method section
 nim_discrete_log	the method (baby-step giant-step with the Chinese remainder step) has no source that was read; no derivation yet
+nim_product_128	same as nim_product, which is not complete
 nim_winning_move	sources named but not read (read: none, locator missing) and no derivation in the method section
 misere_nim_is_p_position	sources named but not read (read: none, locator missing) and no derivation in the method section
 moore_nim_is_p_position	sources named but not read (read: none, locator missing) and no derivation in the method section

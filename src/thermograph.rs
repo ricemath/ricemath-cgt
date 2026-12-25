@@ -61,6 +61,11 @@ impl Thermograph {
     /// [`Self::left_wall`] gives the left wall below the mast.
     ///
     /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/thermograph.md#accessors`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn mast(&self) -> Dyadic {
         self.mast
@@ -91,6 +96,11 @@ impl Thermograph {
     /// [`Self::right_wall`] gives the right wall ending at this temperature.
     ///
     /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/thermograph.md#accessors`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn temperature(&self) -> Dyadic {
         self.temp
@@ -120,6 +130,11 @@ impl Thermograph {
     /// # See also
     /// [`Self::right_wall`] reads the other wall;
     /// [`Self::mast`] gives the constant value above the meeting temperature.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/thermograph.md#accessors`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn left_wall(&self) -> &[[Dyadic; 2]] {
         self.left.get(..self.nl).unwrap_or(&[])
@@ -149,6 +164,11 @@ impl Thermograph {
     /// # See also
     /// [`Self::left_wall`] reads the other wall;
     /// [`Self::temperature`] gives the temperature of the final point.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/thermograph.md#accessors`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn right_wall(&self) -> &[[Dyadic; 2]] {
         self.right.get(..self.nr).unwrap_or(&[])
@@ -303,6 +323,12 @@ fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<()
 /// [`crate::canonical_options`] gives a number's canonical options.
 ///
 /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
+///
+/// # References
+///
+/// - Method: `docs/methods/thermograph.md#thermograph_of_number`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
     let minus_one = Dyadic::from_int(-1);
     if x.is_integer() {
@@ -360,6 +386,13 @@ pub fn thermograph_of_number(x: Dyadic) -> Result<Thermograph, Error> {
 /// [`Thermograph::left_wall`] and [`Thermograph::right_wall`] expose wall points.
 ///
 /// See the [hot game](https://en.wikipedia.org/wiki/Hot_game).
+///
+/// # References
+///
+/// - Method: `docs/methods/thermograph.md#thermograph`.
+/// - Berlekamp and others (1982), Winning Ways for your Mathematical Plays; role algorithm; locator missing; not read: no source text was read for it.
+/// - Siegel (2013), Combinatorial Game Theory; role see-also; locator missing; not read: no source text was read for it.
+/// - Gap: sources named but not read (read: none, locator missing) and no derivation in the method section.
 pub fn thermograph(left: &[Thermograph], right: &[Thermograph]) -> Result<Thermograph, Error> {
     for (o, name) in [(left, "left"), (right, "right")] {
         if o.is_empty() {

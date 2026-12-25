@@ -13,12 +13,15 @@ formula: "G(n) = mex { G(n - s) : s in S, s <= n }; (mu, lambda) the smallest pe
 range_note: "S not empty, strictly increasing, from 1 to 64 (else InvalidInput set); more than 2^24 steps without a cycle is NoValue"
 citations:
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    work: siegel2013
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

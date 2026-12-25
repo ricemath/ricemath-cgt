@@ -13,15 +13,19 @@ formula: "LS(t) = max (RW(GL)(t) - t), RS(t) = min (LW(GR)(t) + t) for t >= -1; 
 range_note: "both option lists not empty (else InvalidInput left, right); NoValue when LS(-1) < RS(-1) or a wall needs more than 32 points"
 citations:
   - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    work: conway1976
     locator: "missing"
     read: none
   - source: "Berlekamp, E. R., Conway, J. H. and Guy, R. K., Winning Ways for your Mathematical Plays (book; not read in the seed session)"
+    work: berlekamp1982
     locator: "missing"
     read: none
   - source: "Siegel, A. N., Combinatorial Game Theory (book; not read in the seed session)"
+    work: siegel2013
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

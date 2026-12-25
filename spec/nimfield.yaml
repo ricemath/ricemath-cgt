@@ -14,12 +14,15 @@ formula: "sqrt(a) = a^(2^63); Tr(a) = a + a^2 + ... + a^(2^63) (nim sums); the o
 range_note: "every u64; the order of 0 is InvalidInput a"
 citations:
   - source: "Conway, J. H., On Numbers and Games (book; not read in the seed session)"
+    work: conway1976
     locator: "missing"
     read: none
   - source: "Lenstra, H. W., Nim multiplication (1977-1978 seminar notes; not read in the seed session)"
+    work: lenstra1978
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), the only package the generator imports (route X of the Wythoff pairs)"
+    work: mpmath2023
     locator: "routes O, S and X of tools/oracle/gen_fixtures.py; documentation only"
     read: none
 validation:

@@ -28,7 +28,7 @@ Steps: the code loops over the seven primes in the array `PRIMES` and uses `nim_
 
 Calculates `x` with `base^x = a` (nim product), for nonzero arguments.
 
-Steps: (1) `order = nim_order(base)`. (2) For each prime `p` of the seven primes that divides `order`: with `cofactor = order / p`, find `residue` by a baby-step giant-step search for `(base^cofactor)^residue = a^cofactor` in the subgroup of order `p` (a table of about `sqrt(p)` entries, sorted and searched by binary search); then add `residue * cofactor * (cofactor^-1 mod p)` to the exponent, modulo `order` (the Chinese remainder step, the inverse by Fermat's little theorem). (3) The result is checked: `base^x` must equal `a`. Errors: `InvalidInput` for a zero base or target; `NoValue` when the target is outside the subgroup of the base. No source for this method is named in the specs.
+Steps: (1) `order = nim_order(base)`. (2) For each prime `p` of the seven primes that divides `order`: with `cofactor = order / p`, find `residue` by a baby-step giant-step search for `(base^cofactor)^residue = a^cofactor` in the subgroup of order `p` (a table of the smallest `w` entries with `w * w >= p`, sorted and searched by binary search); then add `residue * cofactor * (cofactor^-1 mod p)` to the exponent, modulo `order` (the Chinese remainder step, the inverse by Fermat's little theorem). (3) The result is checked: `base^x` must equal `a`. Errors: `InvalidInput` for a zero base or target; `NoValue` when the target is outside the subgroup of the base. No source for this method is named in the specs.
 
 ## nim_is_primitive
 

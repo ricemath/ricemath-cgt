@@ -65,6 +65,11 @@ impl Dyadic {
     /// [`Self::from_int`] constructs integers; [`Self::exponent`] reads the reduced exponent.
     ///
     /// See the [dyadic rational](https://en.wikipedia.org/wiki/Dyadic_rational).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#new`.
+    /// - No outside source: the method section gives the definition or derivation.
     pub fn new(num: i64, exp: u32) -> Result<Self, Error> {
         Self::reduce(i128::from(num), exp)
             .ok_or_else(|| invalid("exp", "the denominator in lowest terms is above 2^62"))
@@ -91,6 +96,11 @@ impl Dyadic {
     /// [`Self::new`] constructs fractions; [`Self::is_integer`] tests an existing value.
     ///
     /// See the [dyadic rational](https://en.wikipedia.org/wiki/Dyadic_rational).
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#from_int`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn from_int(n: i64) -> Self {
         Self { num: n, exp: 0 }
@@ -114,6 +124,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::exponent`] completes the fraction; [`Self::floor`] gives the integer floor.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#numerator`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn numerator(self) -> i64 {
         self.num
@@ -137,6 +152,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::numerator`] gives the signed numerator; [`Self::is_integer`] tests for exponent zero.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#exponent`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn exponent(self) -> u32 {
         self.exp
@@ -159,6 +179,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::exponent`] returns the denominator exponent; [`Self::floor`] rounds down.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#is_integer`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn is_integer(self) -> bool {
         self.exp == 0
@@ -182,6 +207,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::is_integer`] tests integrality; [`Self::numerator`] returns the unrounded numerator.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#floor`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub const fn floor(self) -> i64 {
         self.num >> self.exp
@@ -231,6 +261,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::try_add`] reports overflow as an error; [`Self::checked_sub`] subtracts.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#checked_add`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn checked_add(self, other: Self) -> Option<Self> {
         let (a, b, e) = self.aligned(other);
@@ -259,6 +294,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::try_sub`] reports overflow as an error; [`Self::checked_add`] adds.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#checked_sub`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn checked_sub(self, other: Self) -> Option<Self> {
         let (a, b, e) = self.aligned(other);
@@ -287,6 +327,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::try_neg`] reports overflow as an error; [`Self::checked_sub`] subtracts two values.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#checked_neg`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn checked_neg(self) -> Option<Self> {
         Self::reduce(-i128::from(self.num), self.exp)
@@ -314,6 +359,11 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::try_half`] reports overflow as an error; [`Self::checked_add`] can double a value.
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/dyadic.md#checked_half`.
+    /// - No outside source: the method section gives the definition or derivation.
     #[must_use]
     pub fn checked_half(self) -> Option<Self> {
         Self::reduce(i128::from(self.num), self.exp + 1)
@@ -341,6 +391,10 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::checked_add`] returns `Option`; [`Self::try_sub`] subtracts.
+    ///
+    /// # References
+    ///
+    /// - Same method as [`Dyadic::checked_add`]; see its references.
     pub fn try_add(self, other: Self) -> Result<Self, Error> {
         self.checked_add(other).ok_or_else(overflow)
     }
@@ -367,6 +421,10 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::checked_sub`] returns `Option`; [`Self::try_add`] adds.
+    ///
+    /// # References
+    ///
+    /// - Same method as [`Dyadic::checked_sub`]; see its references.
     pub fn try_sub(self, other: Self) -> Result<Self, Error> {
         self.checked_sub(other).ok_or_else(overflow)
     }
@@ -393,6 +451,10 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::checked_neg`] returns `Option`; [`Self::try_sub`] subtracts two values.
+    ///
+    /// # References
+    ///
+    /// - Same method as [`Dyadic::checked_neg`]; see its references.
     pub fn try_neg(self) -> Result<Self, Error> {
         self.checked_neg().ok_or_else(overflow)
     }
@@ -419,6 +481,10 @@ impl Dyadic {
     /// # See also
     ///
     /// [`Self::checked_half`] returns `Option`; [`Self::try_add`] can double a value.
+    ///
+    /// # References
+    ///
+    /// - Same method as [`Dyadic::checked_half`]; see its references.
     pub fn try_half(self) -> Result<Self, Error> {
         self.checked_half().ok_or_else(overflow)
     }

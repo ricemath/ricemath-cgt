@@ -14,6 +14,7 @@ formula: "half split with h=64 and F=2^64; square by half-size squares; square-a
 range_note: "all u128 values; 0^0=1; inverse(0) is InvalidInput a"
 citations:
   - source: "Conway, J. H., On Numbers and Games (book; source text not read)"
+    work: conway1976
     locator: "missing"
     read: none
 validation:

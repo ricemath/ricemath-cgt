@@ -122,6 +122,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It splits each number in two halves and multiplies the halves with the nimber rules.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it); Lenstra (1978), Nim multiplication (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### nim_square
 
@@ -138,6 +139,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It calls the nim product with the same number twice.
+**Sources:** Status: complete.
 
 ### nim_power
 
@@ -154,6 +156,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It squares and multiplies along the bits of the exponent.
+**Sources:** Status: complete.
 
 ### nim_inverse
 
@@ -170,6 +173,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `a` is 0. The error is `InvalidInput` for `a`.
 
 **Method:** It raises `a` to the power 2^64 - 2.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: complete.
 
 ## Nimber fields
 
@@ -188,6 +192,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It raises `a` to the power 2^63, which undoes squaring.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: complete.
 
 ### nim_trace
 
@@ -204,6 +209,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It adds (XOR) the 64 powers `a`, `a` squared, `a` to the power 4, and so on.
+**Sources:** Status: complete.
 
 ### nim_order
 
@@ -220,6 +226,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `a` is 0. The error is `InvalidInput` for `a`.
 
 **Method:** It starts from 2^64 - 1 and removes each prime factor that is not needed.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: complete.
 
 ### nim_discrete_log
 
@@ -236,6 +243,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `base` or `a` is 0 (`InvalidInput`), or `a` is not a power of `base` (`NoValue`).
 
 **Method:** It solves the problem in each small prime part of the group order and joins the parts.
+**Sources:** Lenstra (1978), Nim multiplication (not read: no source text was read for it). Status: not complete: the method (baby-step giant-step with the Chinese remainder step) has no source that was read; no derivation yet.
 
 ### nim_is_primitive
 
@@ -252,6 +260,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It checks that the order of `a` is 2^64 - 1.
+**Sources:** Status: complete.
 
 ### nim_product_128
 
@@ -268,6 +277,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It splits each number in two 64-bit halves and uses the nimber rules on the halves.
+**Sources:** method of `nim_product`. Status: not complete: same as nim_product, which is not complete.
 
 ### nim_square_128
 
@@ -284,6 +294,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It takes the nim product of the number with itself.
+**Sources:** method of `nim_square`. Status: complete.
 
 ### nim_power_128
 
@@ -300,6 +311,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It squares and multiplies along the bits of the exponent.
+**Sources:** method of `nim_power`. Status: complete.
 
 ### nim_inverse_128
 
@@ -316,6 +328,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `a` is 0. The error is `InvalidInput` for `a`.
 
 **Method:** It raises `a` to the power 2^128 - 2.
+**Sources:** method of `nim_inverse`. Status: complete.
 
 ## Nim positions
 
@@ -334,6 +347,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It computes the nim sum and finds the first heap that can be reduced to cancel it.
+**Sources:** Bouton (1901), Nim, a game with a complete mathematical theory (not read: no source text was read for it); Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### misere_nim_is_p_position
 
@@ -350,6 +364,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It uses Bouton's rule: when all heaps hold at most 1 token, an odd count of 1-heaps loses; if not, a nim sum of 0 loses.
+**Sources:** Bouton (1901), Nim, a game with a complete mathematical theory (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### moore_nim_is_p_position
 
@@ -366,6 +381,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `k` is 0. The error is `InvalidInput` for `k`.
 
 **Method:** It counts the 1-bits in each bit place over all heaps and checks that each count divides by `k + 1`.
+**Sources:** Moore (1910), A generalization of the game called nim (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### staircase_nim_winning_move
 
@@ -382,6 +398,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It computes the nim sum of the coin counts on the odd steps and ignores the even steps.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### lasker_nim_grundy
 
@@ -398,6 +415,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It uses the size modulo 4: the value is `n` for 1 and 2, `n + 1` for 3, and `n - 1` for 0.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### lasker_nim_is_p_position
 
@@ -414,6 +432,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It checks that the nim sum of the Grundy values of the heaps is 0.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ## Subtraction and octal games
 
@@ -432,6 +451,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `set` is empty, not in strict order, has a repeat, or has a number outside 1 to 64 (`InvalidInput` for `set`). It also fails with `NoValue` when a value does not fit.
 
 **Method:** It computes each value as the mex of the values of the heaps that one move reaches.
+**Sources:** Status: complete.
 
 ### subtraction_period
 
@@ -448,6 +468,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `set` is not valid (`InvalidInput` for `set`). It fails with `NoValue` when the search takes more than 2^24 steps.
 
 **Method:** It follows the sequence in a window of fixed width until a window repeats.
+**Sources:** Status: not complete: the cycle search has no named source and no derivation yet.
 
 ### octal_grundy
 
@@ -464,6 +485,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the code has no `0.` start, has a wrong number of digits, has a wrong digit, or ends in 0 (`InvalidInput` for `code`). It fails with `NoValue` when a value reaches 8192.
 
 **Method:** It computes each value as the mex of the values of the positions that the code allows.
+**Sources:** Guy and others (1956), The G-values of various games (not read: no source text was read for it); Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### octal_period
 
@@ -480,6 +502,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the code is not valid (`InvalidInput` for `code`), or a value reaches 8192 (`NoValue`).
 
 **Method:** It fills the list and looks for the smallest repeat that the octal periodicity theorem proves.
+**Sources:** Guy and others (1956), The G-values of various games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### hex_grundy
 
@@ -496,6 +519,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the code is not valid (`InvalidInput` for `code`), or a value reaches 8192 (`NoValue`).
 
 **Method:** It computes each value as the mex of the values of the positions that the code allows.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ## Surreal numbers
 
@@ -514,6 +538,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** An integer has its absolute value as birthday; any other number has the floor of its absolute value, plus 1, plus `k`.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### simplest_between
 
@@ -530,6 +555,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** both bounds exist and `lo` is not below `hi` (`InvalidInput` for `hi`). It fails with `NoValue` when the answer does not fit a dyadic rational.
 
 **Method:** It searches the integers and then the halves, quarters and so on, until a number lies in the range.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### sign_expansion
 
@@ -546,6 +572,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** `out` is too short (`InvalidInput` for `out`). Nothing is written then.
 
 **Method:** It walks from 0 to `x` in the tree of surreal numbers and records each step.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### from_sign_expansion
 
@@ -562,6 +589,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** an entry is not +1 or -1 (`InvalidInput` for `signs`). It fails with `NoValue` when the result does not fit a dyadic rational.
 
 **Method:** It walks from 0 in the tree of surreal numbers and follows each sign.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### canonical_options
 
@@ -578,6 +606,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** For `m / 2^k` with `k` at least 1, the options are `x` minus `1 / 2^k` and `x` plus `1 / 2^k`.
+**Sources:** Conway (1976), On Numbers and Games (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ## Hackenbush
 
@@ -596,6 +625,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the value does not fit a dyadic rational (`NoValue`).
 
 **Method:** It uses Berlekamp's rule: the first run of one colour counts whole, and each later edge counts half as much as the one before.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it); Siegel (2013), Combinatorial Game Theory (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### green_tree_value
 
@@ -612,6 +642,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** a parent index is not below its vertex, or there are more than 256 edges (`InvalidInput` for `parent`). It fails with `NoValue` when a value does not fit.
 
 **Method:** It uses the colon principle: the value of a vertex is the nim sum of the values of its children, each plus 1.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### green_graph_value
 
@@ -628,6 +659,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** there are more than 256 edges or a label is above 256 (`InvalidInput` for `edges`). It fails with `NoValue` on overflow.
 
 **Method:** It finds the bridges of the drawing, fuses the other parts, and uses the colon principle.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ## Wythoff's game
 
@@ -648,6 +680,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the larger heap does not fit in 64 bits (`NoValue`).
 
 **Method:** The smaller heap is `k` times the golden ratio, rounded down. The larger heap is the smaller one plus `k`.
+**Sources:** Wythoff (1907), A modification of the game of nim (not read: no source text was read for it); Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### is_wythoff_p_position
 
@@ -664,6 +697,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It checks if the pair is one of the pairs from `wythoff_pair`.
+**Sources:** Wythoff (1907), A modification of the game of nim (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### wythoff_winning_move
 
@@ -680,6 +714,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** it never fails.
 
 **Method:** It finds a losing position that one move can reach, and it keeps the most tokens.
+**Sources:** Wythoff (1907), A modification of the game of nim (not read: no source text was read for it); Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ## Thermographs
 
@@ -698,6 +733,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** a coordinate does not fit a dyadic rational, or a wall needs more than 32 points (`NoValue`).
 
 **Method:** It builds two vertical walls at the value of the number.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### thermograph
 
@@ -716,6 +752,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** a list is empty (`InvalidInput` for `left`, then `right`). It fails with `NoValue` when the game hides a number (for example `{-5 | 5}`), a wall needs more than 32 points, or a value does not fit.
 
 **Method:** It takes the best left walls and the best right walls of the options and follows them until they meet.
+**Sources:** Berlekamp and others (1982), Winning Ways for your Mathematical Plays (not read: no source text was read for it); Siegel (2013), Combinatorial Game Theory (not read: no source text was read for it). Status: not complete: sources named but not read (read: none, locator missing) and no derivation in the method section.
 
 ### Thermograph.mast
 
@@ -798,6 +835,7 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 **It fails when:** the power is still above 62 after the fraction is reduced (`InvalidInput` for `exp`).
 
 **Method:** It removes common factors of 2 until the top is odd or the power is 0.
+**Sources:** Status: complete.
 
 ### Dyadic::from_int
 
@@ -821,3 +859,4 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+**Sources:** Status: complete.
