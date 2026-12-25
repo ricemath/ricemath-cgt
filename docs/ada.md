@@ -8,17 +8,22 @@ This page is for the Ada package `ricemath_cgt` (version 0.1.1). It is a native 
 
 ## Install
 
-Add the package to an Alire crate:
-
-```sh
-alr with ricemath_cgt
-```
-
-You can also use it from a clone of the repository. Add the project file to your own project file:
+The package `ricemath_cgt` is not in the Alire index yet, so `alr with ricemath_cgt` alone does not work today.
+Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-cgt
 ```
+
+Then use one of these two ways.
+
+With Alire, add the crate from the copy. The crate name is the name in `ada/alire.toml`. Replace `<path of the copy>` with the path of your copy:
+
+```sh
+alr with ricemath_cgt --use=<path of the copy>/ada
+```
+
+With `gprbuild`, add the project file to your own project file:
 
 ```ada
 with "ricemath-cgt/ada/ricemath_cgt.gpr";
