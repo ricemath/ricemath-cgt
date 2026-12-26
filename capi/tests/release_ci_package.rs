@@ -3,14 +3,19 @@
 use std::fs;
 
 fn workflow() -> String {
-    let path = format!("{}/../.github/workflows/release-ci.yml", env!("CARGO_MANIFEST_DIR"));
+    let path = format!(
+        "{}/../.github/workflows/release-ci.yml",
+        env!("CARGO_MANIFEST_DIR")
+    );
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"))
 }
 
 /// The text of one job: from its `  name:` line to the next job or the end.
 fn job(w: &str, name: &str) -> String {
     let head = format!("\n  {name}:\n");
-    let start = w.find(&head).unwrap_or_else(|| panic!("job {name} missing"));
+    let start = w
+        .find(&head)
+        .unwrap_or_else(|| panic!("job {name} missing"));
     let rest = &w[start + head.len()..];
     let end = rest
         .lines()
@@ -19,7 +24,9 @@ fn job(w: &str, name: &str) -> String {
             *pos += l.len() + 1;
             Some((here, l))
         })
-        .find(|(_, l)| l.len() > 2 && l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
+        .find(|(_, l)| {
+            l.len() > 2 && l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':')
+        })
         .map_or(rest.len(), |(p, _)| p);
     rest[..end].to_string()
 }
@@ -30,9 +37,15 @@ fn each_job_tests_the_unpacked_package() {
     let w = workflow();
     for name in ["native", "musl", "emulated"] {
         let j = job(&w, name);
-        assert!(j.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no package step");
+        assert!(
+            j.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no package step"
+        );
         assert!(j.contains("tar -xzf"), "{name}: no unpack step");
-        assert!(j.contains("${LIB_CRATE}-*") || j.contains("\"$LIB_CRATE\"-*"), "{name}: crate name not from LIB_CRATE");
+        assert!(
+            j.contains("${LIB_CRATE}-*") || j.contains("\"$LIB_CRATE\"-*"),
+            "{name}: crate name not from LIB_CRATE"
+        );
     }
     assert!(job(&w, "emulated").contains("cross test --release --target"));
     assert!(job(&w, "emulated").contains("CROSS_CONFIG"));
@@ -44,7 +57,10 @@ fn each_job_tests_the_unpacked_package() {
 fn native_and_alpine_check_one_crate_file() {
     let w = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&w, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&w, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
