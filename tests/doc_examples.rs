@@ -445,7 +445,16 @@ fn host_match_decides_native_build() {
     assert_eq!(host_is_native(&linux, "x86_64", "linux"), Ok(true));
     assert_eq!(host_is_native(&linux, "aarch64", "linux"), Ok(false));
     assert_eq!(host_is_native(&linux, "x86_64", "windows"), Ok(false));
+    assert_eq!(host_is_native(&linux, "x86_64", "macos"), Ok(false));
+    let darwin = text("x86_64-apple-darwin");
+    assert_eq!(host_is_native(&darwin, "x86_64", "macos"), Ok(true));
+    assert_eq!(host_is_native(&darwin, "x86_64", "linux"), Ok(false));
     assert!(host_is_native("rustc 1.90.0\nrelease: 1.90.0\n", "x86_64", "linux").is_err());
+}
+
+/// The skip message when rustc builds for another system, or the failure when the gate requires the examples.
+fn foreign_host_message(host: &str, arch: &str, os: &str) -> String {
+    format!("skipped: rustc builds for {host}; this program runs on {arch} {os}")
 }
 
 fn skip_for_foreign_host() -> bool {
@@ -454,15 +463,17 @@ fn skip_for_foreign_host() -> bool {
         .output()
         .unwrap();
     let version = String::from_utf8_lossy(&version.stdout).into_owned();
-    match host_is_native(&version, std::env::consts::ARCH, std::env::consts::OS) {
+    let (arch, os) = (std::env::consts::ARCH, std::env::consts::OS);
+    match host_is_native(&version, arch, os) {
         Ok(true) => false,
         Ok(false) => {
-            println!(
-                "skipped: rustc builds {}, the test program is {}-{}",
-                host_triple(&version).unwrap_or_default(),
-                std::env::consts::ARCH,
-                std::env::consts::OS
+            let host = host_triple(&version).unwrap_or_default();
+            let message = foreign_host_message(host, arch, os);
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "{message}: RICEMATH_REPO_TESTS=1 requires the examples to run"
             );
+            println!("{message}");
             true
         }
         Err(message) => panic!("{message}"),

@@ -4,6 +4,7 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The README examples test skips with the reason `skipped: rustc builds for <host>; this program runs on <arch> <os>` only when rustc builds for another processor or system than the running test program; with `RICEMATH_REPO_TESTS=1` that skip is a failure, and a native machine builds and checks every example.
 - The gate and `release-ci.yml` test the crate package as a user gets it: the gate unpacks it with no python3, node or git, and each CI job runs `cargo test` in the unpacked folder; tests of the repository (documents, lint, generators) are left out of the package.
 - The gate puts `$HOME/.local/opt/gnatcheck/gate-bin` on the PATH, runs gnatcheck with the four rules of `ada/gnatcheck.rules` and fails on any finding or unknown rule; a missing AUnit is an error when gprbuild is found. `Simplest_Between` is split into a helper, and the two bounded recursions are exempted.
 
