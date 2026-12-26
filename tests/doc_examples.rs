@@ -452,17 +452,15 @@ fn host_match_decides_native_build() {
     assert_eq!(host_triple(&linux), Ok("x86_64-unknown-linux-gnu"));
 }
 
-// Given the README examples, when they are built and run, then each prints the block after it.
-#[test]
-fn readme_examples_print_their_results() {
-    use core::fmt::Write as _;
+/// True when rustc builds for another processor or system than this test program, so the skip applies.
+fn skip_for_foreign_host() -> bool {
     let version = std::process::Command::new("rustc")
         .arg("-vV")
         .output()
         .unwrap();
     let version = String::from_utf8_lossy(&version.stdout).into_owned();
     match host_is_native(&version, std::env::consts::ARCH, std::env::consts::OS) {
-        Ok(true) => {}
+        Ok(true) => false,
         Ok(false) => {
             println!(
                 "skipped: rustc builds {}, the test program is {}-{}",
@@ -470,9 +468,18 @@ fn readme_examples_print_their_results() {
                 std::env::consts::ARCH,
                 std::env::consts::OS
             );
-            return;
+            true
         }
         Err(message) => panic!("{message}"),
+    }
+}
+
+// Given the README examples, when they are built and run, then each prints the block after it.
+#[test]
+fn readme_examples_print_their_results() {
+    use core::fmt::Write as _;
+    if skip_for_foreign_host() {
+        return;
     }
     let examples = readme_examples();
     assert!(examples.len() >= 28, "found {} examples", examples.len());
