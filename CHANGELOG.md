@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The gate puts `$HOME/.local/opt/gnatcheck/gate-bin` on the PATH, runs gnatcheck with the four rules of `ada/gnatcheck.rules` and fails on any finding or unknown rule; a missing AUnit is an error when gprbuild is found. `Simplest_Between` is split into a helper, and the two bounded recursions are exempted.
+
 - The GitHub workflow `gate` runs for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; task branches are no longer run on GitHub.
 - Ada has `Hex_Grundy` (`hex_grundy`) in `Ricemath_Cgt.Octal`, with a replay test on `tests/data/hex_games.tsv`.
 - The workflow `wheels.yml` builds a Python source package and wheels for free-threaded Python 3.14t as extra artifacts (`extra-*`); they are not published.

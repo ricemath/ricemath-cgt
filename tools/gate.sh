@@ -443,6 +443,12 @@ if true; then
   rm -rf "$tmp"
 fi
 
+# The Ada tools can be in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+
 ADA_OBJ="$PWD/target/ada/lib"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
 
@@ -462,7 +468,21 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -P ricemath_cgt.gpr -rules -from=gnatcheck.rules)
+  # An unknown rule prints a message and is a failure; findings are in gnatcheck.out.
+  gnatcheck_log="$(mktemp)"
+  gnatcheck_rc=0
+  (cd ada && gnatcheck -P ricemath_cgt.gpr -rules -from=gnatcheck.rules) \
+    >"$gnatcheck_log" 2>&1 || gnatcheck_rc=$?
+  tr '\r' '\n' <"$gnatcheck_log" | grep -v '^Units remaining' || true
+  if grep -q 'unknown rule' "$gnatcheck_log"; then gnatcheck_rc=1; fi
+  if [ -f "$ADA_OBJ/gnatcheck.out" ]; then
+    if grep -E '^ *(non-exempted violations|compilation errors|internal errors|rule exemption warnings) *: *[1-9]' "$ADA_OBJ/gnatcheck.out" >/dev/null; then
+      cat "$ADA_OBJ/gnatcheck.out"
+      gnatcheck_rc=1
+    fi
+  fi
+  rm -f "$gnatcheck_log"
+  if [ "$gnatcheck_rc" -ne 0 ]; then echo "gnatcheck failed (exit $gnatcheck_rc)"; exit 1; fi
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -475,7 +495,12 @@ else
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if command -v gprbuild >/dev/null 2>&1 && { [ -f /usr/share/gpr/aunit.gpr ] || [ -n "${GPR_PROJECT_PATH:-}" ]; }; then
+if command -v gprbuild >/dev/null 2>&1; then
+  if [ -d /usr/share/gpr ]; then GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; export GPR_PROJECT_PATH; fi
+  if ! gprls -P aunit >/dev/null 2>&1; then
+    echo "ERROR: AUnit is missing (aunit.gpr not found); install AUnit"
+    exit 1
+  fi
   gprbuild -P ada/tests/ricemath_cgt_tests.gpr -p -q -j2
   "$ADA_OBJ/tests/run_tests"
 else
