@@ -279,7 +279,7 @@ try:
         script.write_text(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
         script.chmod(0o755)
     env = dict(os.environ, PATH=str(tools), CARGO_TARGET_DIR=str(repo / "target" / "package-test"))
-    # The files of a package have one fixed time, so a build kept from an earlier unpack looks fresh and
+    # The files of a package carry one fixed time, so a build kept from an earlier unpack looks fresh and
     # holds the old folder in CARGO_MANIFEST_DIR. Remove the build of the crate first.
     subprocess.run(["cargo", "clean", "--offline", "-p", CRATE], cwd=unpacked[0], env=env,
                    capture_output=True, text=True, check=False)
