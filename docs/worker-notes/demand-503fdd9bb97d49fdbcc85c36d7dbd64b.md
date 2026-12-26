@@ -1,2 +1,3 @@
 - Plan: add pure host-vs-target check fn in tests/doc_examples.rs, skip with message when rustc host differs from running arch/os; unit-test the pure fn; keep RICEMATH_REPO_TESTS=1 skip = failure; CHANGELOG entry.
 - Edited tests/doc_examples.rs (skip message, RICEMATH_REPO_TESTS=1 failure, darwin cases) and CHANGELOG. Next: fmt, clippy, focused test.
+- Focused tests pass (19/19 doc_examples with RICEMATH_REPO_TESTS=1), fmt and clippy clean. Committing.
