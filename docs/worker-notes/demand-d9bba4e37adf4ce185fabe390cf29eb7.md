@@ -1,4 +1,0 @@
-- Plan: in tests/doc_examples.rs, add host-match helper before rustc build; skip+print when host arch/os differ from consts; error when no host line; unit test helper.
-- Keep edits to tests/ and CHANGELOG.md, under 60 added lines.
-- Added host_triple/host_is_native + test, early return in readme test. Next: CHANGELOG, run tests.
-- Ran cargo test --test doc_examples: 19 passed. Committing.
