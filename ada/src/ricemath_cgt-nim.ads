@@ -36,10 +36,14 @@ is
    --  Formula: a1*F + a0 and b1*F + b0 with F = 2**h, h = Bits / 2:
    --  ((a0+a1)(b0+b1) + a0 b0) F + a0 b0 + (a1 b1) (x) 2**(h-1).
    --  One bit: a and b. Units: none. Errors: none.
+   pragma Annotate
+     (gnatcheck, Exempt_On, "Recursive_Subprograms",
+      "the method halves Bits on each call; Bits is at most 64");
    function Product (A, B : Nimber; Bits : Positive) return Nimber
    with
      Pre                => Bits in 1 | 2 | 4 | 8 | 16 | 32 | 64,
      Subprogram_Variant => (Decreases => Bits);
+   pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 
    --  The nim product a (x) b of two nimbers below 2**64.
    --  Formula: the half split with Bits = 64. Units: none. Errors: none.

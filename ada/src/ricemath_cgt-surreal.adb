@@ -49,11 +49,40 @@ is
    function Below_Hi (Hi : Option; X : Dyadic) return Boolean
    is (not Hi.Present or else X < Hi.Value);
 
+   procedure Scan_Exponents
+     (Lo, Hi : Option; Result : in out Dyadic; Why : in out Reason)
+   is
+      Next : Option;
+   begin
+      for K in 1 .. Max_Exp loop
+         declare
+            L      : constant Dyadic := Lo.Value;
+            Scaled : constant Int128 :=
+              (if K >= L.Exp
+               then Int128 (L.Num) * 2**(K - L.Exp)
+               else Floor_Div (Int128 (L.Num), L.Exp - K));
+         begin
+            Next := Reduce (Scaled + 1, K);
+            if not Next.Present
+              or else (Scaled + 1)
+                      not in Int128 (Long_Long_Integer'First)
+                           .. Int128 (Long_Long_Integer'Last)
+            then
+               return;
+            end if;
+            if Next.Value < Hi.Value then
+               Result := Next.Value;
+               Why := Okay;
+               return;
+            end if;
+         end;
+      end loop;
+   end Scan_Exponents;
+
    procedure Simplest_Between
      (Lo, Hi : Option; Result : out Dyadic; Why : out Reason)
    is
-      Int  : Option;
-      Next : Option;
+      Int : Option;
    begin
       Result := Zero;
       Why := Okay;
@@ -85,29 +114,7 @@ is
       if not (Lo.Present and then Hi.Present) then
          return;
       end if;
-      for K in 1 .. Max_Exp loop
-         declare
-            L      : constant Dyadic := Lo.Value;
-            Scaled : constant Int128 :=
-              (if K >= L.Exp
-               then Int128 (L.Num) * 2**(K - L.Exp)
-               else Floor_Div (Int128 (L.Num), L.Exp - K));
-         begin
-            Next := Reduce (Scaled + 1, K);
-            if not Next.Present
-              or else (Scaled + 1)
-                      not in Int128 (Long_Long_Integer'First)
-                           .. Int128 (Long_Long_Integer'Last)
-            then
-               return;
-            end if;
-            if Next.Value < Hi.Value then
-               Result := Next.Value;
-               Why := Okay;
-               return;
-            end if;
-         end;
-      end loop;
+      Scan_Exponents (Lo, Hi, Result, Why);
    end Simplest_Between;
 
    procedure Sign_Expansion
