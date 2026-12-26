@@ -41,7 +41,7 @@ is
        (gnatcheck,
         Exempt_On,
         "Recursive_Subprograms",
-        "the method recurses on the exponent, which falls by one per call to 0");
+        "the exponent falls toward 0 on each call");
    function Compute (X : Dyadic) return Thermograph;
    pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 
