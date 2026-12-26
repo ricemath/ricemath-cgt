@@ -39,3 +39,4 @@ Change its package name and URL by hand.
 - `wheels.yml`: the replay steps run `python/tests/test_pyo3_wheel.py` and `python/tests/test_replay.py` against the built wheel. The publish job is the one that PyPI already trusts.
 - `wheels.yml`: the C library is built and copied into the wheel package before `maturin build`.
 - `release.yml` is not part of the template here. This repository keeps its own file.
+- `release-ci.yml`: each job packs the core crate with `cargo package`, unpacks the one `.crate` file and runs its tests there (`cross test` with `.github/cross.toml` for the emulated targets). Other crates run only their function tests.

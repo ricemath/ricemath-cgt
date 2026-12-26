@@ -1,8 +1,0 @@
-CGT-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: restore the base gate-prerequisites.mjs and ask the owner
-
-The mechanical check rejects a change to .github/workflows/gate-prerequisites.mjs,
-which is outside the packet scope. The file is restored to its base text.
-Its one assertion still reads the old `on: [push, pull_request]` line, so
-`node --test` fails until the owner allows the path (see NEEDS_OWNER.json).
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
