@@ -476,7 +476,7 @@ if command -v gnatcheck >/dev/null 2>&1; then
   tr '\r' '\n' <"$gnatcheck_log" | grep -v '^Units remaining' || true
   if grep -q 'unknown rule' "$gnatcheck_log"; then gnatcheck_rc=1; fi
   if [ -f "$ADA_OBJ/gnatcheck.out" ]; then
-    if grep -qE ': (recursive|cyclomatic|goto|abort)|rule violation|\.ad[sb]:[0-9]+:[0-9]+:' "$ADA_OBJ/gnatcheck.out"; then
+    if grep -E '^ *(non-exempted violations|compilation errors|internal errors|rule exemption warnings) *: *[1-9]' "$ADA_OBJ/gnatcheck.out" >/dev/null; then
       cat "$ADA_OBJ/gnatcheck.out"
       gnatcheck_rc=1
     fi
@@ -497,7 +497,7 @@ fi
 step "Ada: AUnit tests (Float and Long_Float)"
 if command -v gprbuild >/dev/null 2>&1; then
   if [ -d /usr/share/gpr ]; then GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; export GPR_PROJECT_PATH; fi
-  if ! gprls -P ada/tests/ricemath_cgt_tests.gpr >/dev/null 2>&1 && ! gprls aunit.gpr >/dev/null 2>&1 && [ ! -f /usr/share/gpr/aunit.gpr ]; then
+  if ! gprls -P aunit >/dev/null 2>&1; then
     echo "ERROR: AUnit is missing (aunit.gpr not found); install AUnit"
     exit 1
   fi
