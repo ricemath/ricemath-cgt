@@ -28,8 +28,6 @@ is
 
    function Product (A, B : Nimber; Bits : Positive) return Nimber is
    begin
-      goto L;
-      <<L>> null;
       if Bits = 1 then
          return A and B;
       end if;
