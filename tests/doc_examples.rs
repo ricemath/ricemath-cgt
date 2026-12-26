@@ -412,10 +412,68 @@ fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
     (rlib, deps)
 }
 
+/// The host triple from the `host:` line of `rustc -vV`, or an error when that line is missing.
+fn host_triple(rustc_version: &str) -> Result<&str, String> {
+    rustc_version
+        .lines()
+        .find_map(|line| line.strip_prefix("host:"))
+        .map(str::trim)
+        .ok_or_else(|| "rustc -vV has no host line".to_owned())
+}
+
+/// True when rustc builds for the processor `arch` and the system `os` of this test program.
+/// `os` uses the names of `std::env::consts::OS`, for example "linux" or "macos".
+fn host_is_native(rustc_version: &str, arch: &str, os: &str) -> Result<bool, String> {
+    let host = host_triple(rustc_version)?;
+    let host_arch = host.split('-').next().unwrap_or_default();
+    let host_os = if host.contains("linux") {
+        "linux"
+    } else if host.contains("windows") {
+        "windows"
+    } else if host.contains("darwin") {
+        "macos"
+    } else {
+        host
+    };
+    Ok(host_arch == arch && host_os == os)
+}
+
+// Given rustc -vV text, when comparing the host with this program, then only a match is native.
+#[test]
+fn host_match_decides_native_build() {
+    let text = |host: &str| format!("rustc 1.90.0\nbinary: rustc\nhost: {host}\n");
+    let linux = text("x86_64-unknown-linux-gnu");
+    assert_eq!(host_is_native(&linux, "x86_64", "linux"), Ok(true));
+    assert_eq!(host_is_native(&linux, "aarch64", "linux"), Ok(false));
+    assert_eq!(host_is_native(&linux, "x86_64", "windows"), Ok(false));
+    let mac = text("aarch64-apple-darwin");
+    assert_eq!(host_is_native(&mac, "aarch64", "macos"), Ok(true));
+    assert!(host_is_native("rustc 1.90.0\nrelease: 1.90.0\n", "x86_64", "linux").is_err());
+    assert_eq!(host_triple(&linux), Ok("x86_64-unknown-linux-gnu"));
+}
+
 // Given the README examples, when they are built and run, then each prints the block after it.
 #[test]
 fn readme_examples_print_their_results() {
     use core::fmt::Write as _;
+    let version = std::process::Command::new("rustc")
+        .arg("-vV")
+        .output()
+        .unwrap();
+    let version = String::from_utf8_lossy(&version.stdout).into_owned();
+    match host_is_native(&version, std::env::consts::ARCH, std::env::consts::OS) {
+        Ok(true) => {}
+        Ok(false) => {
+            println!(
+                "skipped: rustc builds {}, the test program is {}-{}",
+                host_triple(&version).unwrap_or_default(),
+                std::env::consts::ARCH,
+                std::env::consts::OS
+            );
+            return;
+        }
+        Err(message) => panic!("{message}"),
+    }
     let examples = readme_examples();
     assert!(examples.len() >= 28, "found {} examples", examples.len());
     let mut program = String::new();

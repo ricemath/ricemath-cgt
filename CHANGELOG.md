@@ -4,6 +4,7 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The test of the README examples prints a skip line and returns when `rustc` builds for another processor or system than the test program. A missing `host:` line in `rustc -vV` is an error.
 - Ada has `Hex_Grundy` (`hex_grundy`) in `Ricemath_Cgt.Octal`, with a replay test on `tests/data/hex_games.tsv`.
 - The workflow `wheels.yml` builds a Python source package and wheels for free-threaded Python 3.14t as extra artifacts (`extra-*`); they are not published.
 - The C release has archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
