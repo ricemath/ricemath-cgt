@@ -36,9 +36,12 @@ is
    procedure Push_Time (Ts : in out Times; N : in out Natural; V : Dyadic);
    procedure Push_Point (W : in out Wall; N : in out Natural; T, V : Dyadic);
    function Build (Left, Right : Thermograph_Array) return Thermograph;
-   pragma Annotate
-     (gnatcheck, Exempt_On, "Recursive_Subprograms",
-      "the method recurses on the exponent, which falls by one per call to 0");
+   pragma
+     Annotate
+       (gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "the method recurses on the exponent, which falls by one per call to 0");
    function Compute (X : Dyadic) return Thermograph;
    pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 

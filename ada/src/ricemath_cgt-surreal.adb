@@ -50,6 +50,9 @@ is
    is (not Hi.Present or else X < Hi.Value);
 
    procedure Scan_Exponents
+     (Lo, Hi : Option; Result : in out Dyadic; Why : in out Reason);
+
+   procedure Scan_Exponents
      (Lo, Hi : Option; Result : in out Dyadic; Why : in out Reason)
    is
       Next : Option;
