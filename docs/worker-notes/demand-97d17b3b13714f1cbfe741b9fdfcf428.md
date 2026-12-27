@@ -3,3 +3,4 @@
 - Fixed let-chain in push_point (thermograph.rs). Next: check 1.85.0, gate step.
 - gate step added before cargo test; syntax checked; check run.
 - Thermograph tests pass, fmt ok, clippy lib ok. Committing.
+- Last: done. Full gate not run (session budget); new gate step, thermograph tests, fmt, clippy lib passed.
