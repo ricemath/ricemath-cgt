@@ -2,3 +2,4 @@
 - Read AGENTS.md, gate.sh, thermograph.rs:281.
 - Fixed let-chain in push_point (thermograph.rs). Next: check 1.85.0, gate step.
 - gate step added before cargo test; syntax checked; check run.
+- Thermograph tests pass, fmt ok, clippy lib ok. Committing.
