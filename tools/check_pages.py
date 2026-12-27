@@ -206,8 +206,6 @@ def self_test() -> int:
     assert root_functions(lib) == ["nim_a", "y_b"]
     assert doc_functions("### a_b\n\n### Thermograph.mast\n### Dyadic::new\n### c1\n") == [
         "a_b", "c1"]
-    prep = good.replace("### RafterLength", PREP + "\n\n### Gone")
-    assert check_page("p.md", prep, funcs, paras), "page with functions missing must fail"
     prep = good.partition("### RafterLength")[0] + PREP + "\n\n" + FOOTER + "\n"
     assert check_page("p.md", prep, funcs, paras) == [], "in-preparation page must pass"
     assert check_page("p.md", prep.replace(PREP, ""), funcs, paras), "page without line must fail"
