@@ -119,6 +119,9 @@ step "npm workflow: publish only on npm-v tags in environment npm, manual run is
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
 step "Python version: python/pyproject.toml has the version of the root Cargo.toml"
 python3 -I tools/check_python_version.py
 python3 -I tools/check_python_version.py --self-test
@@ -738,8 +741,7 @@ step "Python: wheel build with maturin, install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   wheel_start=$SECONDS
-  cmp LICENSE-MIT python/LICENSE-MIT
-  cmp LICENSE-APACHE python/LICENSE-APACHE
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathcgt/_lib
   # The ctypes layer needs the C library of capi/ (built by an earlier step) inside the wheel.
   test -s target/release/libricemath_cgt_capi.so
@@ -754,6 +756,19 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   wheels=(target/wheels/*.whl)
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found: ${wheels[*]}"
   wheel_file="${wheels[0]}"
+  # The wheel carries the same LICENSE-MIT, LICENSE-APACHE and NOTICE as the root.
+  python3 -I - "$wheel_file" <<'PY' || fail "wheel licence files differ from the root files"
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(".")
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        inside = [n for n in wheel.namelist() if n.endswith(".dist-info/licenses/" + name)]
+        if len(inside) != 1 or wheel.read(inside[0]) != (root / name).read_bytes():
+            sys.exit(f"wheel file {name} missing or different")
+PY
   case "$(basename "$wheel_file")" in
     *-any.whl) fail "wheel is pure (-any): $wheel_file" ;;
     pyrmathcgt-0.1.2-cp311-abi3-*.whl) echo "wheel: $(basename "$wheel_file")" ;;
