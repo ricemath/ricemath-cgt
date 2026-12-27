@@ -108,6 +108,7 @@ Every function is exported on request by `Math::RiceMath::Cgt` (`@EXPORT_OK`). N
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_product);
 print nim_product( 3, 7 ), "\n";
 ```
 
@@ -132,6 +133,7 @@ print nim_product( 3, 7 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_square);
 print nim_square(5), "\n";
 ```
 
@@ -157,6 +159,7 @@ print nim_square(5), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_power);
 print nim_power( 3, 5 ), "\n";
 ```
 
@@ -181,6 +184,7 @@ print nim_power( 3, 5 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_inverse);
 print nim_inverse(3), "\n";
 ```
 
@@ -205,6 +209,7 @@ print nim_inverse(3), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_sqrt);
 print nim_sqrt(5), "\n";
 ```
 
@@ -229,6 +234,7 @@ print nim_sqrt(5), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_trace);
 print nim_trace(5), "\n";
 ```
 
@@ -253,6 +259,7 @@ print nim_trace(5), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_order);
 print nim_order(3), "\n";
 ```
 
@@ -278,6 +285,7 @@ print nim_order(3), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_discrete_log);
 print nim_discrete_log( 2, 3 ), "\n";
 ```
 
@@ -302,6 +310,7 @@ print nim_discrete_log( 2, 3 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_is_primitive);
 print nim_is_primitive(2), "\n";
 ```
 
@@ -327,6 +336,7 @@ print nim_is_primitive(2), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_product_128);
 print nim_product_128( '18446744073709551616', 3 ), "\n";
 ```
 
@@ -351,6 +361,7 @@ print nim_product_128( '18446744073709551616', 3 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_square_128);
 print nim_square_128(5), "\n";
 ```
 
@@ -376,6 +387,7 @@ print nim_square_128(5), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_power_128);
 print nim_power_128( 3, 5 ), "\n";
 ```
 
@@ -400,6 +412,7 @@ print nim_power_128( 3, 5 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_inverse_128);
 print nim_inverse_128(3), "\n";
 ```
 
@@ -424,6 +437,7 @@ print nim_inverse_128(3), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(nim_winning_move);
 my $move = nim_winning_move( [ 3, 4, 5 ] );
 print "@{$move}\n";
 ```
@@ -449,6 +463,7 @@ print "@{$move}\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(misere_nim_is_p_position);
 print misere_nim_is_p_position( [ 1, 1, 1 ] ), "\n";
 ```
 
@@ -474,6 +489,7 @@ print misere_nim_is_p_position( [ 1, 1, 1 ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(moore_nim_is_p_position);
 print moore_nim_is_p_position( [ 1, 2, 3 ], 2 ), "\n";
 ```
 
@@ -498,6 +514,7 @@ print moore_nim_is_p_position( [ 1, 2, 3 ], 2 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(staircase_nim_winning_move);
 my $move = staircase_nim_winning_move( [ 3, 4, 5 ] );
 print "@{$move}\n";
 ```
@@ -523,6 +540,7 @@ print "@{$move}\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(lasker_nim_grundy);
 print lasker_nim_grundy(7), "\n";
 ```
 
@@ -547,6 +565,7 @@ print lasker_nim_grundy(7), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(lasker_nim_is_p_position);
 print lasker_nim_is_p_position( [ 1, 2, 3 ] ), "\n";
 ```
 
@@ -572,6 +591,7 @@ print lasker_nim_is_p_position( [ 1, 2, 3 ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(subtraction_grundy);
 my @grundy = (0) x 8;
 subtraction_grundy( [ 1, 3, 4 ], \@grundy );
 print "@grundy\n";
@@ -598,6 +618,7 @@ print "@grundy\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(subtraction_period);
 my $r = subtraction_period( [ 1, 3, 4 ] );
 print "@{$r}\n";
 ```
@@ -624,6 +645,7 @@ print "@{$r}\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(octal_grundy);
 my @out = (0) x 8;
 octal_grundy( '0.77', \@out );
 print "@out\n";
@@ -651,6 +673,7 @@ print "@out\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(octal_period);
 my @out = (0) x 200;
 my $r = octal_period( '0.77', \@out );
 print "@{$r}\n";
@@ -678,6 +701,7 @@ print "@{$r}\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(hex_grundy);
 my @out = (0) x 8;
 hex_grundy( '4.7', \@out );
 print "@out\n";
@@ -704,6 +728,8 @@ print "@out\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(birthday);
+use Math::RiceMath::Cgt::Dyadic;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 print birthday($x), "\n";
 ```
@@ -730,6 +756,8 @@ print birthday($x), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(simplest_between);
+use Math::RiceMath::Cgt::Dyadic;
 my $lo = Math::RiceMath::Cgt::Dyadic->from_int(1);
 my $hi = Math::RiceMath::Cgt::Dyadic->from_int(2);
 print simplest_between( $lo, $hi ), "\n";
@@ -757,6 +785,8 @@ print simplest_between( $lo, $hi ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(sign_expansion);
+use Math::RiceMath::Cgt::Dyadic;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my @out = (0) x 8;
 my $n = sign_expansion( $x, \@out );
@@ -784,6 +814,7 @@ print "@out[0 .. $n - 1]\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(from_sign_expansion);
 print from_sign_expansion( [ 1, 1, -1 ] ), "\n";
 ```
 
@@ -808,6 +839,8 @@ print from_sign_expansion( [ 1, 1, -1 ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(canonical_options);
+use Math::RiceMath::Cgt::Dyadic;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my ( $left, $right ) = canonical_options($x);
 print "$left $right\n";
@@ -834,6 +867,7 @@ print "$left $right\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(blue_red_string_value);
 print blue_red_string_value( [ 1, 1, 0 ] ), "\n";
 ```
 
@@ -858,6 +892,7 @@ print blue_red_string_value( [ 1, 1, 0 ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(green_tree_value);
 print green_tree_value( [ 0, 0, 1 ] ), "\n";
 ```
 
@@ -882,6 +917,7 @@ print green_tree_value( [ 0, 0, 1 ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(green_graph_value);
 print green_graph_value( [ [ 0, 1 ], [ 1, 2 ], [ 2, 0 ] ] ), "\n";
 ```
 
@@ -906,6 +942,7 @@ print green_graph_value( [ [ 0, 1 ], [ 1, 2 ], [ 2, 0 ] ] ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(wythoff_pair);
 my @pair = wythoff_pair(2);
 print "@pair\n";
 ```
@@ -932,6 +969,7 @@ print "@pair\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(is_wythoff_p_position);
 print is_wythoff_p_position( 3, 5 ), "\n";
 ```
 
@@ -957,6 +995,7 @@ print is_wythoff_p_position( 3, 5 ), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(wythoff_winning_move);
 my @move = wythoff_winning_move( 4, 9 );
 print "@move\n";
 ```
@@ -982,6 +1021,9 @@ print "@move\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my $g = thermograph_of_number($x);
 print $g->mast, ' ', $g->temperature, "\n";
@@ -1009,6 +1051,9 @@ print $g->mast, ' ', $g->temperature, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number thermograph);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $zero = thermograph_of_number( Math::RiceMath::Cgt::Dyadic->from_int(0) );
 my $g = thermograph( [$zero], [$zero] );
 print $g->mast, ' ', $g->temperature, "\n";
@@ -1035,6 +1080,9 @@ print $g->mast, ' ', $g->temperature, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my $g = thermograph_of_number($x);
 print $g->mast, "\n";
@@ -1061,6 +1109,9 @@ print $g->mast, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my $g = thermograph_of_number($x);
 print $g->temperature, "\n";
@@ -1087,6 +1138,9 @@ print $g->temperature, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my $g = thermograph_of_number($x);
 print scalar @{ $g->left_wall }, "\n";
@@ -1113,6 +1167,9 @@ print scalar @{ $g->left_wall }, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt qw(thermograph_of_number);
+use Math::RiceMath::Cgt::Dyadic;
+use Math::RiceMath::Cgt::Thermograph;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 3, 2 );
 my $g = thermograph_of_number($x);
 print scalar @{ $g->right_wall }, "\n";
@@ -1140,6 +1197,7 @@ print scalar @{ $g->right_wall }, "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt::Dyadic;
 my $x = Math::RiceMath::Cgt::Dyadic->new( 6, 3 );
 print "$x\n";
 ```
@@ -1165,6 +1223,7 @@ print "$x\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt::Dyadic;
 print Math::RiceMath::Cgt::Dyadic->from_int(-5), "\n";
 ```
 
@@ -1189,6 +1248,7 @@ print Math::RiceMath::Cgt::Dyadic->from_int(-5), "\n";
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cgt::Dyadic;
 my $x = Math::RiceMath::Cgt::Dyadic->from_string('6/8');
 print "$x\n";
 ```

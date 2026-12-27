@@ -29,21 +29,18 @@ my $count = 0;
 while ( $page =~ m{^```perl\n(.*?)^```\n\s*^```text\n(.*?)^```}xmsg ) {
     my ( $code, $want ) = ( $1, $2 );
     $count++;
-    my ( $fh, $file ) = tempfile( SUFFIX => q{.pl}, UNLINK => 1 );
 
-    # A short example gets the import line; a full program has its own.
-    if ( $code !~ m{^use\sMath::RiceMath}xms ) {
-        $code
-            = q{use strict; use warnings; use Math::RiceMath::Cgt; use Math::RiceMath::Cgt::Dyadic; BEGIN { Math::RiceMath::Cgt->import(grep { /\A[a-z_0-9]+\z/ } @Math::RiceMath::Cgt::EXPORT_OK) }}
-            . "\n"
-            . $code;
-    }
+    # The example is written as it is on the page: no line is added.
+    my ( $fh, $file ) = tempfile( SUFFIX => q{.pl}, UNLINK => 1 );
     print {$fh} $code;
     close $fh or croak "Cannot close $file: $OS_ERROR";
+
+    # Only the library path comes from the environment.
     my $lib = File::Spec->catdir( $dist, q{lib} );
-    open my $pipe, q{-|}, $EXECUTABLE_NAME, q{-I}, $lib, $file
+    local $ENV{PERL5LIB} = defined $ENV{PERL5LIB} ? "$lib:$ENV{PERL5LIB}" : $lib;
+    open my $pipe, q{-|}, $EXECUTABLE_NAME, $file
         or croak "Cannot run example $count: $OS_ERROR";
-    my $got = <$pipe>;
+    my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$pipe> };
     close $pipe;
     is( $got, $want, "example $count prints the block after it" );
 }
