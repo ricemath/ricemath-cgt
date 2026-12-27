@@ -207,7 +207,7 @@ def self_test() -> int:
     assert doc_functions("### a_b\n\n### Thermograph.mast\n### Dyadic::new\n### c1\n") == [
         "a_b", "c1"]
     prep = good.partition("### RafterLength")[0] + PREP + "\n\n" + FOOTER + "\n"
-    assert check_page("p.md", prep, funcs, paras) == [], "in-preparation page must pass"
+    assert not check_page("p.md", prep, funcs, paras), "in-preparation page must pass"
     assert check_page("p.md", prep.replace(PREP, ""), funcs, paras), "page without line must fail"
     short = good.replace("### NewNimProduct", "### Other")
     assert check_page("p.md", short, [*funcs, "extra_fn"], paras), "undocumented must fail"
