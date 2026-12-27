@@ -24,14 +24,16 @@ fn built_library() -> PathBuf {
     target_dir().join("debug").join("libricemath_cgt_capi.so")
 }
 
-fn dynamic_section(path: &PathBuf) -> String {
+fn dynamic_section(path: &PathBuf) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf runs");
-    assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+        .map_err(|e| format!("readelf does not run: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn needed_names(section: &str) -> Vec<String> {
@@ -43,21 +45,28 @@ fn needed_names(section: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_soname() {
+fn shared_library_has_soname() -> Result<(), String> {
     let lib = built_library();
-    assert!(lib.exists(), "missing {}", lib.display());
-    let section = dynamic_section(&lib);
-    assert!(
-        section.contains("Library soname: [libricemath_cgt_capi.so]"),
-        "wrong SONAME:\n{section}"
-    );
+    if !lib.exists() {
+        return Err(format!("missing {}", lib.display()));
+    }
+    let section = dynamic_section(&lib)?;
+    if !section.contains("Library soname: [libricemath_cgt_capi.so]") {
+        return Err(format!("wrong SONAME:\n{section}"));
+    }
+    Ok(())
 }
 
 #[test]
-fn program_needs_short_name_only() {
+fn program_needs_short_name_only() -> Result<(), String> {
     let lib = built_library();
-    let dir = lib.parent().expect("library folder").to_path_buf();
-    assert!(lib.exists(), "missing {}", lib.display());
+    if !lib.exists() {
+        return Err(format!("missing {}", lib.display()));
+    }
+    let dir = lib
+        .parent()
+        .ok_or_else(|| format!("library has no folder: {}", lib.display()))?
+        .to_path_buf();
     let exe = dir.join("soname_probe_link");
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
@@ -71,15 +80,16 @@ fn program_needs_short_name_only() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .expect("cc runs");
-    assert!(status.success(), "link with the full path failed");
-    let needed = needed_names(&dynamic_section(&exe));
-    assert!(
-        needed.iter().any(|n| n == "libricemath_cgt_capi.so"),
-        "NEEDED list lacks the short name: {needed:?}"
-    );
-    assert!(
-        needed.iter().all(|n| !n.contains('/')),
-        "NEEDED list holds a path: {needed:?}"
-    );
+        .map_err(|e| format!("cc does not run: {e}"))?;
+    if !status.success() {
+        return Err("link with the full path failed".to_string());
+    }
+    let needed = needed_names(&dynamic_section(&exe)?);
+    if !needed.iter().any(|n| n == "libricemath_cgt_capi.so") {
+        return Err(format!("NEEDED list lacks the short name: {needed:?}"));
+    }
+    if !needed.iter().all(|n| !n.contains('/')) {
+        return Err(format!("NEEDED list holds a path: {needed:?}"));
+    }
+    Ok(())
 }
