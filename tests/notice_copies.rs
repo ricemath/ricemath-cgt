@@ -31,3 +31,25 @@ fn wheel_copies_notice_next_to_the_licences() {
     let gate = read("tools/gate.sh");
     assert!(gate.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
 }
+
+#[test]
+fn source_package_workflows_use_the_sdist_wrapper() {
+    let workflow = read(".github/workflows/wheels.yml");
+    assert!(workflow.contains("bash tools/python/build_sdist.sh sdist-out"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    for entry in fs::read_dir(root).expect("workflow directory is readable") {
+        let path = entry.expect("workflow entry is readable").path();
+        if path.extension().and_then(|extension| extension.to_str()) != Some("yml") {
+            continue;
+        }
+        let contents = fs::read_to_string(&path).expect("workflow file is readable");
+        for (line_number, line) in contents.lines().enumerate() {
+            assert!(
+                !line.contains("maturin sdist"),
+                "{}:{} invokes maturin sdist directly",
+                path.display(),
+                line_number + 1
+            );
+        }
+    }
+}
