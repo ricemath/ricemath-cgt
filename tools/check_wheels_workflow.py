@@ -91,6 +91,17 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
         return
     if "id-token" in "\n".join("\n".join(lines) for _, lines in jobs[:-1]):
         errors.append("id-token permission must be only on publish")
+    check_extra_jobs(jobs, errors)
+    publish_lines = jobs[3][1]
+    publish = "\n".join(publish_lines) + "\n"
+    errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
+    if re.search(r"secrets\.|password:|api-token", publish):
+        errors.append("publish must not use a token or a secret")
+    check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check the extra artifact jobs and the source-package build job."""
     # The extra jobs are not published: publish needs only wheels, and their artifacts say extra-.
     for name, lines in jobs[1:3]:
         body = "\n".join(lines)
@@ -108,12 +119,6 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
         errors.append("sdist must not copy licence files into python/ before building")
     if "sdist_install_check.sh" not in sdist or "_lib" in sdist or "cargo build" in sdist:
         errors.append("sdist must run sdist_install_check.sh and must not build the C library")
-    publish_lines = jobs[3][1]
-    publish = "\n".join(publish_lines) + "\n"
-    errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
-    if re.search(r"secrets\.|password:|api-token", publish):
-        errors.append("publish must not use a token or a secret")
-    check_publish_steps(publish_lines, errors)
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -211,7 +216,8 @@ MUTATIONS = (
     ("  sdist:\n", "  sdist2:\n"),
     (
         "bash tools/python/build_sdist.sh sdist-out",
-        "cp LICENSE-MIT LICENSE-APACHE NOTICE python/\n          bash tools/python/build_sdist.sh sdist-out",
+        "cp LICENSE-MIT LICENSE-APACHE NOTICE python/\n"
+        "          bash tools/python/build_sdist.sh sdist-out",
     ),
     ("bash tools/python/build_sdist.sh sdist-out", "python -m maturin sdist --out sdist-out"),
     ("bash tools/python/sdist_install_check.sh", "true"),
