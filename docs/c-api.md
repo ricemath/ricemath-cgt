@@ -33,6 +33,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_cgt_capi -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library records its short name (`libricemath_cgt_capi.so` on Linux, `@rpath/libricemath_cgt_capi.dylib` on macOS), not the build folder. A program finds it through an rpath or a standard folder, so the library works after it is moved into a folder such as `/usr/local/lib`.
+
 ## Quick start
 
 A program that gets a result:

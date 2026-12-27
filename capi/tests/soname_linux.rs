@@ -12,6 +12,16 @@ fn target_dir() -> PathBuf {
     }
 }
 
+/// The built shared library: the release build of the gate, else the debug build.
+/// Run `cargo build -p ricemath-cgt-capi` first.
+fn built_library() -> PathBuf {
+    let release = target_dir().join("release").join("libricemath_cgt_capi.so");
+    if release.exists() {
+        return release;
+    }
+    target_dir().join("debug").join("libricemath_cgt_capi.so")
+}
+
 fn dynamic_section(path: &PathBuf) -> String {
     let out = Command::new("readelf")
         .arg("-d")
@@ -32,7 +42,7 @@ fn needed_names(section: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_soname() {
-    let lib = target_dir().join("debug").join("libricemath_cgt_capi.so");
+    let lib = built_library();
     assert!(lib.exists(), "missing {}", lib.display());
     let section = dynamic_section(&lib);
     assert!(
@@ -43,8 +53,8 @@ fn shared_library_has_soname() {
 
 #[test]
 fn program_needs_short_name_only() {
-    let dir = target_dir().join("debug");
-    let lib = dir.join("libricemath_cgt_capi.so");
+    let lib = built_library();
+    let dir = lib.parent().expect("library folder").to_path_buf();
     assert!(lib.exists(), "missing {}", lib.display());
     let exe = dir.join("soname_probe_link");
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
