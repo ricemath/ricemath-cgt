@@ -29,6 +29,7 @@ my $count = 0;
 while ( $page =~ m{^```perl\n(.*?)^```\n\s*^```text\n(.*?)^```}xmsg ) {
     my ( $code, $want ) = ( $1, $2 );
     $count++;
+
     # The example is written as it is on the page: no line is added.
     my ( $fh, $file ) = tempfile( SUFFIX => q{.pl}, UNLINK => 1 );
     print {$fh} $code;
@@ -36,11 +37,10 @@ while ( $page =~ m{^```perl\n(.*?)^```\n\s*^```text\n(.*?)^```}xmsg ) {
 
     # Only the library path comes from the environment.
     my $lib = File::Spec->catdir( $dist, q{lib} );
-    local $ENV{PERL5LIB}
-        = defined $ENV{PERL5LIB} ? "$lib:$ENV{PERL5LIB}" : $lib;
+    local $ENV{PERL5LIB} = defined $ENV{PERL5LIB} ? "$lib:$ENV{PERL5LIB}" : $lib;
     open my $pipe, q{-|}, $EXECUTABLE_NAME, $file
         or croak "Cannot run example $count: $OS_ERROR";
-    my $got = <$pipe>;
+    my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$pipe> };
     close $pipe;
     is( $got, $want, "example $count prints the block after it" );
 }
