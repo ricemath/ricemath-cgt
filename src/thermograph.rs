@@ -278,11 +278,14 @@ fn normalize(ts: &mut [Dyadic; MAX_TIMES], n: &mut usize) {
 
 /// Adds the point `(t, v)` to a wall; a point on the line of the last two replaces the last.
 fn push_point(wall: &mut Wall, n: &mut usize, t: Dyadic, v: Dyadic) -> Result<(), Error> {
-    if let (Some(p1), Some(p0)) = (
+    let collinear = match (
         n.checked_sub(1).and_then(|i| wall.get(i)),
         n.checked_sub(2).and_then(|i| wall.get(i)),
-    ) && p1[1].cmp(&p0[1]) == v.cmp(&p1[1])
-    {
+    ) {
+        (Some(p1), Some(p0)) => p1[1].cmp(&p0[1]) == v.cmp(&p1[1]),
+        _ => false,
+    };
+    if collinear {
         *n -= 1;
     }
     *wall.get_mut(*n).ok_or_else(|| no_value("wall too long"))? = [t, v];
