@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
+
 - The C shared library no longer names the folder where it was built. A program that links it finds it in the folder where it is installed, on Linux and macOS.
 
 - The wheel, the npm package and the C archive carry NOTICE, with the licence texts of the crates they compile in (`tools/third_party_notices.py`; the gate checks NOTICE).

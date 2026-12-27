@@ -149,3 +149,7 @@ packages. Run plain Java main programs and strict compilation and Javadoc offlin
 
 C# binding rows edit `csharp/`, the C# steps in `tools/gate.sh`, and the user
 pages and `tools/check_pages.py` when the row includes the C# user page.
+
+## Kotlin, PHP, Swift and Visual Basic folders
+
+Each of `kotlin/`, `php/`, `swift/` and `vb/` has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

@@ -9,7 +9,6 @@ from pathlib import Path
 
 MARK = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-cgt/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
@@ -17,13 +16,14 @@ _LANGS = [
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada", BASE + "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
-    ("Excel", BASE + "docs/excel.md"), ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("Excel", BASE + "docs/excel.md"),
+    ("PHP", BASE + "php/README.md"),
+    ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
@@ -39,13 +39,15 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "java/README.md", "csharp/README.md", "r/README.md", "fortran/README.md",
-         "cobol/README.md",
+         "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
+         "vb/README.md",
          "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 # Pages that must name every function of functions.md (a section or a 'Not in this language' line).
 # The other pages must name the functions that src/lib.rs re-exports.
 # Add a page here when it is done.
 STRICT = {"csharp/README.md"}
+PREP = "<!-- package: in preparation -->"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
@@ -124,7 +126,7 @@ def check_page(name: str, text: str, funcs: list[str], paras: dict[str, str]) ->
         faults.append("'## Release notes' is missing")
     head = text.partition("\n## Technical notes")[0]
     faults.extend(f"banned text: {b}" for b in BANNED if b in head)
-    if name in EXEMPT:
+    if name in EXEMPT or PREP in text.splitlines():
         return faults
     return faults + check_page_functions(head, text, funcs, paras)
 
@@ -204,6 +206,9 @@ def self_test() -> int:
     assert root_functions(lib) == ["nim_a", "y_b"]
     assert doc_functions("### a_b\n\n### Thermograph.mast\n### Dyadic::new\n### c1\n") == [
         "a_b", "c1"]
+    prep = good.partition("### RafterLength")[0] + PREP + "\n\n" + FOOTER + "\n"
+    assert not check_page("p.md", prep, funcs, paras), "in-preparation page must pass"
+    assert check_page("p.md", prep.replace(PREP, ""), funcs, paras), "page without line must fail"
     short = good.replace("### NewNimProduct", "### Other")
     assert check_page("p.md", short, [*funcs, "extra_fn"], paras), "undocumented must fail"
     print("check_pages: self-test ok")
