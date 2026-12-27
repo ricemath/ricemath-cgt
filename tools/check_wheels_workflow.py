@@ -216,8 +216,10 @@ MUTATIONS = (
     ("  sdist:\n", "  sdist2:\n"),
     (
         "bash tools/python/build_sdist.sh sdist-out",
-        "cp LICENSE-MIT LICENSE-APACHE NOTICE python/\n"
-        "          bash tools/python/build_sdist.sh sdist-out",
+        (
+            "cp LICENSE-MIT LICENSE-APACHE NOTICE python/\n"
+            "          bash tools/python/build_sdist.sh sdist-out"
+        ),
     ),
     ("bash tools/python/build_sdist.sh sdist-out", "python -m maturin sdist --out sdist-out"),
     ("bash tools/python/sdist_install_check.sh", "true"),
