@@ -63,6 +63,7 @@ jobs:
           export RUSTUP_TOOLCHAIN=stable
           export RUSTFLAGS="$IMAGE_RUSTFLAGS"
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/"$LIB_PYTHON_PACKAGE"/_lib/
@@ -97,6 +98,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           case "$RUNNER_OS" in
@@ -178,6 +180,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/"$LIB_PYTHON_PACKAGE"/_lib
           case "$RUNNER_OS" in
