@@ -1,0 +1,9 @@
+test('setup fetches every tracked Cargo.lock that the gate uses offline', () => {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  assert.match(gate, /cd python\/pyo3/);
+  const locks = spawnSync('git', ['ls-files', '*Cargo.lock'], {
+    cwd: new URL('../../', import.meta.url).pathname, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(locks.status, 0, locks.stderr);
+  assert.ok(locks.stdout.trim().split('\n').includes('Cargo.lock'));
+});

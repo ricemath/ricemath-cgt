@@ -239,68 +239,36 @@ for (const [name, from, to] of [
   });
 }
 
-test('CI runs the setup, prerequisite tests and gate with pinned actions', () => {
+test('CI gate job runs in the shared tool image with a full checkout', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  const actions = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
-  assert.equal(actions.length, 3);
-  for (const action of actions) assert.match(action, /^actions\/[\w-]+@[a-f0-9]{40} # v\d/);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|apt-get|npm install|pip install/);
   const setup = workflow.indexOf('run: bash .github/workflows/gate-setup.sh');
   const tests = workflow.indexOf('run: node --test .github/workflows/gate-prerequisites.mjs');
   const gate = workflow.indexOf('run: nice -n 10 tools/gate.sh');
   assert.ok(setup > 0 && tests > setup && gate > tests);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
 });
 
-test('CI setup provisions gate prerequisites before offline execution', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'cgt-setup-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const bin = join(root, 'bin');
-  mkdirSync(bin);
-  // Stub installers to inspect provisioning without downloads or system changes.
-  for (const tool of ['sudo', 'apt-get', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
-    const file = join(bin, tool);
-    writeFileSync(file, tool === 'sudo' ? '#!/bin/bash\nexec "$@"\n' :
-      '#!/bin/bash\nprintf "%s" "${0##*/}"; printf " %s" "$@"; printf "\\n"\n');
-    chmodSync(file, 0o755);
-  }
-  const script = new URL('./gate-setup.sh', import.meta.url).pathname;
-  const syntax = spawnSync('/bin/bash', ['-n', script], { encoding: 'utf8', timeout: 2000 });
+test('CI gate job checkout comes before the safe.directory line', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const checkout = workflow.indexOf('uses: actions/checkout@');
+  const safe = workflow.indexOf('safe.directory');
+  assert.ok(checkout > 0 && safe > checkout);
+});
+
+test('gate-setup.sh installs no tool and only fetches crates for tracked Cargo.lock files', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.doesNotMatch(setup, /apt-get|sudo|rustup|npm install|pip|go install|curl|wget/);
+  assert.match(setup, /^for lock in \$\(git ls-files '\*Cargo\.lock'\); do$/m);
+  assert.match(setup, /^  cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
+  const syntax = spawnSync('/bin/bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8', timeout: 2000 });
   assert.equal(syntax.status, 0, syntax.stderr);
-  const result = spawnSync('/bin/bash', [script], {
-    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, RICEMATH_JS_TOOLS: join(root, 'js') },
-    encoding: 'utf8', timeout: 2000,
-  });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  const commands = result.stdout.split('\n');
-  const apt = commands.find((line) => line.startsWith('apt-get install -y '));
-  assert.ok(commands.includes('apt-get update'));
-  for (const pkg of ['binutils', 'build-essential', 'clang-tidy', 'cppcheck',
-    'gcc-mingw-w64-x86-64', 'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
-    'octave', 'perltidy', 'wine', 'wine64']) assert.ok(apt?.split(' ').includes(pkg), pkg);
-  assert.ok(commands.includes(`rustup target add ${targets.join(' ')}`));
-  assert.ok(commands.includes('npm install --global typescript@5.9.3'));
-  assert.ok(commands.includes('python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 maturin==1.9.6'));
-  const js = commands.find((line) => line.startsWith(`npm install --prefix ${join(root, 'js')} `));
-  for (const pkg of ['eslint', 'prettier', 'typescript', 'typescript-eslint', '@types/node']) {
-    assert.ok(js?.split(' ').some((arg) => arg.startsWith(`${pkg}@`)), pkg);
-  }
-  for (const pkg of ['mvdan.cc/gofumpt@v0.8.0', 'golang.org/x/tools/cmd/goimports@v0.31.0',
-    'honnef.co/go/tools/cmd/staticcheck@v0.8.2', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0']) {
-    assert.ok(commands.includes(`go install ${pkg}`));
-  }
-  assert.ok(commands.includes('cargo fetch --locked'));
-  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-  for (const [, manifest] of gate.matchAll(/--manifest-path ([\w/.-]+)/g)) {
-    assert.ok(commands.includes(`cargo fetch --locked --manifest-path ${manifest}`), manifest);
-  }
 });
 
 const packageList = (() => {
@@ -408,47 +376,12 @@ for (const [name, change] of [
   });
 }
 
-// Each tool of the gate comes from the runner image or from one marker in the setup script.
-const runnerImage = ['awk', 'bash', 'c++', 'cargo', 'cc', 'cmp', 'diff', 'find', 'g++', 'gcc', 'git',
-  'go', 'node', 'nm', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustc', 'rustup', 'sed', 'tar'];
-const providers = {
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@',
-  goimports: 'cmd/goimports@', 'golangci-lint': 'cmd/golangci-lint@', mh_lint: 'miss_hit==',
-  mh_metric: 'miss_hit==', mh_style: 'miss_hit==', maturin: 'maturin==', R: 'r-base', Rscript: 'r-base', mkoctfile: 'octave-dev',
-  octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==',
-  staticcheck: 'cmd/staticcheck@', tsc: 'typescript@', wine: 'wine', eslint: 'eslint@',
-  gprbuild: 'gprbuild', gnat: 'gnat', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck',
-  gnatprove: 'gnatprove', prettier: 'prettier@', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-};
-
-function gateTools() {
-  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-  const list = gate.match(/^for tool in ([^;]+); do\n\s+require_tool/m)?.[1] ?? '';
-  const names = list.replaceAll('\\\n', ' ').split(/\s+/).filter(Boolean);
-  for (const [, name] of gate.matchAll(/command -v ([\w-]+) >\/dev\/null/g)) names.push(name);
-  return [...new Set(names)];
-}
-
-function toolsWithoutSetup(setup) {
-  return gateTools().filter((tool) => !runnerImage.includes(tool) &&
-    !setup.includes(providers[tool] ?? `no provider named for ${tool}`));
-}
-
-test('every tool of the gate is installed by the setup or is in the runner image', () => {
-  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.deepEqual(toolsWithoutSetup(setup), []);
-  assert.ok(gateTools().includes('maturin'));
-});
-
-test('a tool removed from the setup makes the check fail and name the tool', () => {
-  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.deepEqual(toolsWithoutSetup(setup.replace(' maturin==1.9.6', '')), ['maturin']);
-  assert.deepEqual(toolsWithoutSetup(setup.replaceAll('cppcheck', '')), ['cppcheck']);
-});
-
-test('setup fetches every Cargo.lock that the gate uses offline', () => {
-  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+test('setup fetches every tracked Cargo.lock that the gate uses offline', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   assert.match(gate, /cd python\/pyo3/);
-  assert.match(setup, /^cargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml$/m);
+  const locks = spawnSync('git', ['ls-files', '*Cargo.lock'], {
+    cwd: new URL('../../', import.meta.url).pathname, encoding: 'utf8', timeout: 5000,
+  });
+  assert.equal(locks.status, 0, locks.stderr);
+  assert.ok(locks.stdout.trim().split('\n').includes('Cargo.lock'));
 });

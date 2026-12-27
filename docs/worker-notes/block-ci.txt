@@ -1,0 +1,32 @@
+test('CI gate job runs in the shared tool image with a full checkout', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}\n/m);
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|apt-get|npm install|pip install/);
+  const setup = workflow.indexOf('run: bash .github/workflows/gate-setup.sh');
+  const tests = workflow.indexOf('run: node --test .github/workflows/gate-prerequisites.mjs');
+  const gate = workflow.indexOf('run: nice -n 10 tools/gate.sh');
+  assert.ok(setup > 0 && tests > setup && gate > tests);
+});
+
+test('CI gate job checkout comes before the safe.directory line', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const checkout = workflow.indexOf('uses: actions/checkout@');
+  const safe = workflow.indexOf('safe.directory');
+  assert.ok(checkout > 0 && safe > checkout);
+});
+
+test('gate-setup.sh installs no tool and only fetches crates for tracked Cargo.lock files', () => {
+  const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+  assert.doesNotMatch(setup, /apt-get|sudo|rustup|npm install|pip|go install|curl|wget/);
+  assert.match(setup, /^for lock in \$\(git ls-files '\*Cargo\.lock'\); do$/m);
+  assert.match(setup, /^  cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
+  const syntax = spawnSync('/bin/bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8', timeout: 2000 });
+  assert.equal(syntax.status, 0, syntax.stderr);
+});
+
