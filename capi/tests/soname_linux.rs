@@ -8,7 +8,9 @@ use std::process::Command;
 fn target_dir() -> PathBuf {
     match std::env::var("CARGO_TARGET_DIR") {
         Ok(d) => PathBuf::from(d),
-        Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
