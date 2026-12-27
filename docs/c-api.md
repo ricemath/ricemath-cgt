@@ -79,7 +79,7 @@ status 257, kind 1 (invalid_input)
 field a, reason the nimber 0 has no inverse
 ```
 
-The full example program is [capi/examples/example.c](https://github.com/ricemath/ricemath-cgt/blob/main/capi/examples/example.c). The gate compiles it against both libraries and compares its output with this block:
+The full example program is [capi/examples/example.c](https://github.com/ricemath/ricemath-cgt/blob/main/capi/examples/example.c). It prints this output with either library:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
