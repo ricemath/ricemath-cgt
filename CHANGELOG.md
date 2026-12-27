@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The C shared library no longer names the folder where it was built. A program that links it finds it in the folder where it is installed, on Linux and macOS.
+
 - The wheel, the npm package and the C archive carry NOTICE, with the licence texts of the crates they compile in (`tools/third_party_notices.py`; the gate checks NOTICE).
 
 - The crate builds with the minimum Rust version of `Cargo.toml` (`rust-version`, 1.85): `push_point` no longer uses a let chain (stable since 1.88). The gate runs `cargo check --workspace --lib` with that toolchain before the tests; without the toolchain the step says it was not run, and with `CI=true` a missing toolchain fails the gate.
