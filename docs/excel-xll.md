@@ -1,12 +1,39 @@
 # Excel XLL
 
-## Status
+The main page, with every function in plain words, is [excel.md](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
+
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published.
-It is not signed and is never code-signed (owner decision D55). The build has
+It is not signed and is never code-signed. The build has
 no signing step and requires no certificate.
 
-The main page, with every function in plain words, is [excel.md](https://github.com/ricemath/ricemath-cgt/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
+### Build
+
+Build the C static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cgt-capi
+```
+
+### Install and unblock
+
+Do these steps by hand on your Windows computer.
+
+1. Copy `ricemath_cgt.xll` to a trusted folder under your control.
+2. The add-in is never signed. For a downloaded file, right-click the XLL,
+   choose **Properties**, tick **Unblock**, then choose **Apply** and **OK**.
+   Unblock it before adding it to Excel. If Unblock is absent, the file may
+   already be unblocked or may have no download mark.
+3. Open 64-bit desktop Excel. Choose **File > Options > Add-ins**. In **Manage**,
+   select **Excel Add-ins**, choose **Go**, then **Browse** and select the XLL.
+   Enable its checkbox.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify that
+   the file is the intended build from the maker of this library before enabling it. Organization
+   policy may prevent unsigned add-ins; ask the local administrator if needed.
+
+Load only one of the XLL and Office.js routes, since their function names overlap.
+To unload, clear the add-in checkbox and close Excel before replacing its file.
 
 ## Which route
 
@@ -102,7 +129,30 @@ including a failed Excel coercion callback in the direct range functions, a
 panic or an unexpected C error. Successful optional results use a found flag
 rather than an error. Computation is exact; Excel's display formatting is separate.
 
-## Build
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains the project's own minimal declarations,
+expressed as original text from the public Excel C API reference rather than
+copied SDK code. No Microsoft SDK file is in the tree or fetched by the build.
+The declarations are covered by this repository's `MIT OR Apache-2.0` licence;
+no Microsoft SDK licence or SDK redistribution is required by this source tree.
+No additional source locator is claimed here.
+
+## Example
+
+Put 3 and 2 into adjacent cells and pass that range to `CGT.BIRTHDAY`.
+
+<!-- expected output of the XLL harness example -->
+```text
+CGT.NIM_PRODUCT(16, 16): 24
+CGT.BIRTHDAY([3, 2]): 3
+CGT.WYTHOFF_PAIR(10): 16 26
+CGT.NIM_INVERSE(0): #NUM!
+```
+
+## Technical notes
+
+### Build
 
 Run from the repository root. Prerequisites are the repository gate tools,
 `x86_64-w64-mingw32-gcc`, the installed Rust target `x86_64-pc-windows-gnu`,
@@ -113,12 +163,6 @@ check the gate output to ensure those steps actually ran.
 bash tools/gate.sh
 ```
 
-The gate builds the C static library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-cgt-capi
-```
-
 It obtains the native link libraries with `cargo rustc --print native-static-libs`
 (via the full target/package invocation in the gate), then links `xll.c` as a
 shared library and `harness.c` as an executable with `--export-all-symbols`.
@@ -126,40 +170,12 @@ The output is `target/xll/ricemath_cgt.xll`; the test executable is
 `target/xll/harness.exe`. No signing step or certificate placeholder is needed.
 A successful full gate ends with `GATE GREEN`.
 
-## Install and unblock (owner steps)
-
-The owner performs these steps on Windows; the gate does not install the add-in.
-
-1. Copy `ricemath_cgt.xll` to a trusted folder under your control.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
-   choose **Properties**, tick **Unblock**, then choose **Apply** and **OK**.
-   Unblock it before adding it to Excel. If Unblock is absent, the file may
-   already be unblocked or may have no download mark.
-3. Open 64-bit desktop Excel. Choose **File > Options > Add-ins**. In **Manage**,
-   select **Excel Add-ins**, choose **Go**, then **Browse** and select the XLL.
-   Enable its checkbox.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify that
-   the file is the owner's intended build before enabling it. Organization
-   policy may prevent unsigned add-ins; ask the local administrator if needed.
-
-Load only one of the XLL and Office.js routes, since their function names overlap.
-To unload, clear the add-in checkbox and close Excel before replacing its file.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains the project's own minimal declarations,
-expressed as original text from the public Excel C API reference rather than
-copied SDK code. No Microsoft SDK file is in the tree or fetched by the build.
-The declarations are covered by this repository's `MIT OR Apache-2.0` licence;
-no Microsoft SDK licence or SDK redistribution is required by this source tree.
-No additional source locator is claimed here.
-
 Compile-time size checks pin UTF-16 `XCHAR` to 2 bytes, `XLOPER12` to 32 bytes,
 and its type field offset to 24 bytes. These checks protect the chosen 64-bit
 layout; the Wine harness simulates Excel callbacks and is not a substitute for
 an owner's installation check in real Excel.
 
-## Lint and tests
+### Lint and tests
 
 The gate uses GCC C11, `-O2`, `-fanalyzer` and these warning flags, all as errors:
 
@@ -194,7 +210,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The Wine prefix is local to `target/xll/wine`; the DLL overrides disable Wine's
 Mono and HTML components. No Excel installation is required for this harness.
 
-## Example
+### Example
 
 `excel-xll/tests/docs.c` calls the exported UDFs from three modules (nim, surreal
 and Wythoff), then an inverse-of-zero error case. Numeric output uses 12
@@ -202,10 +218,7 @@ significant digits (`%.12g`). Brackets here describe cell ranges; in a worksheet
 put 3 and 2 into adjacent cells and pass that range to `CGT.BIRTHDAY`.
 The harness prints these four lines alongside its replay and summary diagnostics.
 
-<!-- expected output of the XLL harness example -->
-```text
-CGT.NIM_PRODUCT(16, 16): 24
-CGT.BIRTHDAY([3, 2]): 3
-CGT.WYTHOFF_PAIR(10): 16 26
-CGT.NIM_INVERSE(0): #NUM!
-```
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-APACHE), at your option.
