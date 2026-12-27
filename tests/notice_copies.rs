@@ -31,3 +31,10 @@ fn wheel_copies_notice_next_to_the_licences() {
     let gate = read("tools/gate.sh");
     assert!(gate.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
 }
+
+#[test]
+fn source_package_workflows_use_the_sdist_wrapper() {
+    let workflow = read(".github/workflows/wheels.yml");
+    assert!(workflow.contains("bash tools/python/build_sdist.sh sdist-out"));
+    assert!(!workflow.contains("maturin sdist"));
+}

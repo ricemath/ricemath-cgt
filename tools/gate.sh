@@ -801,7 +801,7 @@ step "Python: source package holds the Rust sources and no built library; instal
 {
   sdist_start=$SECONDS
   rm -rf target/sdist python/pyrmathcgt/_lib
-  (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin sdist --out "$OLDPWD/target/sdist")
+  CARGO_TARGET_DIR="$PWD/target/pyo3" bash tools/python/build_sdist.sh target/sdist
   python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
@@ -814,15 +814,23 @@ with tarfile.open(archives[0]) as tar:
     names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
 need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE")
+        "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 missing = [n for n in need if n not in names]
 if missing:
     sys.exit(f"source package misses {missing}")
+for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    root_entries = [name for name in tar.getnames()
+                    if len(name.split("/")) == 2 and name.endswith("/" + licence)]
+    if len(root_entries) != 1:
+        sys.exit(f"source package must contain one root {licence}, found {root_entries}")
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"source package holds built files: {built}")
 print(f"source package: {archives[0].name}, {len(names)} files")
 PY
+  for licence in LICENSE-MIT LICENSE-APACHE NOTICE; do
+    cmp "$licence" "python/$licence" || fail "source package build did not restore python/$licence"
+  done
   bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
   echo "source package seconds: $((SECONDS - sdist_start))"
 }

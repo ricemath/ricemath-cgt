@@ -102,6 +102,8 @@ def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     if not re.search(r"^    if: .*workflow_dispatch.*\.0\.0", "\n".join(jobs[2][1]), ML):
         errors.append("freethreaded must run only for workflow_dispatch and tags ending in .0.0")
     sdist = "\n".join(jobs[1][1])
+    if "build_sdist.sh" not in sdist or re.search(r"\bmaturin\s+sdist\b", sdist):
+        errors.append("sdist must build through tools/python/build_sdist.sh")
     if "sdist_install_check.sh" not in sdist or "_lib" in sdist or "cargo build" in sdist:
         errors.append("sdist must run sdist_install_check.sh and must not build the C library")
     publish_lines = jobs[3][1]
@@ -205,6 +207,7 @@ MUTATIONS = (
     ("          name: extra-sdist\n", "          name: wheels-sdist\n"),
     ("          name: extra-freethreaded-", "          name: wheels-freethreaded-"),
     ("  sdist:\n", "  sdist2:\n"),
+    ("bash tools/python/build_sdist.sh sdist-out", "python -m maturin sdist --out sdist-out"),
     ("bash tools/python/sdist_install_check.sh", "true"),
 )
 
