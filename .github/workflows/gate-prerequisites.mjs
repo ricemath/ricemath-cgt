@@ -264,7 +264,8 @@ test('CI gate job checkout comes before the safe.directory line', () => {
 
 test('gate-setup.sh installs no tool and only fetches crates for tracked Cargo.lock files', () => {
   const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-  assert.doesNotMatch(setup, /apt-get|sudo|rustup|npm install|pip|go install|curl|wget/);
+  const commands = setup.split('\n').filter((line) => !line.startsWith('#')).join('\n');
+  assert.doesNotMatch(commands, /\b(apt-get|sudo|rustup|npm|pip3?|go install|curl|wget)\b/);
   assert.match(setup, /^for lock in \$\(git ls-files '\*Cargo\.lock'\); do$/m);
   assert.match(setup, /^  cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"$/m);
   const syntax = spawnSync('/bin/bash', ['-n', new URL('./gate-setup.sh', import.meta.url).pathname], { encoding: 'utf8', timeout: 2000 });
