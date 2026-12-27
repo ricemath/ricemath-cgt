@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The wheel, the npm package and the C archive carry NOTICE, with the licence texts of the crates they compile in (`tools/third_party_notices.py`; the gate checks NOTICE).
+
 - The crate builds with the minimum Rust version of `Cargo.toml` (`rust-version`, 1.85): `push_point` no longer uses a let chain (stable since 1.88). The gate runs `cargo check --workspace --lib` with that toolchain before the tests; without the toolchain the step says it was not run, and with `CI=true` a missing toolchain fails the gate.
 - The README examples test skips with the reason `skipped: rustc builds for <host>; this program runs on <arch> <os>` only when rustc builds for another processor or system than the running test program; with `RICEMATH_REPO_TESTS=1` that skip is a failure, and a native machine builds and checks every example.
 - The gate and `release-ci.yml` test the crate package as a user gets it: the gate unpacks it with no python3, node or git, and each CI job runs `cargo test` in the unpacked folder; tests of the repository (documents, lint, generators) are left out of the package.
