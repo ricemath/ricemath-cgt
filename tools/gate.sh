@@ -811,7 +811,8 @@ archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
     sys.exit(f"expected one source package, found {archives}")
 with tarfile.open(archives[0]) as tar:
-    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+    members = tar.getnames()
+    names = [n.split("/", 1)[1] for n in members if "/" in n]
 need = ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
         "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
         "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
@@ -819,10 +820,9 @@ missing = [n for n in need if n not in names]
 if missing:
     sys.exit(f"source package misses {missing}")
 for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    root_entries = [name for name in tar.getnames()
-                    if len(name.split("/")) == 2 and name.endswith("/" + licence)]
-    if len(root_entries) != 1:
-        sys.exit(f"source package must contain one root {licence}, found {root_entries}")
+    entries = [name for name in members if name.rsplit("/", 1)[-1] == licence]
+    if len(entries) != 1 or len(entries[0].split("/")) != 2:
+        sys.exit(f"source package must contain one root {licence}, found {entries}")
 built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"source package holds built files: {built}")
