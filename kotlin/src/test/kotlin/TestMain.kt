@@ -45,7 +45,7 @@ private fun coverage(args: List<String>) {
     val calls = wrapperCalls(dir)
     val missing = headerNames(header).filter { camel(it) !in calls && it !in skipped }
     check(missing.isEmpty(), "no Kotlin call and no line in $tsv for: ${missing.joinToString(", ")}")
-    println("Kotlin coverage: PASS (${calls.size} calls, ${skipped.size} not in this package)")
+    println("Kotlin coverage: PASS (${skipped.size} not in this package)")
 }
 
 private fun parse(text: String): LongArray =

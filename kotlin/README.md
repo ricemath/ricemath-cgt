@@ -61,10 +61,15 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.cgt.lib="$PWD/target/release/
 On Windows, use `;` between class path entries. The output is:
 
 ```text
-EXPECTED
+heap 0: 1
+0 1 2 3 1 4
+1 1 -1
+INVALID_INPUT a: the nimber 0 has no inverse
 ```
 
 Reduce heap 0 to one token. `found()` is false when no winning move exists.
+The second line is the Grundy values of the octal game `0.77` for heap sizes 0 to 5.
+The third line is the sign expansion of 3/2: plus, plus, minus.
 
 ## Numbers and errors
 
