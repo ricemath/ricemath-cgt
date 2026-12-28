@@ -72,6 +72,10 @@ public struct Pair: Sendable, Equatable {
 public struct Period: Sendable, Equatable {
     public let start: Int
     public let period: Int
+    public init(start: Int, period: Int) {
+        self.start = start
+        self.period = period
+    }
 }
 
 /// The Grundy values of an octal game and the repeat, when the list proves one.
