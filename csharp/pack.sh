@@ -78,6 +78,7 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Cgt.Tests</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -92,4 +93,4 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 XML
 dotnet restore "$out/pkgtest" --source "$out/pkg"
 dotnet build "$out/pkgtest" --no-restore -o "$out/pkgtest/out"
-dotnet "$out/pkgtest/out/PackageReplay.dll" - "$results" capi/include/ricemath_cgt.h csharp/README.md
+dotnet "$out/pkgtest/out/RiceMath.Cgt.Tests.dll" - "$results" capi/include/ricemath_cgt.h csharp/README.md
