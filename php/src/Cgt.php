@@ -78,7 +78,7 @@ final class Cgt
     /** Return the version text of the C library. */
     public static function version(): string
     {
-        return \FFI::string(self::ffi()->rm_cgt_version());
+        return self::ffi()->rm_cgt_version();
     }
 
     /** Return the kind of an encoded status code. */
@@ -90,7 +90,7 @@ final class Cgt
     /** Return the name of the kind of an encoded status code. */
     public static function errorKindName(int $code): string
     {
-        return \FFI::string(self::ffi()->rm_cgt_error_kind_name($code));
+        return self::ffi()->rm_cgt_error_kind_name($code);
     }
 
     /** Call rm_cgt_nim_product. Unsigned 64-bit values are PHP ints with the same bits. */
