@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Swift package: build, replay, errors, coverage, page and the example of the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
 cargo build --release --offline --locked -p ricemath-cgt-capi

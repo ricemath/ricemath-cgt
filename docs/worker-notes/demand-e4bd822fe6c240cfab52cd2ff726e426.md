@@ -4,3 +4,4 @@ read refs; writing Cgt.swift, Package.swift, tests, gate.sh, README
 Cgt.swift + Package compile; building capi, next tests/gate/README
 tests+gate written; running swift test
 README generated; running gate
+final: gate green, committing
