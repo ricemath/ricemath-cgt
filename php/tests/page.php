@@ -26,7 +26,7 @@ if ($ok) {
     $program = str_replace("require __DIR__ . '/vendor/autoload.php';", "require '" . __DIR__ . "/autoload.php';", $code[1]);
     check($program !== $code[1], 'the example loads the package with the Composer autoloader');
     file_put_contents($file, $program);
-    $cmd = escapeshellarg(PHP_BINARY) . ' -d ffi.enable=1 ' . escapeshellarg($file) . ' 2>&1';
+    $cmd = escapeshellarg(PHP_BINARY) . ' -d ffi.enable=1 -d error_reporting=32767 -d display_errors=1 ' . escapeshellarg($file) . ' 2>&1';
     $actual = (string) shell_exec($cmd);
     check($actual === $expected[1], "the example output matches the page\n--- got:\n$actual--- page:\n{$expected[1]}");
 }

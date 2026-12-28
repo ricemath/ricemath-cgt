@@ -36,7 +36,7 @@ try {
 }
 
 check(Cgt::errorKind(257) === ErrorKind::INVALID_INPUT, 'errorKind');
-check(Cgt::errorKindName(257) === 'InvalidInput' || Cgt::errorKindName(257) !== '', 'errorKindName');
+check(Cgt::errorKindName(257) === 'invalid_input', 'errorKindName');
 check(Cgt::nimProduct(2, 3) === 1, 'nim product 2 x 3 is 1');
 check(Cgt::birthday(new Dyadic(3, 1)) === 3, 'birthday of 3/2');
 $m = Cgt::nimWinningMove([3, 4, 5]);
