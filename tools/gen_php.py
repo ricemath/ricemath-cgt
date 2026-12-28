@@ -15,17 +15,15 @@ NOTE = "/* Made by tools/gen_php.py from capi/include/ricemath_cgt.h. Do not edi
 
 def read_defines(text: str) -> dict[str, str]:
     """Return the integer value of each numeric macro."""
-    found = {}
-    for name, value in re.findall(r"^#define (\w+) \(\(\w+\)(\d+)\)$", text, re.MULTILINE):
-        found[name] = value
-    return found
+    pattern = r"^#define (\w+) \(\(\w+\)(\d+)\)$"
+    return dict(re.findall(pattern, text, re.MULTILINE))
 
 
 def strip_text(text: str) -> str:
     """Return the text without comments and preprocessor lines."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
     lines = [ln for ln in text.splitlines() if not ln.startswith("#")]
-    lines = [ln for ln in lines if not ln.startswith(("extern ", "}"))or ln.startswith("}  ")]
+    lines = [ln for ln in lines if ln not in ('extern "C" {', "}")]
     return "\n".join(lines)
 
 

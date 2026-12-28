@@ -1,4 +1,52 @@
 /* Made by tools/gen_php.py from capi/include/ricemath_cgt.h. Do not edit. */
+typedef struct rm_cgt_error_detail {
+    int32_t code;
+    uint32_t set;
+    uint64_t expected;
+    uint64_t found;
+    uint64_t index;
+    double expected_value;
+    double found_value;
+    char field[32];
+    char reason[128];
+} rm_cgt_error_detail;
+typedef struct rm_cgt_dyadic {
+    int64_t num;
+    uint32_t exp;
+} rm_cgt_dyadic;
+typedef struct rm_cgt_u128 {
+    uint64_t lo;
+    uint64_t hi;
+} rm_cgt_u128;
+typedef struct rm_cgt_pair {
+    int32_t found;
+    uint64_t a;
+    uint64_t b;
+} rm_cgt_pair;
+typedef struct rm_cgt_nim_move {
+    int32_t found;
+    size_t heap;
+    uint64_t size;
+} rm_cgt_nim_move;
+typedef struct rm_cgt_period {
+    int32_t found;
+    size_t start;
+    size_t period;
+} rm_cgt_period;
+typedef struct rm_cgt_options {
+    int32_t has_left;
+    int32_t has_right;
+    rm_cgt_dyadic left;
+    rm_cgt_dyadic right;
+} rm_cgt_options;
+typedef struct rm_cgt_thermograph {
+    rm_cgt_dyadic mast;
+    rm_cgt_dyadic temperature;
+    size_t left_len;
+    size_t right_len;
+    rm_cgt_dyadic left[32][2];
+    rm_cgt_dyadic right[32][2];
+} rm_cgt_thermograph;
 int32_t rm_cgt_nim_product(uint64_t a, uint64_t b, uint64_t *out, rm_cgt_error_detail *detail);
 int32_t rm_cgt_nim_square(uint64_t a, uint64_t *out, rm_cgt_error_detail *detail);
 int32_t rm_cgt_nim_power(uint64_t a, uint64_t e, uint64_t *out, rm_cgt_error_detail *detail);
