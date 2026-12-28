@@ -1,0 +1,5 @@
+module CRiceMathCgt [system] {
+    header "../../../capi/include/ricemath_cgt.h"
+    link "ricemath_cgt_capi"
+    export *
+}
