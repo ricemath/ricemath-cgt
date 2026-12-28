@@ -11,13 +11,15 @@
     <RepositoryUrl>https://github.com/ricemath/ricemath-cgt</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>combinatorial-game-theory;nimber;surreal-numbers;hackenbush;wythoff;exact-arithmetic</PackageTags>
     <IsPackable>true</IsPackable>
-    <!-- Directory of staged native files: runtimes/&lt;rid&gt;/native/&lt;file&gt;. Empty means a package with no library. -->
-    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native-stage</NativeStage>
+    <!-- Directory of native files: <rid>/native/<file>. Packed as runtimes/<rid>/native/<file>. -->
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RiceMath.Cgt.Tests" />

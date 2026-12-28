@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- `bash csharp/pack.sh` builds the NuGet package `RiceMath.Cgt` and replays the fixtures against it. The workflow `nuget.yml` builds and tests it and uploads the artifact `nuget-package`; it does not publish.
+
 - New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
 
 - The C shared library no longer names the folder where it was built. A program that links it finds it in the folder where it is installed, on Linux and macOS.
