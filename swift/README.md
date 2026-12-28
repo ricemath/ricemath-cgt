@@ -19,7 +19,7 @@ cargo build --release -p ricemath-cgt-capi
 
 In the `Package.swift` of your program, add the folder of the package and the product:
 
-```swift
+```swift-package
 dependencies: [.package(path: "/absolute/path/to/ricemath-cgt/swift")],
 targets: [.executableTarget(name: "App", dependencies: [.product(name: "RiceMathCgt", package: "swift")])]
 ```
