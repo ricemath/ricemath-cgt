@@ -110,18 +110,14 @@ fn check_nuget(w: &str) -> Result<(), String> {
             return Err(format!("unpinned action: {line}"));
         }
     }
-    let publish = w.split("\n  publish:").nth(1).ok_or("no publish job")?;
-    let cond = publish
-        .lines()
-        .find(|l| l.trim_start().starts_with("if:"))
-        .ok_or("publish job has no if")?;
-    if !cond.contains("github.ref_type == 'tag'")
-        || !cond.contains("startsWith(github.ref_name, 'v')")
-    {
-        return Err("publish job is not gated on a v* tag".into());
+    if w.contains("\n  publish:") || w.contains("environment:") || w.contains("id-token") {
+        return Err("workflow has a publish step".into());
     }
-    if !publish.contains("environment: nuget") {
-        return Err("publish job lacks environment nuget".into());
+    if w.contains("NUGET_API_KEY") || w.contains("secrets.") || w.contains("dotnet nuget push") {
+        return Err("workflow has a key or a push".into());
+    }
+    if !w.contains("name: nuget-package") {
+        return Err("no artifact nuget-package".into());
     }
     Ok(())
 }
@@ -132,8 +128,8 @@ fn nuget_workflow_passes_checks() {
 }
 
 #[test]
-fn nuget_workflow_fails_when_publish_not_gated() {
-    let w = read(".github/workflows/nuget.yml").replace("github.ref_type == 'tag' && ", "");
+fn nuget_workflow_fails_when_publish_added() {
+    let w = read(".github/workflows/nuget.yml") + "\n  publish:\n    runs-on: x\n";
     assert!(check_nuget(&w).is_err());
 }
 
