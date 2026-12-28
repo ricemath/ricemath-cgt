@@ -32,7 +32,8 @@ final class CoverageTests: XCTestCase {
         for section in ["## Install", "## Example", "## Functions", "## Release notes"] {
             XCTAssertTrue(page.contains(section), "the page has no section \(section)")
         }
-        let table = String(page[page.range(of: "## Functions")!.upperBound...])
+        guard let start = page.range(of: "## Functions") else { return XCTFail("the page has no function section") }
+        let table = String(page[start.upperBound...])
         let names = headerNames(try readText(try requiredPath("RICEMATH_CGT_HEADER")))
         let excluded = excludedNames(try readText(try requiredPath("RICEMATH_CGT_EXCLUDED")))
         let missing = names.filter { !table.contains("### \(camel($0))") && !excluded.contains($0) }

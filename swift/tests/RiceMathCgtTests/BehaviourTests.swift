@@ -10,7 +10,7 @@ final class BehaviourTests: XCTestCase {
             XCTAssertEqual(e.reason, "the nimber 0 has no inverse")
             XCTAssertEqual(e.code, 257)
             XCTAssertEqual(errorKind(e.code), .invalidInput)
-            XCTAssertEqual(errorKindName(e.code), "INVALID_INPUT")
+            XCTAssertEqual(errorKindName(e.code), "invalid_input")
         }
     }
 
