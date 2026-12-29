@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- The GitHub check runs with corrected tool versions in the updated shared gate image.
+
 - The Ada gate fails when `gprbuild` is missing, so missing Ada build and test tools cannot produce a green gate.
 
 - `bash csharp/pack.sh` builds the NuGet package `RiceMath.Cgt` and replays the fixtures against it. The workflow `nuget.yml` builds and tests it and uploads the artifact `nuget-package`; it does not publish.
