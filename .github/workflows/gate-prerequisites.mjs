@@ -155,12 +155,17 @@ test('XLL link flags keep GCC unwinding runtime inside the DLL', (t) => {
   assert.doesNotMatch(symbols.stdout, /libgcc_s_.*_dll/);
 });
 
+test('missing gprbuild fails Ada build and tests', (t) => {
+  const result = runGate(t, { missing: 'gprbuild' });
+  rejects(result, 'required tool gprbuild is not installed (install the package gprbuild)');
+});
+
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 10);
+  assert.equal(skips.length, 8);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|CGO_ENABLED=0 go test/);
   assert.equal(gate.match(/rustup target list/g)?.length, 1);

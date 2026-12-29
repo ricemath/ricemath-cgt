@@ -31,7 +31,7 @@ with "ricemath-cgt/ada/ricemath_cgt.gpr";
 
 - **Supported versions:** GNAT with Ada 2022 support (GNAT 13 or later). The package is built with `-gnat2022`.
 - **Supported platforms:** each platform that has GNAT. The package has no C code and no system call.
-- **Tests:** the AUnit tests are in `ada/tests`. Use `gprbuild -P ada/tests/ricemath_cgt_tests.gpr` from the root of the clone, then run `target/ada/lib/tests/run_tests`.
+- **Tests:** the gate requires `gprbuild` and AUnit. The AUnit tests are in `ada/tests`. Use `gprbuild -P ada/tests/ricemath_cgt_tests.gpr` from the root of the clone, then run `target/ada/lib/tests/run_tests`.
 
 ## Quick start
 
