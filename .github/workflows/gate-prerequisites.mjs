@@ -155,12 +155,31 @@ test('XLL link flags keep GCC unwinding runtime inside the DLL', (t) => {
   assert.doesNotMatch(symbols.stdout, /libgcc_s_.*_dll/);
 });
 
+test('missing gprbuild fails Ada build and tests', (t) => {
+  const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const start = gate.indexOf('step "Ada: build with warnings as errors (ada/)"');
+  const end = gate.indexOf('\nstep "Perl:', start);
+  assert.ok(start >= 0 && end > start, 'Ada build and test steps are present');
+  const script = gate.slice(start, end);
+  const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+step() { :; }
+ADA_OBJ=/tmp/unused
+${script}`], {
+    env: { PATH: '/nonexistent' }, encoding: 'utf8', timeout: 2000,
+  });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout + result.stderr, /gprbuild/);
+  assert.match(result.stdout + result.stderr, /install the package gprbuild/);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED: (gprbuild|aunit)/);
+});
+
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 10);
+  assert.equal(skips.length, 8);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+    assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|CGO_ENABLED=0 go test/);
   assert.equal(gate.match(/rustup target list/g)?.length, 1);

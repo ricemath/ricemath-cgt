@@ -507,7 +507,7 @@ step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   gprbuild -P ada/ricemath_cgt.gpr -p -q -j2
 else
-  echo "SKIPPED: gprbuild"
+  fail "required tool gprbuild is not installed (install the package gprbuild)"
 fi
 
 step "Ada: gnatformat --check"
@@ -555,7 +555,7 @@ if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -P ada/tests/ricemath_cgt_tests.gpr -p -q -j2
   "$ADA_OBJ/tests/run_tests"
 else
-  echo "SKIPPED: aunit"
+  fail "required tool gprbuild is not installed (install the package gprbuild)"
 fi
 
 step "Perl: perl -c and podchecker (perl/)"
