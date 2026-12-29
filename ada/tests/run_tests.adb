@@ -18,6 +18,7 @@ with Ricemath_Cgt;     use Ricemath_Cgt;
 --  The tests run in one main. A failed Assert sets the exit status.
 procedure Run_Tests is
    Failed : Natural := 0;
+   Ran    : Natural := 0;
 
    --  The version of the Cargo.toml in the repository root (the gate runs there).
    function Cargo_Version return String is
@@ -362,6 +363,7 @@ procedure Run_Tests is
 
    procedure Run (Name : String; Test : not null access procedure) is
    begin
+      Ran := Ran + 1;
       Test.all;
       Ada.Text_IO.Put_Line ("OK: " & Name);
    exception
@@ -415,6 +417,7 @@ begin
    Run ("Nimfield 128-bit", Nim_Tests.Test_Wide'Access);
    Run ("Lasker nim", Nim_Tests.Test_Lasker_Nim'Access);
    Run ("Staircase nim", Nim_Tests.Test_Staircase'Access);
+   Ada.Text_IO.Put_Line ("Ada tests run:" & Natural'Image (Ran));
    if Failed > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
