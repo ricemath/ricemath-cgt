@@ -1,6 +1,7 @@
-"""Print the state of the interpreter lock before and after the import of the package.
+"""Read the state of the interpreter lock before and after the import of the package.
 
-Run it in a fresh process: python3 gil_probe.py. It prints one JSON line.
+Run it as a script (python3 gil_probe.py) to print one JSON line. A test calls states() in a fresh
+process.
 """
 
 import json
@@ -13,7 +14,7 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> list[str]:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> list[str]:
     """Return the faults of a pair of lock states for this kind of Python."""
     out = []
     if before != after:
@@ -23,13 +24,13 @@ def compare(before: bool, after: bool, free_threaded: bool) -> list[str]:
     return out
 
 
-def main() -> None:
+def states() -> dict[str, bool]:
     """Read the state, import the package, read the state again."""
     before = gil_enabled()
     import pyrmathcgt  # noqa: F401, PLC0415
 
-    print(json.dumps({"before": before, "after": gil_enabled()}))
+    return {"before": before, "after": gil_enabled()}
 
 
 if __name__ == "__main__":
-    main()
+    print(json.dumps(states()))
