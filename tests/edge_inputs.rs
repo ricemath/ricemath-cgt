@@ -30,6 +30,13 @@ const SPECIAL: [u64; 12] = [
     64,
 ];
 
+struct Timer<'a>(&'a str, std::time::Instant);
+impl Drop for Timer<'_> {
+    fn drop(&mut self) {
+        eprintln!("TIMER {} {:?}", self.0, self.1.elapsed());
+    }
+}
+
 fn signed(x: u64) -> i64 {
     i64::from_ne_bytes(x.to_ne_bytes())
 }
@@ -56,6 +63,8 @@ fn run<R: Debug>(name: &str, a: &[u64], call: impl FnOnce() -> R) {
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
 fn sweep<const N: usize, R: Debug>(name: &str, good: [u64; N], call: impl Fn([u64; N]) -> R) {
+    let started = std::time::Instant::now();
+    let _timer = Timer(name, started);
     run(name, &good, || call(good));
     for i in 0..N {
         for j in i..N {
