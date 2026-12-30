@@ -31,8 +31,13 @@ impl Random {
 
 /// Runs a law `CASES` times with a fixed seed.
 fn law(seed: u64, check: impl Fn(&mut Random)) {
+    law_of(seed, CASES, check);
+}
+
+/// Runs a law `cases` times; a slow law (a search in the field) has fewer cases.
+fn law_of(seed: u64, cases: u32, check: impl Fn(&mut Random)) {
     let mut random = Random(seed);
-    for _ in 0..CASES {
+    for _ in 0..cases {
         check(&mut random);
     }
 }
@@ -92,7 +97,7 @@ fn nim_field_functions_are_inverse_to_each_other() {
             "the 128 bit product agrees on 64 bits {a}"
         );
     });
-    law(4, |r| {
+    law_of(4, 100, |r| {
         let a = r.below(1 << 16) + 1;
         let base = 2;
         if let Ok(log) = nim_discrete_log(base, a) {
