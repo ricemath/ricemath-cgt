@@ -424,6 +424,22 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH="target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "C library: parts list and pkg-config file"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-cgt-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/ricemath_cgt.h "$pc_dir/include/"
+cp target/release/libricemath_cgt_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_cgt_capi
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_cgt_capi
+pc_flags=$(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_cgt_capi)
+# shellcheck disable=SC2086
+cc -std=c99 capi/examples/example.c $pc_flags -o "$pc_dir/example"
+LD_LIBRARY_PATH="$pc_dir/lib" "$pc_dir/example" > "$pc_dir/example.actual"
+diff -u target/capi/example.expected "$pc_dir/example.actual"
+
 step "C library: every function example of docs/c-api.md runs and prints the text block after it"
 bash capi/tests/doc_examples.sh target/release/libricemath_cgt_capi.a
 
@@ -956,5 +972,9 @@ done
 step "User pages: plain words, footer and banned text"
 python3 tools/check_pages.py --self-test
 python3 tools/check_pages.py
+
+step "Repository basics: files, versions, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 
 printf '\nGATE GREEN\n'
