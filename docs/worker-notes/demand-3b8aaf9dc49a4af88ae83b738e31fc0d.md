@@ -1,0 +1,1 @@
+- Resolved CHANGELOG.d/_frame.md: kept HEAD review-scope bullet and dev-002 <!-- parts --> marker; no other conflicts.

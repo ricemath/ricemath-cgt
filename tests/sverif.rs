@@ -1294,12 +1294,23 @@ fn root_functions() -> Vec<String> {
     names
 }
 
+/// The text of a joined file, from `tools/parts.py --show`: the file need not exist on disk.
+fn joined_file(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("UTF-8 text")
+}
+
 /// D1.13, D4.17, D6.5: README and CHANGELOG distinguish the original release from the current
 /// surface with counts taken from the code, and state the hidden-number limitation as PLAN does.
 #[test]
 fn docs_counts_and_hidden_number_agree_with_plan() {
     let readme = include_str!("../README.md");
-    let changelog = include_str!("../CHANGELOG.md");
+    let changelog = &joined_file("CHANGELOG.md");
     let roots = root_functions();
     assert_eq!(roots.len(), 26, "root functions {roots:?}");
     let specified = specified_functions();

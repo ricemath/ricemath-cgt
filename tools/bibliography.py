@@ -1,8 +1,9 @@
 """Bibliography register: check it and write the files made from it (standard library only).
 
 Run `python3 -I tools/bibliography.py --check` (gate) or `--write` (rewrites works.bib,
-docs/pages/bibliography.md, the `# References` rustdoc part of each function, the Sources lines
-of docs/pages/functions.md and the README line). The form is in docs/bibliography/README.md.
+docs/pages/bibliography.md, the `# References` rustdoc part of each function and the Sources lines
+of docs/pages/functions.md). The form is in docs/bibliography/README.md. works.bib and
+docs/pages/bibliography.md are not in git: both modes write them and neither compares them.
 """
 
 import argparse
@@ -20,7 +21,7 @@ READ_WORDS = {"direct": "read directly by an author of this library",
               "none": "not read: no source text was read for it"}
 FN = re.compile(r"^(\s*)pub\s+(?:const\s+)?fn\s+(\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)\s*\{")
-MARK = ("<!-- bibliography:start -->", "<!-- bibliography:end -->")
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -182,6 +183,8 @@ def check(root: pathlib.Path) -> list[str]:
         errs.extend(check_entry(root, name, e, d, pub))
     errs.extend(check_specs(root, d["works"], d["funcs"]))
     for path, text in outputs(root).items():
+        if path in MADE:
+            continue
         target = root / path
         if not target.is_file() or target.read_text(encoding="utf-8") != text:
             errs.append(f"{path}: differs from `--write`; run tools/bibliography.py --write")
@@ -262,7 +265,7 @@ def bib_text(works: dict) -> str:
     return "\n".join(entries)
 
 
-def page_text(d: dict, done: int, total: int) -> str:
+def page_text(d: dict, done: int, total: int, tail: list[str]) -> str:
     """Return the text of docs/pages/bibliography.md."""
     works, funcs, gaps = d["works"], d["funcs"], d["gaps"]
     page = ["# Bibliography", "",
@@ -286,6 +289,7 @@ def page_text(d: dict, done: int, total: int) -> str:
         page.append("")
     page += ["## Functions that are not complete", ""]
     page += [f"- `{n}`: {gaps[n]}" for n in sorted(gaps)] or ["None."]
+    page += ["", *tail]
     return "\n".join(page) + "\n"
 
 
@@ -336,56 +340,43 @@ def outputs(root: pathlib.Path) -> dict[str, str]:
     d = load(root)
     pub = public_functions(root, d["modules"])
     done = sum(1 for n in pub if complete(root, d["funcs"], n))
+    page, tail = functions_page(root, d, pub)
     out = {
         "docs/bibliography/works.bib": bib_text(d["works"]),
-        "docs/pages/bibliography.md": page_text(d, done, len(pub)),
+        "docs/pages/bibliography.md": page_text(d, done, len(pub), tail),
     }
     out.update(rustdoc_files(root, d, pub))
-    out.update(functions_page(root, d, pub))
-    out.update(readme_file(root, done, len(pub)))
+    out.update(page)
     return out
 
 
-def functions_page(root: pathlib.Path, d: dict, pub: dict) -> dict[str, str]:
-    """Return docs/pages/functions.md with a Sources line at the end of each function section."""
+def functions_page(root: pathlib.Path, d: dict, pub: dict) -> tuple[dict[str, str], list[str]]:
+    """Return docs/pages/functions.md with a Sources line at the end of each function section.
+
+    The last section ends the file: its line is not written there but returned for the
+    end of docs/pages/bibliography.md.
+    """
     path = root / "docs/pages/functions.md"
     if not path.is_file():
-        return {}
+        return {}, []
+    tail: list[str] = []
     res: list[str] = []
     cur = None
-    for line in (*path.read_text(encoding="utf-8").split("\n"), "## end"):
+    lines = (*path.read_text(encoding="utf-8").split("\n"), "## end")
+    for line in lines:
         m = re.match(r"^(#{2,3}) (\S+)\s*$", line)
         if m or line.startswith("## "):
             while res and not res[-1].strip():
                 res.pop()
-            if cur:
+            if cur and line == "## end":
+                tail = [f"**Sources of `{cur}`:** {sources_text(d, cur)}"]
+            elif cur:
                 res.append(f"**Sources:** {sources_text(d, cur)}")
             res.append("")
             cur = m.group(2) if m and m.group(1) == "###" and m.group(2) in pub else None
         if not line.startswith("**Sources:**"):
             res.append(line)
-    return {"docs/pages/functions.md": "\n".join(res[:-1])}
-
-
-def readme_file(root: pathlib.Path, done: int, total: int) -> dict[str, str]:
-    """Return README.md with the one line of true counts between the marks."""
-    readme = root / "README.md"
-    if not readme.is_file():
-        return {}
-    text = readme.read_text(encoding="utf-8")
-    line = (f"{MARK[0]}\nSources: {done} of {total} public functions of the checked modules "
-            "name a complete source or method; the others are listed with a reason. "
-            f"See the [bibliography](docs/pages/bibliography.md).\n{MARK[1]}")
-    if MARK[0] in text:
-        pattern = re.escape(MARK[0]) + ".*?" + re.escape(MARK[1])
-        text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
-    else:
-        anchor = "\n## Release notes"
-        if anchor in text:
-            text = text.replace(anchor, "\n" + line + "\n" + anchor, 1)
-        else:
-            text = text.rstrip("\n") + "\n\n" + line + "\n"
-    return {"README.md": text}
+    return {"docs/pages/functions.md": "\n".join(res[:-1])}, tail
 
 
 def sources_text(d: dict, name: str) -> str:
@@ -409,8 +400,8 @@ def main() -> int:
     if not (a.check or a.write):
         ap.error("give --check or --write")
     root = pathlib.Path(a.root)
-    if a.write:
-        for rel, text in outputs(root).items():
+    for rel, text in outputs(root).items():
+        if a.write or rel in MADE:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
     errs = check(root)

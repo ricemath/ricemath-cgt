@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Berlekamp, Conway and Guy, Winning Ways for your Mathematical Plays; Conway, On Numbers and Games; Siegel, Combinatorial Game Theory | as published | books (cite) | text | the theory of every module; not read for the seed (`read: none`) |
 | Bouton (nim), Moore (Nim_k), Wythoff, Guy and Smith (octal games), Lenstra (nim multiplication) | as published | papers (cite) | text | the rules of `nimpos`, `wythoff`, `octal`, `nim`; not read for the seed (`read: none`) |
 | CGSuite | not read | GPL-3.0 | nothing | named as the only other combinatorial game library (PLAN.md); GPL: do not read, run or copy |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions. The method details (the half split
 of the nim product, the window cycle search of the subtraction games, the certificate search of the
