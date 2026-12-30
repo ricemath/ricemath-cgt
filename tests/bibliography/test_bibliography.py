@@ -143,7 +143,8 @@ class Sample(unittest.TestCase):
         self.put("docs/pages/functions.md", "# F\n\n### alpha\n\nText.\n\n---\nfooter\n")
         out = BIB.outputs(self.root)
         assert out["docs/pages/functions.md"] == "# F\n\n### alpha\n\nText.\n\n---\nfooter\n"
-        assert out["docs/pages/bibliography.md"].endswith("**Sources of `alpha`:** Status: complete.\n")
+        tail = "**Sources of `alpha`:** Status: complete.\n"
+        assert out["docs/pages/bibliography.md"].endswith(tail)
 
     def test_spec_read_above_register_fails(self) -> None:
         """Fail a spec read state that is above the register."""
