@@ -8,7 +8,7 @@ Use it to multiply and invert nimbers, to find the winning move in nim, to find 
 
 This is a port of the Rust crate ricemath-cgt. Read more at https://ricemath.com/cgt
 """
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/cgt"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]

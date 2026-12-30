@@ -1324,7 +1324,7 @@ Every result is exact. The tests call each function from C and compare every out
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the C library `capi/` has 36 functions (all except `thermograph`), status codes and error details. The header is `capi/include/ricemath_cgt.h`. It declares 39 exports: the 36 functions and 3 helpers (`rm_cgt_error_kind`, `rm_cgt_error_kind_name` and `rm_cgt_version`).
 - **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` on crates.io. The C library is not in a registry.

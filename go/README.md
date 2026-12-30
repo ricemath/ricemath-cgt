@@ -1268,7 +1268,7 @@ No function uses floating point numbers. Every result is an exact whole number, 
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the package has 37 functions. Eleven of them are not in the Rust root: `NimDiscreteLog`, `NimIsPrimitive`, `NimProduct128`, `NimSquare128`, `NimPower128`, `NimInverse128`, `StaircaseNimWinningMove`, `LaskerNimGrundy`, `LaskerNimIsPPosition`, `HexGrundy` and `GreenGraphValue`.
 - **Unreleased:** `NewThermograph` gives `ErrNoValue` for a game that hides a number, for example `{-5 | 5}`.
