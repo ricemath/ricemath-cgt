@@ -1,0 +1,1 @@
+- New check `tools/check_language_functions.py` (in the gate): each language folder is compared with the C header, and the header with the names of the compiled C library. `docs/language-coverage.md` lists the functions that a language cannot have; `tools/language_gaps.txt` lists the functions that are not written yet (today: `version` in COBOL and the Excel XLL).
