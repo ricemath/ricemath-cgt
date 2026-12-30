@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependency
         run: cpanm --notest Test2::V0
       - name: Build standalone distribution
@@ -51,10 +56,11 @@ jobs:
           tag_version="${tag_version#v}"
           archive="$(find . -maxdepth 1 -name 'Math-RiceMath-Cgt-*.tar.gz' -print -quit)"
           test -n "$archive"
+          archive="$(basename "$archive")"
           archive_version="${archive#Math-RiceMath-Cgt-}"
           archive_version="${archive_version%.tar.gz}"
-          archive_version="${archive_version#v}"
-          test "$tag_version" = "$archive_version"
+          compare_version="${archive_version#v}"
+          test "$tag_version" = "$compare_version"
           slug="Math-RiceMath-Cgt"
           url="https://fastapi.metacpan.org/v1/release/${slug}-${archive_version}"
           status="$(curl -sS -o /dev/null -w '%{http_code}' "$url")"
@@ -67,6 +73,12 @@ jobs:
             echo "Unexpected MetaCPAN status: $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.release.outputs.exists == 'false'
         run: cpanm --notest CPAN::Uploader
