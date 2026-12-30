@@ -4,6 +4,7 @@ Run it as a script (python3 gil_probe.py) to print one JSON line. A test calls s
 process.
 """
 
+import importlib
 import json
 import sys
 
@@ -27,7 +28,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> list[str]:
 def states() -> dict[str, bool]:
     """Read the state, import the package, read the state again."""
     before = gil_enabled()
-    import pyrmathcgt  # noqa: F401
+    importlib.import_module("pyrmathcgt")
 
     return {"before": before, "after": gil_enabled()}
 
