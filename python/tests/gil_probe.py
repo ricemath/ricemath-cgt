@@ -27,7 +27,7 @@ def compare(*, before: bool, after: bool, free_threaded: bool) -> list[str]:
 def states() -> dict[str, bool]:
     """Read the state, import the package, read the state again."""
     before = gil_enabled()
-    import pyrmathcgt  # noqa: F401, PLC0415
+    import pyrmathcgt  # noqa: F401
 
     return {"before": before, "after": gil_enabled()}
 
