@@ -88,7 +88,7 @@ macro_rules! sweeps {
 
 #[test]
 fn nim_arithmetic() {
-    sweeps! {
+    sweeps! { SPECIAL;
         nim_product(a = 3, b = 7) => nim_product(a, b);
         nim_square(a = 7) => nim_square(a);
         nim_power(a = 5, e = 9) => nim_power(a, e);
@@ -107,7 +107,7 @@ fn nim_arithmetic() {
 
 #[test]
 fn positions() {
-    sweeps! {
+    sweeps! { SPECIAL;
         nim_winning_move(a = 3, b = 5, c = 7) => nim_winning_move(&[a, b, c]);
         misere_nim_is_p_position(a = 3, b = 5, c = 7) => misere_nim_is_p_position(&[a, b, c]);
         moore_nim_is_p_position(a = 3, b = 5, k = 2) => moore_nim_is_p_position(&[a, b], small(k));
@@ -122,7 +122,7 @@ fn positions() {
 
 #[test]
 fn tables_and_trees() {
-    sweeps! {
+    sweeps! { SPECIAL;
         subtraction_period(a = 2, b = 5) => subtraction_period(&[small(a), small(b)]);
         subtraction_grundy(a = 2, n = 8) => {
             let mut out = vec![0; usize::try_from(n % 64).unwrap_or(0)];
@@ -140,7 +140,7 @@ fn tables_and_trees() {
 
 #[test]
 fn surreal_numbers() {
-    sweeps! {
+    sweeps! { SPECIAL;
         dyadic_new(n = 3, e = 2) => dyadic(n, e);
         birthday(n = 3, e = 2) => dyadic(n, e).map(birthday);
         canonical_options(n = 3, e = 2) => dyadic(n, e).map(canonical_options);
@@ -171,7 +171,7 @@ fn surreal_numbers() {
 
 #[test]
 fn thermographs() {
-    sweeps! {
+    sweeps! { SPECIAL;
         thermograph_of_number(n = 3, e = 2) => dyadic(n, e).and_then(thermograph_of_number);
         thermograph(n = 3, e = 2, m = 5, f = 1) => {
             let make = |x: u64, y: u64| dyadic(x, y).and_then(thermograph_of_number);
