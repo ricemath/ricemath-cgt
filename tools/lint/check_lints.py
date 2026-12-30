@@ -229,6 +229,9 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     """Return the counts of tools/lint/baseline.txt, joined from tools/lint/baseline.d/."""
     out = {}
     spec = importlib.util.spec_from_file_location("parts", root / "tools" / "parts.py")
+    if spec is None or spec.loader is None:
+        faults.append("tools/parts.py cannot be loaded")
+        return out
     parts = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(parts)
     folder = root / "tools" / "lint" / "baseline.d"
