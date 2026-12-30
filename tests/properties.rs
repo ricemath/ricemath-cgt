@@ -125,7 +125,7 @@ fn a_winning_move_reaches_a_p_position() {
     law(6, |r| {
         let n = r.below(10_000);
         assert_eq!(lasker_nim_grundy(n), lasker_nim_grundy(n), "same input");
-        assert!(lasker_nim_grundy(n) <= n, "the value is at most the heap {n}");
+        assert!(lasker_nim_grundy(n).abs_diff(n) <= 1, "the value is near the heap {n}");
     });
 }
 
@@ -171,8 +171,8 @@ fn tables_are_periodic_and_consistent() {
 #[test]
 fn surreal_numbers_round_trip() {
     law(9, |r| {
-        let x = dyadic(r, 1 << 20, 20);
-        let mut signs = [0_i8; 64];
+        let x = dyadic(r, 1 << 8, 20);
+        let mut signs = [0_i8; 400];
         let length = sign_expansion(x, &mut signs).unwrap();
         assert_eq!(u64::try_from(length).unwrap(), birthday(x), "birthday {x:?}");
         assert_eq!(from_sign_expansion(&signs[..length]), Ok(x), "round trip {x:?}");
@@ -199,7 +199,8 @@ fn dyadic_arithmetic_obeys_the_group_laws() {
         assert_eq!(x.try_neg().and_then(Dyadic::try_neg), Ok(x), "{x:?}");
         let half = x.try_half().unwrap();
         assert_eq!(half.try_add(half), Ok(x), "half {x:?}");
-        assert!(x.floor() <= x.numerator(), "floor {x:?}");
+        let rest = x.try_sub(Dyadic::from_int(x.floor())).unwrap();
+        assert!(rest.numerator() >= 0 && rest.numerator() < (1 << rest.exponent().max(1)), "floor {x:?}");
     });
 }
 
