@@ -4,6 +4,7 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+<!-- parts -->
 - The GitHub check runs with corrected tool versions in the updated shared gate image.
 
 - The Ada gate fails when `gprbuild` is missing, so missing Ada build and test tools cannot produce a green gate.

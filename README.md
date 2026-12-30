@@ -1094,9 +1094,7 @@ The [validation report](https://github.com/ricemath/ricemath-cgt/blob/main/docs/
 
 See [PROVENANCE.md](https://github.com/ricemath/ricemath-cgt/blob/main/PROVENANCE.md) for details.
 
-<!-- bibliography:start -->
-Sources: 29 of 55 public functions of the checked modules name a complete source or method; the others are listed with a reason. See the [bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Release notes
 

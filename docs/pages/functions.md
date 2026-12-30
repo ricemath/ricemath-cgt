@@ -859,4 +859,3 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cgt/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-**Sources:** Status: complete.

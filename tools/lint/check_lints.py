@@ -18,6 +18,7 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 `lint standard v1: ok, <N> baseline exceptions`.
 """
 
+import importlib.util
 import json
 import pathlib
 import re
@@ -225,9 +226,18 @@ def rule_3_4(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
 
 
 def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
-    """Return the counts of tools/lint/baseline.txt."""
+    """Return the counts of tools/lint/baseline.txt, joined from tools/lint/baseline.d/."""
     out = {}
-    for line in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    spec = importlib.util.spec_from_file_location("parts", root / "tools" / "parts.py")
+    if spec is None or spec.loader is None:
+        faults.append("tools/parts.py cannot be loaded")
+        return out
+    parts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(parts)
+    folder = root / "tools" / "lint" / "baseline.d"
+    names = [p.relative_to(root).as_posix() for p in folder.glob("*")]
+    text = parts.joined(names, lambda n: (root / n).read_text(encoding="utf-8"))
+    for line in text["tools/lint/baseline.txt"].splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split()
