@@ -421,7 +421,7 @@ The functions check the inputs in the order of the arguments, and the first wron
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the R package `ricemath.cgt` calls the C library. It has the functions of this page.
 - **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` is on crates.io.

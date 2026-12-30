@@ -1202,7 +1202,7 @@ Speed is not measured.
 - **Unreleased:** the library has 37 functions in all. Eleven are new since 0.1.0: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`.
 - **0.1.1 (2026-12-11):** `pyrmathcgt` on PyPI. It has the same functions as the Rust crate `ricemath-cgt` 0.1.1.
 
-For the full list, read the [CHANGELOG](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+For the full list, read the [CHANGELOG](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 ## Help
 

@@ -1295,7 +1295,7 @@ No function uses floating point numbers. Every result is an exact whole number, 
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the dist has 37 functions. Eleven of them are not in the Rust root: `nim_discrete_log`, `nim_is_primitive`, `nim_product_128`, `nim_square_128`, `nim_power_128`, `nim_inverse_128`, `staircase_nim_winning_move`, `lasker_nim_grundy`, `lasker_nim_is_p_position`, `hex_grundy` and `green_graph_value`.
 - **Unreleased:** `thermograph` gives `NoValue` for a game that hides a number, for example `{-5 | 5}`.

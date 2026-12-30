@@ -1112,7 +1112,7 @@ Every result is exact. The tests compare every output field of every function wi
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the functions `nimDiscreteLog`, `nimIsPrimitive`, `nimProduct128`, `nimSquare128`, `nimPower128`, `nimInverse128`, `staircaseNimWinningMove`, `laskerNimGrundy`, `laskerNimIsPPosition`, `hexGrundy` and `greenGraphValue` are in the source of the package. The Rust list of changes shows them as unreleased. A game that hides a number, such as `{-5 | 5}`, gives `no_value` in `thermograph`.
 - **0.1.1 (2026-12-12):** the package `@ricemath/cgt` is on npm. It has the same functions as the Rust crate 0.1.1.

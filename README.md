@@ -1092,13 +1092,13 @@ The [validation report](https://github.com/ricemath/ricemath-cgt/blob/main/docs/
 - Books and papers give the theory: Berlekamp, Conway and Guy; Conway; Siegel; Bouton; Moore; Wythoff; Guy and Smith; Lenstra. The authors did not read these texts. Each citation in the table of PROVENANCE.md has the value `none` in its "Read" column.
 - mpmath 1.3.0 (BSD-3-Clause) gave test values for the Wythoff pairs. Its source was not read.
 
-See [PROVENANCE.md](https://github.com/ricemath/ricemath-cgt/blob/main/PROVENANCE.md) for details.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-cgt/blob/main/PROVENANCE.d/) for details.
 
-The [bibliography](https://github.com/ricemath/ricemath-cgt/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-cgt/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ## Release notes
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 ### 0.1.2 (2026-12-14)
 

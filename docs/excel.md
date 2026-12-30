@@ -940,7 +940,7 @@ Every result is exact integer arithmetic. The add-in replays every exact result 
 - Unreleased: the Office add-in has 37 functions. The XLL has the same names. Neither is in a package registry.
 - 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07): releases of the Rust crate only. The Excel route has no release.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 ## Help
 

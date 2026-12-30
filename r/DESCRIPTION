@@ -1,7 +1,7 @@
 Package: ricemath.cgt
 Type: Package
 Title: Exact Results for Two-Player Games with No Luck
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "noreply@ricemath.com")
 Description: Calls the C library of ricemath-cgt. It gives exact answers for nim and
     its variants, nimber arithmetic, subtraction, octal and hexadecimal games,
