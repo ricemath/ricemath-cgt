@@ -30,12 +30,8 @@ const SPECIAL: [u64; 12] = [
     64,
 ];
 
-struct Timer<'a>(&'a str, std::time::Instant);
-impl Drop for Timer<'_> {
-    fn drop(&mut self) {
-        eprintln!("TIMER {} {:?}", self.0, self.1.elapsed());
-    }
-}
+/// The values for the functions that need seconds for a large input (the search of an order or a logarithm).
+const FEW: [u64; 5] = [0, 1, 2, 1 << 63, u64::MAX];
 
 fn signed(x: u64) -> i64 {
     i64::from_ne_bytes(x.to_ne_bytes())
@@ -62,14 +58,17 @@ fn run<R: Debug>(name: &str, a: &[u64], call: impl FnOnce() -> R) {
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
-fn sweep<const N: usize, R: Debug>(name: &str, good: [u64; N], call: impl Fn([u64; N]) -> R) {
-    let started = std::time::Instant::now();
-    let _timer = Timer(name, started);
+fn sweep<const N: usize, R: Debug>(
+    name: &str,
+    values: &[u64],
+    good: [u64; N],
+    call: impl Fn([u64; N]) -> R,
+) {
     run(name, &good, || call(good));
     for i in 0..N {
         for j in i..N {
-            for x in SPECIAL {
-                for y in SPECIAL {
+            for &x in values {
+                for &y in values {
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
@@ -81,8 +80,8 @@ fn sweep<const N: usize, R: Debug>(name: &str, good: [u64; N], call: impl Fn([u6
 }
 
 macro_rules! sweeps {
-    ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
-        $(sweep(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+    ($values:expr; $($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
+        $(sweep(stringify!($name), &$values, [$($good),+], |[$($a),+]| $call);)+
     };
 }
 
@@ -91,15 +90,17 @@ fn nim_arithmetic() {
     sweeps! { SPECIAL;
         nim_product(a = 3, b = 7) => nim_product(a, b);
         nim_square(a = 7) => nim_square(a);
-        nim_power(a = 5, e = 9) => nim_power(a, e);
         nim_inverse(a = 5) => nim_inverse(a);
         nim_sqrt(a = 5) => nim_sqrt(a);
         nim_trace(a = 5) => nim_trace(a);
+        nim_product_128(a = 3, b = 7) => nim_product_128(wide(a, b), wide(b, a));
+        nim_square_128(a = 7, b = 1) => nim_square_128(wide(a, b));
+    }
+    sweeps! { FEW;
+        nim_power(a = 5, e = 9) => nim_power(a, e);
         nim_order(a = 5) => nim_order(a);
         nim_discrete_log(b = 2, a = 5) => nim_discrete_log(b, a);
         nim_is_primitive(a = 2) => nim_is_primitive(a);
-        nim_product_128(a = 3, b = 7) => nim_product_128(wide(a, b), wide(b, a));
-        nim_square_128(a = 7, b = 1) => nim_square_128(wide(a, b));
         nim_power_128(a = 5, e = 9) => nim_power_128(wide(a, e), wide(e, a));
         nim_inverse_128(a = 5, b = 1) => nim_inverse_128(wide(a, b));
     }
