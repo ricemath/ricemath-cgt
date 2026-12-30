@@ -225,9 +225,14 @@ def rule_3_4(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
 
 
 def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
-    """Return the counts of tools/lint/baseline.txt."""
+    """Return the counts of tools/lint/baseline.txt, joined from tools/lint/baseline.d/."""
     out = {}
-    for line in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    tool = root / "tools" / "parts.py"
+    shown = subprocess.run(
+        [sys.executable, "-I", str(tool), "--show", "tools/lint/baseline.txt"],
+        capture_output=True, check=True, text=True, encoding="utf-8",
+    )
+    for line in shown.stdout.splitlines():
         if not line.strip() or line.startswith("#"):
             continue
         parts = line.split()
