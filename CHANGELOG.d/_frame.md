@@ -4,6 +4,8 @@ These are the release notes of `ricemath-cgt`.
 
 ## Unreleased
 
+- A review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); the merge gate runs every step.
+
 <!-- parts -->
 - The GitHub check runs with corrected tool versions in the updated shared gate image.
 
