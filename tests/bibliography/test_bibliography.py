@@ -124,8 +124,26 @@ class Sample(unittest.TestCase):
 
     def test_stale_written_file_fails(self) -> None:
         """Fail a written file that differs from what --write gives."""
+        self.put("src/m.rs", SRC)
+        assert "src/m.rs: differs" in self.faults()
+
+    def test_files_not_in_git_are_not_compared(self) -> None:
+        """Pass when works.bib and bibliography.md differ: --check writes them."""
         self.put("docs/pages/bibliography.md", "old\n")
-        assert "docs/pages/bibliography.md: differs" in self.faults()
+        self.put("docs/bibliography/works.bib", "old\n")
+        assert self.faults() == ""
+
+    def test_readme_is_not_touched(self) -> None:
+        """Make no README.md output."""
+        self.put("README.md", "# R\n")
+        assert "README.md" not in BIB.outputs(self.root)
+
+    def test_last_sources_line_goes_to_the_bibliography_page(self) -> None:
+        """Write no Sources line after the end of functions.md; put it in bibliography.md."""
+        self.put("docs/pages/functions.md", "# F\n\n### alpha\n\nText.\n\n---\nfooter\n")
+        out = BIB.outputs(self.root)
+        assert out["docs/pages/functions.md"] == "# F\n\n### alpha\n\nText.\n\n---\nfooter\n"
+        assert out["docs/pages/bibliography.md"].endswith("**Sources of `alpha`:** Status: complete.\n")
 
     def test_spec_read_above_register_fails(self) -> None:
         """Fail a spec read state that is above the register."""
