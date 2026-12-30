@@ -2,13 +2,19 @@
 //! `{:?}` of a value is its exact text, so the file proves the same results on each machine. The gate runs
 //! this test on each processor it has. After a wanted change run it with `WRITE_PINS=1`.
 
+// not here: error_kind: a function of the C library only; `capi/` tests it
+// not here: error_kind_name: a function of the C library only; `capi/` tests it
+// not here: version: the Rust crate has the constant `VERSION`, tested in `src/lib.rs`
+
 use core::fmt::Debug;
 use ricemath_cgt::hackenbush::green_graph_value;
 use ricemath_cgt::nimfield::{
-    nim_discrete_log, nim_is_primitive, nim_inverse_128, nim_power_128, nim_product_128,
+    nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
     nim_square_128,
 };
-use ricemath_cgt::nimpos::{lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move};
+use ricemath_cgt::nimpos::{
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+};
 use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::*;
 use std::collections::BTreeMap;
@@ -181,7 +187,13 @@ fn heat_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    let all = [nim_calls(), position_calls(), table_calls(), surreal_calls(), heat_calls()];
+    let all = [
+        nim_calls(),
+        position_calls(),
+        table_calls(),
+        surreal_calls(),
+        heat_calls(),
+    ];
     for (call, result) in all.concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");

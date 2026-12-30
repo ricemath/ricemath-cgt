@@ -125,12 +125,19 @@ fn a_winning_move_reaches_a_p_position() {
             assert_eq!(misere_nim_is_p_position(&heaps), xor == 0, "{heaps:?}");
         }
         // Moore's game with k = 1 is the game of nim.
-        assert_eq!(moore_nim_is_p_position(&heaps, 1), Ok(xor == 0), "{heaps:?}");
+        assert_eq!(
+            moore_nim_is_p_position(&heaps, 1),
+            Ok(xor == 0),
+            "{heaps:?}"
+        );
     });
     law(6, |r| {
         let n = r.below(10_000);
         assert_eq!(lasker_nim_grundy(n), lasker_nim_grundy(n), "same input");
-        assert!(lasker_nim_grundy(n).abs_diff(n) <= 1, "the value is near the heap {n}");
+        assert!(
+            lasker_nim_grundy(n).abs_diff(n) <= 1,
+            "the value is near the heap {n}"
+        );
     });
 }
 
@@ -179,13 +186,27 @@ fn surreal_numbers_round_trip() {
         let x = dyadic(r, 1 << 8, 20);
         let mut signs = [0_i8; 400];
         let length = sign_expansion(x, &mut signs).unwrap();
-        assert_eq!(u64::try_from(length).unwrap(), birthday(x), "birthday {x:?}");
-        assert_eq!(from_sign_expansion(&signs[..length]), Ok(x), "round trip {x:?}");
+        assert_eq!(
+            u64::try_from(length).unwrap(),
+            birthday(x),
+            "birthday {x:?}"
+        );
+        assert_eq!(
+            from_sign_expansion(&signs[..length]),
+            Ok(x),
+            "round trip {x:?}"
+        );
         let negative = x.try_neg().unwrap();
         assert_eq!(birthday(negative), birthday(x), "symmetry {x:?}");
         if let (Some(lo), Some(hi)) = canonical_options(x) {
-            assert!(lo.checked_sub(x).is_some_and(|d| d.numerator() < 0), "{x:?}");
-            assert!(hi.checked_sub(x).is_some_and(|d| d.numerator() > 0), "{x:?}");
+            assert!(
+                lo.checked_sub(x).is_some_and(|d| d.numerator() < 0),
+                "{x:?}"
+            );
+            assert!(
+                hi.checked_sub(x).is_some_and(|d| d.numerator() > 0),
+                "{x:?}"
+            );
         }
         let y = x.try_add(Dyadic::new(1, 4).unwrap()).unwrap();
         let s = simplest_between(Some(x), Some(y)).unwrap();
@@ -200,12 +221,19 @@ fn dyadic_arithmetic_obeys_the_group_laws() {
     law(10, |r| {
         let (x, y) = (dyadic(r, 1 << 30, 20), dyadic(r, 1 << 30, 20));
         assert_eq!(x.try_add(y), y.try_add(x), "commutative {x:?} {y:?}");
-        assert_eq!(x.try_add(y).and_then(|s| s.try_sub(y)), Ok(x), "{x:?} {y:?}");
+        assert_eq!(
+            x.try_add(y).and_then(|s| s.try_sub(y)),
+            Ok(x),
+            "{x:?} {y:?}"
+        );
         assert_eq!(x.try_neg().and_then(Dyadic::try_neg), Ok(x), "{x:?}");
         let half = x.try_half().unwrap();
         assert_eq!(half.try_add(half), Ok(x), "half {x:?}");
         let rest = x.try_sub(Dyadic::from_int(x.floor())).unwrap();
-        assert!(rest.numerator() >= 0 && rest.numerator() < (1 << rest.exponent().max(1)), "floor {x:?}");
+        assert!(
+            rest.numerator() >= 0 && rest.numerator() < (1 << rest.exponent().max(1)),
+            "floor {x:?}"
+        );
     });
 }
 
@@ -218,10 +246,18 @@ fn hackenbush_strings_and_trees_follow_the_rules() {
         let red = vec![false; n];
         let value = blue_red_string_value(&blue).unwrap();
         assert_eq!(value, Dyadic::from_int(i64::try_from(n).unwrap()), "{n}");
-        assert_eq!(blue_red_string_value(&red).unwrap(), value.try_neg().unwrap(), "{n}");
+        assert_eq!(
+            blue_red_string_value(&red).unwrap(),
+            value.try_neg().unwrap(),
+            "{n}"
+        );
         // A green stalk of `n` edges has the nim value `n`.
         let stalk: Vec<u32> = (0..n).map(|i| u32::try_from(i).unwrap()).collect();
-        assert_eq!(green_tree_value(&stalk), Ok(u64::try_from(n).unwrap()), "stalk {n}");
+        assert_eq!(
+            green_tree_value(&stalk),
+            Ok(u64::try_from(n).unwrap()),
+            "stalk {n}"
+        );
     });
 }
 

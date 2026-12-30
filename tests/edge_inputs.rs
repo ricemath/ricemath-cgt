@@ -2,6 +2,10 @@
 //! function, and wrong lengths. The result is an error or a value, never a panic. The crate has no floating
 //! point, so a result has no NaN. The message of a failure names the function.
 
+// not here: error_kind: a function of the C library only; `capi/` tests it
+// not here: error_kind_name: a function of the C library only; `capi/` tests it
+// not here: version: the Rust crate has the constant `VERSION`, with no argument
+
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_cgt::hackenbush::green_graph_value;
@@ -9,7 +13,9 @@ use ricemath_cgt::nimfield::{
     nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
     nim_square_128,
 };
-use ricemath_cgt::nimpos::{lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move};
+use ricemath_cgt::nimpos::{
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+};
 use ricemath_cgt::octal::hex_grundy;
 use ricemath_cgt::*;
 use std::panic::catch_unwind;
@@ -191,10 +197,18 @@ fn thermographs() {
 fn empty_and_wrong_length_lists() {
     let none: [u64; 0] = [];
     run("nim_winning_move", &[], || nim_winning_move(&none));
-    run("misere_nim_is_p_position", &[], || misere_nim_is_p_position(&none));
-    run("moore_nim_is_p_position", &[], || moore_nim_is_p_position(&none, 1));
-    run("staircase_nim_winning_move", &[], || staircase_nim_winning_move(&none));
-    run("lasker_nim_is_p_position", &[], || lasker_nim_is_p_position(&none));
+    run("misere_nim_is_p_position", &[], || {
+        misere_nim_is_p_position(&none)
+    });
+    run("moore_nim_is_p_position", &[], || {
+        moore_nim_is_p_position(&none, 1)
+    });
+    run("staircase_nim_winning_move", &[], || {
+        staircase_nim_winning_move(&none)
+    });
+    run("lasker_nim_is_p_position", &[], || {
+        lasker_nim_is_p_position(&none)
+    });
     run("subtraction_period", &[], || subtraction_period(&[]));
     run("green_tree_value", &[], || green_tree_value(&[]));
     run("green_graph_value", &[], || green_graph_value(&[]));
@@ -209,15 +223,25 @@ fn empty_and_wrong_length_lists() {
             run("hex_grundy", &[], || hex_grundy(code, &mut out));
         }
         let mut out = vec![0_u32; len];
-        run("subtraction_grundy", &[], || subtraction_grundy(&[], &mut out));
-        run("subtraction_grundy", &[], || subtraction_grundy(&[0, 1], &mut out));
+        run("subtraction_grundy", &[], || {
+            subtraction_grundy(&[], &mut out)
+        });
+        run("subtraction_grundy", &[], || {
+            subtraction_grundy(&[0, 1], &mut out)
+        });
         let mut signs = vec![0_i8; len];
-        run("sign_expansion", &[], || sign_expansion(Dyadic::from_int(-37), &mut signs));
+        run("sign_expansion", &[], || {
+            sign_expansion(Dyadic::from_int(-37), &mut signs)
+        });
     }
     let many = [0_u32; 300];
     run("green_tree_value", &[], || green_tree_value(&many));
     let edges = [(0_u32, 1_u32); 300];
     run("green_graph_value", &[], || green_graph_value(&edges));
-    run("blue_red_string_value", &[], || blue_red_string_value(&[true; 300]));
-    run("from_sign_expansion", &[], || from_sign_expansion(&[1_i8; 300]));
+    run("blue_red_string_value", &[], || {
+        blue_red_string_value(&[true; 300])
+    });
+    run("from_sign_expansion", &[], || {
+        from_sign_expansion(&[1_i8; 300])
+    });
 }

@@ -1,0 +1,19 @@
+# function	reason (a function that has no rows in docs/validation-report.json)
+new	constructor of `Dyadic`; compared in tests/properties.rs and tests/plain_api.rs, no reference rows
+from_int	constructor of `Dyadic`; compared in tests/properties.rs, no reference rows
+numerator	accessor of `Dyadic`; checked through every surreal row
+exponent	accessor of `Dyadic`; checked through every surreal row
+is_integer	accessor of `Dyadic`; checked through every surreal row
+floor	exact whole numbers: law in tests/properties.rs
+checked_add	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+checked_sub	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+checked_neg	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+checked_half	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+try_add	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+try_sub	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+try_neg	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+try_half	exact `Dyadic` arithmetic: group laws in tests/properties.rs
+mast	accessor of a `Thermograph`; checked through `thermograph` rows
+error_kind	function of the C library only: tested in capi/
+error_kind_name	function of the C library only: tested in capi/
+version	function of the C library only: tested in capi/
