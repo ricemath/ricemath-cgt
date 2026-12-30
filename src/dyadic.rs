@@ -219,6 +219,10 @@ impl Dyadic {
 
     /// `num / 2^exp` in lowest terms, or `None` when it does not fit.
     fn reduce(mut num: i128, mut exp: u32) -> Option<Self> {
+        if num == 0 {
+            // Zero is `0 / 2^0`. The loop below would run `exp` times (up to 2^32) for it.
+            return Some(Self { num: 0, exp: 0 });
+        }
         while exp > 0 && num % 2 == 0 {
             num /= 2;
             exp -= 1;
