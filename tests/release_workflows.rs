@@ -184,7 +184,7 @@ fn run_verify(script: &str, tag: &str) -> bool {
         .env("TAG", tag)
         .status();
     let _ = fs::remove_dir_all(&dir);
-    status.map(|s| s.success()).unwrap_or(false)
+    status.is_ok_and(|s| s.success())
 }
 
 #[test]
