@@ -17,7 +17,9 @@ import typing
 from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
-from types import ModuleType
+
+if typing.TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
@@ -57,7 +59,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return plain public functions, including their installed pyo3 builtin forms."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and not n.startswith("_")
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -137,7 +140,9 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
         return [f"{name}: {detail}"]
     out = []
     if not 0 < len(entry["summary"]) <= SUMMARY or entry["summary"].startswith("Compute"):
-        out.append(f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity")
+        out.append(
+            f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity"
+        )
     if len(entry["other_names"]) not in OTHER_NAMES:
         out.append(f"{name}: 2 to 8 other names")
     if entry["group"] not in groups:
@@ -158,7 +163,9 @@ def check(data: Entry, questions: list[list[str]], functions: dict[str, Function
     """Return all faults in entries and questions."""
     entries = data["functions"]
     names = [e.get("function", "?") for e in entries]
-    out = [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    out = (
+        [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    )
     out += [f"{n}: no entry" for n in sorted(functions.keys() - set(names))]
     groups = {g["id"] for g in data["groups"]}
     out += [x for e in entries for x in check_entry(e, functions, groups)]
@@ -200,7 +207,10 @@ def main() -> None:
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # One entry per line keeps both catalogues within the task line budget.
-        text = json.dumps(data, ensure_ascii=False).replace("}, {\"function\":", "},\n {\"function\":") + "\n"
+        text = (
+            json.dumps(data, ensure_ascii=False).replace('}, {"function":', '},\n {"function":')
+            + "\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
