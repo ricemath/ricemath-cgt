@@ -602,7 +602,7 @@ Not in this language: thermograph. The structure `Thermograph` is the result of 
 
 ## Release notes
 
-No release yet.
+The package version is 0.1.2.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
