@@ -24,8 +24,20 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+# check_tools NAME...: print "MISSING TOOL: name" for each program that is not on PATH, then stop
+# with exit code 1. It names all missing tools in one run.
+check_tools() {
+  local t missing=0
+  for t in "$@"; do
+    if ! command -v "$t" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$t" >&2
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  check_tools "$1"
 }
 installed_rust_targets() {
   rustup target list --installed
@@ -78,11 +90,16 @@ select_toolchain_with_targets() {
   done < <(rustup toolchain list 2>/dev/null || true)
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+# The Ada tools can be in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+
+check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
-  require_tool "$tool"
-done
+  python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
+  gfortran fpm cobc javac java javadoc jar dotnet maturin gprbuild gnat gnatformat gnatcheck gnatprove
 select_toolchain_with_targets
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
@@ -342,7 +359,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files: step not needed"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -354,7 +371,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files: step not needed"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -371,10 +388,8 @@ if RUSTUP_TOOLCHAIN="$MSRV" cargo --version >/dev/null 2>&1; then
   echo "running: RUSTUP_TOOLCHAIN=$MSRV cargo check --offline --locked --release --workspace --lib"
   RUSTUP_TOOLCHAIN="$MSRV" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
   echo "minimum Rust version check: ran with Rust $MSRV"
-elif [ "${CI:-}" = "true" ]; then
-  fail "Rust toolchain $MSRV (rust-version in Cargo.toml) is not installed; CI requires it"
 else
-  echo "minimum Rust version check: NOT RUN (Rust $MSRV is not installed)"
+  fail "MISSING TOOL: Rust toolchain $MSRV (rust-version in Cargo.toml)"
 fi
 
 step "cargo test"
@@ -524,12 +539,6 @@ if true; then
   rm -rf "$tmp"
 fi
 
-# The Ada tools can be in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
-fi
-
 ADA_OBJ="$PWD/target/ada/lib"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
 
@@ -544,7 +553,7 @@ step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   (cd ada && gnatformat --check -P ricemath_cgt.gpr)
 else
-  echo "SKIPPED: gnatformat"
+  fail "MISSING TOOL: gnatformat"
 fi
 
 step "Ada: gnatcheck"
@@ -565,14 +574,14 @@ if command -v gnatcheck >/dev/null 2>&1; then
   rm -f "$gnatcheck_log"
   if [ "$gnatcheck_rc" -ne 0 ]; then echo "gnatcheck failed (exit $gnatcheck_rc)"; exit 1; fi
 else
-  echo "SKIPPED: gnatcheck"
+  fail "MISSING TOOL: gnatcheck"
 fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   (cd ada && gnatprove -P ricemath_cgt.gpr --level=2 --mode=silver -j2 --warnings=error)
 else
-  echo "SKIPPED: gnatprove"
+  fail "MISSING TOOL: gnatprove"
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
@@ -740,8 +749,7 @@ cargo run --offline --locked $J --quiet -p ricemath-cgt-wasm --example fixture_r
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" RICEMATH_CGT_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build with maturin, install and replay through pyo3"
-# maturin is required, like pytest: the gate skips a check only for an absent file.
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+# maturin is checked at the start of the gate by check_tools.
 {
   wheel_start=$SECONDS
   cp LICENSE-MIT LICENSE-APACHE NOTICE python/
@@ -878,7 +886,7 @@ step "Excel: functions.json matches the JSDoc"
 excel_start=$SECONDS
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "excel/tools/addin.mjs is not present: step not needed"; fi
 echo "Excel functions.json seconds: $((SECONDS - excel_start))"
 step "Excel: tsc --strict --noEmit"
 excel_start=$SECONDS
@@ -900,7 +908,7 @@ step "Excel: manifest check"
 excel_start=$SECONDS
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
-else echo "SKIPPED: excel/manifest.xml is not present"; fi
+else echo "excel/manifest.xml is not present: step not needed"; fi
 echo "Excel manifest seconds: $((SECONDS - excel_start))"
 step "Excel: custom functions under Node over the wasm module"
 excel_start=$SECONDS
@@ -910,7 +918,7 @@ step "Excel: add-in build"
 excel_start=$SECONDS
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
-else echo "SKIPPED: excel/tools/addin.mjs is not present"; fi
+else echo "excel/tools/addin.mjs is not present: step not needed"; fi
 echo "Excel build seconds: $((SECONDS - excel_start))"
 
 XLL_CC=x86_64-w64-mingw32-gcc
