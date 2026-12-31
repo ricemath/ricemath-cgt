@@ -8,7 +8,7 @@ This is the C library of `ricemath-cgt`. It is a thin C99 layer over the Rust fu
 
 ## Install
 
-The library is in this repository. It is in no package registry. Build it from a checkout (the commands are for Linux):
+Build the library from a checkout (the commands are for Linux):
 
 ```sh
 cargo build --release -p ricemath-cgt-capi
@@ -1327,7 +1327,7 @@ Every result is exact. The tests call each function from C and compare every out
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
 - **Unreleased:** the C library `capi/` has 36 functions (all except `thermograph`), status codes and error details. The header is `capi/include/ricemath_cgt.h`. It declares 39 exports: the 36 functions and 3 helpers (`rm_cgt_error_kind`, `rm_cgt_error_kind_name` and `rm_cgt_version`).
-- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt` on crates.io. The C library is not in a registry.
+- **0.1.1 (2026-12-08):** the Rust crate `ricemath-cgt`.
 - **0.1.0 (2026-12-07):** the first release of the Rust crate.
 
 ## Help
@@ -1337,7 +1337,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 `capi/` is a thin C99 layer over 36 Rust functions, with the same exact results.
-It builds static and shared libraries, allocates nothing, and is not published.
+It builds static and shared libraries and allocates nothing.
 There are no `_f32` functions: computation uses integers, nimbers and dyadic
 rationals. `unsafe` is confined to the C boundary; the core forbids it.
 `thermograph(left: &[Thermograph], right: &[Thermograph])` is skipped for

@@ -8,7 +8,7 @@ In MATLAB and Octave, you call each function as `ricemath.cgt.<name>`. The packa
 
 ## Install
 
-This binding is in this repository only. It is in no package registry. Build it from a checkout:
+Build this binding from a checkout:
 
 ```sh
 cargo build --release -p ricemath-cgt-capi
@@ -940,8 +940,8 @@ Every result is exact integer arithmetic. The binding replays every exact result
 
 ## Release notes
 
-- Unreleased: this binding calls the C library. The C header has 36 functions (all except `thermograph`). It is not in a package registry.
-- 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07): releases of the Rust crate only. This binding has no release.
+- This binding calls the C library. The C header has 36 functions (all except `thermograph`).
+- The 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07) entries track Rust crate versions.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cgt/blob/main/CHANGELOG.d/).
 
@@ -954,7 +954,7 @@ Report a problem on the [issues page](https://github.com/ricemath/ricemath-cgt/i
 - `matlab/generated/+ricemath/+cgt/*.m` are generated from the C header by `tools/matlab/gen_mex.py`. The gate checks that they match.
 - Each wrapper calls `matlab/src/ricemath_cgt_call.m`. It converts and broadcasts the inputs, then calls the MEX gateway `matlab/src/mex_core.c`.
 - The Octave tests are in `matlab/tests/`. `test_replay.m` compares each wrapper with the native results. `test_docs.m` checks the examples of this page.
-- The package `matlab/pkg/` stages an Octave package. It is not published.
+- The folder `matlab/pkg/` stages an Octave package.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

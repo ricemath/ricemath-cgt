@@ -10,7 +10,20 @@ and default arguments, and results with field names. It does the calculation in 
 ## Install
 
 Use Java 22 or later on a desktop or a server JVM. The package does not run on Android.
-The package is not on a package index. Build it from the source folder with `javac` and `kotlinc`.
+
+Maven: `com.ricemath:ricemath-cgt:0.1.2`.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-cgt</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin): `implementation("com.ricemath:ricemath-cgt:0.1.2")`
+
+If the registry does not have this version, build it from the source folder with `javac` and `kotlinc`.
 Run these steps in a copy of this repository:
 
 ```sh
@@ -591,7 +604,7 @@ The diagnostic has no unit.
 
 ## Release notes
 
-No release yet. The package has not been published.
+This Kotlin layer uses the Java classes documented on the [Java page](../java/README.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
