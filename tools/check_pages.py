@@ -50,7 +50,10 @@ STRICT = {"csharp/README.md"}
 PREP = "<!-- package: in preparation -->"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 REGISTRY_ABSENCE = re.compile(
-    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b"
+    r"|\bnot\s+in\s+(?:a|any)\s+(?:package\s+)?registry\b"
+    r"|\b(?:package|crate|library|binding|add-in|XLL)\b[^.\n]{0,80}"
+    r"\b(?:is|are)\s+not\s+published\b",
     re.IGNORECASE,
 )
 

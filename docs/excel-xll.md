@@ -4,7 +4,7 @@ The main page, with every function in plain words, is [excel.md](https://github.
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not published.
+The XLL supports **64-bit Excel for Windows only**.
 It is not signed and is never code-signed. The build has
 no signing step and requires no certificate.
 
