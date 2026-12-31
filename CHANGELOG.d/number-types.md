@@ -1,0 +1,1 @@
+- Exact input types (`ExactNumber` and `Fraction`) for integers of 32 and 64 bits and ratios.
