@@ -81,7 +81,7 @@ status 257: a: the nimber 0 has no inverse
 
 ## How to read an error
 
-Each function returns a status. `RM-CGT-OK` (0) means that the call worked. Any other status means that it did not. The program does not stop.
+Each calculation returns a status. `RM-CGT-OK` (0) means that the call worked. Any other status means that it did not. The program does not stop.
 
 - The status is a code, such as 257. To get the kind, call `rm_cgt_error_kind` with the status BY VALUE. The kinds are `RM-CGT-INVALID-INPUT` (1), `RM-CGT-NO-VALUE` (2, the result does not fit), `RM-CGT-NULL-POINTER` (3), `RM-CGT-PANIC` (4) and `RM-CGT-UNKNOWN-ERROR` (5).
 - The last argument of each function is `RM-CGT-ERROR-DETAIL`. After an error, `RM-DET-FIELD` names the input that is wrong and `RM-DET-REASON` says why. Both are text that ends with low-values, so use `INSPECT ... REPLACING ALL LOW-VALUE BY SPACE` before you show them.
@@ -89,6 +89,17 @@ Each function returns a status. `RM-CGT-OK` (0) means that the call worked. Any 
 Do not use a result when the status is not `RM-CGT-OK`.
 
 ## Functions
+
+### version
+
+**In plain words:** Gives the version of the linked library as text. Use it to check which library your program uses.
+
+Use `COPY RMCGTVER.` in `WORKING-STORAGE`, then
+`CALL STATIC "rm_cgt_version" RETURNING RM-CGT-VERSION-PTR`.
+This call takes no arguments and returns a pointer, with no status or error detail.
+Set the address of a text field in `LINKAGE SECTION` to `RM-CGT-VERSION-PTR`
+and read its characters up to `X"00"`. The library owns the text; do not change or free it.
+The complete call and text check are in `cobol/test/version.cob`.
 
 The name of each function is `rm_cgt_` and the name below. Each call has the inputs in the order given, then the result, then `RM-CGT-ERROR-DETAIL`. Numbers have no unit unless the text says tokens or coins. A function with no "It fails when" line never fails.
 
