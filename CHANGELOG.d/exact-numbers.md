@@ -1,0 +1,1 @@
+- Add the exact-number gate check and in-memory self-tests, with all 12 hand-written Rust source files in scope and no hand-written source file excluded.

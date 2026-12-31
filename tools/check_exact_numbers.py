@@ -108,7 +108,9 @@ def decimal_literals(code: str) -> list[tuple[int, str]]:
 
 def is_decimal(token: str) -> bool:
     """Recognize decimal float syntax rather than integers or nondecimal bases."""
-    return not token.startswith(("0x", "0o", "0b")) and (
+    if token.startswith(("0x", "0o", "0b")) or re.search(r"[iu](?:8|16|32|64|128|size)$", token):
+        return False
+    return (
         "." in token or "e" in token.lower() or token.endswith(("f32", "f64"))
     )
 
@@ -148,6 +150,7 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7; 0xFF; 0b1; 0o7; 1_000;",
+        "0usize; 0_isize; 7u128; 4i64; 0xFF_u8; 0b1usize; 0o7isize;",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8;",
         '"0.1"; // 0.1\n/* 0.1 /* 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
@@ -179,6 +182,9 @@ def self_test() -> None:
         '"ignored 0.3"; 0.1',
         "/* outer /* nested */ end */ 0.1",
         "// #[cfg(test)]\n0.1",
+        "1..0.1",
+        "1..=0.1",
+        "1.0..0.1",
     )
     for snippet in passing:
         assert not check_text(snippet, "case.rs"), snippet
