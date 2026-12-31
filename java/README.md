@@ -8,22 +8,9 @@ Call static methods in `com.ricemath.cgt.Cgt`. No third-party Java package is ne
 
 ## Install
 
-Use JDK 22 or later. The package is not on Maven Central yet.
+Use JDK 22 or later.
 
-Until then, build it from the source. Run these steps in a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-cgt-capi
-mkdir -p target/java/classes
-javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java')
-jar --create --file target/java/ricemath-cgt.jar -C target/java/classes .
-```
-
-Add the jar to your class path. Tell the loader where the C library is: start Java with
-`-Dricemath.cgt.lib=/absolute/path/to/library`, where the library is in `target/release/`.
-
-When the package is on Maven Central, this command installs it. The jar then includes the C library.
-Maven:
+Maven: `com.ricemath:ricemath-cgt:0.1.2`.
 
 ```xml
 <dependency>
@@ -38,6 +25,20 @@ Gradle (Kotlin or Groovy):
 ```gradle
 implementation("com.ricemath:ricemath-cgt:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-cgt-capi
+mkdir -p target/java/classes
+javac --release 22 -d target/java/classes $(find java/src/main/java -name '*.java')
+jar --create --file target/java/ricemath-cgt.jar -C target/java/classes .
+```
+
+Add the jar to your class path. Tell the loader where the C library is: start Java with
+`-Dricemath.cgt.lib=/absolute/path/to/library`, where the library is in `target/release/`.
+
+The jar then includes the C library.
 
 Bundled platforms (64-bit):
 
