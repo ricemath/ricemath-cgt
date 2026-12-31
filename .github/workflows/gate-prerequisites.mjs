@@ -29,7 +29,9 @@ function runGate(t, { missing, target, rustupFails, module, component, workflow,
     writeFileSync(file, `#!/bin/bash\n${body}\n`);
     chmodSync(file, 0o755);
   };
-  for (const tool of [...tools, 'eslint', 'prettier']) {
+  const more = ['javac', 'java', 'javadoc', 'jar', 'dotnet', 'maturin', 'gprbuild', 'gnat', 'gnatformat',
+    'gnatcheck', 'gnatprove'];
+  for (const tool of [...tools, ...more, 'eslint', 'prettier']) {
     if (tool === missing) continue;
     let body = 'exit 0';
     if (tool === 'rustup') body = rustupFails ? 'exit 9' :
@@ -61,7 +63,7 @@ function rejects(result, message) {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
-    rejects(runGate(t, { missing: tool }), `required tool ${tool} is not installed`);
+    rejects(runGate(t, { missing: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
@@ -84,7 +86,7 @@ for (const component of ['fmt', 'clippy']) {
 }
 for (const missing of ['eslint', 'prettier']) {
   test(`missing Office.js tool ${missing} fails`, (t) => {
-    rejects(runGate(t, { missing }), `required tool ${missing} is not installed`);
+    rejects(runGate(t, { missing }), `MISSING TOOL: ${missing}`);
   });
 }
 for (const jsMissing of ['@types/node', 'typescript-eslint']) {
@@ -177,10 +179,7 @@ ${script}`], {
 test('only absent repository files can skip checks', () => {
   const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 8);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
-  }
+  assert.equal(skips.length, 0);
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|CGO_ENABLED=0 go test/);
   assert.equal(gate.match(/rustup target list/g)?.length, 1);
 });
