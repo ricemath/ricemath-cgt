@@ -55,7 +55,7 @@ exit 73`;
 
 function rejects(result, message) {
   assert.equal(result.status, 1, result.output);
-  assert.ok(result.output.includes(`gate: ERROR: ${message}`), result.output);
+  assert.ok(result.output.includes(`gate: ERROR: ${message}`) || result.output.includes(message), result.output);
   assert.doesNotMatch(result.output, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 

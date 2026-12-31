@@ -1,0 +1,1 @@
+- The gate checks all tools at its start (`check_tools` in `tools/gate.sh`), prints `MISSING TOOL: name` for each missing tool and exits 1. A missing Ada tool or Rust toolchain no longer prints SKIPPED.
