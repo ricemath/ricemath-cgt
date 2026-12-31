@@ -24,7 +24,7 @@ cobc -x -free -I cobol/copy -o demo cobol/example/demo.cob \
 ./demo
 ```
 
-The copybooks are `RMCGTST` (status codes, constants and the error detail), `RMCGTDET` and `RMCGTTYP` (the structs). Use `COPY RMCGTST.` in `WORKING-STORAGE`.
+The copybooks are `RMCGTST` (status codes, constants and the error detail), `RMCGTDET` and `RMCGTTYP` (the structs), and `RMCGTVER` (the version text pointer). Use `COPY RMCGTST.` in `WORKING-STORAGE`.
 
 ## Example
 
