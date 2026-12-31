@@ -271,7 +271,9 @@ def fail(message):
     sys.exit(f"gate: ERROR: package test: {message}")
 
 
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+patch = f'patch.crates-io.ricemath-core.path="{repo / "vendor" / "generated" / "num-core"}"'
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+                      "--config", patch],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
     fail(f"cargo package failed: {run.stderr.strip()}")
@@ -300,7 +302,7 @@ try:
     # holds the old folder in CARGO_MANIFEST_DIR. Remove the build of the crate first.
     subprocess.run(["cargo", "clean", "--offline", "-p", CRATE], cwd=unpacked[0], env=env,
                    capture_output=True, text=True, check=False)
-    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
+    test = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=unpacked[0], env=env,
                           capture_output=True, text=True, check=False)
     if test.returncode != 0:
         print(test.stdout)
