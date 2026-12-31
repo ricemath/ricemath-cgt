@@ -224,8 +224,10 @@ def allowed(path):
 
 
 try:
-    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
-                         capture_output=True, text=True, check=False)
+    patch = f'patch.crates-io.ricemath-core.path="{Path.cwd() / "vendor" / "generated" / "num-core"}"'
+run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline",
+                      "--config", patch],
+                     capture_output=True, text=True, check=False)
 except OSError as error:
     fail(f"cargo package --list: {error}")
 if run.returncode != 0:
