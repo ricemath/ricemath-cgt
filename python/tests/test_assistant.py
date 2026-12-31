@@ -67,7 +67,7 @@ def test_public_discovery_includes_builtins_and_excludes_forms() -> None:
     package = ModuleType("sample")
     package.value = len
     package.value_exact = len
-    package._private = len
+    vars(package)["_private"] = len
     package.Record = dict
     assert CHECKER["public"](package) == {"value": len}
     assert set(FUNCTIONS) == {
