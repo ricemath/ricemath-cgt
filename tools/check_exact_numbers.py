@@ -1,5 +1,6 @@
-# Exact numbers use integer fractions, not rounded decimals; cited marks sources,
-# exact-ok marks limits, and exact-ok-begin marks constant tables with formulas.
+# Exact numbers use integer fractions, not rounded decimals. cited/cited-begin
+# name sources (cited-end closes a block); exact-ok names limits; exact-ok-begin
+# names constant-table formulas or generators (exact-ok-end closes the block).
 """Check Rust decimal literals without rounding their decimal values."""
 
 from __future__ import annotations
