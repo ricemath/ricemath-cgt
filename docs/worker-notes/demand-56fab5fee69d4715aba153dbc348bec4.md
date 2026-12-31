@@ -5,3 +5,4 @@ Run focused self-tests, scope checking and strict Ruff; the factory runs the ful
 The initial rounded-decimal test failed against the stub as required; implemented lexical masking, exact decimal arithmetic and mark handling next.
 Required self-tests pass; strict Ruff found two quote issues, now fixed. An added range-endpoint regression exposed tuple-index confusion; range tokens now stay distinct. Added scope, gate part, rules and change log.
 The real scope exposed an integer-suffix edge case (usize contains e); fixed classification and added suffix regressions. All 12 source files and strict Ruff now pass; checking CLI failures and gate-hook execution next.
+- 2026-12-31T21:35:17Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.d/exact-numbers.md, docs/worker-notes/demand-56fab5fee69d4715aba153dbc348bec4.md, tools/check_exact_numbers.py, tools/exact_scope.txt, tools/gate.d/15-exact-numbers.sh.
