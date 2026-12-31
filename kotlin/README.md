@@ -604,7 +604,7 @@ The diagnostic has no unit.
 
 ## Release notes
 
-No release yet. The package has not been published.
+This Kotlin layer uses the Java classes documented on the [Java page](../java/README.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
