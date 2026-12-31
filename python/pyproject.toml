@@ -64,5 +64,8 @@ module-name = "pyrmathcgt._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathcgt"]
 # The ctypes layer needs the C library of capi/: the build copies it to pyrmathcgt/_lib/ first.
-include = [{ path = "pyrmathcgt/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathcgt/_lib/*", format = "wheel" },
+    { path = "pyrmathcgt/assistant.json", format = ["wheel", "sdist"] },
+]
 exclude = ["pyrmathcgt/**/__pycache__/**"]

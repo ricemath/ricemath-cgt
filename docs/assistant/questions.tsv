@@ -1,0 +1,36 @@
+How do I multiply two game values using the nimber rules?	nim_product
+What is the square of a nimber?	nim_square
+What is a nimber raised to a power?	nim_power
+What reciprocal lets me divide a game value?	nim_inverse
+What is the square root under nimber multiplication?	nim_sqrt
+What is the binary field trace of a game value?	nim_trace
+How long is the cycle of powers of a nimber?	nim_order
+Which exponent turns one nimber into another?	nim_discrete_log
+Do powers of this value generate every nonzero nimber?	nim_is_primitive
+How can I multiply large 128 bit game values?	nim_product_128
+How can I square a 128 bit game value?	nim_square_128
+How can I raise a 128 bit game value to a power?	nim_power_128
+What is the reciprocal of a 128 bit game value?	nim_inverse_128
+Which pile should I reduce when taking the last coin wins?	nim_winning_move
+Am I losing if taking the last coin loses?	misere_nim_is_p_position
+Am I losing when I can reduce several heaps at once?	moore_nim_is_p_position
+Which coins should I move down one step to win?	staircase_nim_winning_move
+What is the game value if I may remove coins or split a pile?	lasker_nim_grundy
+Do I lose when moves may split a pile into two?	lasker_nim_is_p_position
+What are the game values for a fixed list of take away amounts?	subtraction_grundy
+Where does the repeating pattern start for fixed take away amounts?	subtraction_period
+What are the pile values for a base eight rule code?	octal_grundy
+Can you prove a repeating pattern for a base eight game?	octal_period
+What are the values for a rule code allowing a pile to split into three?	hex_grundy
+On which day is this surreal number first made?	birthday
+What is the earliest number strictly between two bounds?	simplest_between
+What up and down steps encode this surreal number?	sign_expansion
+What number do these plus and minus signs represent?	from_sign_expansion
+What are the left and right options of this surreal number?	canonical_options
+What is the value of a blue and red grounded stalk?	blue_red_string_value
+What is the game value of green branches forming a tree?	green_tree_value
+What is the game value of a grounded green drawing with cycles?	green_graph_value
+What is the indexed losing pair from the golden ratio game?	wythoff_pair
+Do I lose when I can take equal amounts from both piles?	is_wythoff_p_position
+Which new pile sizes win if equal amounts can be taken from both?	wythoff_winning_move
+What are the temperature and walls of a surreal number?	thermograph_of_number
