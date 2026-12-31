@@ -241,9 +241,7 @@ def allowed(path):
 
 
 try:
-    patch = f'patch.crates-io.ricemath-core.path="{Path.cwd() / "vendor" / "generated" / "num-core"}"'
-    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline",
-                          "--config", patch],
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
                          capture_output=True, text=True, check=False)
 except OSError as error:
     fail(f"cargo package --list: {error}")
@@ -291,8 +289,7 @@ def fail(message):
 
 
 patch = f'patch.crates-io.ricemath-core.path="{repo / "vendor" / "generated" / "num-core"}"'
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline",
-                      "--config", patch],
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
                      capture_output=True, text=True, check=False)
 if run.returncode != 0:
     fail(f"cargo package failed: {run.stderr.strip()}")
