@@ -1,4 +1,5 @@
 #ifndef TYPE_ONE
+#define TYPE_ZERO L"Q$"
 #define TYPE_ONE L"QQ$"
 #define TYPE_TWO L"QQQ$"
 #define TYPE_COUNT L"QQB$"
@@ -40,3 +41,4 @@ UDF(thermograph_of_number, THERMOGRAPH_OF_NUMBER, ONE, "Dyadic [signed numerator
 UDF(wythoff_pair, WYTHOFF_PAIR, ONE, "Unsigned pair index; returns two heap sizes in tokens.")
 UDF(is_wythoff_p_position, IS_WYTHOFF_P_POSITION, TWO, "Unsigned integers as numbers or decimal text; nimbers dimensionless, exponents count powers; 128-bit values are [low, high] limbs.")
 UDF(wythoff_winning_move, WYTHOFF_WINNING_MOVE, TWO, "Two heap sizes in tokens; returns found and remaining tokens per heap.")
+UDF(version, VERSION, ZERO, "No arguments; returns the linked library version as text.")

@@ -234,6 +234,14 @@ static XLOPER12 *dispatch(Operation op, XLOPER12 *first, XLOPER12 *second, doubl
     else { status = wythoff_call(op, &a, &b); }
     return finish_result(status);
 }
+static XLOPER12 *version_text(void) {
+    static _Thread_local XCHAR buffer[257];
+    const int length = MultiByteToWideChar(CP_UTF8, 0, rm_cgt_version(), -1, buffer + 1, 256);
+    if (length <= 1) { return failure(RM_CGT_UNKNOWN_ERROR); }
+    buffer[0] = (XCHAR)(length - 1);
+    output = (XLOPER12){.val.str = buffer, .xltype = xltypeStr}; return &output;
+}
+#define DECL_ZERO(name) __declspec(dllexport) XLOPER12 *xll_##name(void)
 #define DECL_BLUE(name) __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *input)
 #define DECL_TREE(name) DECL_BLUE(name)
 #define DECL_GRAPH(name) DECL_BLUE(name)
@@ -243,6 +251,7 @@ static XLOPER12 *dispatch(Operation op, XLOPER12 *first, XLOPER12 *second, doubl
 #define UDF(name, id, shape, help) DECL_##shape(name);
 #include "udf_list.h"
 #undef UDF
+#define CALL_ZERO(name) version_text()
 #define CALL_BLUE(name) slice(input, BLUE)
 #define CALL_TREE(name) slice(input, TREE)
 #define CALL_GRAPH(name) slice(input, GRAPH)
@@ -257,6 +266,7 @@ __declspec(dllexport) int xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
 static int registration(const XLOPER12 *module, const wchar_t *procedure, const wchar_t *type, const wchar_t *name, const wchar_t *help) {
     const wchar_t *arguments = L"range";
+    if (wcscmp(type, TYPE_ZERO) == 0) { arguments = L""; }
     if (wcscmp(type, TYPE_TWO) == 0) { arguments = L"a,b"; }
     if (wcscmp(type, TYPE_COUNT) == 0) { arguments = L"range,count"; }
     XCHAR buffers[10][256];

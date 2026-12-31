@@ -68,6 +68,7 @@ pointers supplied internally by the XLL.
 
 | Excel name | Arguments and units; result | C function |
 |---|---|---|
+| `CGT.VERSION` | No arguments; returns the linked library version as text | `rm_cgt_version` |
 | `CGT.BLUE_RED_STRING_VALUE` | Color range: 0 red, 1 blue, ground upward; returns D | `rm_cgt_blue_red_string_value` |
 | `CGT.GREEN_TREE_VALUE` | Parent vertex indices, at most 256 edges, ground 0; returns nimber | `rm_cgt_green_tree_value` |
 | `CGT.GREEN_GRAPH_VALUE` | Up to 256 rows of two endpoint indices in 0..256, ground 0; returns nimber | `rm_cgt_green_graph_value` |

@@ -46,6 +46,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
             Row *row = &rows[i];
             if (!same_text(args[1], row->procedure)) { continue; }
             CHECK(++row->seen == 1); CHECK(same_text(args[2], row->type)); CHECK(same_text(args[3], row->name));
+            if (wcscmp(row->type, TYPE_ZERO) == 0) { CHECK(same_text(args[4], L"")); }
             CHECK(same_text(args[6], L"ricemath cgt")); CHECK(same_text(args[9], row->help)); ++matched;
         }
         CHECK(matched == 1); ++registrations; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
@@ -179,7 +180,7 @@ static void check_integer_text(HMODULE library) {
 static void check_version(HMODULE library) {
     union { FARPROC address; ZeroUdf call; } entry = {.address = symbol(library, "xll_version")};
     if (entry.address == NULL) { return; }
-    wchar_t expected[256];
+    wchar_t expected[256] = {0};
     CHECK(MultiByteToWideChar(CP_UTF8, 0, rm_cgt_version(), -1, expected, 256) > 1);
     CHECK(same_text(entry.call(), expected));
     CHECK(same_text(entry.call(), expected));
