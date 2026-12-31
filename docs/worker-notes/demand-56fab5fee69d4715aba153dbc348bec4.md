@@ -2,3 +2,4 @@ Implement the exact-number checker and in-memory self-tests required by the work
 Keep all library source and existing test/lint files unchanged.
 Build the sorted scope from tracked handwritten Rust files and add the requested gate part and rule.
 Run focused self-tests, scope checking and strict Ruff; the factory runs the full gate.
+The initial rounded-decimal test failed against the stub as required; implemented lexical masking, exact decimal arithmetic and mark handling next.
