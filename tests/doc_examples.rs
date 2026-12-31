@@ -371,16 +371,11 @@ fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
         return;
     };
     for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
-        let name = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or_default();
         if path.is_dir() {
             collect_rlibs(&path, found);
-        } else if name.starts_with("libricemath_cgt-")
-            && path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        } else if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
         {
             found.push(path);
         }
@@ -402,6 +397,11 @@ fn library_rlib() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
     collect_rlibs(build, &mut found);
     let rlib = found
         .iter()
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("libricemath_cgt-"))
+        })
         .max_by_key(|path| {
             std::fs::metadata(path)
                 .and_then(|data| data.modified())
@@ -522,7 +522,10 @@ fn readme_examples_print_their_results() {
         .args(["-A", "warnings", "-o"])
         .arg(&binary)
         .args(dependency_dirs.iter().flat_map(|directory| {
-            ["-L".to_owned(), format!("dependency={}", directory.display())]
+            [
+                "-L".to_owned(),
+                format!("dependency={}", directory.display()),
+            ]
         }))
         .arg("--extern")
         .arg(format!("ricemath_cgt={}", rlib.display()))
@@ -543,11 +546,7 @@ fn readme_examples_print_their_results() {
         .map(|part| part.split_once('\n').unwrap().1.trim_end().to_owned())
         .collect();
     // The actual output stays in target/ so that a failure can be read in full.
-    std::fs::write(
-        dir.join("readme_examples_actual.txt"),
-        actual.join("\u{1}"),
-    )
-    .unwrap();
+    std::fs::write(dir.join("readme_examples_actual.txt"), actual.join("\u{1}")).unwrap();
     assert_eq!(actual.len(), examples.len());
     for (example, got) in examples.iter().zip(&actual) {
         assert_eq!(
