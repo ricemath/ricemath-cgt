@@ -85,7 +85,10 @@ def test_gate_wheel_step_runs() -> None:
     start = gate.index('step "Python: wheel build with maturin')
     step = gate[start : gate.index("\nstep ", start + 1)]
     assert "SKIPPED" not in step
-    assert 'fail "required tool maturin is missing"' in step
+    preflight = re.search(r"^check_tools\s+((?:[^\n]*\\\n)*[^\n]*)", gate, re.MULTILINE)
+    assert preflight is not None
+    assert "maturin" in preflight[1].replace("\\\n", " ").split()
+    assert preflight.end() < gate.index('\nstep "')
     assert "maturin build" in step
     assert f"{WHEEL_ENV}=" in step
     assert "test_pyo3_wheel.py" in step
