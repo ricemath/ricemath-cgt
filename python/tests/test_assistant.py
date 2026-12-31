@@ -5,6 +5,7 @@ import importlib.resources
 import inspect
 import json
 import runpy
+from operator import itemgetter
 from pathlib import Path
 from types import ModuleType
 
@@ -42,7 +43,7 @@ def test_question_finds_function_in_first_three(question: str, function: str) ->
     assert function in CHECKER["search"](DATA["functions"], question)[:3]
 
 
-@pytest.mark.parametrize("entry", DATA["functions"], ids=lambda e: e["function"])
+@pytest.mark.parametrize("entry", DATA["functions"], ids=itemgetter("function"))
 def test_example_matches_stored_result(entry: dict) -> None:
     """Given each example, running it returns all stored fields and preserves input data."""
     before = copy.deepcopy(entry)
@@ -65,10 +66,7 @@ def test_wrong_example_and_empty_search_fail() -> None:
 def test_public_discovery_includes_builtins_and_excludes_forms() -> None:
     """Given builtin exports, discovery includes their base and excludes typed forms and classes."""
     package = ModuleType("sample")
-    package.value = len
-    package.value_exact = len
-    vars(package)["_private"] = len
-    package.Record = dict
+    vars(package).update({"value": len, "value_exact": len, "_private": len, "Record": dict})
     assert CHECKER["public"](package) == {"value": len}
     assert set(FUNCTIONS) == {
         name
