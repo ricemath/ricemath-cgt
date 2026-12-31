@@ -106,7 +106,7 @@ fn string_array<'a>(source: &'a str, key: &str) -> Vec<&'a str> {
 
 #[test]
 fn nimber_arithmetic_block_1() {
-    use ricemath_cgt::{nim_inverse, nim_order, nim_power, Error};
+    use ricemath_cgt::{Error, nim_inverse, nim_order, nim_power};
     use ricemath_cgt::{nim_product, nim_sqrt, nim_square, nim_trace};
     let (a, b) = (2_u64, 3_u64);
     let inverse = nim_inverse(a).unwrap();
@@ -122,7 +122,7 @@ fn nimber_arithmetic_block_1() {
 
 #[test]
 fn nim_winning_moves_block_1() {
-    use ricemath_cgt::{misere_nim_is_p_position, Error};
+    use ricemath_cgt::{Error, misere_nim_is_p_position};
     use ricemath_cgt::{moore_nim_is_p_position, nim_winning_move};
     let winning_move = nim_winning_move(&[3, 4, 5]);
     println!("normal play move (index, tokens left): {winning_move:?}");
@@ -138,7 +138,7 @@ fn nim_winning_moves_block_1() {
 
 #[test]
 fn subtraction_game_grundy_values_block_1() {
-    use ricemath_cgt::{subtraction_grundy, subtraction_period, Error};
+    use ricemath_cgt::{Error, subtraction_grundy, subtraction_period};
     let set = [1_u32, 2, 3];
     let mut out = [0_u32; 8];
     subtraction_grundy(&set, &mut out).unwrap();
@@ -155,7 +155,7 @@ fn subtraction_game_grundy_values_block_1() {
 
 #[test]
 fn octal_game_grundy_values_block_1() {
-    use ricemath_cgt::{octal_grundy, octal_period, Error};
+    use ricemath_cgt::{Error, octal_grundy, octal_period};
     let mut first = [0_u32; 4];
     octal_grundy("0.77", &mut first).unwrap();
     let mut out = [0_u32; 200];
@@ -171,7 +171,7 @@ fn octal_game_grundy_values_block_1() {
 
 #[test]
 fn surreal_numbers_block_1() {
-    use ricemath_cgt::{birthday, canonical_options, Dyadic, Error};
+    use ricemath_cgt::{Dyadic, Error, birthday, canonical_options};
     use ricemath_cgt::{from_sign_expansion, sign_expansion, simplest_between};
     let x = Dyadic::new(3, 2).unwrap();
     let mut buffer = [0_i8; 8];
@@ -263,7 +263,7 @@ fn readme_and_guide_links_resolve() {
 
 #[test]
 fn hackenbush_values_block_1() {
-    use ricemath_cgt::{blue_red_string_value, green_tree_value, Dyadic, Error};
+    use ricemath_cgt::{Dyadic, Error, blue_red_string_value, green_tree_value};
     let value = blue_red_string_value(&[true, false]).unwrap();
     assert_eq!(Ok(value), Dyadic::new(1, 1));
     assert_eq!(green_tree_value(&[0, 1]), Ok(2));
@@ -280,7 +280,7 @@ fn hackenbush_values_block_1() {
 
 #[test]
 fn wythoff_winning_moves_block_1() {
-    use ricemath_cgt::{is_wythoff_p_position, wythoff_pair, wythoff_winning_move, Error};
+    use ricemath_cgt::{Error, is_wythoff_p_position, wythoff_pair, wythoff_winning_move};
     let pair = wythoff_pair(1).unwrap();
     assert_eq!(pair, (1, 2));
     assert!(is_wythoff_p_position(pair.0, pair.1));
@@ -294,7 +294,7 @@ fn wythoff_winning_moves_block_1() {
 
 #[test]
 fn thermograph_mean_and_temperature_block_1() {
-    use ricemath_cgt::{thermograph, thermograph_of_number, Dyadic, Error};
+    use ricemath_cgt::{Dyadic, Error, thermograph, thermograph_of_number};
     let left = thermograph_of_number(Dyadic::ONE).unwrap();
     let right = thermograph_of_number(Dyadic::from_int(-1)).unwrap();
     let game = thermograph(&[left], &[right]).unwrap();
