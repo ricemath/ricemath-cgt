@@ -4,3 +4,4 @@ Build the sorted scope from tracked handwritten Rust files and add the requested
 Run focused self-tests, scope checking and strict Ruff; the factory runs the full gate.
 The initial rounded-decimal test failed against the stub as required; implemented lexical masking, exact decimal arithmetic and mark handling next.
 Required self-tests pass; strict Ruff found two quote issues, now fixed. An added range-endpoint regression exposed tuple-index confusion; range tokens now stay distinct. Added scope, gate part, rules and change log.
+The real scope exposed an integer-suffix edge case (usize contains e); fixed classification and added suffix regressions. All 12 source files and strict Ruff now pass; checking CLI failures and gate-hook execution next.

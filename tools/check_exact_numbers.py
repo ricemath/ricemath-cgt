@@ -110,9 +110,7 @@ def is_decimal(token: str) -> bool:
     """Recognize decimal float syntax rather than integers or nondecimal bases."""
     if token.startswith(("0x", "0o", "0b")) or re.search(r"[iu](?:8|16|32|64|128|size)$", token):
         return False
-    return (
-        "." in token or "e" in token.lower() or token.endswith(("f32", "f64"))
-    )
+    return "." in token or "e" in token.lower() or token.endswith(("f32", "f64"))
 
 
 def is_exact(literal: str) -> bool:
