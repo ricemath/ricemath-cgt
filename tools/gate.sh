@@ -90,6 +90,12 @@ select_toolchain_with_targets() {
   done < <(rustup toolchain list 2>/dev/null || true)
 }
 
+# The Ada tools can be in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+
 check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
   python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
@@ -531,12 +537,6 @@ if true; then
     go mod tidy -diff
   )
   rm -rf "$tmp"
-fi
-
-# The Ada tools can be in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
 fi
 
 ADA_OBJ="$PWD/target/ada/lib"
