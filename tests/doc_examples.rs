@@ -408,7 +408,7 @@ fn library_rlib() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
                 .ok()
         })
         .expect("the library rlib")
-        .to_path_buf();
+        .clone();
     let mut dependency_dirs = found
         .iter()
         .filter_map(|path| path.parent().map(std::path::Path::to_path_buf))

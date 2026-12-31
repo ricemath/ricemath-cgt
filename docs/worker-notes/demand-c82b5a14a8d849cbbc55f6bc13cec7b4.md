@@ -8,3 +8,5 @@ Updated the README example harness to give rustc all discovered rlib directories
 Next I am running rustfmt and the formerly failing focused test, then the lint check.
 The README regression passes after adding all dependency artifact directories; removed one unused local from that helper.
 I will now verify number unit tests, clippy on the affected test target, and the repository lint baseline checker.
+Final focused checks passed: the README test, four `number::tests`, clippy for `doc_examples`, lint baseline checker, and offline cargo package creation with the local patch.
+The full gate was not run because the run instructions prohibit it and its measured duration exceeds the session budget; I am reviewing the final diff and recording that limit.
