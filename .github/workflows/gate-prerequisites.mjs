@@ -84,8 +84,8 @@ for (const component of ['fmt', 'clippy']) {
     rejects(runGate(t, { component }), `required Rust component ${component === 'fmt' ? 'rustfmt' : 'clippy'} is missing`);
   });
 }
-for (const missing of ['eslint', 'prettier']) {
-  test(`missing Office.js tool ${missing} fails`, (t) => {
+for (const missing of ['eslint', 'prettier', 'maturin']) {
+  test(`missing build tool ${missing} fails`, (t) => {
     rejects(runGate(t, { missing }), `MISSING TOOL: ${missing}`);
   });
 }

@@ -1,1 +1,2 @@
 - The gate checks all tools at its start (`check_tools` in `tools/gate.sh`), prints `MISSING TOOL: name` for each missing tool and exits 1. A missing Ada tool or Rust toolchain no longer prints SKIPPED.
+- The wheel regression test checks that startup requires maturin before any gate step, and the missing-tool tests cover a PATH without maturin.
