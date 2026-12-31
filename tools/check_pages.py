@@ -49,6 +49,13 @@ FUNCTIONS = "docs/pages/functions.md"
 STRICT = {"csharp/README.md"}
 PREP = "<!-- package: in preparation -->"
 EXEMPT = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b"
+    r"|\bnot\s+in\s+(?:a|any)\s+(?:package\s+)?registry\b"
+    r"|\b(?:package|crate|library|binding|add-in|XLL)\b[^.\n]{0,80}"
+    r"\b(?:is|are)\s+not\s+published\b",
+    re.IGNORECASE,
+)
 
 
 def norm(name: str) -> str:
@@ -118,6 +125,9 @@ def check_functions(text: str, funcs: list[str]) -> list[str]:
 def check_page(name: str, text: str, funcs: list[str], paras: dict[str, str]) -> list[str]:
     """Check one user page and return the faults."""
     faults = []
+    if any(REGISTRY_ABSENCE.search(line) for line in text.splitlines()
+           if not line.lstrip().startswith("|")):
+        faults.append(f"{name}: install text states that a package is absent from a registry")
     if LANGUAGES_LINE not in text:
         faults.append("the Languages line is missing or changed")
     if FOOTER not in text:
@@ -186,6 +196,10 @@ def self_test() -> int:
             "**In plain words:** Tells you the length.\n\n### NewNimProduct\n\n"
             "**In plain words:** Multiplies\nnimbers.\n\n" + FOOTER + "\n")
     assert check_page("p.md", good, funcs, paras) == [], "good page must pass"
+    registry_absence = check_page(
+        "vb/README.md", "The package is not on NuGet yet.", funcs, paras)
+    assert any("vb/README.md" in fault for fault in registry_absence), (
+        "registry absence must fail and name the page")
     cases = {
         "missing function": good.replace("### NewNimProduct", "### Other"),
         "changed words": good.replace("Tells you the length.", "Gives the length."),

@@ -12,11 +12,10 @@ The assembly `RiceMath.Cgt` targets `net10.0` and calls the C library `ricemath_
 Use the .NET 10 SDK or later. This command installs the package from a NuGet source that has it:
 
 ```text
-dotnet add package RiceMath.Cgt
+dotnet add package RiceMath.Cgt --version 0.1.2
 ```
 
-The package is built and tested here (`bash csharp/pack.sh`). It is not named as published on nuget.org
-today: the upload is a separate step done by the repository `ricemath/ricemath-publish`.
+If the registry does not have this version, build it from the source:
 
 The package has no package dependency. It has the C library in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The loader finds that file with no setting.
