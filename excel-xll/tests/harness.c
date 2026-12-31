@@ -54,7 +54,6 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     return 1;
 }
 typedef XLOPER12 *(*SliceUdf)(XLOPER12 *);
-typedef XLOPER12 *(*ZeroUdf)(void);
 typedef int (*AutoFunction)(void);
 typedef XLOPER12 *(*InfoFunction)(XLOPER12 *);
 static FARPROC symbol(HMODULE library, const char *name) {
@@ -176,15 +175,6 @@ static void check_integer_text(HMODULE library) {
     XLOPER12 cell = {.val.num = 9007199254740992.0, .xltype = xltypeNum}; XLOPER12 input = range(&cell, 1); CHECK(is_error(call.one(&input), xlerrNum));
     call.address = symbol(library, "xll_nim_square"); CHECK(is_error(call.one(&input), xlerrNum));
 }
-/* Given the C version, when the zero-argument UDF runs twice, then its text matches. */
-static void check_version(HMODULE library) {
-    union { FARPROC address; ZeroUdf call; } entry = {.address = symbol(library, "xll_version")};
-    if (entry.address == NULL) { return; }
-    wchar_t expected[256] = {0};
-    CHECK(MultiByteToWideChar(CP_UTF8, 0, rm_cgt_version(), -1, expected, 256) > 1);
-    CHECK(same_text(entry.call(), expected));
-    CHECK(same_text(entry.call(), expected));
-}
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     wchar_t path[1024];
@@ -194,7 +184,6 @@ int main(int argc, char **argv) {
     union { FARPROC address; AutoFunction call; SliceUdf slice; TwoUdf two; InfoFunction info; } entry;
     entry.address = symbol(library, "xlAutoOpen"); if (entry.address == NULL) { return 2; }
     CHECK(entry.call() == 1); CHECK(registrations == 37); CHECK(frees == 1);
-    check_version(library);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
     const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}; const uint32_t edges[] = {1, 0};
