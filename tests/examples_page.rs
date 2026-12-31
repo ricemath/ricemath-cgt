@@ -1,6 +1,8 @@
 //! Checks that each printed result in docs/pages/examples.md is what the library prints.
 
-use ricemath_cgt::{nim_inverse, nim_product, nim_winning_move, subtraction_grundy, subtraction_period};
+use ricemath_cgt::{
+    nim_inverse, nim_product, nim_winning_move, subtraction_grundy, subtraction_period,
+};
 
 const PAGE: &str = include_str!("../docs/pages/examples.md");
 
@@ -12,9 +14,19 @@ fn printed_results() -> Vec<Vec<String>> {
     subtraction_grundy(&set, &mut out).unwrap();
     let (preperiod, period) = subtraction_period(&set).unwrap();
     vec![
-        vec![format!("winning move (heap index, tokens left): {:?}", nim_winning_move(&[3, 4, 5]))],
-        vec![format!("{a} x {b} = {}, 1/{a} = {}", nim_product(a, b), nim_inverse(a).unwrap())],
-        vec![format!("G(0..8) = {out:?}"), format!("preperiod = {preperiod}, period = {period}")],
+        vec![format!(
+            "winning move (heap index, tokens left): {:?}",
+            nim_winning_move(&[3, 4, 5])
+        )],
+        vec![format!(
+            "{a} x {b} = {}, 1/{a} = {}",
+            nim_product(a, b),
+            nim_inverse(a).unwrap()
+        )],
+        vec![
+            format!("G(0..8) = {out:?}"),
+            format!("preperiod = {preperiod}, period = {period}"),
+        ],
     ]
 }
 
@@ -23,7 +35,7 @@ fn sections() -> Vec<&'static str> {
     PAGE.split("\n## ").skip(1).collect()
 }
 
-/// The text of the first ```text block of a section.
+/// The text of the first text code block of a section.
 fn text_block(section: &str) -> Option<&str> {
     let (_, tail) = section.split_once("```text\n")?;
     tail.split_once("\n```").map(|(block, _)| block)
