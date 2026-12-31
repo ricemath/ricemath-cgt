@@ -3,6 +3,8 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <basetsd.h>
+#include <winnls.h>
+#include <stringapiset.h>
 #include <stdint.h>
 #include <wchar.h>
 #include <inttypes.h>
