@@ -38,3 +38,33 @@ done
 
 cd "$python_dir"
 "${MATURIN:-maturin}" sdist --out "$out_folder"
+python3 -I - "$out_folder" <<'PY'
+import os
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+folder = Path(sys.argv[1])
+archives = list(folder.glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"expected one source package, found {archives}")
+archive = archives[0]
+temporary = None
+try:
+    with tempfile.NamedTemporaryFile(dir=folder, suffix=".tar.gz", delete=False) as output:
+        temporary = Path(output.name)
+    with tarfile.open(archive, "r:gz") as source, tarfile.open(temporary, "w:gz") as target:
+        for member in source.getmembers():
+            parts = Path(member.name).parts
+            vendored = "vendor" in parts and "generated" in parts and "num-core" in parts
+            if vendored and (Path(member.name).name.startswith("LICENSE-") or Path(member.name).name == "NOTICE"):
+                continue
+            body = source.extractfile(member) if member.isfile() else None
+            target.addfile(member, body)
+    os.replace(temporary, archive)
+except BaseException:
+    if temporary is not None:
+        temporary.unlink(missing_ok=True)
+    raise
+PY

@@ -18,8 +18,9 @@
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub
    doc. Do not write CGSuite, Combinatorial Game Suite scripts or other game libraries from memory.
 4. Dependencies of the library: none (every result is exact integer arithmetic; `PLAN.md`
-   adjustment 1). No dependency, no dev-dependency and no other ricemath crate without the owner's
-   approval.
+   adjustment 1), except that the library may also depend on the shared number crate (alias
+   `num_core`), the checked copy in `vendor/generated/num-core/`. No other dependency, no
+   dev-dependency and no other ricemath crate without the owner's approval.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 

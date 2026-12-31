@@ -13,6 +13,8 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_cgt::{Dyadic, nim_inverse, nim_product};
 //! assert_eq!(nim_product(2, 3), 1); // the field of 4 nimbers
@@ -38,6 +40,7 @@
 
 mod dyadic;
 mod error;
+mod number;
 
 pub mod hackenbush;
 pub mod nim;
@@ -51,6 +54,7 @@ pub mod wythoff;
 
 pub use dyadic::Dyadic;
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions of every function module.
 pub use hackenbush::{blue_red_string_value, green_tree_value};

@@ -375,16 +375,11 @@ fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
         return;
     };
     for path in entries.filter_map(Result::ok).map(|entry| entry.path()) {
-        let name = path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or_default();
         if path.is_dir() {
             collect_rlibs(&path, found);
-        } else if name.starts_with("libricemath_cgt-")
-            && path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+        } else if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
         {
             found.push(path);
         }
@@ -392,7 +387,7 @@ fn collect_rlibs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
 }
 
 /// The newest library `rlib` of the build, and the folder that holds it.
-fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
+fn library_rlib() -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
     let exe = std::env::current_exe().unwrap();
     let build = exe
         .ancestors()
@@ -405,15 +400,26 @@ fn library_rlib() -> (std::path::PathBuf, std::path::PathBuf) {
     let mut found = Vec::new();
     collect_rlibs(build, &mut found);
     let rlib = found
-        .into_iter()
+        .iter()
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("libricemath_cgt-"))
+        })
         .max_by_key(|path| {
             std::fs::metadata(path)
                 .and_then(|data| data.modified())
                 .ok()
         })
-        .expect("the library rlib");
-    let deps = rlib.parent().unwrap().to_path_buf();
-    (rlib, deps)
+        .expect("the library rlib")
+        .clone();
+    let mut dependency_dirs = found
+        .iter()
+        .filter_map(|path| path.parent().map(std::path::Path::to_path_buf))
+        .collect::<Vec<_>>();
+    dependency_dirs.sort();
+    dependency_dirs.dedup();
+    (rlib, dependency_dirs)
 }
 
 /// The host triple from the `host:` line of `rustc -vV`, or an error when that line is missing.
@@ -509,7 +515,7 @@ fn readme_examples_print_their_results() {
         .unwrap();
     }
     writeln!(program, "fn main() {{\n{calls}}}").unwrap();
-    let (rlib, deps) = library_rlib();
+    let (rlib, dependency_dirs) = library_rlib();
     let dir = std::env::temp_dir().join(format!("readme_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("main.rs");
@@ -519,8 +525,12 @@ fn readme_examples_print_their_results() {
         .args(["--edition", "2024", "--crate-name", "readme_examples"])
         .args(["-A", "warnings", "-o"])
         .arg(&binary)
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
+        .args(dependency_dirs.iter().flat_map(|directory| {
+            [
+                "-L".to_owned(),
+                format!("dependency={}", directory.display()),
+            ]
+        }))
         .arg("--extern")
         .arg(format!("ricemath_cgt={}", rlib.display()))
         .arg(&source)
@@ -540,11 +550,7 @@ fn readme_examples_print_their_results() {
         .map(|part| part.split_once('\n').unwrap().1.trim_end().to_owned())
         .collect();
     // The actual output stays in target/ so that a failure can be read in full.
-    std::fs::write(
-        deps.join("readme_examples_actual.txt"),
-        actual.join("\u{1}"),
-    )
-    .unwrap();
+    std::fs::write(dir.join("readme_examples_actual.txt"), actual.join("\u{1}")).unwrap();
     assert_eq!(actual.len(), examples.len());
     for (example, got) in examples.iter().zip(&actual) {
         assert_eq!(
