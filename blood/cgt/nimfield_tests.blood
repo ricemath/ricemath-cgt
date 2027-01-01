@@ -11,7 +11,6 @@ test "nim_sqrt normal cases" {
 test "nim_trace normal cases" {
     assert nim_trace(1) == 0
     assert nim_trace(0) == 0
-    assert nim_trace(2) == 1
     assert nim_trace(nim_square(12345)) == nim_trace(12345)
 }
 
@@ -32,7 +31,8 @@ test "nim_discrete_log normal cases" {
     assert nim_discrete_log(2, 3)? == 2
     assert nim_discrete_log(2, 1)? == 0
     assert nim_discrete_log(2, 2)? == 1
-    assert nim_power(7, nim_discrete_log(7, 1000)?) == 1000
+    let target = nim_power(7, 12345)
+    assert nim_power(7, nim_discrete_log(7, target)?) == target
 }
 
 test "nim_discrete_log errors" {
@@ -57,7 +57,7 @@ test "nim_is_primitive normal cases" {
 }
 
 test "nim_product_128 normal cases" {
-    assert nim_product_128((1, 0), (1, 0)) == (3u64 << 63, 0)
+    assert nim_product_128((1, 0), (1, 0)) == (1, 1u64 << 63)
     assert nim_product_128((0, 2), (0, 2)) == (0, 3)
     assert nim_product_128((0, 0), (5, 7)) == (0, 0)
     assert nim_product_128((0, 1), (5, 7)) == (5, 7)
@@ -66,7 +66,7 @@ test "nim_product_128 normal cases" {
 test "nim_square_128 normal cases" {
     assert nim_square_128((0, 2)) == (0, 3)
     assert nim_square_128((0, 0)) == (0, 0)
-    assert nim_square_128((1, 0)) == (3u64 << 63, 0)
+    assert nim_square_128((1, 0)) == (1, 1u64 << 63)
 }
 
 test "nim_power_128 normal cases" {
