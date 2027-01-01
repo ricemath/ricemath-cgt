@@ -6,6 +6,17 @@ namespace ricemath_cgt
 @derive(Copy, Eq, Show)
 priv struct Wide { hi: u64, lo: u64 }
 
+// The wrapping word operations (`wrapping_add`, `wrapping_sub`).
+@overflow(wrap)
+priv fn wrap_add(a: u64, b: u64) -> u64 {
+    a + b
+}
+
+@overflow(wrap)
+priv fn wrap_sub(a: u64, b: u64) -> u64 {
+    a - b
+}
+
 priv fn wide_from(v: u64) -> Wide {
     Wide { hi: 0, lo: v }
 }
@@ -26,10 +37,7 @@ priv fn wide_ge(a: Wide, b: Wide) -> bool {
 
 // a + b, or None when the sum is above the largest value.
 priv fn wide_add(a: Wide, b: Wide) -> Option<Wide> {
-    let lo = a.lo
-    @overflow(wrap) {
-        lo = a.lo + b.lo
-    }
+    let lo = wrap_add(a.lo, b.lo)
     let carry: u64 = if lo < a.lo { 1 } else { 0 }
     if a.hi > std.u64.MAX - b.hi { return .None }
     let hi = a.hi + b.hi
@@ -40,10 +48,7 @@ priv fn wide_add(a: Wide, b: Wide) -> Option<Wide> {
 // a - b, or None when b is larger than a.
 priv fn wide_sub(a: Wide, b: Wide) -> Option<Wide> {
     if wide_lt(a, b) { return .None }
-    let lo = a.lo
-    @overflow(wrap) {
-        lo = a.lo - b.lo
-    }
+    let lo = wrap_sub(a.lo, b.lo)
     let borrow: u64 = if a.lo < b.lo { 1 } else { 0 }
     .Some(Wide { hi: a.hi - b.hi - borrow, lo })
 }
@@ -103,14 +108,9 @@ priv fn wide_divrem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
         q = Wide { hi: (q.hi << 1) | (q.lo >> 63), lo: q.lo << 1 }
         if carry == 1 || wide_ge(r, b) {
             // r - b with a wrap is exact: the true value is below 2^128.
-            let lo = r.lo
-            @overflow(wrap) {
-                lo = r.lo - b.lo
-            }
+            let lo = wrap_sub(r.lo, b.lo)
             let borrow: u64 = if r.lo < b.lo { 1 } else { 0 }
-            @overflow(wrap) {
-                r = Wide { hi: r.hi - b.hi - borrow, lo }
-            }
+            r = Wide { hi: wrap_sub(wrap_sub(r.hi, b.hi), borrow), lo }
             q = Wide { hi: q.hi, lo: q.lo | 1 }
         }
     }

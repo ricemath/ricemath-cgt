@@ -20,12 +20,12 @@ pub fn Error.display(e: Error) -> str {
 
 /// The error `Error.InvalidInput` of the argument `name`.
 pub fn invalid(name: str, reason: str) -> Error {
-    Error.InvalidInput { name, reason }
+    Error.InvalidInput { name: name.clone(), reason: reason.clone() }
 }
 
 /// The error `Error.NoValue`.
 pub fn no_value(reason: str) -> Error {
-    Error.NoValue { reason }
+    Error.NoValue { reason: reason.clone() }
 }
 
 /// The error `Error.NoValue` of a result that does not fit its type.

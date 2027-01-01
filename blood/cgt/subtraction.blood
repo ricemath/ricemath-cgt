@@ -36,14 +36,14 @@ priv fn option_bit(g: u64) -> u64 fails { Error } {
 ///
 /// Errors: `Error.InvalidInput` named `set` for an empty, unsorted, duplicate, or
 /// out-of-range set. `Error.NoValue` if an intermediate value cannot fit its type.
-pub fn subtraction_grundy(set: [u32], out: mut [u32]) -> () fails { Error } {
+pub fn subtraction_grundy(set: [u32], mut out: [u32]) -> () fails { Error } {
     width(set)?
     for n in 0..out.len() {
         let options: u64 = 0
         for s in set {
             let s = s.to_u64()
-            if s > n.to_u64() { break }
-            let g = out[n - s.to_u64().to_usize()]
+            if s > n { break }
+            let g = out[n - s]
             options = options | option_bit(g.to_u64())?
         }
         out[n] = mex_of(options)
@@ -51,23 +51,23 @@ pub fn subtraction_grundy(set: [u32], out: mut [u32]) -> () fails { Error } {
 }
 
 // Advance one window with a checked, bounded count of transitions.
-priv fn advance(set: [u32], window: mut [u8], w: u64, steps: mut u64) -> () fails { Error } {
+priv fn advance(set: [u32], mut window: [u8], w: u64, mut steps: u64) -> () fails { Error } {
     steps = steps + 1
     if steps > 16777216 {
         fail no_value("subtraction cycle search exceeded 2^24 steps")
     }
     let options: u64 = 0
     for s in set {
-        let g = window[(w - s.to_u64()).to_usize()]
+        let g = window[w - s.to_u64()]
         options = options | option_bit(g.to_u64())?
     }
     let next = mex_of(options).to_u8()
     let i: u64 = 0
     while i + 1 < w {
-        window[i.to_usize()] = window[(i + 1).to_usize()]
+        window[i] = window[i + 1]
         i = i + 1
     }
-    window[(w - 1).to_usize()] = next
+    window[w - 1] = next
 }
 
 /// Return the exact preperiod `mu` and period `lambda` of the Grundy sequence.
@@ -76,10 +76,11 @@ priv fn advance(set: [u32], window: mut [u8], w: u64, steps: mut u64) -> () fail
 /// out-of-range set. `Error.NoValue` if the search exceeds `2^24` window transitions.
 pub fn subtraction_period(set: [u32]) -> (u64, u64) fails { Error } {
     let w = width(set)?
-    let values: [u32; 64] = [0u32; 64]
-    subtraction_grundy(set, values[0..w.to_usize()])?
+    let values: Vec<u32> = Vec.new()
+    for _ in 0..w { values.push(0u32) }
+    subtraction_grundy(set, mut values)?
     let initial: [u8; 64] = [0u8; 64]
-    for i in 0..w.to_usize() {
+    for i in 0..w {
         initial[i] = values[i].to_u8()
     }
     let tortoise = initial
@@ -99,7 +100,7 @@ pub fn subtraction_period(set: [u32]) -> (u64, u64) fails { Error } {
     }
     tortoise = initial
     hare = initial
-    for _ in 0..lambda.to_usize() {
+    for _ in 0..lambda {
         advance(set, mut hare, w, mut steps)?
     }
     let mu: u64 = 0
