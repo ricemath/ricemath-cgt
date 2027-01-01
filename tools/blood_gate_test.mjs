@@ -73,7 +73,7 @@ try {
     return first.endsWith('}') ? first : read('tools/gate.sh').match(new RegExp(`^${name}\\(\\) \\{[^]*?^\\}`, 'm'))[0];
   }).join('\n');
   const script = `set -euo pipefail\n${functions}\n${read('tools/gate.d/80-blood.sh').replace('node tools/blood_gate_test.mjs', '')}`;
-  const execute = (extra = {}) => run('/bin/bash', ['-c', script], { cwd: gate, env: { ...process.env, PATH: bin, ...extra } });
+  const execute = (extra = {}) => run('/bin/bash', ['-c', script], { cwd: gate, env: { ...process.env, BASH_ENV: "/dev/null", ENV: "/dev/null", PATH: bin, ...extra } });
   const missing = execute();
   ok(missing.status !== 0 && /MISSING TOOL: blood/.test(missing.stderr) && !/skipped|passed|compared lines:/.test(missing.stdout), `missing compiler fails: ${missing.stdout}${missing.stderr}`);
   // A mock compiler validates the invocation constraints; only the gate invokes it.
