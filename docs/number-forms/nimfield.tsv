@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+nim_sqrt	-	-	-	-	-			no real number
+nim_trace	-	-	-	-	-			no real number
+nim_order	-	-	-	-	-			no real number
+nim_discrete_log	-	-	-	-	-			no real number
+nim_is_primitive	-	-	-	-	-			no real number
+nim_product_128	-	-	-	-	-			no real number
+nim_square_128	-	-	-	-	-			no real number
+nim_power_128	-	-	-	-	-			no real number
+nim_inverse_128	-	-	-	-	-			no real number
