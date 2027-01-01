@@ -3,3 +3,4 @@ I will repair generator, binding coverage and tests within the authorized task s
 I will run focused tests and applicable lint/generator checks; the full gate is reserved for the factory.
 The shared index has 37 exact-only functions and no requested forms; added a fail-closed C report generator, coverage regression test and number-type documentation.
 The focused Rust coverage, API-name and number-conversion tests pass; page checks pass. Added a C smoke assertion preserving 2^53+1 and rejection of exports disabled by the index.
+Header/PHP/MATLAB generators, bibliography, language parity, user pages and lint checks pass. Release C library builds; running C smoke, documented examples and fixture replay next.
