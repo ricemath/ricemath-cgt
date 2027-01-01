@@ -1,0 +1,12 @@
+namespace ricemath_cgt
+
+test "helpers" {
+    assert invalid("x", "y") == Error.InvalidInput { name: "x", reason: "y" }
+    assert no_value("r") == Error.NoValue { reason: "r" }
+    assert overflow() is Error.NoValue { .. }
+}
+
+test "errors display" {
+    assert invalid("a", "x").display() == "invalid input a: x"
+    assert no_value("r").display() == "no value: r"
+}
