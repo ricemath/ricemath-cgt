@@ -21,7 +21,10 @@ macro_rules! repo_text {
 }
 
 fn repository_available() -> bool {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    repository_available_at(std::path::Path::new(env!("CARGO_MANIFEST_DIR")))
+}
+
+fn repository_available_at(root: &std::path::Path) -> bool {
     for folder in ["docs/sverif", "capi", "tools", "tests/sverif"] {
         if !root.join(folder).is_dir() {
             println!("repository verification omitted: {folder} is absent from the package");
@@ -510,10 +513,11 @@ fn d1_function_list_is_exported_with_signatures() {
 
 #[test]
 fn d1_11_error_variants_display_and_std_error() {
+    fn is_error<T: core::error::Error + core::fmt::Display + Copy>(_: T) {}
     if !repository_available() {
         return;
     }
-    fn is_error<T: core::error::Error + core::fmt::Display + Copy>(_: T) {}
+
     is_error(nim_inverse(0).unwrap_err());
     is_error(wythoff_pair(u64::MAX).unwrap_err());
 }
@@ -1846,8 +1850,7 @@ fn r3_fuzz_surreal_never_panics() {
     }
     calls += numbers;
     println!(
-        "surreal per function: simplest_between={}, from_sign_expansion={}, birthday={constructed}, canonical_options={constructed}, sign_expansion={constructed}, checked_add={constructed}, try_add={constructed}, thermograph_of_number={numbers}",
-        FUZZ_CALLS, FUZZ_CALLS
+        "surreal per function: simplest_between={FUZZ_CALLS}, from_sign_expansion={FUZZ_CALLS}, birthday={constructed}, canonical_options={constructed}, sign_expansion={constructed}, checked_add={constructed}, try_add={constructed}, thermograph_of_number={numbers}"
     );
     fuzz_end("surreal and dyadic (constructed inputs only)", calls, t);
     assert!(calls >= 2 * FUZZ_CALLS);
@@ -1855,13 +1858,14 @@ fn r3_fuzz_surreal_never_panics() {
 
 #[test]
 fn r3_fuzz_nimfield_never_panics() {
-    if !repository_available() {
-        return;
-    }
     use ricemath_cgt::nimfield::{
         nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
         nim_square_128,
     };
+    if !repository_available() {
+        return;
+    }
+
     let mut r = Rng(0x2468_ace0_1357_9bdf);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1965,4 +1969,11 @@ fn open_findings_have_repairs_or_reasons() {
     assert_eq!(row[1], "yes");
     assert!(row[2].contains("test_float_integer_inputs_are_rejected"));
     assert_eq!(report_row("D5.1").unwrap()[1], "yes");
+}
+
+/// Repository-only checks return before reading inputs when a package omits their folders.
+#[test]
+fn packaged_verification_does_not_need_repository_folders() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert!(!repository_available_at(&root.join("Cargo.toml")));
 }
