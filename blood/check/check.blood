@@ -35,6 +35,26 @@ fn parse_list(t: str) -> Vec<u32> fails { std.Malformed, std.Overflow } {
     out
 }
 
+fn parse_heaps(t: str) -> Vec<u64> fails { std.Malformed, std.Overflow } {
+    let out: Vec<u64> = Vec.new()
+    if t == "-" { return out }
+    for part in t.split(",") {
+        out.push(std.num.parse_u64(part)?)
+    }
+    out
+}
+
+fn show_move(m: Option<(u64, u64)>) -> str {
+    match m {
+        .Some(v) => show_pair(v.0, v.1),
+        .None => "none",
+    }
+}
+
+fn show_bool(b: bool) -> str {
+    if b { "true" } else { "false" }
+}
+
 fn text_of_error(e: ricemath_cgt.Error) -> str {
     "error:${ricemath_cgt.Error.display(e)}"
 }
@@ -93,6 +113,28 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
             .None => "none",
         }
     }
+    if name == "nim_winning_move" {
+        return show_move(ricemath_cgt.nim_winning_move(parse_heaps(p[0])?))
+    }
+    if name == "misere_nim_is_p_position" {
+        return show_bool(ricemath_cgt.misere_nim_is_p_position(parse_heaps(p[0])?))
+    }
+    if name == "moore_nim_is_p_position" {
+        let r = try ricemath_cgt.moore_nim_is_p_position(parse_heaps(p[0])?, std.num.parse_u64(p[1])?.to_u32())
+        return match r {
+            Result.Ok(v) => show_bool(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "staircase_nim_winning_move" {
+        return show_move(ricemath_cgt.staircase_nim_winning_move(parse_heaps(p[0])?))
+    }
+    if name == "lasker_nim_grundy" {
+        return show_u64(ricemath_cgt.lasker_nim_grundy(std.num.parse_u64(p[0])?))
+    }
+    if name == "lasker_nim_is_p_position" {
+        return show_bool(ricemath_cgt.lasker_nim_is_p_position(parse_heaps(p[0])?))
+    }
     "unknown function"
 }
 
@@ -100,6 +142,12 @@ fn known(name: str) -> bool {
     name == "nim_product" || name == "nim_power" || name == "nim_square" || name == "nim_inverse"
         || name == "subtraction_grundy" || name == "subtraction_period" || name == "wythoff_pair"
         || name == "is_wythoff_p_position" || name == "wythoff_winning_move"
+        || name == "nim_winning_move" || name == "misere_nim_is_p_position"
+        || name == "moore_nim_is_p_position" || name == "staircase_nim_winning_move"
+        || name == "lasker_nim_grundy" || name == "lasker_nim_is_p_position"
+        || name == "nim_winning_move" || name == "misere_nim_is_p_position"
+        || name == "moore_nim_is_p_position" || name == "staircase_nim_winning_move"
+        || name == "lasker_nim_grundy" || name == "lasker_nim_is_p_position"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
