@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-nim_winning_move	-	-	-	-	-			no real number
-misere_nim_is_p_position	-	-	-	-	-			no real number
-moore_nim_is_p_position	-	-	-	-	-			no real number
-staircase_nim_winning_move	-	-	-	-	-			no real number
-lasker_nim_grundy	-	-	-	-	-			no real number
-lasker_nim_is_p_position	-	-	-	-	-			no real number
+nim_winning_move	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
+misere_nim_is_p_position	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
+moore_nim_is_p_position	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
+staircase_nim_winning_move	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
+lasker_nim_grundy	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
+lasker_nim_is_p_position	-	-	-	-	-			heap sizes, indices and Grundy values are exact integers; floating and measured forms have no meaning
