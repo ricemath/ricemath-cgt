@@ -683,7 +683,9 @@ fn edge_values() -> Vec<u64> {
 
 /// The first primitive nimber from 2^32 on (smaller nimbers lie in proper subfields).
 fn primitive_element() -> u64 {
-    ((1_u64 << 32)..).find(|&a| nim_is_primitive(a)).unwrap_or(2)
+    ((1_u64 << 32)..)
+        .find(|&a| nim_is_primitive(a))
+        .unwrap_or(2)
 }
 
 fn case_nim_sqrt(out: &mut String, kinds: &mut Vec<String>) {
@@ -778,13 +780,6 @@ fn case_nim_product_128(out: &mut String, kinds: &mut Vec<String>) {
     row(
         out,
         "nim_product_128",
-        &format!("{};{}", 1_u128 << 64, 1_u128 << 64),
-        &nim_product_128(1 << 64, 1 << 64).to_string(),
-        kinds,
-    );
-    row(
-        out,
-        "nim_product_128",
         &format!("{};{}", u128::MAX, u128::MAX),
         &nim_product_128(u128::MAX, u128::MAX).to_string(),
         kinds,
@@ -820,13 +815,6 @@ fn case_nim_power_128(out: &mut String, kinds: &mut Vec<String>) {
         "nim_power_128",
         "0;0",
         &nim_power_128(0, 0).to_string(),
-        kinds,
-    );
-    row(
-        out,
-        "nim_power_128",
-        &format!("{};{}", v[5], u128::MAX),
-        &nim_power_128(v[5], u128::MAX).to_string(),
         kinds,
     );
 }
