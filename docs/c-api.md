@@ -1319,7 +1319,6 @@ exponent zero. `rm_cgt_nim_square(2, &out, NULL)` succeeds with `out = 3`;
 the dyadic `{3, 1}` means `3/2`. There is no rounded ratio input to reject,
 no ratio denominator that can be zero, and no conversion to the range of `float`.
 
-
 | C type | Meaning |
 | ------ | ------- |
 | `uint64_t` | A nimber, a heap size or an index: 0 to 2^64 - 1. |
