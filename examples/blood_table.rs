@@ -681,9 +681,9 @@ fn edge_values() -> Vec<u64> {
     v
 }
 
-/// The first primitive nimber, found by search.
+/// The first primitive nimber from 2^32 on (smaller nimbers lie in proper subfields).
 fn primitive_element() -> u64 {
-    (2_u64..).find(|&a| nim_is_primitive(a)).unwrap_or(2)
+    ((1_u64 << 32)..).find(|&a| nim_is_primitive(a)).unwrap_or(2)
 }
 
 fn case_nim_sqrt(out: &mut String, kinds: &mut Vec<String>) {
