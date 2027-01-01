@@ -1,7 +1,7 @@
 namespace ricemath_cgt
 
 // The error that `octal_grundy`, `octal_period` and `hex_grundy` give for a code; the three must agree.
-fn octal_error(code: str) -> Error {
+priv fn octal_error(code: str) -> Error {
     let out: Vec<u32> = Vec.new()
     for _ in 0..8 { out.push(4294967295u32) }
     let first = match try octal_grundy(code, mut out) {
@@ -24,7 +24,7 @@ fn octal_error(code: str) -> Error {
     first
 }
 
-fn zeros(n: u64) -> Vec<u32> {
+priv fn zeros(n: u64) -> Vec<u32> {
     let out: Vec<u32> = Vec.new()
     for _ in 0..n { out.push(0u32) }
     out

@@ -1,12 +1,12 @@
 namespace ricemath_cgt
 
-fn stalk(n: u32) -> Vec<u32> {
+priv fn stalk(n: u32) -> Vec<u32> {
     let p: Vec<u32> = Vec.new()
     for i in 0..n { p.push(i) }
     p
 }
 
-fn colours(n: u64, blue_first: bool, rest_blue: bool) -> Vec<bool> {
+priv fn colours(n: u64, blue_first: bool, rest_blue: bool) -> Vec<bool> {
     let v: Vec<bool> = Vec.new()
     for i in 0..n { v.push(if i == 0 { blue_first } else { rest_blue }) }
     v
