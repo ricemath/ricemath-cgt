@@ -86,3 +86,18 @@ test "wide xor works on both words" {
     assert wide_xor(top, top) == w(0, 0)
     assert wide_xor(top, w(0, 0)) == top
 }
+
+test "wide shifts cross the word boundary" {
+    assert wide_shl(w(0, 1), 0) == w(0, 1)
+    assert wide_shl(w(0, 1), 63) == w(0, 9223372036854775808)
+    assert wide_shl(w(0, 1), 64) == w(1, 0)
+    assert wide_shl(w(0, 3), 127) == w(9223372036854775808, 0)
+    assert wide_shl(w(0, std.u64.MAX), 4) == w(15, std.u64.MAX - 15)
+    assert wide_shl(w(0, 1), 128) == w(0, 0)
+    assert wide_shr(w(1, 0), 1) == w(0, 9223372036854775808)
+    assert wide_shr(w(1, 0), 64) == w(0, 1)
+    assert wide_shr(w(std.u64.MAX, std.u64.MAX), 127) == w(0, 1)
+    assert wide_shr(w(std.u64.MAX, std.u64.MAX), 4) == w(1152921504606846975, std.u64.MAX)
+    assert wide_shr(w(5, 5), 128) == w(0, 0)
+    assert wide_shr(w(5, 5), 0) == w(5, 5)
+}

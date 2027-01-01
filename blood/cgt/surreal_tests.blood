@@ -1,0 +1,150 @@
+namespace ricemath_cgt
+
+fn d(num: i64, exp: u32) -> Dyadic fails { Error } {
+    dyadic(num, exp)?
+}
+
+fn signs_of(x: Dyadic, size: u64) -> Vec<i8> fails { Error } {
+    let out: Vec<i8> = Vec.new()
+    for _ in 0..size { out.push(0i8) }
+    let n = sign_expansion(x, mut out)?
+    let r: Vec<i8> = Vec.new()
+    for i in 0..n { r.push(out[i]) }
+    r
+}
+
+test "dyadic is reduced and printed" {
+    assert d(12, 3)? == d(3, 1)?
+    assert d(0, 9)? == d(0, 0)?
+    assert d(-8, 2)? == d(-2, 0)?
+    assert dyadic_text(d(3, 2)?) == "3/4"
+    assert dyadic_text(d(-39, 3)?) == "-39/8"
+    assert dyadic_text(d(-2, 0)?) == "-2"
+    assert dyadic_text(d(1, 62)?) == "1/4611686018427387904"
+    assert dyadic_text(d(std.i64.MIN, 0)?) == "-9223372036854775808"
+}
+
+test "dyadic exponent above 62 is an error" {
+    let r = try dyadic(1, 63)
+    assert r == Result.Err(Error.InvalidInput { name: "exp", reason: "the denominator in lowest terms is above 2^62" })
+    assert d(2, 63)? == d(1, 62)?
+}
+
+test "birthday cases" {
+    assert birthday(d(0, 0)?) == 0
+    assert birthday(d(3, 2)?) == 3
+    assert birthday(d(-9, 0)?) == 9
+    assert birthday(d(1, 1)?) == 2
+    assert birthday(d(-39, 3)?) == 8
+    assert birthday(d(std.i64.MIN, 0)?) == 9223372036854775808
+    assert birthday(d(1, 62)?) == 63
+}
+
+test "simplest_between normal cases" {
+    assert simplest_between(.None, .None)? == d(0, 0)?
+    assert simplest_between(.Some(d(5, 4)?), .Some(d(1, 1)?))? == d(3, 3)?
+    assert simplest_between(.Some(d(-1, 0)?), .Some(d(1, 0)?))? == d(0, 0)?
+    assert simplest_between(.Some(d(0, 0)?), .None)? == d(1, 0)?
+    assert simplest_between(.Some(d(5, 1)?), .None)? == d(3, 0)?
+    assert simplest_between(.None, .Some(d(0, 0)?))? == d(-1, 0)?
+    assert simplest_between(.None, .Some(d(-5, 1)?))? == d(-3, 0)?
+    assert simplest_between(.Some(d(1, 0)?), .Some(d(3, 0)?))? == d(2, 0)?
+    assert simplest_between(.Some(d(2, 0)?), .Some(d(7, 1)?))? == d(5, 1)?
+    assert simplest_between(.Some(d(-7, 1)?), .Some(d(-2, 0)?))? == d(-5, 1)?
+    assert simplest_between(.Some(d(1, 2)?), .Some(d(1, 1)?))? == d(3, 3)?
+}
+
+test "simplest_between errors" {
+    let r = try simplest_between(.Some(d(1, 0)?), .Some(d(1, 0)?))
+    assert r == Result.Err(Error.InvalidInput { name: "hi", reason: "must be above lo" })
+    let s = try simplest_between(.Some(d(2, 0)?), .Some(d(1, 0)?))
+    assert s == Result.Err(Error.InvalidInput { name: "hi", reason: "must be above lo" })
+    let top = try simplest_between(.Some(d(std.i64.MAX, 0)?), .None)
+    assert top == Result.Err(overflow())
+    let low = try simplest_between(.None, .Some(d(std.i64.MIN, 0)?))
+    assert low == Result.Err(overflow())
+    let deep = try simplest_between(.Some(d(1, 62)?), .Some(d(3, 62)?))
+    assert deep == Result.Ok(d(1, 61)?)
+    let none = try simplest_between(.Some(d(1, 62)?), .Some(d(2, 62)?))
+    assert none == Result.Err(overflow())
+}
+
+test "sign_expansion cases" {
+    assert signs_of(d(0, 0)?, 0)? == []
+    assert signs_of(d(3, 2)?, 4)? == [1, -1, 1]
+    assert signs_of(d(-3, 2)?, 3)? == [-1, 1, -1]
+    assert signs_of(d(3, 0)?, 3)? == [1, 1, 1]
+    assert signs_of(d(-2, 0)?, 5)? == [-1, -1]
+    assert signs_of(d(1, 1)?, 2)? == [1, -1]
+    assert signs_of(d(-39, 3)?, 8)? == [-1, -1, -1, -1, -1, 1, -1, -1]
+}
+
+test "sign_expansion short output is an error" {
+    let r = try signs_of(d(3, 2)?, 2)
+    assert r == Result.Err(Error.InvalidInput { name: "out", reason: "shorter than the birthday of x" })
+    let z = try signs_of(d(-9, 0)?, 8)
+    assert z == Result.Err(Error.InvalidInput { name: "out", reason: "shorter than the birthday of x" })
+}
+
+test "from_sign_expansion cases" {
+    assert from_sign_expansion([])? == d(0, 0)?
+    assert from_sign_expansion([1, -1, 1])? == d(3, 2)?
+    assert from_sign_expansion([-1, -1, -1])? == d(-3, 0)?
+    assert from_sign_expansion([1, 1])? == d(2, 0)?
+    assert from_sign_expansion([1, -1])? == d(1, 1)?
+    assert from_sign_expansion([-1, -1, -1, -1, -1, 1, -1, -1])? == d(-39, 3)?
+}
+
+test "from_sign_expansion errors" {
+    let r = try from_sign_expansion([1, 0, 1])
+    assert r == Result.Err(Error.InvalidInput { name: "signs", reason: "each entry must be +1 or -1" })
+    let s = try from_sign_expansion([2])
+    assert s == Result.Err(Error.InvalidInput { name: "signs", reason: "each entry must be +1 or -1" })
+    // A path of 64 steps in one direction leaves the i64 range only after 2^63 steps, but a
+    // path with 63 halvings reaches exponent 63.
+    let deep: Vec<i8> = Vec.new()
+    deep.push(1i8)
+    for _ in 0..63 { deep.push(-1i8) }
+    let t = try from_sign_expansion(deep)
+    assert t == Result.Err(overflow())
+}
+
+test "from_sign_expansion inverts sign_expansion" {
+    let xs: Vec<Dyadic> = Vec.new()
+    xs.push(d(0, 0)?)
+    xs.push(d(7, 0)?)
+    xs.push(d(-7, 3)?)
+    xs.push(d(123, 5)?)
+    xs.push(d(-1, 10)?)
+    xs.push(d(1, 20)?)
+    for x in xs {
+        let s = signs_of(x, birthday(x))?
+        assert from_sign_expansion(s)? == x
+    }
+}
+
+test "canonical_options cases" {
+    assert canonical_options(d(0, 0)?) == (Option.None, Option.None)
+    assert canonical_options(d(3, 0)?) == (Option.Some(d(2, 0)?), Option.None)
+    assert canonical_options(d(-3, 0)?) == (Option.None, Option.Some(d(-2, 0)?))
+    assert canonical_options(d(3, 2)?) == (Option.Some(d(1, 1)?), Option.Some(d(1, 0)?))
+    assert canonical_options(d(1, 1)?) == (Option.Some(d(0, 0)?), Option.Some(d(1, 0)?))
+    assert canonical_options(d(-39, 3)?) == (Option.Some(d(-5, 0)?), Option.Some(d(-19, 2)?))
+    assert canonical_options(d(std.i64.MAX, 0)?) == (Option.Some(d(std.i64.MAX - 1, 0)?), Option.None)
+    assert canonical_options(d(std.i64.MIN, 0)?) == (Option.None, Option.Some(d(std.i64.MIN + 1, 0)?))
+}
+
+test "dyadic arithmetic at the largest values" {
+    let top = d(std.i64.MAX, 0)?
+    assert dy_add(top, d(1, 0)?) == Option.None
+    assert dy_sub(d(std.i64.MIN, 0)?, d(1, 0)?) == Option.None
+    assert dy_add(d(std.i64.MAX, 1)?, d(std.i64.MAX, 1)?) == Option.Some(top)
+    assert dy_half(d(1, 62)?) == Option.None
+    assert dy_half(d(2, 0)?) == Option.Some(d(1, 0)?)
+    assert dy_lt(d(-1, 62)?, d(1, 62)?)
+    assert !dy_lt(d(1, 0)?, d(1, 0)?)
+    assert dy_lt(d(std.i64.MIN, 0)?, d(std.i64.MAX, 0)?)
+    assert dy_floor(d(-1, 1)?) == -1
+    assert dy_floor(d(std.i64.MIN, 0)?) == std.i64.MIN
+    assert dy_floor(d(3, 1)?) == 1
+}
