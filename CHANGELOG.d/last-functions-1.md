@@ -1,0 +1,1 @@
+- Add the COBOL version call copybook and the zero-argument Excel XLL `CGT.VERSION()` function, with version checks and binding documentation.

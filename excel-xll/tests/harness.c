@@ -46,6 +46,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
             Row *row = &rows[i];
             if (!same_text(args[1], row->procedure)) { continue; }
             CHECK(++row->seen == 1); CHECK(same_text(args[2], row->type)); CHECK(same_text(args[3], row->name));
+            if (wcscmp(row->type, TYPE_ZERO) == 0) { CHECK(same_text(args[4], L"")); }
             CHECK(same_text(args[6], L"ricemath cgt")); CHECK(same_text(args[9], row->help)); ++matched;
         }
         CHECK(matched == 1); ++registrations; result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
@@ -182,7 +183,7 @@ int main(int argc, char **argv) {
     if (library == NULL) { fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 2; }
     union { FARPROC address; AutoFunction call; SliceUdf slice; TwoUdf two; InfoFunction info; } entry;
     entry.address = symbol(library, "xlAutoOpen"); if (entry.address == NULL) { return 2; }
-    CHECK(entry.call() == 1); CHECK(registrations == 36); CHECK(frees == 1);
+    CHECK(entry.call() == 1); CHECK(registrations == 37); CHECK(frees == 1);
     XLOPER12 cells[3] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
     XLOPER12 input = {.val.array = {cells, 1, 3}, .xltype = xltypeMulti};
     const uint8_t blue[] = {1, 0, 1}; const uint32_t parent[] = {0, 0, 1}; const uint32_t edges[] = {1, 0};

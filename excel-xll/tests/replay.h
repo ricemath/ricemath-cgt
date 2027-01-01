@@ -12,6 +12,11 @@ int xll_replay(HMODULE library, const char *path);
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include "ricemath_cgt.h"
+typedef XLOPER12 *(*ZeroUdf)(void);
 typedef XLOPER12 *(*OneUdf)(XLOPER12 *);
 typedef XLOPER12 *(*TwoUdf)(XLOPER12 *, XLOPER12 *);
 typedef XLOPER12 *(*CountUdf)(XLOPER12 *, double);
@@ -108,6 +113,20 @@ static int replay_row(HMODULE library, char **fields) {
     const int32_t status = (int32_t)strtol(fields[6], NULL, 10);
     const int same = compare_result(result, id, status, expected, ne); if (same && status == 0) { ++valid_rows[index]; } return same;
 }
+/* Given the C version, when the zero-argument UDF runs twice, then its text matches. */
+static int replay_version(HMODULE library) {
+    union { FARPROC address; ZeroUdf call; } entry = {.address = GetProcAddress(library, "xll_version")};
+    wchar_t expected[256] = {0};
+    const int length = MultiByteToWideChar(CP_UTF8, 0, rm_cgt_version(), -1, expected, 256);
+    const size_t index = row_index("version");
+    if (entry.address == NULL || length <= 1 || index == UDF_COUNT) { return 0; }
+    for (unsigned i = 0; i < 2; ++i) {
+        const XLOPER12 *result = entry.call();
+        if (result == NULL || result->xltype != xltypeStr || result->val.str == NULL ||
+            result->val.str[0] != length - 1 || wmemcmp(result->val.str + 1, expected, (size_t)(length - 1)) != 0) { return 0; }
+    }
+    ++valid_rows[index]; return 1;
+}
 static int replay(HMODULE library, const char *path) {
     FILE *stream = fopen(path, "r"); if (stream == NULL) { fprintf(stderr, "missing results: %s\n", path); return 1; }
     static char line[300000]; unsigned rows = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0; int ended = 0;
@@ -120,6 +139,7 @@ static int replay(HMODULE library, const char *path) {
         if (!same && ++differences <= 10) { fprintf(stderr, "replay difference at row %u\n", rows); }
     }
     (void)fclose(stream);
+    if (!replay_version(library)) { fprintf(stderr, "version replay differs\n"); ++differences; }
     for (size_t i = 0; i < UDF_COUNT; ++i) { if (valid_rows[i] == 0) { fprintf(stderr, "no valid replay: %s\n", required[i]); ++differences; } }
     printf("XLL replay: %u rows, %u skipped, %u differences\n", rows, skipped, differences);
     return differences != 0 || !ended || rows != end_count; }
