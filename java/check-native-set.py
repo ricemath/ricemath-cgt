@@ -7,6 +7,7 @@ EXPECTED = {
     "macos-x86_64/libricemath_cgt_capi.dylib",
     "macos-aarch64/libricemath_cgt_capi.dylib",
     "windows-x86_64/ricemath_cgt_capi.dll",
+    "windows-aarch64/ricemath_cgt_capi.dll",
 }
 root = Path("java/src/main/resources/native")
 actual = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
@@ -16,4 +17,4 @@ if actual != EXPECTED:
 if any((root / name).stat().st_size == 0 for name in EXPECTED):
     message = "Empty native library resource"
     raise SystemExit(message)
-print("Maven native resources: all five platforms present")
+print("Maven native resources: all six platforms present")
