@@ -45,6 +45,15 @@ fn c_number_forms_cover_the_index_and_reject_missing_forms() {
         "an enabled form must not be silently omitted"
     );
     fs::write(root.join("docs/number-forms.tsv"), &index).unwrap();
+    let header = root.join("capi/include/ricemath_cgt.h");
+    let original = fs::read_to_string(&header).unwrap();
+    fs::write(
+        &header,
+        format!("{original}\nint rm_cgt_birthday_ratio(void);\n"),
+    )
+    .unwrap();
+    assert!(!check(&root), "a disabled form must not be exported");
+    fs::write(&header, original).unwrap();
     fs::write(root.join("docs/c-number-forms.tsv"), "stale\n").unwrap();
     assert!(!check(&root), "a stale C coverage report must fail");
 }

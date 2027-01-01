@@ -66,6 +66,10 @@ def generated(root: Path) -> dict[str, str]:
         if any(row[form] != "-" for form in FORMS):
             msg = f"{name}: implement and test the requested C number forms before enabling them"
             raise ValueError(msg)
+        for suffix in ("f32", "ratio", "i64", "u"):
+            if f"rm_cgt_{name}_{suffix}" in exports:
+                msg = f"{name}_{suffix}: C exports a form disabled by the index"
+                raise ValueError(msg)
         reason = row["reason"].strip()
         if not reason or reason == "?":
             msg = f"{name}: an unavailable form needs a reason"
