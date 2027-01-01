@@ -3,6 +3,7 @@ require_tool blood
 node tools/blood_gate_test.mjs
 blood_tests=$(python3 -I tools/check_blood.py)
 python3 -I tools/check_blood.py --prepare
+export CARGO_BUILD_JOBS=2
 cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
 blood_root="$PWD/target/blood"
 run_blood() {

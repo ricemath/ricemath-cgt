@@ -77,21 +77,9 @@ def tokens(text: str) -> list[str]:
     return [t for t in TOKEN.findall(uncomment(text)) if t != ","]
 
 
-def native(root: Path) -> int:
-    """Check every source and manifest; return the positive number of declared tests."""
+def source_tests(root: Path) -> int:
+    """Check source isolation and count declarations without comments or strings."""
     tree = root / "blood"
-    version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
-    declarations = {
-        "blood/workspace.blood": 'Workspace { members: ["cgt", "check"], toolchain: "0.0.25" }',
-        "blood/cgt/package.blood": f'Package {{ name: "ricemath_cgt", version: "{version}", caps: [] }}',
-        "blood/check/package.blood": 'Package { name: "check" entry: "check.main" '
-        'deps: [Dep { name: "ricemath_cgt" }] caps: [.Env, .Fs, .Stdio] }',
-    }
-    for name, expected in declarations.items():
-        path = root / name
-        if not path.is_file() or tokens(path.read_text()) != tokens(expected):
-            msg = f"{name}: expected {expected}"
-            raise ValueError(msg)
     count = 0
     for path in sorted(tree.rglob("*.blood")):
         if ".blood" in path.relative_to(tree).parts:
@@ -111,6 +99,27 @@ def native(root: Path) -> int:
                 msg = f"{name}: non-test std.sys access"
                 raise ValueError(msg)
         count += len(re.findall(r'^\s*test\s+""', code, re.MULTILINE))
+    return count
+
+
+def native(root: Path) -> int:
+    """Check every source and manifest; return the positive number of declared tests."""
+    tree = root / "blood"
+    version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
+    declarations = {
+        "blood/workspace.blood": 'Workspace { members: ["cgt", "check"], toolchain: "0.0.25" }',
+        "blood/cgt/package.blood": (
+            f'Package {{ name: "ricemath_cgt", version: "{version}", caps: [] }}'
+        ),
+        "blood/check/package.blood": 'Package { name: "check" entry: "check.main" '
+        'deps: [Dep { name: "ricemath_cgt" }] caps: [.Env, .Fs, .Stdio] }',
+    }
+    for name, expected in declarations.items():
+        path = root / name
+        if not path.is_file() or tokens(path.read_text()) != tokens(expected):
+            msg = f"{name}: expected {expected}"
+            raise ValueError(msg)
+    count = source_tests(root)
     if count == 0:
         msg = "blood/: no declared tests"
         raise ValueError(msg)
@@ -132,7 +141,7 @@ def native(root: Path) -> int:
     if (
         not text.startswith("# Blood compiler faults")
         or "<!-- user-page -->" in text
-        or len(text.split("\n\n")[1].splitlines()) < 2
+        or len(text.partition("\n\n")[2].split("\n\n", 1)[0].splitlines()) < 2
         or any(part not in text for part in outline)
     ):
         msg = "blood/COMPILER-BUGS.md: missing purpose or fault outline"
