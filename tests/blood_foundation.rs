@@ -62,7 +62,7 @@ fn native_isolation() {
         "erfc",
     ];
     let files = all_blood();
-    assert!(!files.is_empty());
+    assert!(files.len() > 5);
     for path in files {
         let text = fs::read_to_string(&path).unwrap_or_default();
         let name = path.display().to_string();
