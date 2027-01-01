@@ -6,6 +6,38 @@ import { spawnSync } from 'node:child_process';
 const workflow = readFileSync('.github/workflows/maven.yml', 'utf8');
 const cRelease = readFileSync('.github/workflows/c-release.yml', 'utf8');
 
+function assertNativeResourceSet(source, expected) {
+  const matrix = source.match(/matrix: &platforms\n([\s\S]*?)\n    runs-on:/);
+  assert.ok(matrix, 'Missing native platforms matrix');
+  const entries = matrix[1].split(/^\s+- target:/m).slice(1);
+  assert.ok(entries.length > 0, 'Empty native platforms matrix');
+  const resources = entries.map((entry) => {
+    const platform = entry.match(/^\s+platform: ([\w-]+)\s*$/m);
+    const library = entry.match(/^\s+library: ([\w.-]+)\s*$/m);
+    assert.ok(platform && library, 'Matrix entry needs platform and library');
+    return `${platform[1]}/${library[1]}`;
+  });
+  assert.deepEqual([...new Set(resources)].sort(), [...new Set(expected)].sort());
+}
+
+test('Maven native resource set matches the platforms matrix', () => {
+  const program = `
+import ast
+import json
+from pathlib import Path
+tree = ast.parse(Path("java/check-native-set.py").read_text())
+assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+               and any(isinstance(target, ast.Name) and target.id == "EXPECTED"
+                       for target in node.targets)]
+assert len(assignments) == 1
+print(json.dumps(sorted(ast.literal_eval(assignments[0].value))))
+`;
+  const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assertNativeResourceSet(workflow, JSON.parse(result.stdout));
+});
+
 test('Maven publication requires a v tag and the protected environment', () => {
   assert.match(workflow, /tags: \['v\*'\]/);
   assert.match(workflow, /workflow_dispatch:/);
@@ -102,6 +134,7 @@ with tempfile.TemporaryDirectory() as temporary:
         "macos-x86_64/libricemath_cgt_capi.dylib",
         "macos-aarch64/libricemath_cgt_capi.dylib",
         "windows-x86_64/ricemath_cgt_capi.dll",
+        "windows-aarch64/ricemath_cgt_capi.dll",
     ]
     if mode == "missing":
         names.pop()
@@ -116,6 +149,6 @@ with tempfile.TemporaryDirectory() as temporary:
     const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
     assert.ifError(result.error);
     assert.equal(result.status, mode === 'complete' ? 0 : 1, result.stdout + result.stderr);
-    assert.match(result.stdout + result.stderr, mode === 'complete' ? /all five platforms/ : /mismatch|Empty/);
+    assert.match(result.stdout + result.stderr, mode === 'complete' ? /all six platforms/ : /mismatch|Empty/);
   });
 }

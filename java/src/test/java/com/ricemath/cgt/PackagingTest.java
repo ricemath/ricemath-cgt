@@ -42,6 +42,8 @@ public final class PackagingTest {
         BindingTest.check(NativePlatform.name("Linux", "amd64").equals("linux-x86_64"), "Linux alias");
         BindingTest.check(NativePlatform.name("Mac OS X", "arm64").equals("macos-aarch64"), "Mac alias");
         BindingTest.check(NativePlatform.name("Windows 11", "x86_64").equals("windows-x86_64"), "Windows alias");
+        BindingTest.check(NativePlatform.name("Windows 11", "aarch64").equals("windows-aarch64"), "Windows ARM");
+        BindingTest.check(NativePlatform.name("Windows 11", "arm64").equals("windows-aarch64"), "Windows ARM alias");
         BindingTest.check(NativePlatform.name("Linux", "aarch64").equals("linux-aarch64"), "ARM alias");
         BindingTest.check(NativePlatform.name("Darwin", "amd64").equals("macos-x86_64"), "Darwin alias");
         System.out.println("Java Maven metadata and platform aliases: PASS");
