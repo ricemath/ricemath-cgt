@@ -13,8 +13,8 @@ use std::path::Path;
 fn exact_game_functions_have_complete_number_form_lists() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lists = root.join("docs/number-forms");
-    if !lists.is_dir() {
-        eprintln!("SKIPPED: docs/number-forms/ is absent from the crate package");
+    if !root.join("tools").is_dir() {
+        eprintln!("SKIPPED: tools/ is absent from the crate package");
         return;
     }
     for module in [
