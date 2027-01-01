@@ -1104,7 +1104,25 @@ A panic in the module traps as a `WebAssembly.RuntimeError`, not as a `CgtError`
 - `GameTree`: `{ number: DyadicInput }` for a number, or `{ left?: GameTree[], right?: GameTree[] }` for a game with options.
 - A `number` for an index, a length or a count is a plain integer.
 
-The name `f64` means the slots of the module interface. It does not mean approximate arithmetic. There is no single-precision (`f32`) form of any function. Results are exact integers, nimbers and dyadic numbers. Keep them as `bigint` or dyadic objects. `Math.fround` can lose integer bits.
+The name `f64` means the slots of the module interface. It does not mean approximate arithmetic. Results are exact integers, nimbers and dyadic numbers. Keep them as `bigint` or dyadic objects. `Math.fround` can lose integer bits.
+
+All functions use only their existing exact forms. The shared [number-form list](https://github.com/ricemath/ricemath-cgt/blob/main/docs/number-forms.tsv) marks every added form with `-`: there are no `nameF32`, `nameRatio` or separate integer wrappers. These games use whole counts, nimbers and exact dyadic values, not approximate or measured real parameters. This also applies to functions that take lists, graphs or game trees. A fraction uses `{ numerator, exponent }` with a power-of-two denominator; `{ num, den }` is not an input form.
+
+For example, after `const { f64 } = await load()`, whole numbers and dyadic values stay exact:
+
+```js
+console.log(f64.nimProduct(2, 3));
+console.log(f64.nimProduct(9007199254740993n, 1n));
+console.log(f64.fromSignExpansion([1, -1]));
+```
+
+```text
+1n
+9007199254740993n
+{ numerator: 1n, exponent: 1 }
+```
+
+Use `bigint` for a whole number above `Number.MAX_SAFE_INTEGER` (2^53 - 1). For a `U64` input, an unsafe `number`, a fraction object (including one with denominator 0), or a number above the range of `f32` gives `CgtError` with code `bad_call`. An integer supplied as `bigint` can exceed the range of `f32` and still be exact if it fits the input type. No rounded ratio form exists.
 
 ## Accuracy
 

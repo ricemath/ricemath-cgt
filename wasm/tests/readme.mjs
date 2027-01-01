@@ -156,5 +156,5 @@ test('Given exact inputs, When unsafe numbers or ratio objects arrive, Then they
   for (const input of [Number(large), { num: large, den: 1n }, { num: 1n, den: 0n }, 2 ** 128]) {
     assert.throws(() => f64.nimProduct(input, 1n), (e) => e instanceof CgtError && e.code === 'bad_call');
   }
-  assert.equal(f64.nimProduct128(1n << 128n - 1n, 1n), 1n << 128n - 1n, 'large exact integers are not f32 values');
+  assert.equal(f64.nimProduct128(1n << 127n, 1n), 1n << 127n, 'large exact integers are not f32 values');
 });
