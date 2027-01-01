@@ -103,3 +103,58 @@ test('each function example runs on the built module and prints the text block a
     assert.equal(out.join('\n'), expected, code);
   }
 });
+
+// The exact-only binding must be revisited when the shared index enables a form.
+test('Given the number-form index, When coverage runs, Then every disabled form has a page reason', async () => {
+  const index = readFileSync(join(root, 'docs', 'number-forms.tsv'), 'utf8').trimEnd().split('\n');
+  const columns = index.shift().split('\t');
+  const forms = ['f64', 'f32', 'uncertain', 'ratio', 'integer'];
+  for (const form of forms) assert.ok(columns.includes(form), `index column ${form}`);
+  const { load } = await import(new URL('../js/cgt.js', import.meta.url));
+  const { f64, functionNames } = await load(readFileSync(join(root, 'target', 'wasm', 'ricemath_cgt_wasm.wasm')));
+  const indexed = [];
+  for (const line of index) {
+    const row = line.split('\t');
+    assert.equal(row.length, columns.length, 'complete index row');
+    const name = row[columns.indexOf('function')];
+    indexed.push(name);
+    const member = name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+    assert.equal(typeof f64[member], 'function', `plain JavaScript function ${name}`);
+    for (const form of forms) {
+      assert.equal(row[columns.indexOf(form)], '-', `${name}: ${form} now needs JavaScript support or a documented technical exception`);
+    }
+    assert.ok(row[columns.indexOf('reason')].trim(), `${name} has a technical reason`);
+    assert.equal(`${member}F32` in f64, false, `${name}: disabled F32`);
+    assert.equal(`${member}Ratio` in f64, false, `${name}: disabled Ratio`);
+  }
+  assert.deepEqual(indexed.sort(), [...functionNames].sort(), 'index covers every module function');
+  const section = readme.split('\n## Number types\n')[1]?.split('\n## Accuracy\n')[0];
+  assert.ok(section, 'Number types section');
+  assert.match(section, /All functions use only their existing exact forms/);
+  assert.match(section, /no `nameF32`, `nameRatio` or separate integer wrappers/);
+  assert.match(section, /docs\/number-forms\.tsv/);
+});
+
+test('Given the Number types example, When it runs, Then its exact outputs match the page', async () => {
+  const section = readme.split('\n## Number types\n')[1].split('\n## Accuracy\n')[0];
+  const pairs = [...section.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  assert.equal(pairs.length, 1, 'one runnable example with expected output');
+  const { load } = await import(new URL('../js/cgt.js', import.meta.url));
+  const { f64 } = await load(readFileSync(join(root, 'target', 'wasm', 'ricemath_cgt_wasm.wasm')));
+  const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+  const [, code, expected] = pairs[0];
+  const out = [];
+  await new AsyncFunction('f64', 'console', code)(f64, { log: (...a) => out.push(format(...a)) });
+  assert.equal(out.join('\n'), expected);
+});
+
+test('Given exact inputs, When unsafe numbers or ratio objects arrive, Then they cannot silently round', async () => {
+  const { load, CgtError } = await import(new URL('../js/cgt.js', import.meta.url));
+  const { f64 } = await load(readFileSync(join(root, 'target', 'wasm', 'ricemath_cgt_wasm.wasm')));
+  const large = (1n << 53n) + 1n;
+  assert.equal(f64.nimProduct(large, 1n), large, 'bigint stays exact above the safe-number limit');
+  for (const input of [Number(large), { num: large, den: 1n }, { num: 1n, den: 0n }, 2 ** 128]) {
+    assert.throws(() => f64.nimProduct(input, 1n), (e) => e instanceof CgtError && e.code === 'bad_call');
+  }
+  assert.equal(f64.nimProduct128(1n << 127n, 1n), 1n << 127n, 'large exact integers are not f32 values');
+});
