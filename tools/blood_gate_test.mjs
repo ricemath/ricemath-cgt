@@ -1,7 +1,7 @@
 // Given isolated inputs, exercise the Blood gate without invoking the compiler.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -86,9 +86,9 @@ test) echo "\${SUMMARY:-picked=35 executed=35 passed=35 failed=0 skipped=0 refus
 lint) : ;;
 build) [[ "$2" == check.main && "$3" == -o ]]; printf '%s' '#!/bin/bash
 if [[ "$1" == *table.tsv ]]; then echo "compared lines: 1"; exit 0; fi
-case "\${REPLAY_MODE:-reject}" in
-accept) exit 0 ;;
-unrelated) echo "unrelated error"; exit 1 ;;
+case "\${REPLAY_MODE:-reject}:$1" in
+*-accept:*\${REPLAY_MODE%-accept}.tsv) exit 0 ;;
+*-unrelated:*\${REPLAY_MODE%-unrelated}.tsv) echo "unrelated error"; exit 1 ;;
 *) echo "ERROR: the Blood functions and the table differ"; exit 1 ;;
 esac
 ' > "$4"; chmod +x "$4" ;;
@@ -102,13 +102,23 @@ esac
     ok(result.status === 0 && /compared lines: 1/.test(result.stdout), `fresh gate ${i}: ${result.stdout}${result.stderr}`);
     writeFileSync(join(gate, 'target/blood/work/stale'), 'stale');
   }
-  for (const mode of ['accept', 'unrelated']) ok(execute({ REPLAY_MODE: mode }).status !== 0, `reject negative replay ${mode}`);
+  for (const mutation of ['removed', 'duplicate', 'bit']) {
+    for (const outcome of ['accept', 'unrelated']) {
+      const mode = `${mutation}-${outcome}`;
+      ok(execute({ REPLAY_MODE: mode }).status !== 0, `reject negative replay ${mode}`);
+    }
+  }
   ok(execute({ SUMMARY: good.replace('executed=35', 'executed=0 cached=35') }).status !== 0, 'gate rejects cached run');
 
   // Given the scope and gate, when inspected, then Blood follows languages and precedes pages.
   const scope = read('tools/gate_scope.py');
   ok(scope.includes('"blood": (r"Blood", ("blood/",), ("blood",)),') , 'Blood scope mapping');
   const gateText = read('tools/gate.sh');
+  const parts = readdirSync(join(repo, 'tools/gate.d')).filter((p) => p.endsWith('.sh')).sort();
+  const titles = [gateText, ...parts.map((p) => read(`tools/gate.d/${p}`))].join('\n');
+  ok((titles.match(/^step "Blood/gm) ?? []).length === 1, 'exactly one Blood step');
+  ok(parts.at(-1) === '80-blood.sh', 'Blood follows the last language part');
+  ok(read('CHANGELOG.d/blood-gate.md').startsWith('- '), 'Blood change-log part');
   ok(gateText.indexOf('for part in tools/gate.d/') > gateText.indexOf('step "Visual Basic'), 'parts follow main language steps');
   ok(gateText.indexOf('for part in tools/gate.d/') < gateText.indexOf('step "User pages:'), 'parts precede pages');
   console.log(`blood gate acceptance: ${assertions} checks passed`);
