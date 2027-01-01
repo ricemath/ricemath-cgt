@@ -268,7 +268,7 @@ def self_test() -> int:
             (["AGENTS.md", "README.md", "docs/guide/x.md"], set()),
             (["docs/perl.md", "README.md"], {"perl"}),
             (["docs/unknown.bin", "mystery.txt"], None),
-            (["excel/a"], {"excel", "wasm"}),
+            (["excel/a"], {"excel", "wasm", "xll"}),
         )
         if kept(files) != want
     ]
