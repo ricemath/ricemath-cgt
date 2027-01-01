@@ -1,0 +1,12 @@
+src/dyadic.rs
+src/error.rs
+src/hackenbush.rs
+src/lib.rs
+src/nim.rs
+src/nimfield.rs
+src/nimpos.rs
+src/octal.rs
+src/subtraction.rs
+src/surreal.rs
+src/thermograph.rs
+src/wythoff.rs
