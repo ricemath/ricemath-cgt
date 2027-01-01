@@ -1,0 +1,1 @@
+- New page `docs/benchmarks.md` says that the library has no plain `f64` function for a table row, so it adds no batch call and no SIMD kernel.
