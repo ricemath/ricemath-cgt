@@ -40,7 +40,10 @@ fn c_number_forms_cover_the_index_and_reject_missing_forms() {
     let enabled = index.replacen("\t-\t-\t-\t-\t-\t", "\t-\trequested_f32\t-\t-\t-\t", 1);
     assert_ne!(index, enabled);
     fs::write(root.join("docs/number-forms.tsv"), enabled).unwrap();
-    assert!(!check(&root), "an enabled form must not be silently omitted");
+    assert!(
+        !check(&root),
+        "an enabled form must not be silently omitted"
+    );
     fs::write(root.join("docs/number-forms.tsv"), &index).unwrap();
     fs::write(root.join("docs/c-number-forms.tsv"), "stale\n").unwrap();
     assert!(!check(&root), "a stale C coverage report must fail");
