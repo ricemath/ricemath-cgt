@@ -49,8 +49,8 @@ test "simplest_between normal cases" {
     assert simplest_between(.None, .Some(d(0, 0)?))? == d(-1, 0)?
     assert simplest_between(.None, .Some(d(-5, 1)?))? == d(-3, 0)?
     assert simplest_between(.Some(d(1, 0)?), .Some(d(3, 0)?))? == d(2, 0)?
-    assert simplest_between(.Some(d(2, 0)?), .Some(d(7, 1)?))? == d(5, 1)?
-    assert simplest_between(.Some(d(-7, 1)?), .Some(d(-2, 0)?))? == d(-5, 1)?
+    assert simplest_between(.Some(d(2, 0)?), .Some(d(5, 1)?))? == d(9, 2)?
+    assert simplest_between(.Some(d(-5, 1)?), .Some(d(-2, 0)?))? == d(-9, 2)?
     assert simplest_between(.Some(d(1, 2)?), .Some(d(1, 1)?))? == d(3, 3)?
 }
 
