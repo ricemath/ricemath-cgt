@@ -8,9 +8,13 @@
 use core::fmt::Write as _;
 use std::io::Write as _;
 
+use ricemath_cgt::nimpos::{
+    lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
+};
 use ricemath_cgt::{
-    Error, is_wythoff_p_position, nim_inverse, nim_power, nim_product, nim_square,
-    subtraction_grundy, subtraction_period, wythoff_pair, wythoff_winning_move,
+    Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position, nim_inverse,
+    nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy, subtraction_period,
+    wythoff_pair, wythoff_winning_move,
 };
 
 fn list(values: &[u32]) -> String {
@@ -255,6 +259,116 @@ fn case_wythoff_winning_move(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+fn heaps_text(h: &[u64]) -> String {
+    if h.is_empty() {
+        return String::from("-");
+    }
+    let parts: Vec<String> = h.iter().map(u64::to_string).collect();
+    parts.join(",")
+}
+
+const HEAP_CASES: &[&[u64]] = &[
+    &[],
+    &[3, 4, 5],
+    &[1, 2, 3],
+    &[1, 2, 4],
+    &[0, 0, 7],
+    &[1, 1, 1],
+    &[1, 1],
+    &[2, 2],
+    &[5, 5],
+    &[3, 4, 7],
+    &[u64::MAX],
+    &[u64::MAX, u64::MAX],
+    &[u64::MAX, 0],
+];
+
+fn move_text(m: Option<(usize, u64)>) -> String {
+    m.map_or_else(|| String::from("none"), |(i, v)| pair(i as u64, v))
+}
+
+fn case_nim_winning_move(out: &mut String, kinds: &mut Vec<String>) {
+    for &h in HEAP_CASES {
+        row(
+            out,
+            "nim_winning_move",
+            &heaps_text(h),
+            &move_text(nim_winning_move(h)),
+            kinds,
+        );
+    }
+}
+
+fn case_misere(out: &mut String, kinds: &mut Vec<String>) {
+    for &h in HEAP_CASES {
+        let r = misere_nim_is_p_position(h).to_string();
+        row(out, "misere_nim_is_p_position", &heaps_text(h), &r, kinds);
+    }
+}
+
+fn case_moore(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&[u64], u32)] = &[
+        (&[1, 1, 1], 2),
+        (&[1, 1], 2),
+        (&[], 1),
+        (&[3, 3], 1),
+        (&[u64::MAX, u64::MAX, u64::MAX], 2),
+        (&[1], 0),
+        (&[5, 6], u32::MAX),
+    ];
+    for &(h, k) in cases {
+        let r = text(moore_nim_is_p_position(h, k));
+        row(
+            out,
+            "moore_nim_is_p_position",
+            &format!("{};{k}", heaps_text(h)),
+            &r,
+            kinds,
+        );
+    }
+}
+
+fn case_staircase(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[&[u64]] = &[
+        &[],
+        &[2, 0, 1],
+        &[5, 9, 5],
+        &[0, 3, 1],
+        &[1, 2, 3, 4, 5],
+        &[0, u64::MAX, 1],
+        &[u64::MAX, 0, 0],
+    ];
+    for &h in cases {
+        row(
+            out,
+            "staircase_nim_winning_move",
+            &heaps_text(h),
+            &move_text(staircase_nim_winning_move(h)),
+            kinds,
+        );
+    }
+}
+
+fn case_lasker_grundy(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[u64] = &[0, 1, 2, 3, 4, 7, 8, u64::MAX - 3, u64::MAX - 1, u64::MAX];
+    for &n in cases {
+        row(
+            out,
+            "lasker_nim_grundy",
+            &n.to_string(),
+            &lasker_nim_grundy(n).to_string(),
+            kinds,
+        );
+    }
+}
+
+fn case_lasker_p(out: &mut String, kinds: &mut Vec<String>) {
+    for &h in HEAP_CASES {
+        let r = lasker_nim_is_p_position(h).to_string();
+        row(out, "lasker_nim_is_p_position", &heaps_text(h), &r, kinds);
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -267,6 +381,12 @@ fn main() {
     case_wythoff_pair(&mut out, &mut kinds);
     case_is_wythoff_p_position(&mut out, &mut kinds);
     case_wythoff_winning_move(&mut out, &mut kinds);
+    case_nim_winning_move(&mut out, &mut kinds);
+    case_misere(&mut out, &mut kinds);
+    case_moore(&mut out, &mut kinds);
+    case_staircase(&mut out, &mut kinds);
+    case_lasker_grundy(&mut out, &mut kinds);
+    case_lasker_p(&mut out, &mut kinds);
     for kind in kinds {
         let name = if kind.starts_with("error:invalid") {
             "InvalidInput"

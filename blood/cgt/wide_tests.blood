@@ -79,3 +79,10 @@ test "wide conversion" {
     assert wide_is_zero(w(0, 0))
     assert !wide_is_zero(w(1, 0))
 }
+
+test "wide xor works on both words" {
+    assert wide_xor(w(1, 2), w(3, 6)) == w(2, 4)
+    let top = w(std.u64.MAX, std.u64.MAX)
+    assert wide_xor(top, top) == w(0, 0)
+    assert wide_xor(top, w(0, 0)) == top
+}

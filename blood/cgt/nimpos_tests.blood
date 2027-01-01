@@ -1,0 +1,58 @@
+namespace ricemath_cgt
+
+test "nim_winning_move normal cases" {
+    assert nim_winning_move([3, 4, 5]) == Option.Some((0, 1))
+    assert nim_winning_move([1, 2, 4]) == Option.Some((2, 3))
+    assert nim_winning_move([1, 2, 3]) == Option.None
+    assert nim_winning_move([]) == Option.None
+    assert nim_winning_move([0, 0, 7]) == Option.Some((2, 0))
+}
+
+test "misere_nim_is_p_position cases" {
+    assert misere_nim_is_p_position([1, 1, 1])
+    assert !misere_nim_is_p_position([1, 1])
+    assert !misere_nim_is_p_position([])
+    assert misere_nim_is_p_position([2, 2])
+    assert !misere_nim_is_p_position([1, 2])
+    assert misere_nim_is_p_position([1])
+}
+
+test "moore_nim_is_p_position cases" {
+    assert moore_nim_is_p_position([1, 1, 1], 2)?
+    assert !(moore_nim_is_p_position([1, 1], 2)?)
+    assert moore_nim_is_p_position([], 1)?
+    assert moore_nim_is_p_position([3, 3], 1)?
+    assert moore_nim_is_p_position([std.u64.MAX, std.u64.MAX, std.u64.MAX], 2)?
+}
+
+test "moore_nim_is_p_position k zero is an error" {
+    let r = try moore_nim_is_p_position([1], 0)
+    assert r == Result.Err(Error.InvalidInput { name: "k", reason: "k must be at least 1" })
+}
+
+test "staircase_nim_winning_move cases" {
+    assert staircase_nim_winning_move([2, 0, 1]) == Option.Some((0, 1))
+    assert staircase_nim_winning_move([]) == Option.None
+    assert staircase_nim_winning_move([5, 9, 5]) == Option.None
+    assert staircase_nim_winning_move([0, 3, 1]) == Option.Some((1, 1))
+}
+
+test "lasker_nim_grundy cases" {
+    assert lasker_nim_grundy(0) == 0
+    assert lasker_nim_grundy(1) == 1
+    assert lasker_nim_grundy(2) == 2
+    assert lasker_nim_grundy(3) == 4
+    assert lasker_nim_grundy(4) == 3
+    assert lasker_nim_grundy(std.u64.MAX) == std.u64.MAX
+    assert lasker_nim_grundy(std.u64.MAX - 1) == std.u64.MAX - 1
+}
+
+test "lasker_nim_is_p_position cases" {
+    assert lasker_nim_is_p_position([5, 5])
+    assert lasker_nim_is_p_position([])
+    assert !lasker_nim_is_p_position([1])
+    assert lasker_nim_is_p_position([3, 4, 7])
+    assert !lasker_nim_is_p_position([std.u64.MAX])
+    assert lasker_nim_is_p_position([std.u64.MAX, std.u64.MAX])
+    assert !lasker_nim_is_p_position([std.u64.MAX, 0])
+}

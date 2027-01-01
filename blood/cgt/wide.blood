@@ -121,3 +121,8 @@ priv fn wide_divrem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
 priv fn wide_to_u64(a: Wide) -> Option<u64> {
     if a.hi != 0 { .None } else { .Some(a.lo) }
 }
+
+// a ^ b, the bitwise exclusive or of the two words.
+priv fn wide_xor(a: Wide, b: Wide) -> Wide {
+    Wide { hi: a.hi ^ b.hi, lo: a.lo ^ b.lo }
+}

@@ -1,0 +1,95 @@
+namespace ricemath_cgt
+
+// The nim sum (xor) of the heaps.
+priv fn nim_sum(heaps: [u64]) -> u64 {
+    let s: u64 = 0
+    for h in heaps { s = s ^ h }
+    s
+}
+
+/// Tells you which heap to reduce, and to what size, so that you win at nim.
+/// The first index `i` with `heaps[i] ^ s < heaps[i]`, and the new size; None when `s = 0`.
+pub fn nim_winning_move(heaps: [u64]) -> Option<(u64, u64)> {
+    let s = nim_sum(heaps)
+    let i: u64 = 0
+    for h in heaps {
+        if (h ^ s) < h { return .Some((i, h ^ s)) }
+        i = i + 1
+    }
+    .None
+}
+
+/// Whether the position is a P-position of misere nim, by Bouton's rule.
+pub fn misere_nim_is_p_position(heaps: [u64]) -> bool {
+    let s = nim_sum(heaps)
+    let small = true
+    for h in heaps { if h > 1 { small = false } }
+    if small { s == 1 } else { s == 0 }
+}
+
+/// Whether the position is a P-position of Moore's `Nim_k`.
+///
+/// Errors: `Error.InvalidInput` named `k` when `k` is 0.
+pub fn moore_nim_is_p_position(heaps: [u64], k: u32) -> bool fails { Error } {
+    if k == 0 {
+        fail invalid("k", "k must be at least 1")
+    }
+    let modulus = k.to_u64() + 1
+    for b in 0..64 {
+        let count: u64 = 0
+        for h in heaps { count = count + ((h >> b) & 1) }
+        if count % modulus != 0 { return false }
+    }
+    true
+}
+
+/// A winning move of staircase nim: the index of the step and the number of coins moved.
+pub fn staircase_nim_winning_move(coins: [u64]) -> Option<(u64, u64)> {
+    // Only the coins on odd steps (even indexes) form the nim heaps.
+    let s: u64 = 0
+    let j: u64 = 0
+    for c in coins {
+        if j % 2 == 0 { s = s ^ c }
+        j = j + 1
+    }
+    if s == 0 { return .None }
+    let i: u64 = 0
+    for c in coins {
+        if i % 2 == 0 {
+            let t = c ^ s
+            if t < c { return .Some((i, c - t)) }
+        } else {
+            // Moving coins down raises the heap below.
+            let prev = coins[i - 1]
+            let t = prev ^ s
+            if t > prev && t - prev <= c { return .Some((i, t - prev)) }
+        }
+        i = i + 1
+    }
+    .None
+}
+
+// The Grundy value of a heap of Lasker's nim, in two words.
+priv fn lasker_value(n: u64) -> Wide {
+    let w = wide_from(n)
+    let r = n % 4
+    if r == 3 {
+        return wide_add(w, wide_from(1)).unwrap_or(w)
+    }
+    if r == 0 && n > 0 {
+        return wide_sub(w, wide_from(1)).unwrap_or(w)
+    }
+    w
+}
+
+/// The Grundy value of a heap of Lasker's nim; the value 2^64 of `u64::MAX` gives `u64::MAX`.
+pub fn lasker_nim_grundy(n: u64) -> u64 {
+    wide_to_u64(lasker_value(n)).unwrap_or(std.u64.MAX)
+}
+
+/// Whether the position is a P-position of Lasker's nim.
+pub fn lasker_nim_is_p_position(heaps: [u64]) -> bool {
+    let s = wide_from(0)
+    for h in heaps { s = wide_xor(s, lasker_value(h)) }
+    wide_is_zero(s)
+}
