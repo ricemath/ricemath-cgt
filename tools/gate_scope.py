@@ -280,11 +280,11 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    rust, _ = shorten(text, {"rust"})
-    none, left = shorten(text, set())
+    rust, left = shorten(text, {"rust"})
+    none, _ = shorten(text, set())
     if not valid(rust) or len(rust) <= len(none):
         errors.append("rust: the Rust steps are not kept")
-    if any(language(t) for t in shorten(text, {"rust"})[1]) is False:
+    if not any(language(t) for t in left):
         errors.append("rust: no language step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
