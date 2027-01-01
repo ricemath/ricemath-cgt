@@ -134,7 +134,7 @@ def test_input_outside_range_is_rejected() -> None:
 def test_float_integer_inputs_are_rejected(value: float) -> None:
     """D3.9: actual ctypes calls reject conversions before any rounding or native call."""
     # cast leaves the float unchanged for deliberate runtime validation of invalid input.
-    invalid = cast(int, value)
+    invalid = cast("int", value)
     with pytest.raises(ValueError, match="integer of 64 bits without sign"):
         cgt.nim_square(invalid)
     with pytest.raises(ValueError, match="integer of 32 bits without sign"):
