@@ -1812,6 +1812,8 @@ fn r3_fuzz_surreal_never_panics() {
     let mut r = Rng(0x7777_3333_aaaa_0001);
     let t = std::time::Instant::now();
     let mut calls = 0;
+    let mut constructed = 0;
+    let mut numbers = 0;
     let dyadic = |r: &mut Rng| {
         let n = i64::from_ne_bytes(wide(r).to_ne_bytes());
         Dyadic::new(n, u32::try_from(r.next() % 70).unwrap()).ok()
@@ -1827,12 +1829,14 @@ fn r3_fuzz_surreal_never_panics() {
             let _ = sign_expansion(x, &mut sign);
             let _ = x.checked_add(y);
             let _ = x.try_add(y);
+            constructed += 1;
             // The recursion in thermograph_of_number is exponential in the exponent (measured:
             // exponent 62 does not end), so this call is bounded to exponent 6.
             if x.exponent() <= 6 {
                 let _ = thermograph_of_number(x);
+                numbers += 1;
             }
-            calls += 6;
+            calls += 5;
         }
         let signs: Vec<i8> = (0..usize::try_from(r.next() % 10).unwrap())
             .map(|_| i8::try_from(i64::try_from(r.next() % 5).unwrap() - 2).unwrap())
@@ -1840,6 +1844,11 @@ fn r3_fuzz_surreal_never_panics() {
         let _ = from_sign_expansion(&signs);
         calls += 1;
     }
+    calls += numbers;
+    println!(
+        "surreal per function: simplest_between={}, from_sign_expansion={}, birthday={constructed}, canonical_options={constructed}, sign_expansion={constructed}, checked_add={constructed}, try_add={constructed}, thermograph_of_number={numbers}",
+        FUZZ_CALLS, FUZZ_CALLS
+    );
     fuzz_end("surreal and dyadic (constructed inputs only)", calls, t);
     assert!(calls >= 2 * FUZZ_CALLS);
 }
@@ -1908,4 +1917,52 @@ fn r3_float_inputs_are_rejected_not_rounded() {
     // The rule accepts exact in-range integers, so the rejections above are not a blanket no.
     assert!(exact_u32(0.0));
     assert!(exact_u32(4_294_967_295.0));
+}
+
+/// D3.15: exercise general thermographs, including empty lists, with bounded small options.
+#[test]
+fn fuzz_thermograph_never_panics() {
+    if !repository_available() {
+        return;
+    }
+    let mut r = Rng(0x1234_aaaa_5678_bbbb);
+    let start = std::time::Instant::now();
+    for _ in 0..GAME_CALLS {
+        let a = thermograph_of_number(Dyadic::from_int(small(&mut r, 21) - 10)).unwrap();
+        let b = thermograph_of_number(Dyadic::from_int(small(&mut r, 21) - 10)).unwrap();
+        let left = [a];
+        let right = [b];
+        let n = usize::try_from(r.next() % 2).unwrap();
+        let m = usize::try_from(r.next() % 2).unwrap();
+        let _ = thermograph(&left[..n], &right[..m]);
+    }
+    fuzz_end(
+        "thermograph (1000 calls; integer options or empty lists)",
+        GAME_CALLS,
+        start,
+    );
+}
+
+/// Each open finding must have a repair command or an explicit remaining proof gap.
+#[test]
+fn open_findings_have_repairs_or_reasons() {
+    if !repository_available() {
+        return;
+    }
+    let followups = repo_text!("../docs/sverif/followups.md");
+    for id in ["D3.9", "D3.15", "D4.9", "D5.1"] {
+        let line = followups
+            .lines()
+            .find(|line| line.starts_with(&format!("- {id}:")))
+            .unwrap_or_else(|| panic!("{id}: missing disposition"));
+        assert!(
+            line.contains("repaired") || line.contains("cannot be closed"),
+            "{line}"
+        );
+        assert!(line.contains('`'), "{id}: command or source required");
+    }
+    let row = report_row("D3.9").unwrap();
+    assert_eq!(row[1], "yes");
+    assert!(row[2].contains("test_float_integer_inputs_are_rejected"));
+    assert_eq!(report_row("D5.1").unwrap()[1], "yes");
 }
