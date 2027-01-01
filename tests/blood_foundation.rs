@@ -13,7 +13,9 @@ fn read(path: &str) -> String {
 }
 
 fn blood_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
@@ -97,7 +99,15 @@ fn compiler_fault_record() {
     let text = read("blood/COMPILER-BUGS.md");
     assert!(text.starts_with("# "));
     assert!(!text.contains("<!-- user-page -->"));
-    for part in ["Reproducer", "Commands", "Versions", "Expected output", "Actual output", "Workaround", "Notes"] {
+    for part in [
+        "Reproducer",
+        "Commands",
+        "Versions",
+        "Expected output",
+        "Actual output",
+        "Workaround",
+        "Notes",
+    ] {
         assert!(text.contains(part), "{part}");
     }
 }
