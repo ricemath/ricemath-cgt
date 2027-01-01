@@ -40,8 +40,17 @@ fn exact_game_functions_have_complete_number_form_lists() {
             let cells: Vec<_> = line.split('\t').collect();
             assert_eq!(cells.len(), 9, "{module}: {line}");
             assert!(!cells.contains(&"?"), "{module}: {line}");
-            let [name, f64, f32, uncertain, ratio, integer, formula, _, reason]: [&str; 9] =
-                cells.try_into().unwrap();
+            let [
+                name,
+                f64,
+                f32,
+                uncertain,
+                ratio,
+                integer,
+                formula,
+                _,
+                reason,
+            ]: [&str; 9] = cells.try_into().unwrap();
             assert!(listed.insert(name), "{module}: duplicate {name}");
             assert_eq!([f64, f32, uncertain, ratio, integer], ["-"; 5]);
             assert!(formula.is_empty(), "{module}: {name} has no real formula");

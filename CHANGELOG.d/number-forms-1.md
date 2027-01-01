@@ -1,0 +1,1 @@
+- The nine exact game modules have complete number-form lists for all 37 public functions. Each omitted floating or measured form has a reason; exact integer and Dyadic APIs keep their existing signatures and results.
