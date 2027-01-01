@@ -59,9 +59,54 @@ fn text_of_error(e: ricemath_cgt.Error) -> str {
     "error:${ricemath_cgt.Error.display(e)}"
 }
 
+fn parse_dyadic(t: str) -> ricemath_cgt.Dyadic fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
+    let parts = t.split("/")
+    let n = std.num.parse_i64(parts[0])?
+    let e: u32 = 0
+    if parts.len() > 1 {
+        let d = std.num.parse_u64(parts[1])?
+        while d > 1 {
+            d = d / 2
+            e = e + 1
+        }
+    }
+    ricemath_cgt.dyadic(n, e)?
+}
+
+fn parse_bound(t: str) -> Option<ricemath_cgt.Dyadic> fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
+    if t == "none" { return .None }
+    .Some(parse_dyadic(t)?)
+}
+
+fn show_bound(b: Option<ricemath_cgt.Dyadic>) -> str {
+    match b {
+        .Some(v) => ricemath_cgt.dyadic_text(v),
+        .None => "none",
+    }
+}
+
+fn parse_signs(t: str) -> Vec<i8> fails { std.Malformed, std.Overflow } {
+    let out: Vec<i8> = Vec.new()
+    if t == "-" { return out }
+    for part in t.split(",") {
+        if part == "-1" { out.push(-1i8) } else { out.push(std.num.parse_u64(part)?.to_u8().to_i8()) }
+    }
+    out
+}
+
+fn show_signs(v: [i8], n: u64) -> str {
+    if n == 0 { return "-" }
+    let s = ""
+    for i in 0..n {
+        if i > 0 { s.push(",") }
+        s.push(if v[i] < 0 { "-1" } else { "1" })
+    }
+    s
+}
+
 // Call the Blood function `name` with the text `inputs`; the result in the form of the table.
 // `seen` collects the texts of the errors that the functions gave.
-fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow } {
+fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
     let p = inputs.split(";")
     if name == "nim_product" {
         return show_u64(ricemath_cgt.nim_product(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?))
@@ -135,6 +180,36 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
     if name == "lasker_nim_is_p_position" {
         return show_bool(ricemath_cgt.lasker_nim_is_p_position(parse_heaps(p[0])?))
     }
+    if name == "birthday" {
+        return show_u64(ricemath_cgt.birthday(parse_dyadic(p[0])?))
+    }
+    if name == "simplest_between" {
+        let r = try ricemath_cgt.simplest_between(parse_bound(p[0])?, parse_bound(p[1])?)
+        return match r {
+            Result.Ok(v) => ricemath_cgt.dyadic_text(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "sign_expansion" {
+        let out: Vec<i8> = Vec.new()
+        for _ in 0..std.num.parse_u64(p[1])? { out.push(0i8) }
+        let r = try ricemath_cgt.sign_expansion(parse_dyadic(p[0])?, mut out)
+        return match r {
+            Result.Ok(n) => "${n};${show_signs(out, n)}",
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "from_sign_expansion" {
+        let r = try ricemath_cgt.from_sign_expansion(parse_signs(p[0])?)
+        return match r {
+            Result.Ok(v) => ricemath_cgt.dyadic_text(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "canonical_options" {
+        let o = ricemath_cgt.canonical_options(parse_dyadic(p[0])?)
+        return "${show_bound(o.0)},${show_bound(o.1)}"
+    }
     "unknown function"
 }
 
@@ -148,10 +223,12 @@ fn known(name: str) -> bool {
         || name == "nim_winning_move" || name == "misere_nim_is_p_position"
         || name == "moore_nim_is_p_position" || name == "staircase_nim_winning_move"
         || name == "lasker_nim_grundy" || name == "lasker_nim_is_p_position"
+        || name == "birthday" || name == "simplest_between" || name == "sign_expansion"
+        || name == "from_sign_expansion" || name == "canonical_options"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
-fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.Overflow } {
+fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
     let seen: Vec<str> = Vec.new()
     let counts: Map<str, u64> = Map.new()
     let error_rows: Vec<str> = Vec.new()
@@ -206,7 +283,7 @@ fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.
     compared
 }
 
-pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow, ricemath_cgt.Error } {
     provide { std.sys.Host } {
         let a = std.os.args()
         let path = if a.len() > 0 { a[0].clone() } else { "../table.tsv" }
