@@ -599,18 +599,23 @@ fn case_blue_red_string_value(out: &mut String, kinds: &mut Vec<String>) {
         vec![true; 5],
         vec![false; 7],
     ];
-    let mut ok = vec![false; 63];
-    ok[0] = true;
-    cases.push(ok);
-    let mut deep = vec![false; 64];
-    deep[0] = true;
-    cases.push(deep);
-    let mut wide = vec![true; 64];
-    wide[0] = false;
-    cases.push(wide);
+    let with_first = |first: bool, rest: bool, n: usize| -> Vec<bool> {
+        let mut v = vec![first];
+        v.extend(core::iter::repeat_n(rest, n - 1));
+        v
+    };
+    cases.push(with_first(true, false, 63));
+    cases.push(with_first(true, false, 64));
+    cases.push(with_first(false, true, 64));
     for c in &cases {
         let result = text(blue_red_string_value(c));
-        row(out, "blue_red_string_value", &colours_text(c), &result, kinds);
+        row(
+            out,
+            "blue_red_string_value",
+            &colours_text(c),
+            &result,
+            kinds,
+        );
     }
 }
 
