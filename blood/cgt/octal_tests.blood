@@ -1,0 +1,131 @@
+namespace ricemath_cgt
+
+// The error that `octal_grundy`, `octal_period` and `hex_grundy` give for a code; the three must agree.
+fn octal_error(code: str) -> Error {
+    let out: Vec<u32> = Vec.new()
+    for _ in 0..8 { out.push(4294967295u32) }
+    let first = match try octal_grundy(code, mut out) {
+        Result.Err(e) => e,
+        Result.Ok(_) => no_value("no error"),
+    }
+    // The output is not touched when the code is bad.
+    for v in out { assert v == 4294967295 }
+    let second = match try octal_period(code, mut out) {
+        Result.Err(e) => e,
+        Result.Ok(_) => no_value("no error"),
+    }
+    assert first == second
+    let empty: Vec<u32> = Vec.new()
+    let third = match try octal_grundy(code, mut empty) {
+        Result.Err(e) => e,
+        Result.Ok(_) => no_value("no error"),
+    }
+    assert first == third
+    first
+}
+
+fn zeros(n: u64) -> Vec<u32> {
+    let out: Vec<u32> = Vec.new()
+    for _ in 0..n { out.push(0u32) }
+    out
+}
+
+test "octal_grundy normal case" {
+    // Kayles, code 0.77.
+    let out = zeros(12)
+    octal_grundy("0.77", mut out)?
+    let want = [0u32, 1u32, 2u32, 3u32, 1u32, 4u32, 3u32, 2u32, 1u32, 4u32, 2u32, 6u32]
+    for i in 0..12 { assert out[i] == want[i] }
+}
+
+test "octal_grundy empty output is valid" {
+    let out = zeros(0)
+    octal_grundy("0.7", mut out)?
+    assert out.len() == 0
+}
+
+test "octal_grundy parity games" {
+    for code in ["0.3", "0.7"] {
+        let out = zeros(100)
+        octal_grundy(code, mut out)?
+        for n in 0..100 { assert out[n].to_u64() == n % 2 }
+    }
+}
+
+test "octal_grundy longest code" {
+    let out = zeros(2)
+    out[0] = 99u32
+    out[1] = 99u32
+    octal_grundy("0.00000000000000000000000000000001", mut out)?
+    assert out[0] == 0
+    assert out[1] == 0
+}
+
+test "octal codes errors" {
+    assert octal_error("1.07") == Error.InvalidInput { name: "code", reason: "expected prefix 0." }
+    assert octal_error("07") == Error.InvalidInput { name: "code", reason: "expected prefix 0." }
+    assert octal_error("") == Error.InvalidInput { name: "code", reason: "expected prefix 0." }
+    assert octal_error(" 0.7") == Error.InvalidInput { name: "code", reason: "expected prefix 0." }
+    let bad = "expected 1 to 32 octal digits ending nonzero"
+    assert octal_error("0.8") == Error.InvalidInput { name: "code", reason: bad.clone() }
+    assert octal_error("0.70") == Error.InvalidInput { name: "code", reason: bad.clone() }
+    assert octal_error("0.") == Error.InvalidInput { name: "code", reason: bad.clone() }
+    assert octal_error("0.0") == Error.InvalidInput { name: "code", reason: bad.clone() }
+    assert octal_error("0.7\n") == Error.InvalidInput { name: "code", reason: bad.clone() }
+    assert octal_error("0.111111111111111111111111111111111") == Error.InvalidInput { name: "code", reason: bad.clone() }
+}
+
+test "octal_period kayles certificate" {
+    let out = zeros(200)
+    assert octal_period("0.77", mut out)? == .Some((71, 12))
+    let o100 = zeros(100)
+    assert octal_period("0.77", mut o100)? == .None
+    let o155 = zeros(155)
+    assert octal_period("0.77", mut o155)? == .None
+    let o156 = zeros(156)
+    assert octal_period("0.77", mut o156)? == .Some((71, 12))
+}
+
+test "octal_period parity and empty output" {
+    let out = zeros(100)
+    assert octal_period("0.7", mut out)? == .Some((0, 2))
+    let e0 = zeros(0)
+    assert octal_period("0.7", mut e0)? == .None
+    let e1 = zeros(1)
+    assert octal_period("0.7", mut e1)? == .None
+    let two = zeros(2)
+    assert octal_period("0.1", mut two)? == .None
+}
+
+test "hex_grundy agrees with octal_grundy for octal digits" {
+    let a = zeros(60)
+    let b = zeros(60)
+    octal_grundy("0.77", mut a)?
+    hex_grundy("0.77", mut b)?
+    for i in 0..60 { assert a[i] == b[i] }
+}
+
+test "hex_grundy initial digit and zero tail" {
+    let out = zeros(10)
+    hex_grundy("4.0", mut out)?
+    hex_grundy("8.0", mut out)?
+    hex_grundy("c.0", mut out)?
+    hex_grundy("0.f", mut out)?
+}
+
+test "hex_grundy errors" {
+    let out = zeros(4)
+    let r1 = try hex_grundy("7", mut out)
+    assert r1 == Result.Err(Error.InvalidInput { name: "code", reason: "expected hexadecimal code d0.digits" })
+    let r2 = try hex_grundy("1.7", mut out)
+    assert r2 == Result.Err(Error.InvalidInput { name: "code", reason: "expected initial digit 0, 4, 8 or c" })
+    let bad = "expected 1 to 32 hexadecimal digits ending nonzero"
+    let r3 = try hex_grundy("0.0", mut out)
+    assert r3 == Result.Err(Error.InvalidInput { name: "code", reason: bad.clone() })
+    let r4 = try hex_grundy("0.g", mut out)
+    assert r4 == Result.Err(Error.InvalidInput { name: "code", reason: bad.clone() })
+    let r5 = try hex_grundy("0.", mut out)
+    assert r5 == Result.Err(Error.InvalidInput { name: "code", reason: bad.clone() })
+    let r6 = try hex_grundy("0.10", mut out)
+    assert r6 == Result.Err(Error.InvalidInput { name: "code", reason: bad.clone() })
+}
