@@ -105,6 +105,8 @@ Every function gives an exact result. Some functions return an `Error`. There ar
 - `InvalidInput`: an input is wrong. The error names the input.
 - `NoValue`: the input is valid, but the exact result does not fit the result type.
 
+Each real-number function has several input forms. `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has an exact formula. A 64-bit integer that `f64` cannot hold is an error. For example, `name(1.5)` returns `1.5`, `name_f32(1.5_f32)` returns `1.5`, `name_u(1.5)` returns the measured result `1.5`, and `name_ratio((1, 2))` returns the exact ratio `1/2`. The list is in `docs/number-forms.tsv`.
+
 ## Nimber arithmetic
 
 ### nim_product
