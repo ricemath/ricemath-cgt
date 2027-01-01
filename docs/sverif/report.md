@@ -399,6 +399,7 @@ A repaired label alone closes nothing. Current dispositions follow.
 ### Recheck commands
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --nocapture --test-threads=1`: 62 passed, 0 failed, 0 ignored, 30.88 seconds. This includes the grade, export-count, source-item, fresh-point, bounded-fuzz and package-guard checks. After recording F6 and strengthening closed-disposition assertions, the report and disposition tests were rerun as noted below.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif report_ -- --nocapture`: 2 passed; `nice -n 10 cargo test --offline --locked -j 2 --test sverif open_findings_have_repairs_or_reasons -- --exact`: 1 passed. Both reruns include the final F6 documentation mismatch and current closed dispositions.
 - `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0; no fallback interpreter was needed.
 - `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits. This supersedes the historical mpmath skip.
 - `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, 0 failed or ignored, 11.29 seconds; includes every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream.
