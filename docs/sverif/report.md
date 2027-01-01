@@ -1,5 +1,8 @@
 # SVERIF independent recheck 5: code against docs/sverif/dod.md
 
+Current grade: B. The final Independent recheck 5 section gives the current findings,
+commands and limits for the assigned base; earlier rechecks below are historical.
+
 Historical first recheck: base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
 Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
 The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
@@ -104,7 +107,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.2 | yes | F1 (R2-6): section "Expected-value audit" reads three tests in each of the 14 test modules; every expected value comes from oracle data or from a law independent of the function under test. T expected_value_audit_names_three_existing_tests_per_module checks that each named test exists. Binding test suites are covered by D5 rows, not here. |
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
-| D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
+| D7.5 | yes | Independent recheck 5: cargo-mutants 27.1.0 rerun against nim_square; unmutated baseline passes, 2 mutants tested in 32 seconds, both caught. This is the stated one-module experiment, not an all-module mutation score. |
 | D7.6 | S | Independent recheck 5 F5: the current full gate is reserved for factory validation by the session rules. Historical GATE GREEN evidence is retained below, but no gate pass is claimed for this base or the edited head. |
 
 ## Findings (historical; superseded by Independent recheck 5)
@@ -149,6 +152,7 @@ Follow-ups are grouped into three bounded rows in followups.md.
   The relevant counts and remaining limitations are recorded per table row.
 - `cargo public-api --version`: unavailable, no such command. Compile probes cover the named API;
   an exhaustive public-api diff remains SKIPPED, F1.
+- `CARGO_NET_OFFLINE=true nice -n 10 cargo mutants --file src/nim.rs --re 'replace nim_square' --output target/sverif-recheck5-mutation --jobs 1 --jobserver-tasks 2 --timeout 30 --build-timeout 120 -C=--offline -C=--locked -C=-j2 -- --test nim`: unmutated baseline passed (20 seconds build, under a second test); 2 mutants tested in 32 seconds, 2 caught, none surviving. Only temporary copies were mutated. This supersedes the historical mutation skip; broader mutation coverage is not claimed.
 - `cargo llvm-cov --version`: 0.9.1 available; coverage collection not run. Coverage is optional
   diagnostic evidence and does not substitute for exact comparisons.
 - `CARGO_NET_OFFLINE=true cargo mutants --file src/nim.rs --re 'replace nim_square'
@@ -335,7 +339,7 @@ This section records the repair author's evidence. Independent recheck 5 below d
 `open_findings_have_repairs_or_reasons` first failed with `D3.9: missing disposition`;
 the repaired follow-up document supplies evidence or a remaining reason for every open statement.
 D4.9 remains S because the requested book table has not been supplied or read.
-No page was fetched and no mutation test was run. No disabled test existed to enable.
+In that repair pass no page was fetched and no mutation test was run. No disabled test existed to enable.
 The full gate on this head is reserved for factory validation.
 
 Focused validation of this repair pass:
