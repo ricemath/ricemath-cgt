@@ -80,34 +80,35 @@ def named(stem: str) -> str | None:
     return found.pop() if len(found) == 1 else None
 
 
+def language_of_path(name: str) -> str | None:
+    """Return the language whose folder or own file a path is, else None."""
+    for lang, (_, folders, stems) in LANGUAGES.items():
+        own = "|".join(rf"docs/{s}\.md|docs/{s}/.+|tools/{s}/.+|tools/gen_{s}\.\w+" for s in stems)
+        if name.startswith(folders) or (own and re.fullmatch(own, name)):
+            return lang
+    return None
+
+
 def owner(name: str) -> str | None:
     """Return the language of a changed file.
 
     "" is a neutral file, "-" a page that no step reads, "rust" a test of the Rust steps and
     None each other file, which gives the whole gate.
     """
-    if name.startswith(NEUTRAL):
-        return ""
-    for lang, (_, folders, stems) in LANGUAGES.items():
-        if name.startswith(folders):
-            return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
+    found = None if name.startswith(NEUTRAL) else language_of_path(name)
     # A gate part, a gap list or a lint file of one language counts for it; no name: whole gate.
     part = re.fullmatch(
         r"tools/(?:gate\.d/\d*-?([^/]+)|language_gaps/([^/]+)|lint/(?:[^/]+/)*([^/]+))", name
     )
+    if name.startswith(NEUTRAL):
+        return ""
+    if found or name.startswith(WHOLE_TESTS):
+        return found
     if part:
         return named(next(g for g in part.groups() if g).rsplit(".", 1)[0])
-    if name.startswith(WHOLE_TESTS):
-        return None
     if name.startswith(RUST_TESTS):
         return "rust"
-    if name.startswith(PAGES):
-        return "-"
-    return None
+    return "-" if name.startswith(PAGES) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
