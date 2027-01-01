@@ -104,6 +104,32 @@ fn show_signs(v: [i8], n: u64) -> str {
     s
 }
 
+fn parse_colours(t: str) -> Vec<bool> fails { std.Malformed, std.Overflow } {
+    let out: Vec<bool> = Vec.new()
+    if t == "-" { return out }
+    for part in t.split(",") {
+        out.push(std.num.parse_u64(part)? == 1)
+    }
+    out
+}
+
+fn parse_edges(t: str) -> Vec<(u32, u32)> fails { std.Malformed, std.Overflow } {
+    let flat = parse_list(t)?
+    let out: Vec<(u32, u32)> = Vec.new()
+    let i: u64 = 0
+    while i + 1 < flat.len() {
+        out.push((flat[i], flat[i + 1]))
+        i = i + 2
+    }
+    out
+}
+
+fn zero_list(n: u64) -> Vec<u32> {
+    let out: Vec<u32> = Vec.new()
+    for _ in 0..n { out.push(0u32) }
+    out
+}
+
 // Call the Blood function `name` with the text `inputs`; the result in the form of the table.
 // `seen` collects the texts of the errors that the functions gave.
 fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
@@ -210,6 +236,54 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
         let o = ricemath_cgt.canonical_options(parse_dyadic(p[0])?)
         return "${show_bound(o.0)},${show_bound(o.1)}"
     }
+    if name == "octal_grundy" {
+        let out = zero_list(std.num.parse_u64(p[1])?)
+        let r = try ricemath_cgt.octal_grundy(p[0], mut out)
+        return match r {
+            Result.Ok(_) => show_list(out),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "hex_grundy" {
+        let out = zero_list(std.num.parse_u64(p[1])?)
+        let r = try ricemath_cgt.hex_grundy(p[0], mut out)
+        return match r {
+            Result.Ok(_) => show_list(out),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "octal_period" {
+        let out = zero_list(std.num.parse_u64(p[1])?)
+        let r = try ricemath_cgt.octal_period(p[0], mut out)
+        return match r {
+            Result.Ok(v) => match v {
+                .Some(t) => show_pair(t.0, t.1),
+                .None => "none",
+            },
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "blue_red_string_value" {
+        let r = try ricemath_cgt.blue_red_string_value(parse_colours(p[0])?)
+        return match r {
+            Result.Ok(v) => ricemath_cgt.dyadic_text(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "green_tree_value" {
+        let r = try ricemath_cgt.green_tree_value(parse_list(p[0])?)
+        return match r {
+            Result.Ok(v) => show_u64(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "green_graph_value" {
+        let r = try ricemath_cgt.green_graph_value(parse_edges(p[0])?)
+        return match r {
+            Result.Ok(v) => show_u64(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
     "unknown function"
 }
 
@@ -225,6 +299,9 @@ fn known(name: str) -> bool {
         || name == "lasker_nim_grundy" || name == "lasker_nim_is_p_position"
         || name == "birthday" || name == "simplest_between" || name == "sign_expansion"
         || name == "from_sign_expansion" || name == "canonical_options"
+        || name == "octal_grundy" || name == "octal_period" || name == "hex_grundy"
+        || name == "blue_red_string_value" || name == "green_tree_value"
+        || name == "green_graph_value"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
