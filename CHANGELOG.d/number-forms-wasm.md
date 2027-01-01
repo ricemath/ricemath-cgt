@@ -1,0 +1,1 @@
+- Document the exact-only JavaScript number forms and check every shared number-form row, runnable number examples, and rejection of unsafe numbers and unsupported ratios.
