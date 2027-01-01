@@ -360,11 +360,17 @@ fn d5_1_statement_names_match_header_exports() {
     );
     assert!(only_header.is_empty(), "exported only: {only_header:?}");
     assert_eq!(exports.len(), 39, "header exports");
-    assert!(
-        row.contains(&format!("{} `cgt_*`", exports.len())),
-        "D5.1 count must match names listed and exported: {}",
-        stated.len()
-    );
+    let count: usize = row
+        .split("capi/): ")
+        .nth(1)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(count, exports.len(), "D5.1 stated count");
+    assert_eq!(count, stated.len(), "D5.1 listed count");
 }
 
 /// Every D5, D6 and D7 row of the report holds a result and a non-empty evidence text.

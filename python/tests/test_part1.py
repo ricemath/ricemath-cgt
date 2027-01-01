@@ -127,7 +127,7 @@ def test_input_outside_range_is_rejected() -> None:
 
 @pytest.mark.parametrize(
     "value",
-    [float("nan"), float("inf"), -1, 0.5, float((1 << 53) + 1), sys.float_info.max],
+    [float("nan"), float("inf"), -1.0, 0.5, float((1 << 53) + 1), sys.float_info.max],
     ids=["nan", "infinity", "negative", "fraction", "unsafe-integer", "float-max"],
 )
 def test_float_integer_inputs_are_rejected(value: float) -> None:

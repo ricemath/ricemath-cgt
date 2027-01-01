@@ -356,7 +356,7 @@ Counts below are per named function, not a group total. D3.15 remains S.
 | simplest_between, from_sign_expansion | 100000 | 1.305 s including next two rows | Optional random dyadics, exponents 0 to 69 before construction; random signs include invalid entries. |
 | birthday, canonical_options, sign_expansion, Dyadic::checked_add, Dyadic::try_add | 83839 | included above | Called only when both generated dyadics construct successfully. This conditional count is measured, not 100000. Sign output has 70 entries. |
 | thermograph_of_number | 11888 | included above | Further restricted to exponent at most 6; recursive number options grow with exponent. No large-exponent throughput claim. |
-| thermograph | 1000 | measured by fuzz_thermograph_never_panics | Integer options from -10 to 10 or empty lists; small options bound construction cost. Two number constructors per iteration are additional setup calls, separate from the 11888 above. |
+| thermograph | 1000 | 0.0043 s | Integer options from -10 to 10 or empty lists; small options bound construction cost. Two number constructors per iteration are additional setup calls, separate from the 11888 above. |
 
 Commands: `cargo test --offline --locked -j 2 --test sverif r3_fuzz -- --nocapture --test-threads=1`
 and `cargo test --offline --locked -j 2 --test sverif fuzz_thermograph_never_panics -- --exact --nocapture`.
