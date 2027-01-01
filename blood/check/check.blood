@@ -130,6 +130,61 @@ fn zero_list(n: u64) -> Vec<u32> {
     out
 }
 
+// A 128-bit value as four 32-bit limbs, the top limb first, held in u64 words.
+fn parse_wide(t: str) -> (u64, u64) fails { std.Malformed } {
+    let limbs: Vec<u64> = Vec.new()
+    for _ in 0..4 { limbs.push(0u64) }
+    let mask: u64 = 4294967295
+    let bytes = std.bytes.of_str(t)
+    if bytes.len() == 0 { fail std.Malformed { at: 0 } }
+    for i in 0..bytes.len() {
+        let c = bytes[i].to_u64()
+        if c < 48 || c > 57 { fail std.Malformed { at: i } }
+        let carry = c - 48
+        for j in 0..4 {
+            let k = 3 - j
+            let v = limbs[k] * 10 + carry
+            limbs[k] = v & mask
+            carry = v >> 32
+        }
+        if carry != 0 { fail std.Malformed { at: i } }
+    }
+    ((limbs[0] << 32) | limbs[1], (limbs[2] << 32) | limbs[3])
+}
+
+fn show_wide(w: (u64, u64)) -> str {
+    let limbs: Vec<u64> = Vec.new()
+    limbs.push(w.0 >> 32)
+    limbs.push(w.0 & 4294967295)
+    limbs.push(w.1 >> 32)
+    limbs.push(w.1 & 4294967295)
+    let digits: Vec<u64> = Vec.new()
+    loop {
+        let rem: u64 = 0
+        let any = false
+        for k in 0..4 {
+            let cur = (rem << 32) | limbs[k]
+            limbs[k] = cur / 10
+            rem = cur % 10
+            if limbs[k] != 0 { any = true }
+        }
+        digits.push(rem)
+        if !any { break }
+    }
+    let s = ""
+    for i in 0..digits.len() {
+        std.text.push_u64(mut s, digits[digits.len() - 1 - i])
+    }
+    s
+}
+
+fn show_result_u64(r: Result<u64, ricemath_cgt.Error>, mut seen: Vec<str>) -> str {
+    match r {
+        Result.Ok(v) => show_u64(v),
+        Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+    }
+}
+
 // Call the Blood function `name` with the text `inputs`; the result in the form of the table.
 // `seen` collects the texts of the errors that the functions gave.
 fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
@@ -147,6 +202,37 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
         let r = try ricemath_cgt.nim_inverse(std.num.parse_u64(p[0])?)
         return match r {
             Result.Ok(v) => show_u64(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "nim_sqrt" {
+        return show_u64(ricemath_cgt.nim_sqrt(std.num.parse_u64(p[0])?))
+    }
+    if name == "nim_trace" {
+        return show_u64(ricemath_cgt.nim_trace(std.num.parse_u64(p[0])?))
+    }
+    if name == "nim_order" {
+        return show_result_u64(try ricemath_cgt.nim_order(std.num.parse_u64(p[0])?), mut seen)
+    }
+    if name == "nim_discrete_log" {
+        return show_result_u64(try ricemath_cgt.nim_discrete_log(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?), mut seen)
+    }
+    if name == "nim_is_primitive" {
+        return show_bool(ricemath_cgt.nim_is_primitive(std.num.parse_u64(p[0])?))
+    }
+    if name == "nim_product_128" {
+        return show_wide(ricemath_cgt.nim_product_128(parse_wide(p[0])?, parse_wide(p[1])?))
+    }
+    if name == "nim_square_128" {
+        return show_wide(ricemath_cgt.nim_square_128(parse_wide(p[0])?))
+    }
+    if name == "nim_power_128" {
+        return show_wide(ricemath_cgt.nim_power_128(parse_wide(p[0])?, parse_wide(p[1])?))
+    }
+    if name == "nim_inverse_128" {
+        let r = try ricemath_cgt.nim_inverse_128(parse_wide(p[0])?)
+        return match r {
+            Result.Ok(v) => show_wide(v),
             Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
         }
     }
@@ -302,6 +388,10 @@ fn known(name: str) -> bool {
         || name == "octal_grundy" || name == "octal_period" || name == "hex_grundy"
         || name == "blue_red_string_value" || name == "green_tree_value"
         || name == "green_graph_value"
+        || name == "nim_sqrt" || name == "nim_trace" || name == "nim_order"
+        || name == "nim_discrete_log" || name == "nim_is_primitive"
+        || name == "nim_product_128" || name == "nim_square_128"
+        || name == "nim_power_128" || name == "nim_inverse_128"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
