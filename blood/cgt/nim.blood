@@ -1,0 +1,51 @@
+namespace ricemath_cgt
+
+/// The nim product of `a` and `b`, both below `2^bits` (`bits` a power of two).
+priv fn nim_mul_bits(a: u64, b: u64, bits: u64) -> u64 {
+    if bits == 1 { return a & b }
+    let h = bits / 2
+    let mask = (1u64 << h) - 1
+    let a0 = a & mask
+    let a1 = a >> h
+    let b0 = b & mask
+    let b1 = b >> h
+    let lo = nim_mul_bits(a0, b0, h)
+    let hi = nim_mul_bits(a1, b1, h)
+    let mid = nim_mul_bits(a0 ^ a1, b0 ^ b1, h)
+    ((mid ^ lo) << h) ^ lo ^ nim_mul_bits(hi, 1u64 << (h - 1), h)
+}
+
+/// Multiplies two nimbers by the nimber rules. The nim product `a (x) b` of two nimbers below `2^64`.
+pub fn nim_product(a: u64, b: u64) -> u64 {
+    nim_mul_bits(a, b, 64)
+}
+
+/// The nim square `a (x) a`.
+pub fn nim_square(a: u64) -> u64 {
+    nim_mul_bits(a, a, 64)
+}
+
+/// The nim power `a^e` (`a^0 = 1`, also for `a = 0`), by square and multiply over the bits of `e`, from the lowest bit.
+pub fn nim_power(a: u64, e: u64) -> u64 {
+    let base = a
+    let ex = e
+    let r = 1u64
+    while ex > 0 {
+        if ex & 1 == 1 {
+            r = nim_mul_bits(r, base, 64)
+        }
+        base = nim_mul_bits(base, base, 64)
+        ex = ex >> 1
+    }
+    r
+}
+
+/// The nim inverse `1 / a`: the nimber `x` with `a (x) x = 1`.
+///
+/// Errors: `Error.InvalidInput` (`a`) when `a` is 0.
+pub fn nim_inverse(a: u64) -> u64 fails { Error } {
+    if a == 0 {
+        fail invalid("a", "the nimber 0 has no inverse")
+    }
+    nim_power(a, std.u64.MAX - 1)
+}
