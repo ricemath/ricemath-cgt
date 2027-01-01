@@ -1178,6 +1178,16 @@ Python raises other errors before the library runs:
 
 ## Number types
 
+All functions in the number-form list use exact whole numbers or `Dyadic` values.
+They have no extra `float`, `numpy.float32`, measured-number, `_ratio` or `_i64`
+forms. Rounding a heap size, nimber or game value would change the input.
+Python integers already carry whole numbers exactly within the limits below;
+`Dyadic` carries the supported fractions without rounding.
+There is no conversion from `fractions.Fraction`, and results use `Dyadic`
+instead of `fractions.Fraction`. A dyadic denominator is a power of two and
+cannot be zero. Lists, graph edges and output buffers keep their existing
+integer and dyadic types as well.
+
 - Inputs are Python integers. Results are Python integers, `bool` values, tuples or `Dyadic` values.
 - Unsigned inputs must fit 64 bits. The `_128` functions accept 128 bits.
 - Moore's `k` and the vertex entries of trees and graphs must fit 32 bits.
@@ -1186,6 +1196,20 @@ Python raises other errors before the library runs:
 - The constructor of `Dyadic` does not check or reduce the value. A function call checks it.
 - Array inputs accept integer sequences. Use a list for each output buffer.
 - Heap sizes count tokens. Nimbers, game values and temperatures have no unit.
+
+An integer above the range where a `float` holds every whole number stays exact:
+
+```python
+import pyrmathcgt as cgt
+
+print(cgt.nim_product(2**53 + 1, 1))
+print(cgt.from_sign_expansion([1, -1]))
+```
+
+```text
+9007199254740993
+Dyadic(num=1, exp=1)
+```
 
 ## Accuracy
 
