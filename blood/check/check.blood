@@ -1,5 +1,177 @@
 namespace check
 
-pub fn main() {
-    // Foundation only: no comparison with the table has run.
+
+// A list of u32 as text: `,` between the values, `-` for an empty list.
+fn show_list(v: [u32]) -> str {
+    if v.len() == 0 { return "-" }
+    let s = ""
+    for i in 0..v.len() {
+        if i > 0 { s.push(",") }
+        std.text.push_u64(mut s, v[i].to_u64())
+    }
+    s
+}
+
+fn show_pair(a: u64, b: u64) -> str {
+    let s = ""
+    std.text.push_u64(mut s, a)
+    s.push(",")
+    std.text.push_u64(mut s, b)
+    s
+}
+
+fn show_u64(a: u64) -> str {
+    let s = ""
+    std.text.push_u64(mut s, a)
+    s
+}
+
+fn parse_list(t: str) -> Vec<u32> fails { std.Malformed, std.Overflow } {
+    let out: Vec<u32> = Vec.new()
+    if t == "-" { return out }
+    for part in t.split(",") {
+        out.push(std.num.parse_u64(part)?.to_u32())
+    }
+    out
+}
+
+fn text_of_error(e: ricemath_cgt.Error) -> str {
+    "error:${ricemath_cgt.Error.display(e)}"
+}
+
+// Call the Blood function `name` with the text `inputs`; the result in the form of the table.
+// `seen` collects the texts of the errors that the functions gave.
+fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow } {
+    let p = inputs.split(";")
+    if name == "nim_product" {
+        return show_u64(ricemath_cgt.nim_product(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?))
+    }
+    if name == "nim_power" {
+        return show_u64(ricemath_cgt.nim_power(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?))
+    }
+    if name == "nim_square" {
+        return show_u64(ricemath_cgt.nim_square(std.num.parse_u64(p[0])?))
+    }
+    if name == "nim_inverse" {
+        let r = try ricemath_cgt.nim_inverse(std.num.parse_u64(p[0])?)
+        return match r {
+            Result.Ok(v) => show_u64(v),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "subtraction_grundy" {
+        let set = parse_list(p[0])?
+        let out: Vec<u32> = Vec.new()
+        for _ in 0..std.num.parse_u64(p[1])? { out.push(0u32) }
+        let r = try ricemath_cgt.subtraction_grundy(set, mut out)
+        return match r {
+            Result.Ok(_) => show_list(out),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "subtraction_period" {
+        let r = try ricemath_cgt.subtraction_period(parse_list(p[0])?)
+        return match r {
+            Result.Ok(v) => show_pair(v.0, v.1),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "wythoff_pair" {
+        let r = try ricemath_cgt.wythoff_pair(std.num.parse_u64(p[0])?)
+        return match r {
+            Result.Ok(v) => show_pair(v.0, v.1),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "is_wythoff_p_position" {
+        let b = ricemath_cgt.is_wythoff_p_position(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?)
+        return if b { "true" } else { "false" }
+    }
+    if name == "wythoff_winning_move" {
+        return match ricemath_cgt.wythoff_winning_move(std.num.parse_u64(p[0])?, std.num.parse_u64(p[1])?) {
+            .Some(v) => show_pair(v.0, v.1),
+            .None => "none",
+        }
+    }
+    "unknown function"
+}
+
+fn known(name: str) -> bool {
+    name == "nim_product" || name == "nim_power" || name == "nim_square" || name == "nim_inverse"
+        || name == "subtraction_grundy" || name == "subtraction_period" || name == "wythoff_pair"
+        || name == "is_wythoff_p_position" || name == "wythoff_winning_move"
+}
+
+// Replay the table text. Gives the number of compared lines and the list of problems.
+fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.Overflow } {
+    let seen: Vec<str> = Vec.new()
+    let counts: Map<str, u64> = Map.new()
+    let error_rows: Vec<str> = Vec.new()
+    let compared: u64 = 0
+    for line in table.lines() {
+        if line.is_empty() { continue }
+        let f = line.split("\t")
+        if f.len() != 3 {
+            problems.push("line without three fields: $line")
+            continue
+        }
+        if f[0] == "error" {
+            error_rows.push("${f[1]}\t${f[2]}")
+            continue
+        }
+        if !known(f[0]) {
+            problems.push("unknown function: ${f[0]}")
+            continue
+        }
+        let key = "${f[0]}\t${f[1]}"
+        let n = counts.lookup(key.clone()).unwrap_or(0)
+        counts.insert(key, n + 1)
+        let got = call(f[0], f[1], mut seen)?
+        compared = compared + 1
+        if got != f[2] {
+            problems.push("different result for ${f[0]} ${f[1]}")
+        }
+    }
+    // Every case must be in the table exactly once, and no other case.
+    let cases = case_keys()
+    for key in cases {
+        let n = counts.lookup(key.clone()).unwrap_or(0)
+        if n != 1 { problems.push("case not exactly once in the table: $key") }
+    }
+    if counts.len() != cases.len() { problems.push("the table and the list of cases differ in size") }
+    // Every kind of error: one row per text that the functions gave, with the kind of the text.
+    for s in seen {
+        let kind = if s.starts_with("error:invalid") { "InvalidInput" } else { "NoValue" }
+        let want = "${kind}\t${s}"
+        let hits: u64 = 0
+        for r in error_rows { if r == want { hits = hits + 1 } }
+        if hits != 1 { problems.push("error row not exactly once: $s") }
+    }
+    for r in error_rows {
+        let hits: u64 = 0
+        for s in seen {
+            let kind = if s.starts_with("error:invalid") { "InvalidInput" } else { "NoValue" }
+            if r == "${kind}\t${s}" { hits = hits + 1 }
+        }
+        if hits == 0 { problems.push("error row that no function gave: $r") }
+    }
+    compared
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        let path = if a.len() > 0 { a[0].clone() } else { "../table.tsv" }
+        let table = std.sys.Fs.read_text(path)?
+        let problems: Vec<str> = Vec.new()
+        let n = replay(table, mut problems)?
+        if problems.len() > 0 {
+            // The last line of the output is the report; the runtime adds its own line to stderr.
+            for p in problems { std.sys.Stdio.write_out(std.bytes.of_str("${p}\n"))? }
+            std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ\n"))?
+            std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ")
+            fail std.Malformed { at: 0 }
+        }
+        std.sys.Stdio.write_out(std.bytes.of_str("compared lines: ${n}\n"))?
+    }
 }

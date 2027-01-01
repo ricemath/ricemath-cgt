@@ -1,0 +1,116 @@
+namespace ricemath_cgt
+
+// The expected values come from the doc examples of src/wythoff.rs and from properties of the
+// game; the table replay of blood/check/ compares the other inputs with the Rust library.
+
+test "wythoff_pair normal case" {
+    let p = wythoff_pair(2)?
+    assert p.0 == 3
+    assert p.1 == 5
+    let zero = wythoff_pair(0)?
+    assert zero.0 == 0
+    assert zero.1 == 0
+}
+
+test "wythoff_pair keeps b = a + k and ascending a" {
+    let previous: u64 = 0
+    for k in 1..200 {
+        let p = wythoff_pair(k)?
+        assert p.1 == p.0 + k
+        assert p.0 > previous
+        previous = p.0
+    }
+}
+
+test "wythoff_pair of the largest index is the no value error" {
+    let e = match try wythoff_pair(std.u64.MAX) {
+        Result.Err(e) => e,
+        Result.Ok(_) => invalid("none", "no error"),
+    }
+    assert e == overflow()
+}
+
+test "wythoff_pair at the edge of the range" {
+    // Some index below the limit still fits; the first one above does not.
+    let lo: u64 = 1
+    let hi: u64 = std.u64.MAX
+    while hi - lo > 1 {
+        let mid = lo + (hi - lo) / 2
+        match try wythoff_pair(mid) {
+            Result.Ok(_) => { lo = mid },
+            Result.Err(_) => { hi = mid },
+        }
+    }
+    let last = wythoff_pair(lo)?
+    assert last.1 >= last.0
+    let failed = match try wythoff_pair(hi) {
+        Result.Err(e) => e,
+        Result.Ok(_) => invalid("none", "no error"),
+    }
+    assert failed == overflow()
+}
+
+test "is_wythoff_p_position normal case and order" {
+    assert is_wythoff_p_position(5, 3)
+    assert is_wythoff_p_position(3, 5)
+    assert is_wythoff_p_position(0, 0)
+    assert !is_wythoff_p_position(1, 1)
+    assert !is_wythoff_p_position(2, 2)
+}
+
+test "is_wythoff_p_position accepts every pair and rejects the neighbours" {
+    for k in 0..100 {
+        let p = wythoff_pair(k)?
+        assert is_wythoff_p_position(p.0, p.1)
+        assert is_wythoff_p_position(p.1, p.0)
+        assert !is_wythoff_p_position(p.0, p.1 + 1)
+    }
+}
+
+test "is_wythoff_p_position at the largest heaps" {
+    assert !is_wythoff_p_position(std.u64.MAX, 0)
+    assert !is_wythoff_p_position(0, std.u64.MAX)
+    assert !is_wythoff_p_position(std.u64.MAX, std.u64.MAX)
+}
+
+test "wythoff_winning_move normal case" {
+    assert wythoff_winning_move(2, 2) == Option.Some((2, 1))
+    assert wythoff_winning_move(3, 5) == Option.None
+    assert wythoff_winning_move(0, 0) == Option.None
+}
+
+test "wythoff_winning_move reaches a P-position in a legal move" {
+    for a in 0..30 {
+        for b in 0..30 {
+            match wythoff_winning_move(a, b) {
+                .None => assert is_wythoff_p_position(a, b),
+                .Some(m) => {
+                    assert !is_wythoff_p_position(a, b)
+                    assert is_wythoff_p_position(m.0, m.1)
+                    assert m.0 <= a && m.1 <= b
+                    assert m.0 != a || m.1 != b
+                    assert m.0 == a || m.1 == b || a - m.0 == b - m.1
+                },
+            }
+        }
+    }
+}
+
+test "wythoff_winning_move ranks by total then first heap" {
+    // From (10, 10), (10, 0) keeps 10 tokens and (3, 3) keeps 6.
+    let best = consider(10, 10, 3, 3, Option.None)
+    assert consider(10, 10, 10, 0, best) == Option.Some((10, 0))
+    let other = consider(10, 10, 10, 0, Option.None)
+    assert consider(10, 10, 3, 3, other) == Option.Some((10, 0))
+    let left = consider(10, 10, 4, 10, Option.None)
+    assert consider(10, 10, 10, 4, left) == Option.Some((10, 4))
+    let right = consider(10, 10, 10, 4, Option.None)
+    assert consider(10, 10, 4, 10, right) == Option.Some((10, 4))
+}
+
+test "wythoff_winning_move at the largest heaps" {
+    let m = wythoff_winning_move(std.u64.MAX, 0)
+    assert m.is_some()
+    let n = wythoff_winning_move(1, 0)
+    assert n == Option.Some((0, 0))
+}
