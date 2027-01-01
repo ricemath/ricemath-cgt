@@ -1,0 +1,1 @@
+- C number types: generate coverage from the shared exact-only index, document why floating and ratio forms are absent, reject missing requested forms and disabled exports, and test exact preservation of integers above `2^53`.
