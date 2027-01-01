@@ -1,0 +1,149 @@
+namespace ricemath_cgt
+
+// The digits of an octal code `0.d1d2...`, or the error of the Rust function.
+priv fn parse_code(code: str) -> Vec<u8> fails { Error } {
+    let chars: Vec<u8> = std.bytes.of_str(code)
+    // The prefix `0.` is the character codes 48 and 46.
+    if chars.len() < 2 || chars[0] != 48 || chars[1] != 46 {
+        fail invalid("code", "expected prefix 0.")
+    }
+    let digits: Vec<u8> = Vec.new()
+    let ok = true
+    for i in 2..chars.len() {
+        let c = chars[i]
+        if c >= 48 && c <= 55 { digits.push(c - 48) } else { ok = false }
+    }
+    let n = digits.len()
+    if n == 0 || chars.len() - 2 > 32 || chars[chars.len() - 1] == 48 || !ok {
+        fail invalid("code", "expected 1 to 32 octal digits ending nonzero")
+    }
+    digits
+}
+
+priv fn mark(mut seen: Vec<u64>, value: u32) -> () fails { Error } {
+    let word = value.to_u64() / 64
+    if word >= seen.len() { fail overflow() }
+    seen[word] = seen[word] | (1u64 << (value % 64).to_u64())
+}
+
+priv fn mark_splits(out: [u32], n: u64, digit: u8, mut seen: Vec<u64>) -> () fails { Error } {
+    if (digit & 4) != 0 {
+        for a in 1..(n / 2 + 1) {
+            mark(mut seen, out[a] ^ out[n - a])?
+        }
+    }
+    if (digit & 8) != 0 {
+        for a in 1..(n / 3 + 1) {
+            for b in a..((n - a) / 2 + 1) {
+                mark(mut seen, out[a] ^ out[b] ^ out[n - a - b])?
+            }
+        }
+    }
+}
+
+// The number of one bits at the low end of `bits`.
+priv fn trailing_ones(bits: u64) -> u64 {
+    let k: u64 = 0
+    while k < 64 && ((bits >> k) & 1) == 1 { k = k + 1 }
+    k
+}
+
+priv fn fill_grundy(initial: u8, digits: [u8], mut out: [u32]) -> () fails { Error } {
+    let seen: Vec<u64> = Vec.new()
+    for _ in 0..128 { seen.push(0u64) }
+    for n in 0..out.len() {
+        for w in 0..128 { seen[w] = 0 }
+        mark_splits(out, n, initial, mut seen)?
+        for index in 0..digits.len() {
+            if index >= n { break }
+            let digit = digits[index]
+            let remaining = n - (index + 1)
+            if (digit & 1) != 0 && remaining == 0 {
+                mark(mut seen, 0u32)?
+            }
+            if (digit & 2) != 0 && remaining >= 1 {
+                mark(mut seen, out[remaining])?
+            }
+            mark_splits(out, remaining, digit, mut seen)?
+        }
+        let found = false
+        let value: u64 = 0
+        for w in 0..128 {
+            if !found && seen[w] != 18446744073709551615 {
+                found = true
+                value = w * 64 + trailing_ones(seen[w])
+            }
+        }
+        if !found { fail no_value("the Grundy value is at least 8192") }
+        out[n] = value.to_u32()
+    }
+}
+
+/// Fill `out[n]` with the Grundy value of the octal game `code` (`0.` and up to 32 octal digits).
+///
+/// Errors: `Error.InvalidInput` named `code` for a bad code. `Error.NoValue` if a value is
+/// at least 8192.
+pub fn octal_grundy(code: str, mut out: [u32]) -> () fails { Error } {
+    let digits = parse_code(code)?
+    fill_grundy(0u8, digits, mut out)?
+}
+
+/// The preperiod and period of the Grundy sequence in `out`, or `None` when it is not seen.
+///
+/// Errors: as `octal_grundy`.
+pub fn octal_period(code: str, mut out: [u32]) -> Option<(u64, u64)> fails { Error } {
+    let digits = parse_code(code)?
+    let len = digits.len()
+    fill_grundy(0u8, digits, mut out)?
+    let total = out.len()
+    for period in 1..total {
+        let start: u64 = 0
+        for i in 0..(total - period) {
+            if out[i] != out[i + period] { start = i + 1 }
+        }
+        let required = start * 2 + period + len
+        if required <= total { return .Some((start, period)) }
+    }
+    .None
+}
+
+/// Fill `out` with the Grundy values of the hexadecimal game `d0.digits`.
+///
+/// Errors: `Error.InvalidInput` named `code` for a bad code. `Error.NoValue` as `octal_grundy`.
+pub fn hex_grundy(code: str, mut out: [u32]) -> () fails { Error } {
+    let chars: Vec<u8> = std.bytes.of_str(code)
+    let dot: u64 = 0
+    let has_dot = false
+    for i in 0..chars.len() {
+        if !has_dot && chars[i] == 46 { has_dot = true
+            dot = i }
+    }
+    if !has_dot { fail invalid("code", "expected hexadecimal code d0.digits") }
+    let initial: u8 = 0
+    if dot == 1 && chars[0] == 48 {
+        initial = 0
+    } else if dot == 1 && chars[0] == 52 {
+        initial = 4
+    } else if dot == 1 && chars[0] == 56 {
+        initial = 8
+    } else if dot == 1 && chars[0] == 99 {
+        initial = 12
+    } else {
+        fail invalid("code", "expected initial digit 0, 4, 8 or c")
+    }
+    let count = chars.len() - dot - 1
+    let digits: Vec<u8> = Vec.new()
+    let ok = true
+    for i in (dot + 1)..chars.len() {
+        let c = chars[i]
+        if c >= 48 && c <= 57 { digits.push(c - 48) }
+        else if c >= 97 && c <= 102 { digits.push(c - 87) }
+        else { ok = false }
+    }
+    let ends_zero = count > 0 && chars[chars.len() - 1] == 48
+    let only_zero = count == 1 && chars[chars.len() - 1] == 48
+    if count == 0 || count > 32 || (ends_zero && !(only_zero && initial != 0)) || !ok {
+        fail invalid("code", "expected 1 to 32 hexadecimal digits ending nonzero")
+    }
+    fill_grundy(initial, digits, mut out)?
+}

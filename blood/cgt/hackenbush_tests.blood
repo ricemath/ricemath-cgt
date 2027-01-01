@@ -1,0 +1,96 @@
+namespace ricemath_cgt
+
+priv fn stalk(n: u32) -> Vec<u32> {
+    let p: Vec<u32> = Vec.new()
+    for i in 0..n { p.push(i) }
+    p
+}
+
+priv fn colours(n: u64, blue_first: bool, rest_blue: bool) -> Vec<bool> {
+    let v: Vec<bool> = Vec.new()
+    for i in 0..n { v.push(if i == 0 { blue_first } else { rest_blue }) }
+    v
+}
+
+test "blue_red_string_value normal cases" {
+    assert dyadic_text(blue_red_string_value([])?) == "0"
+    assert dyadic_text(blue_red_string_value([true, false])?) == "1/2"
+    assert dyadic_text(blue_red_string_value([true, false, false])?) == "1/4"
+    assert dyadic_text(blue_red_string_value([true, true, false])?) == "3/2"
+    assert dyadic_text(blue_red_string_value([false, true])?) == "-1/2"
+}
+
+test "blue_red_string_value single colour" {
+    assert dyadic_text(blue_red_string_value(colours(5, true, true))?) == "5"
+    assert dyadic_text(blue_red_string_value(colours(7, false, false))?) == "-7"
+}
+
+test "blue_red_string_value exponent limit" {
+    // B then 62 red edges still fits; 63 red edges need the exponent 63.
+    assert dyadic_text(blue_red_string_value(colours(63, true, false))?) == "1/4611686018427387904"
+    let r = try blue_red_string_value(colours(64, true, false))
+    assert r == Result.Err(overflow())
+}
+
+test "blue_red_string_value sum overflow" {
+    let r = try blue_red_string_value(colours(64, false, true))
+    assert r == Result.Err(overflow())
+}
+
+test "green_tree_value stalk is its length" {
+    for n in [0u32, 1u32, 2u32, 17u32, 256u32] {
+        assert green_tree_value(stalk(n))? == n.to_u64()
+    }
+}
+
+test "green_tree_value ground edges are parity" {
+    let p: Vec<u32> = Vec.new()
+    for _ in 0..5 { p.push(0u32) }
+    assert green_tree_value(p)? == 1
+    p.push(0u32)
+    assert green_tree_value(p)? == 0
+}
+
+test "green_tree_value errors" {
+    let bad = "a parent index is at or above its vertex"
+    let r1 = try green_tree_value([1u32])
+    assert r1 == Result.Err(Error.InvalidInput { name: "parent", reason: bad.clone() })
+    let r2 = try green_tree_value([0u32, 2u32])
+    assert r2 == Result.Err(Error.InvalidInput { name: "parent", reason: bad.clone() })
+    let r3 = try green_tree_value([0u32, 1u32, 3u32])
+    assert r3 == Result.Err(Error.InvalidInput { name: "parent", reason: bad.clone() })
+    let r4 = try green_tree_value([5u32])
+    assert r4 == Result.Err(Error.InvalidInput { name: "parent", reason: bad.clone() })
+    let r = try green_tree_value(stalk(257))
+    assert r == Result.Err(Error.InvalidInput { name: "parent", reason: "a green Hackenbush tree has at most 256 edges" })
+}
+
+test "green_graph_value normal cases" {
+    assert green_graph_value([])? == 0
+    assert green_graph_value([(0u32, 1u32)])? == 1
+    // A triangle on the ground folds to one edge of parity 3 mod 2.
+    assert green_graph_value([(0u32, 1u32), (1u32, 2u32), (2u32, 0u32)])? == 1
+    // A stalk of two edges.
+    assert green_graph_value([(0u32, 1u32), (1u32, 2u32)])? == 2
+}
+
+test "green_graph_value errors" {
+    let why = "at most 256 edges with vertex labels at most 256"
+    let r = try green_graph_value([(0u32, 257u32)])
+    assert r == Result.Err(Error.InvalidInput { name: "edges", reason: why.clone() })
+    let many: Vec<(u32, u32)> = Vec.new()
+    for _ in 0..257 { many.push((0u32, 1u32)) }
+    let r2 = try green_graph_value(many)
+    assert r2 == Result.Err(Error.InvalidInput { name: "edges", reason: why.clone() })
+}
+
+test "graph walk ground low link starts at its discovery time" {
+    let nodes: Vec<GraphVertex> = Vec.new()
+    for _ in 0..257 { nodes.push(no_vertex()) }
+    let bridges: Vec<bool> = Vec.new()
+    for _ in 0..256 { bridges.push(false) }
+    graph_bridges([(0u32, 1u32), (1u32, 2u32), (2u32, 0u32)], mut nodes, mut bridges)
+    assert nodes[0].time == 1
+    assert nodes[0].low == 1
+    assert !bridges[0]
+}

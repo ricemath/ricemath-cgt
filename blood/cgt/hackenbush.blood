@@ -1,0 +1,187 @@
+namespace ricemath_cgt
+
+// The most edges of a green Hackenbush picture, and the number of vertices that this gives.
+priv fn max_edges() -> u64 { 256 }
+
+priv fn too_many() -> str { "a green Hackenbush tree has at most 256 edges" }
+
+priv fn bad_index() -> str { "a parent index is at or above its vertex" }
+
+// +1 for a blue edge, -1 for a red edge.
+priv fn edge_sign(blue_edge: bool) -> i64 {
+    if blue_edge { 1 } else { -1 }
+}
+
+/// The value of a blue-red Hackenbush string (`true` is blue, ground first) as a dyadic.
+///
+/// Errors: `Error.NoValue` when a term needs an exponent above 62 or the sum does not fit.
+pub fn blue_red_string_value(blue: [bool]) -> Dyadic fails { Error } {
+    if blue.len() == 0 { return Dyadic { num: 0, exp: 0 } }
+    let first = blue[0]
+    let tail: u64 = 0
+    let counting = true
+    for i in 1..blue.len() {
+        if counting && blue[i] == first { tail = tail + 1 } else { counting = false }
+    }
+    let run_len = tail + 1
+    let run = run_len.to_i64()
+    let value = Dyadic { num: edge_sign(first) * run, exp: 0 }
+    for i in run_len..blue.len() {
+        let exp = i + 1 - run_len
+        if exp > 62 { fail overflow() }
+        let term = Dyadic { num: edge_sign(blue[i]), exp: exp.to_u32() }
+        value = match dy_add(value, term) {
+            .Some(v) => v,
+            .None => fail overflow(),
+        }
+    }
+    value
+}
+
+priv fn check_parents(parent: [u32]) -> () fails { Error } {
+    if parent.len() > max_edges() { fail invalid("parent", too_many()) }
+    for idx in 0..parent.len() {
+        if parent[idx].to_u64() >= idx + 1 { fail invalid("parent", bad_index()) }
+    }
+}
+
+/// The value of a green Hackenbush tree, given the parent of each vertex 1, 2, ... (ground is 0).
+///
+/// Errors: `Error.InvalidInput` named `parent` for more than 256 edges or a parent index at or
+/// above its vertex. `Error.NoValue` on overflow.
+pub fn green_tree_value(parent: [u32]) -> u64 fails { Error } {
+    check_parents(parent)?
+    let val: Vec<u64> = Vec.new()
+    for _ in 0..257 { val.push(0u64) }
+    let k = parent.len()
+    while k >= 1 {
+        let p = parent[k - 1].to_u64()
+        let child = val[k]
+        if child == 18446744073709551615 { fail overflow() }
+        val[p] = val[p] ^ (child + 1)
+        k = k - 1
+    }
+    val[0]
+}
+
+@derive(Copy, Eq, Show)
+priv struct GraphVertex { time: u64, low: u64, parent: u64, incoming: u64, next: u64 }
+
+priv fn no_vertex() -> GraphVertex {
+    GraphVertex { time: 0, low: 0, parent: 0, incoming: 0, next: 0 }
+}
+
+// The edge that the walk takes next from `current`: its index and the other end, or None.
+priv fn next_edge(edges: [(u32, u32)], current: u64, node: GraphVertex) -> Option<(u64, u64)> {
+    let i = node.next
+    while i < edges.len() {
+        if i != node.incoming {
+            let u = edges[i].0.to_u64()
+            let v = edges[i].1.to_u64()
+            if u == current { return .Some((i, v)) }
+            if v == current { return .Some((i, u)) }
+        }
+        i = i + 1
+    }
+    .None
+}
+
+// The depth-first walk: the discovery data of each vertex and the flag of each bridge edge.
+priv fn graph_bridges(edges: [(u32, u32)], mut nodes: Vec<GraphVertex>, mut bridges: Vec<bool>) -> () {
+    nodes[0] = GraphVertex { time: 1, low: 1, parent: 0, incoming: max_edges(), next: 0 }
+    let current: u64 = 0
+    let clock: u64 = 1
+    let running = true
+    while running {
+        let node = nodes[current]
+        match next_edge(edges, current, node) {
+            .Some(step) => {
+                let edge = step.0
+                let other = step.1
+                nodes[current].next = edge + 1
+                let target = nodes[other]
+                if target.time == 0 {
+                    clock = clock + 1
+                    nodes[other] = GraphVertex { time: clock, low: clock, parent: current, incoming: edge, next: 0 }
+                    current = other
+                } else {
+                    nodes[current].low = if node.low < target.time { node.low } else { target.time }
+                }
+            },
+            .None => {
+                if current == 0 {
+                    running = false
+                } else {
+                    let parent = nodes[node.parent]
+                    bridges[node.incoming] = node.low > parent.time
+                    if node.low < parent.low { nodes[node.parent].low = node.low }
+                    current = node.parent
+                }
+            },
+        }
+    }
+}
+
+priv fn graph_class(classes: [u64], vertex: u64) -> u64 {
+    let v = vertex
+    while classes[v] != v { v = classes[v] }
+    v
+}
+
+/// The value of a green Hackenbush graph given as a list of edges (ground is vertex 0).
+///
+/// Errors: `Error.InvalidInput` named `edges` for more than 256 edges or a label above 256.
+/// `Error.NoValue` on overflow.
+pub fn green_graph_value(edges: [(u32, u32)]) -> u64 fails { Error } {
+    let bad = edges.len() > max_edges()
+    for e in edges {
+        if e.0 > 256 || e.1 > 256 { bad = true }
+    }
+    if bad {
+        fail invalid("edges", "at most 256 edges with vertex labels at most 256")
+    }
+    let nodes: Vec<GraphVertex> = Vec.new()
+    for _ in 0..257 { nodes.push(no_vertex()) }
+    let bridges: Vec<bool> = Vec.new()
+    for _ in 0..256 { bridges.push(false) }
+    graph_bridges(edges, mut nodes, mut bridges)
+    let classes: Vec<u64> = Vec.new()
+    for i in 0..257 { classes.push(i) }
+    for i in 0..edges.len() {
+        let u = edges[i].0.to_u64()
+        let v = edges[i].1.to_u64()
+        if !bridges[i] && nodes[u].time != 0 {
+            let a = graph_class(classes, u)
+            let b = graph_class(classes, v)
+            classes[a] = b
+        }
+    }
+    let values: Vec<u64> = Vec.new()
+    for _ in 0..257 { values.push(0u64) }
+    for i in 0..edges.len() {
+        let u = edges[i].0.to_u64()
+        if !bridges[i] && nodes[u].time != 0 {
+            let class = graph_class(classes, u)
+            values[class] = values[class] ^ 1
+        }
+    }
+    // Reverse discovery order evaluates every bridge child before its parent.
+    for k in 0..256 {
+        let time = 257 - k
+        let found = false
+        for vertex in 0..257 {
+            if !found && nodes[vertex].time == time {
+                found = true
+                let node = nodes[vertex]
+                if bridges[node.incoming] {
+                    let child = graph_class(classes, vertex)
+                    let parent = graph_class(classes, node.parent)
+                    if values[child] == 18446744073709551615 { fail overflow() }
+                    let value = values[child] + 1
+                    values[parent] = values[parent] ^ value
+                }
+            }
+        }
+    }
+    values[graph_class(classes, 0)]
+}
