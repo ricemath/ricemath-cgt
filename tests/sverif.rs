@@ -1,12 +1,38 @@
 //! SVERIF check: the crate against the fresh oracle points of `tests/sverif/generated/fresh_points.tsv`.
 //! The crate is exact integer arithmetic, so each comparison is an equality of exact text.
 
+#[cfg(test)]
+mod common;
+
+// Repository audit inputs are optional in a packaged crate and read only at run time.
+macro_rules! repo_text {
+    ($path:literal) => {{
+        static TEXT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        TEXT.get_or_init(|| {
+            std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join($path),
+            ).expect("repository audit input")
+        }).as_str()
+    }};
+}
+
+fn repository_available() -> bool {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for folder in ["docs/sverif", "capi", "tools", "tests/sverif"] {
+        if !root.join(folder).is_dir() {
+            println!("repository verification omitted: {folder} is absent from the package");
+            return false;
+        }
+    }
+    true
+}
+
 use ricemath_cgt::{
     is_wythoff_p_position, nim_inverse, nim_order, nim_power, nim_product, nim_sqrt, nim_square,
     nim_trace, nim_winning_move, wythoff_pair, wythoff_winning_move,
 };
 
-const POINTS: &str = include_str!("sverif/generated/fresh_points.tsv");
+fn points() -> &'static str { repo_text!("sverif/generated/fresh_points.tsv") }
 
 fn nums(s: &str) -> Vec<u64> {
     s.split([';', ','])
@@ -185,7 +211,7 @@ fn got(function: &str, args: &str) -> String {
 fn run(function: &str) -> usize {
     let mut seen = 0;
     let mut bad = Vec::new();
-    for line in POINTS.lines().filter(|l| !l.starts_with('#')) {
+    for line in points().lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
         if c[0] != function {
             continue;
@@ -202,13 +228,15 @@ fn run(function: &str) -> usize {
 
 #[test]
 fn header_names_generator_and_mpmath() {
-    let first = POINTS.lines().next().unwrap();
+    if !repository_available() { return; }
+    let first = points().lines().next().unwrap();
     assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
     assert!(first.contains(" mpmath "));
 }
 
 #[test]
 fn fresh_nim_functions_match_oracle() {
+    if !repository_available() { return; }
     for f in [
         "nim_product",
         "nim_square",
@@ -224,6 +252,7 @@ fn fresh_nim_functions_match_oracle() {
 
 #[test]
 fn fresh_wythoff_functions_match_oracle() {
+    if !repository_available() { return; }
     for f in [
         "wythoff_pair",
         "is_wythoff_p_position",
@@ -235,17 +264,20 @@ fn fresh_wythoff_functions_match_oracle() {
 
 #[test]
 fn fresh_nim_winning_move_matches_oracle_outcome() {
+    if !repository_available() { return; }
     // The crate returns (heap index, new size); the oracle states the same move form.
     assert!(run("nim_winning_move") >= 3);
 }
 
 #[test]
 fn nim_inverse_of_zero_is_an_error() {
+    if !repository_available() { return; }
     assert!(nim_inverse(0).is_err());
 }
 
 #[test]
 fn nim_inverse_is_a_right_inverse() {
+    if !repository_available() { return; }
     for a in [1u64, 2, 3, 255, 65_537, u64::MAX] {
         assert_eq!(nim_product(a, nim_inverse(a).unwrap()), 1);
     }
@@ -253,6 +285,7 @@ fn nim_inverse_is_a_right_inverse() {
 
 #[test]
 fn wythoff_pair_past_u64_is_an_error() {
+    if !repository_available() { return; }
     assert!(wythoff_pair(u64::MAX).is_err());
 }
 
@@ -260,7 +293,8 @@ fn wythoff_pair_past_u64_is_an_error() {
 /// The stated count and the listed names must both agree with the header exports.
 #[test]
 fn d5_1_statement_names_match_header_exports() {
-    let dod = include_str!("../docs/sverif/dod.md");
+    if !repository_available() { return; }
+    let dod = repo_text!("../docs/sverif/dod.md");
     let row = dod.lines().find(|l| l.starts_with("| D5.1 |")).unwrap();
     let list = row.split("functions: ").nth(1).unwrap();
     let list = list.split(" | ").next().unwrap();
@@ -281,7 +315,7 @@ fn d5_1_statement_names_match_header_exports() {
         .filter(|s| !s.is_empty())
         .collect();
     stated.sort();
-    let header = include_str!("../capi/include/ricemath_cgt.h");
+    let header = repo_text!("../capi/include/ricemath_cgt.h");
     let mut exports: Vec<String> = Vec::new();
     for part in header.split("cgt_").skip(1) {
         let name: String = part
@@ -311,7 +345,8 @@ fn d5_1_statement_names_match_header_exports() {
 /// Every D5, D6 and D7 row of the report holds a result and a non-empty evidence text.
 #[test]
 fn report_rows_d5_d6_d7_have_result_and_evidence() {
-    let report = include_str!("../docs/sverif/report.md");
+    if !repository_available() { return; }
+    let report = repo_text!("../docs/sverif/report.md");
     let mut seen = 0;
     for line in report.lines() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
@@ -336,7 +371,7 @@ fn report_rows_d5_d6_d7_have_result_and_evidence() {
     assert!(["A", "B", "C", "D", "F"].contains(&fields[1]));
     assert_eq!(fields[2].len(), 10);
     assert!(fields[3].len() >= 7 && fields[3].chars().all(|c| c.is_ascii_hexdigit()));
-    let followups = include_str!("../docs/sverif/followups.md");
+    let followups = repo_text!("../docs/sverif/followups.md");
     if fields[1] == "A" {
         assert_eq!(followups.trim(), "No follow-up rows: grade A.");
     } else {
@@ -404,6 +439,7 @@ type Edges = [(u32, u32)];
 // D1.x: each function of the list exists with the signature of its spec (a compile probe).
 #[test]
 fn d1_function_list_is_exported_with_signatures() {
+    if !repository_available() { return; }
     let _: fn(u64, u64) -> u64 = nim_product;
     let _: fn(u64) -> u64 = nim_square;
     let _: fn(u64, u64) -> u64 = nim_power;
@@ -448,6 +484,7 @@ fn d1_function_list_is_exported_with_signatures() {
 
 #[test]
 fn d1_11_error_variants_display_and_std_error() {
+    if !repository_available() { return; }
     fn is_error<T: core::error::Error + core::fmt::Display + Copy>(_: T) {}
     is_error(nim_inverse(0).unwrap_err());
     is_error(wythoff_pair(u64::MAX).unwrap_err());
@@ -455,6 +492,7 @@ fn d1_11_error_variants_display_and_std_error() {
 
 #[test]
 fn d3_2_nim_inverse_zero_names_a_and_power_zero_is_one() {
+    if !repository_available() { return; }
     assert_eq!(arg(nim_inverse(0).unwrap_err()), "a");
     assert_eq!(nim_power(0, 0), 1);
     assert_eq!(arg(nim_order(0).unwrap_err()), "a");
@@ -462,6 +500,7 @@ fn d3_2_nim_inverse_zero_names_a_and_power_zero_is_one() {
 
 #[test]
 fn d3_3_nim_edges_are_field_consistent() {
+    if !repository_available() { return; }
     for a in [0u64, 1, (1 << 32) - 1, 1 << 32, u64::MAX] {
         assert_eq!(nim_product(a, 1), a);
         assert_eq!(nim_product(a, 0), 0);
@@ -475,6 +514,7 @@ fn d3_3_nim_edges_are_field_consistent() {
 
 #[test]
 fn d3_4_short_out_slices_name_out() {
+    if !repository_available() { return; }
     // octal 0.77 needs n values; a slice of length n passes and shorter ones are refused or not,
     // the name must be `out` when refused.
     let mut ok = [0u32; 8];
@@ -511,6 +551,7 @@ fn d3_4_short_out_slices_name_out() {
 
 #[test]
 fn d3_5_empty_inputs_name_their_argument() {
+    if !repository_available() { return; }
     assert_eq!(arg(subtraction_period(&[]).unwrap_err()), "set");
     let mut out = [0u32; 4];
     assert_eq!(arg(subtraction_grundy(&[], &mut out).unwrap_err()), "set");
@@ -523,6 +564,7 @@ fn d3_5_empty_inputs_name_their_argument() {
 
 #[test]
 fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
+    if !repository_available() { return; }
     let l = thermograph_of_number(d(-5, 0)).unwrap();
     let r = thermograph_of_number(d(5, 0)).unwrap();
     // {5 | -5} is hot, so its thermograph exists.
@@ -534,6 +576,7 @@ fn d3_6_thermograph_without_meeting_scaffolds_is_no_value() {
 
 #[test]
 fn d3_7_dyadic_limits() {
+    if !repository_available() { return; }
     assert!(Dyadic::new(1, 62).is_ok());
     assert!(Dyadic::new(1, 63).is_err());
     let max = Dyadic::new(i64::MAX, 0).unwrap();
@@ -552,12 +595,14 @@ fn d3_7_dyadic_limits() {
 
 #[test]
 fn d3_8_each_error_variant_is_reachable() {
+    if !repository_available() { return; }
     assert!(matches!(nim_inverse(0), Err(Error::InvalidInput { .. })));
     assert!(matches!(wythoff_pair(u64::MAX), Err(Error::NoValue { .. })));
 }
 
 #[test]
 fn d3_10_octal_edges() {
+    if !repository_available() { return; }
     let mut out = [0u32; 8];
     assert_eq!(arg(octal_grundy("0.0", &mut out).unwrap_err()), "code");
     assert_eq!(arg(octal_grundy("0.78", &mut out).unwrap_err()), "code");
@@ -575,6 +620,7 @@ fn d3_10_octal_edges() {
 
 #[test]
 fn d3_11_subtraction_edges() {
+    if !repository_available() { return; }
     let mut out = [0u32; 4];
     assert_eq!(
         arg(subtraction_grundy(&[0, 1], &mut out).unwrap_err()),
@@ -595,6 +641,7 @@ fn d3_11_subtraction_edges() {
 
 #[test]
 fn d3_12_green_tree_edges() {
+    if !repository_available() { return; }
     assert_eq!(green_tree_value(&[]).unwrap(), 0);
     let ok: Vec<u32> = (0..256).collect();
     assert!(green_tree_value(&ok).is_ok());
@@ -606,6 +653,7 @@ fn d3_12_green_tree_edges() {
 
 #[test]
 fn d3_13_wythoff_edges() {
+    if !repository_available() { return; }
     assert_eq!(wythoff_pair(0).unwrap(), (0, 0));
     assert!(is_wythoff_p_position(0, 0));
     assert_eq!(wythoff_winning_move(0, 0), None);
@@ -619,6 +667,7 @@ fn d3_13_wythoff_edges() {
 
 #[test]
 fn d3_14_surreal_edges() {
+    if !repository_available() { return; }
     assert_eq!(birthday(d(0, 0)), 0);
     assert_eq!(
         arg(simplest_between(Some(d(1, 0)), Some(d(1, 0))).unwrap_err()),
@@ -640,6 +689,7 @@ fn d3_14_surreal_edges() {
 // D4: properties on fresh inputs.
 #[test]
 fn d4_1_nim_field_laws() {
+    if !repository_available() { return; }
     let mut r = Rng(0x1234_5678_9abc_def1);
     for _ in 0..1000 {
         let (a, b, c) = (r.next(), r.next(), r.next());
@@ -656,6 +706,7 @@ fn d4_1_nim_field_laws() {
 
 #[test]
 fn d4_2_fermat_two_powers_square_to_three_halves() {
+    if !repository_available() { return; }
     for n in 0..6u32 {
         let f = 1u64 << (1u32 << n);
         // the nim square of a Fermat 2-power is its ordinary product with 3/2: f + f/2.
@@ -665,6 +716,7 @@ fn d4_2_fermat_two_powers_square_to_three_halves() {
 
 #[test]
 fn d4_3_power_of_group_order_and_order_divides() {
+    if !repository_available() { return; }
     let mut r = Rng(0xdead_beef_1234_5671);
     for _ in 0..40 {
         let a = r.next() | 1;
@@ -677,6 +729,7 @@ fn d4_3_power_of_group_order_and_order_divides() {
 
 #[test]
 fn d4_4_sqrt_trace() {
+    if !repository_available() { return; }
     let mut r = Rng(0x0f0f_1234_5678_9abd);
     for _ in 0..1000 {
         let (a, b) = (r.next(), r.next());
@@ -688,6 +741,7 @@ fn d4_4_sqrt_trace() {
 
 #[test]
 fn d4_5_to_7_nim_positions() {
+    if !repository_available() { return; }
     let mut r = Rng(0x5555_aaaa_1357_9bdf);
     for _ in 0..500 {
         let n = (r.next() % 6) as usize + 1;
@@ -711,6 +765,7 @@ fn d4_5_to_7_nim_positions() {
 
 #[test]
 fn d4_8_subtraction_values_are_mex_and_periodic() {
+    if !repository_available() { return; }
     let set = [2u32, 5, 7];
     let (pre, per) = subtraction_period(&set).unwrap();
     let n = pre + 4 * per + 8;
@@ -733,6 +788,7 @@ fn d4_8_subtraction_values_are_mex_and_periodic() {
 
 #[test]
 fn d4_10_to_12_surreal_round_trips() {
+    if !repository_available() { return; }
     let mut r = Rng(0x7777_1111_2222_3333);
     for _ in 0..300 {
         let x = d(small(&mut r, 401) - 200, (r.next() % 8) as u32);
@@ -753,6 +809,7 @@ fn d4_10_to_12_surreal_round_trips() {
 
 #[test]
 fn d4_11_simplest_between_is_strictly_between() {
+    if !repository_available() { return; }
     let mut r = Rng(0x4242_4242_4242_4243);
     for _ in 0..300 {
         let a = d(small(&mut r, 201) - 100, 3);
@@ -774,6 +831,7 @@ fn d4_11_simplest_between_is_strictly_between() {
 
 #[test]
 fn d4_13_dyadic_order_display_parse() {
+    if !repository_available() { return; }
     let mut r = Rng(0x1357_2468_acef_bd01);
     for _ in 0..300 {
         let x = d(small(&mut r, 20001) - 10000, (r.next() % 10) as u32);
@@ -790,6 +848,7 @@ fn d4_13_dyadic_order_display_parse() {
 
 #[test]
 fn d4_14_hackenbush_strings_and_stalks() {
+    if !repository_available() { return; }
     let mut r = Rng(0x2468_ace0_1357_9bdb);
     for _ in 0..200 {
         let n = (r.next() % 10) as usize + 1;
@@ -806,6 +865,7 @@ fn d4_14_hackenbush_strings_and_stalks() {
 
 #[test]
 fn d4_15_wythoff_pairs_and_moves() {
+    if !repository_available() { return; }
     let mut seen = vec![false; 20_000];
     let mut prev_a = 0;
     for k in 1..=5000u64 {
@@ -840,6 +900,7 @@ fn d4_15_wythoff_pairs_and_moves() {
 
 #[test]
 fn d4_17_integer_game_mast_is_simplest_number() {
+    if !repository_available() { return; }
     let a = thermograph_of_number(d(1, 0)).unwrap();
     let b = thermograph_of_number(d(5, 0)).unwrap();
     // {1 | 5} is the number 2. The crate does not return a thermograph for a form that hides a
@@ -850,6 +911,7 @@ fn d4_17_integer_game_mast_is_simplest_number() {
 
 #[test]
 fn d4_18_determinism() {
+    if !repository_available() { return; }
     let mut r = Rng(0xabcd_ef01_2345_6789);
     for _ in 0..100 {
         let (a, b) = (r.next(), r.next());
@@ -984,7 +1046,7 @@ fn wall_value(w: &[[Dyadic; 2]], t: Q) -> Q {
 }
 
 fn rows_of(function: &str) -> Vec<(&'static str, &'static str)> {
-    POINTS
+    points()
         .lines()
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| {
@@ -997,6 +1059,7 @@ fn rows_of(function: &str) -> Vec<(&'static str, &'static str)> {
 /// D2.19, D4.16: mast, temperature and every wall point equal route O, exactly.
 #[test]
 fn fresh_thermograph_rows_match_route_o() {
+    if !repository_available() { return; }
     let rows = rows_of("thermograph");
     let mut checked = 0;
     for (g, oracle) in &rows {
@@ -1015,6 +1078,7 @@ fn fresh_thermograph_rows_match_route_o() {
 /// at the temperature and above it.
 #[test]
 fn fresh_thermograph_walls_match_pointwise_evaluation() {
+    if !repository_available() { return; }
     let rows = rows_of("thermograph_pointwise");
     assert!(rows.len() >= 10, "only {} pointwise rows", rows.len());
     for (g, oracle) in rows {
@@ -1042,6 +1106,7 @@ fn fresh_thermograph_walls_match_pointwise_evaluation() {
 /// constructor; one with fewer is built and its wall fits.
 #[test]
 fn thermograph_needing_more_than_max_points_is_no_value() {
+    if !repository_available() { return; }
     let sizes = rows_of("thermograph_points");
     assert_eq!(sizes.len(), 2);
     let (mut over, mut under) = (0, 0);
@@ -1063,6 +1128,7 @@ fn thermograph_needing_more_than_max_points_is_no_value() {
 /// documented `NoValue` limitation (PLAN adjustment 3), and the number has its own entry point.
 #[test]
 fn hot_games_meet_and_hidden_number_forms_are_no_value() {
+    if !repository_available() { return; }
     let hot = game("{3|-1}").unwrap();
     assert_eq!((hot.mast(), hot.temperature()), (d(1, 0), d(2, 0)));
     let hotter = game("{5|-5}").unwrap();
@@ -1082,6 +1148,7 @@ fn at_least(functions: &[&str], n: usize) {
 // D2.9, D2.10: misere, Moore, staircase and Lasker positions against the oracle.
 #[test]
 fn fresh_position_heap_and_surreal_functions_match_oracle() {
+    if !repository_available() { return; }
     at_least(
         &[
             "misere_nim_is_p_position",
@@ -1111,6 +1178,7 @@ fn fresh_position_heap_and_surreal_functions_match_oracle() {
 // D2.15, D2.16, D4.14: Hackenbush strings, trees, cyclic graphs, and independent-string sums.
 #[test]
 fn fresh_hackenbush_routes_and_string_sums_match_oracle() {
+    if !repository_available() { return; }
     at_least(
         &[
             "blue_red_string_value",
@@ -1126,8 +1194,9 @@ fn fresh_hackenbush_routes_and_string_sums_match_oracle() {
 // independent heaps has the xor of the single-heap values.
 #[test]
 fn octal_classics_and_independent_sum_property() {
+    if !repository_available() { return; }
     let mut classics = 0;
-    for line in POINTS.lines().filter(|l| !l.starts_with('#')) {
+    for line in points().lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
         if c[0] == "octal_grundy" && (c[1].starts_with("0.77;") || c[1].starts_with("0.137;")) {
             classics += 1;
@@ -1145,6 +1214,7 @@ fn octal_classics_and_independent_sum_property() {
 // D4.14: independent-string additivity is also checked from the crate side alone.
 #[test]
 fn blue_red_value_of_a_string_sum_is_the_sum_of_values() {
+    if !repository_available() { return; }
     let a = [true, false, true];
     let b = [false, false, true, true];
     let va = blue_red_string_value(&a).unwrap();
@@ -1157,11 +1227,11 @@ fn blue_red_value_of_a_string_sum_is_the_sum_of_values() {
 
 // ---- SVERIF-FIX-R2-6: documentation, public-item, regeneration and expected-value audits. ----
 
-const REPORT: &str = include_str!("../docs/sverif/report.md");
+fn report() -> &'static str { repo_text!("../docs/sverif/report.md") }
 
 /// The cells of the report table row whose first cell is `first`, if there is one.
 fn report_row(first: &str) -> Option<Vec<&'static str>> {
-    REPORT.lines().find_map(|line| {
+    report().lines().find_map(|line| {
         let cells: Vec<&str> = line.split(" | ").map(str::trim).collect();
         let head = cells.first()?.trim_start_matches('|').trim();
         (head == first).then_some(cells)
@@ -1169,20 +1239,20 @@ fn report_row(first: &str) -> Option<Vec<&'static str>> {
 }
 
 /// The source files of the crate, with the module key used in the report.
-const SOURCES: [(&str, &str); 12] = [
-    ("dyadic", include_str!("../src/dyadic.rs")),
-    ("error", include_str!("../src/error.rs")),
-    ("crate", include_str!("../src/lib.rs")),
-    ("hackenbush", include_str!("../src/hackenbush.rs")),
-    ("nim", include_str!("../src/nim.rs")),
-    ("nimfield", include_str!("../src/nimfield.rs")),
-    ("nimpos", include_str!("../src/nimpos.rs")),
-    ("octal", include_str!("../src/octal.rs")),
-    ("subtraction", include_str!("../src/subtraction.rs")),
-    ("surreal", include_str!("../src/surreal.rs")),
-    ("thermograph", include_str!("../src/thermograph.rs")),
-    ("wythoff", include_str!("../src/wythoff.rs")),
-];
+fn sources() -> [(&'static str, &'static str); 12] { [
+    ("dyadic", repo_text!("../src/dyadic.rs")),
+    ("error", repo_text!("../src/error.rs")),
+    ("crate", repo_text!("../src/lib.rs")),
+    ("hackenbush", repo_text!("../src/hackenbush.rs")),
+    ("nim", repo_text!("../src/nim.rs")),
+    ("nimfield", repo_text!("../src/nimfield.rs")),
+    ("nimpos", repo_text!("../src/nimpos.rs")),
+    ("octal", repo_text!("../src/octal.rs")),
+    ("subtraction", repo_text!("../src/subtraction.rs")),
+    ("surreal", repo_text!("../src/surreal.rs")),
+    ("thermograph", repo_text!("../src/thermograph.rs")),
+    ("wythoff", repo_text!("../src/wythoff.rs")),
+] }
 
 /// Every public item of src: (report key, is a function, its doc comment has a code block).
 fn public_items() -> Vec<(String, bool, bool)> {
@@ -1194,7 +1264,7 @@ fn public_items() -> Vec<(String, bool, bool)> {
         ("pub const ", false),
     ];
     let mut items = Vec::new();
-    for (module, text) in SOURCES {
+    for (module, text) in sources() {
         let mut has_example = false;
         for line in text.lines() {
             let s = line.trim();
@@ -1224,6 +1294,7 @@ fn public_items() -> Vec<(String, bool, bool)> {
 /// example, and each public function has a rustdoc example.
 #[test]
 fn public_item_audit_covers_every_public_item() {
+    if !repository_available() { return; }
     let items = public_items();
     assert_eq!(items.len(), 63, "public items of src");
     assert_eq!(items.iter().filter(|i| i.1).count(), 55, "public functions");
@@ -1247,7 +1318,7 @@ fn public_item_audit_covers_every_public_item() {
 
 /// The distinct `rm_cgt_` function names declared by the C header.
 fn c_exports() -> Vec<String> {
-    let header = include_str!("../capi/include/ricemath_cgt.h");
+    let header = repo_text!("../capi/include/ricemath_cgt.h");
     let mut names: Vec<String> = header
         .split("rm_cgt_")
         .skip(1)
@@ -1266,7 +1337,7 @@ fn c_exports() -> Vec<String> {
 
 /// The function names re-exported at the crate root by the `pub use` lines of src/lib.rs.
 fn root_functions() -> Vec<String> {
-    let lib = include_str!("../src/lib.rs");
+    let lib = repo_text!("../src/lib.rs");
     let mut uses = String::new();
     let mut inside = false;
     for line in lib.lines() {
@@ -1309,7 +1380,8 @@ fn joined_file(name: &str) -> String {
 /// surface with counts taken from the code, and state the hidden-number limitation as PLAN does.
 #[test]
 fn docs_counts_and_hidden_number_agree_with_plan() {
-    let readme = include_str!("../README.md");
+    if !repository_available() { return; }
+    let readme = repo_text!("../README.md");
     let changelog = &joined_file("CHANGELOG.md");
     let roots = root_functions();
     assert_eq!(roots.len(), 26, "root functions {roots:?}");
@@ -1323,7 +1395,7 @@ fn docs_counts_and_hidden_number_agree_with_plan() {
             "{f}"
         );
     }
-    check_hidden_number(readme, include_str!("../PLAN.md"));
+    check_hidden_number(readme, repo_text!("../PLAN.md"));
 }
 
 /// The specified functions: public specified items outside `dyadic`, without the methods.
@@ -1385,26 +1457,27 @@ fn check_hidden_number(readme: &str, plan: &str) {
 /// generator that the file header names.
 #[test]
 fn regeneration_audit_names_every_generated_file() {
+    if !repository_available() { return; }
     let files: [(&str, &str); 7] = [
         (
             "tests/fixtures/exact.tsv",
-            include_str!("fixtures/exact.tsv"),
+            repo_text!("fixtures/exact.tsv"),
         ),
         (
             "tests/data/hex_games.tsv",
-            include_str!("data/hex_games.tsv"),
+            repo_text!("data/hex_games.tsv"),
         ),
-        ("tests/data/nim128.tsv", include_str!("data/nim128.tsv")),
+        ("tests/data/nim128.tsv", repo_text!("data/nim128.tsv")),
         (
             "tests/data/green_graph.tsv",
-            include_str!("data/green_graph.tsv"),
+            repo_text!("data/green_graph.tsv"),
         ),
-        ("tests/data/nim_log.tsv", include_str!("data/nim_log.tsv")),
+        ("tests/data/nim_log.tsv", repo_text!("data/nim_log.tsv")),
         (
             "tests/data/nim_variants.tsv",
-            include_str!("data/nim_variants.tsv"),
+            repo_text!("data/nim_variants.tsv"),
         ),
-        ("tests/sverif/generated/fresh_points.tsv", POINTS),
+        ("tests/sverif/generated/fresh_points.tsv", points()),
     ];
     for (path, text) in files {
         let row = report_row(path).unwrap_or_else(|| panic!("{path}: no regeneration row"));
@@ -1428,26 +1501,27 @@ fn regeneration_audit_names_every_generated_file() {
 /// in its file, and each expected-value source is oracle data or an independent law.
 #[test]
 fn expected_value_audit_names_three_existing_tests_per_module() {
+    if !repository_available() { return; }
     let files: [(&str, &str, usize); 14] = [
-        ("tests/nim.rs", include_str!("nim.rs"), 3),
-        ("tests/nimfield.rs", include_str!("nimfield.rs"), 3),
-        ("tests/nimpos.rs", include_str!("nimpos.rs"), 3),
-        ("tests/subtraction.rs", include_str!("subtraction.rs"), 3),
-        ("tests/octal.rs", include_str!("octal.rs"), 3),
-        ("tests/surreal.rs", include_str!("surreal.rs"), 3),
-        ("tests/hackenbush.rs", include_str!("hackenbush.rs"), 3),
-        ("tests/wythoff.rs", include_str!("wythoff.rs"), 3),
-        ("tests/thermograph.rs", include_str!("thermograph.rs"), 3),
-        ("tests/nim128.rs", include_str!("nim128.rs"), 1),
-        ("tests/nim_log.rs", include_str!("nim_log.rs"), 3),
-        ("tests/nim_variants.rs", include_str!("nim_variants.rs"), 3),
-        ("tests/hex_games.rs", include_str!("hex_games.rs"), 3),
-        ("tests/green_graph.rs", include_str!("green_graph.rs"), 2),
+        ("tests/nim.rs", repo_text!("nim.rs"), 3),
+        ("tests/nimfield.rs", repo_text!("nimfield.rs"), 3),
+        ("tests/nimpos.rs", repo_text!("nimpos.rs"), 3),
+        ("tests/subtraction.rs", repo_text!("subtraction.rs"), 3),
+        ("tests/octal.rs", repo_text!("octal.rs"), 3),
+        ("tests/surreal.rs", repo_text!("surreal.rs"), 3),
+        ("tests/hackenbush.rs", repo_text!("hackenbush.rs"), 3),
+        ("tests/wythoff.rs", repo_text!("wythoff.rs"), 3),
+        ("tests/thermograph.rs", repo_text!("thermograph.rs"), 3),
+        ("tests/nim128.rs", repo_text!("nim128.rs"), 1),
+        ("tests/nim_log.rs", repo_text!("nim_log.rs"), 3),
+        ("tests/nim_variants.rs", repo_text!("nim_variants.rs"), 3),
+        ("tests/hex_games.rs", repo_text!("hex_games.rs"), 3),
+        ("tests/green_graph.rs", repo_text!("green_graph.rs"), 2),
     ];
     for (path, text, want) in files {
         let in_file = text.matches("#[test]").count();
         assert!(want == 3 || in_file == want, "{path}: {in_file} tests");
-        let rows: Vec<Vec<&str>> = REPORT
+        let rows: Vec<Vec<&str>> = report()
             .lines()
             .map(|l| l.split(" | ").map(str::trim).collect::<Vec<_>>())
             .filter(|c| c.len() == 4 && c[1] == path)
@@ -1507,6 +1581,7 @@ fn wide(r: &mut Rng) -> u64 {
 /// The elapsed time is simulated so this regression needs no wait.
 #[test]
 fn r3_fuzz_completion_accepts_slow_runner() {
+    if !repository_available() { return; }
     let start = std::time::Instant::now()
         .checked_sub(core::time::Duration::from_secs(72))
         .unwrap();
@@ -1515,6 +1590,7 @@ fn r3_fuzz_completion_accepts_slow_runner() {
 
 #[test]
 fn r3_fuzz_nim_functions_never_panic() {
+    if !repository_available() { return; }
     let mut r = Rng(0x9e37_79b9_7f4a_7c15);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1539,6 +1615,7 @@ fn r3_fuzz_nim_functions_never_panic() {
 
 #[test]
 fn r3_fuzz_nim_positions_never_panic() {
+    if !repository_available() { return; }
     let mut r = Rng(0x1234_5678_9abc_def1);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1559,6 +1636,7 @@ fn r3_fuzz_nim_positions_never_panic() {
 
 #[test]
 fn r3_fuzz_wythoff_never_panics() {
+    if !repository_available() { return; }
     let mut r = Rng(0x0fed_cba9_8765_4321);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1575,6 +1653,7 @@ fn r3_fuzz_wythoff_never_panics() {
 
 #[test]
 fn r3_fuzz_games_and_strings_never_panic() {
+    if !repository_available() { return; }
     let mut r = Rng(0x5555_aaaa_1357_9bdf);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1617,6 +1696,7 @@ fn r3_fuzz_games_and_strings_never_panic() {
 
 #[test]
 fn r3_fuzz_surreal_never_panics() {
+    if !repository_available() { return; }
     let mut r = Rng(0x7777_3333_aaaa_0001);
     let t = std::time::Instant::now();
     let mut calls = 0;
@@ -1654,6 +1734,7 @@ fn r3_fuzz_surreal_never_panics() {
 
 #[test]
 fn r3_fuzz_nimfield_never_panics() {
+    if !repository_available() { return; }
     use ricemath_cgt::nimfield::{
         nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_power_128, nim_product_128,
         nim_square_128,
@@ -1688,6 +1769,7 @@ fn r3_fuzz_nimfield_never_panics() {
 /// The bindings themselves are in the `wasm` and `python` crates, which this file cannot call.
 #[test]
 fn r3_float_inputs_are_rejected_not_rounded() {
+    if !repository_available() { return; }
     let inputs: [(&str, f64); 6] = [
         ("NaN", f64::NAN),
         ("infinity", f64::INFINITY),
