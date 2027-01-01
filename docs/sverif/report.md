@@ -1,6 +1,9 @@
-# SVERIF recheck 1: code against docs/sverif/dod.md
+# SVERIF independent recheck 5: code against docs/sverif/dod.md
 
-Rechecked base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
+Current grade: B. The final Independent recheck 5 section gives the current findings,
+commands and limits for the assigned base; earlier rechecks below are historical.
+
+Historical first recheck: base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
 Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
 The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
 35 tests, zero failed and zero ignored (16.58 seconds after the recheck edits).
@@ -28,7 +31,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D1.14 | yes | R: no public short_game, loopy or quotient item in src; first-digit split rules are explicitly scoped to hex_grundy in src/octal.rs and spec/hex_games.yaml. |
 | D1.15 | yes | G: no hit in src/ |
 | D1.16 | yes | GATE check_specs: 14 specs, 37 functions, 37 implemented, all consistent. |
-| D1.17 | yes | R Cargo.toml: empty dependencies, default std, publish=false, dual licence; src/lib.rs has cfg_attr no_std and forbid unsafe_code. GATE also builds no_std. |
+| D1.17 | no | Independent recheck 5 F6 (B, documentation mismatch): Cargo.toml declares num_core (ricemath-core), with the checked vendor patch; this dependency is explicitly permitted by AGENTS.md, but the literal dependency-free statement is false. The no_std, licence and unsafe restrictions are unchanged. |
 | D1.18 | yes | R case-insensitive CGSuite, GPL and Numerical Recipes scan of src has zero hits; PROVENANCE retains the no-port statement. This is a source-text check, not proof of historical authorship. |
 | D2.1 | yes | T fresh_nim_functions_match_oracle (nim_product, 2^16 to u64::MAX-2 inputs) |
 | D2.2 | yes | T fresh_nim_functions_match_oracle (nim_square against oracle product of a with a) |
@@ -58,13 +61,13 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D3.6 | yes | F1 (R2-3): T thermograph_needing_more_than_max_points_is_no_value builds a game with 16 hot left options (oracle wall size 33, above MAX_POINTS=32) through public constructors and gets NoValue; the 15-option game (31 points) builds. T hot_games_meet_and_hidden_number_forms_are_no_value proves the minimal scaffold meeting and the hidden-number NoValue; d3_6 now requires NoValue for {-5\|5}. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
-| D3.9 | yes | Repaired: actual binding tests, not a duplicated conversion rule. Python `test_float_integer_inputs_are_rejected` and `test_large_python_integer_is_preserved`: 7 cases passed (12 rejections plus exact integer control). wasm/tests/replay.mjs D3.9 matrix: 12 calls rejected as status 100 / bad_call, exact BigInt preserved; all 2331 replay rows agree. Conversion mappings are documented ValueError (ctypes) and bad_call (wasm), distinct from core InvalidInput. |
+| D3.9 | yes | Independent recheck 5: Python test_float_integer_inputs_are_rejected and test_large_python_integer_is_preserved; wasm/tests/replay.mjs real wrapper matrix. See F1a and commands below. |
 | D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
 | D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
 | D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
 | D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
 | D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
-| D3.15 | S | Repaired measurement and missing constructor sampling; bounded runs pass. See Current measured fuzz bounds below for actual per-function counts, domains and times. Corrected surreal total: 631083, previously 703034 because conditional calls were overcounted. Finite samples do not prove the universal no-panic claim or reach 100000 calls per function. |
+| D3.15 | S | Independent recheck 5 F1b (B, open): bounded fuzz calls pass and accounting is correct, but most functions receive fewer than the stated 100000 calls; finite sampling also cannot prove every input. See measured bounds and rerun counts below. |
 | D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
 | D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
 | D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
@@ -73,7 +76,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.6 | yes | T d4_5_to_7_nim_positions (misere equals normal when a heap is above 1) |
 | D4.7 | yes | T d4_5_to_7_nim_positions (moore k = 1) |
 | D4.8 | yes | T d4_8_subtraction_values_are_mex_and_periodic (set 2, 5, 7; 4 periods past the preperiod) |
-| D4.9 | S | F1 partly closed: fresh 0.77 and 0.137 values and periods match the oracle (octal_grundy_o); the sum of two independent heaps has the xor of the single-heap values, checked against octal_position_grundy_s (T octal_classics_and_independent_sum_property). Oracle evidence only. Missing source: a read Winning Ways octal table for 0.77 and 0.137; PROVENANCE.md lists the book as `read: none` and the owner must add a read row first. No book comparison is claimed, and no locator is cited. |
+| D4.9 | S | Independent recheck 5 F1c (B, limit): octal_classics_and_independent_sum_property checks route O/S, but no authorized Winning Ways table was supplied or read. An oracle comparison cannot establish agreement with that book. |
 | D4.10 | yes | T d4_10_to_12_surreal_round_trips |
 | D4.11 | yes | T d4_11_simplest_between_is_strictly_between (brute force over a bounded range) |
 | D4.12 | yes | T d4_10_to_12_surreal_round_trips (canonical options) |
@@ -83,7 +86,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
 | D4.17 | yes | F2 (R2-6): the D4.17 expectation (mast of `{a \| b}` is the simplest number between) does not apply to the existing constructor: PLAN adjustment 3 (owner decision) limits `thermograph` to scaffolds for `t >= -1`, and `{1 \| 5}` hides the number 2, so `NoValue` is the documented contract (T d4_17 and hot_games_meet_and_hidden_number_forms_are_no_value). README states the same limitation; T docs_counts_and_hidden_number_agree_with_plan. A mast for hidden numbers needs general short games (PLAN Later, owner decision). |
 | D4.18 | yes | T d4_18_determinism |
-| D5.1 | yes | Repaired: D5.1 now states 39 exports. T d5_1_statement_names_match_header_exports compares both the stated count and complete names with the header. C tests every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream already cover the extension exports; the earlier missing-call claim was obsolete. |
+| D5.1 | yes | Independent recheck 5 F2 (closed): d5_1_statement_names_match_header_exports verifies the stated count of 39 and complete header name set; capi replay checks every export and rejects corrupt expectations. |
 | D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
 | D5.3 | yes | F2 closed (R3): capi/tests/smoke.c buffer_contract (canaries, sanitizers in the gate) and capi/tests/replay.rs every_header_export_has_an_executed_test prove the short, exact and empty buffer contract as described in the section "C binding coverage and buffer proofs". |
 | D5.4 | yes | R exported Go counts match: nim 4, nimfield 9, nimpos 6, octal 3, subtraction 2, surreal 5, hackenbush 3, wythoff 3, thermograph 2. Dyadic and errors exist; GATE tests the port. |
@@ -104,10 +107,10 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D7.2 | yes | F1 (R2-6): section "Expected-value audit" reads three tests in each of the 14 test modules; every expected value comes from oracle data or from a law independent of the function under test. T expected_value_audit_names_three_existing_tests_per_module checks that each named test exists. Binding test suites are covered by D5 rows, not here. |
 | D7.3 | yes | R abs_diff/epsilon/tolerance scan finds only the Go exact-equality comment; inspected Rust replay and wasm replay compare all fields or bits exactly. No widened numerical tolerance found. |
 | D7.4 | yes | R ignore/skip/t.Skip scan of tests, capi/tests, go, python and wasm/tests found only formatting/type directives, iterator skip and explanatory comments; no disabled test attribute or runtime skip. |
-| D7.5 | yes | R cargo-mutants 27.1.0: two nim_square return-value mutants tested, both caught; unmutated baseline passes. This meets the stated one-module experiment, not an all-module mutation score. |
-| D7.6 | yes | F1 closed (R3): `bash tools/gate.sh` ran to the end, exit 0, last line GATE GREEN, with the XLL harness stage included. |
+| D7.5 | yes | Independent recheck 5: cargo-mutants 27.1.0 rerun against nim_square; unmutated baseline passes, 2 mutants tested in 32 seconds, both caught. This is the stated one-module experiment, not an all-module mutation score. |
+| D7.6 | S | Independent recheck 5 F5: the current full gate is reserved for factory validation by the session rules. Historical GATE GREEN evidence is retained below, but no gate pass is claimed for this base or the edited head. |
 
-## Findings
+## Findings (historical; superseded by Independent recheck 5)
 
 Recheck 3, second pass (base 156a5f23044e3749229d11a28febc54ca2a600dc, after the fix rows R3-1, R3-2 and R3-3 merged): `cargo test --offline --test sverif` ran 55 tests: 55 passed, 0 failed, 0 ignored. No ignored test exists, so no finding was closed by removing an `#[ignore]`. `python3 -I -c 'import mpmath'` works, so no statement was SKIPPED for a missing tool. No finding is closed: D3.9 (the wasm and Python bindings are not callable from tests/sverif.rs), D3.15 (100000 calls per function do not fit under 5 s), D4.9 (PROVENANCE.md still lists the Winning Ways book as `read: none`; the fix row R3-2 added no source) and D5.1 (docs/sverif/dod.md still says 40 exports; the header has 39; the owner has not corrected it). No code was found wrong. Grade B, open findings F1 and F2.
 
@@ -149,6 +152,7 @@ Follow-ups are grouped into three bounded rows in followups.md.
   The relevant counts and remaining limitations are recorded per table row.
 - `cargo public-api --version`: unavailable, no such command. Compile probes cover the named API;
   an exhaustive public-api diff remains SKIPPED, F1.
+- `CARGO_NET_OFFLINE=true nice -n 10 cargo mutants --file src/nim.rs --re 'replace nim_square' --output target/sverif-recheck5-mutation --jobs 1 --jobserver-tasks 2 --timeout 30 --build-timeout 120 -C=--offline -C=--locked -C=-j2 -- --test nim`: unmutated baseline passed (20 seconds build, under a second test); 2 mutants tested in 32 seconds, 2 caught, none surviving. Only temporary copies were mutated. This supersedes the historical mutation skip; broader mutation coverage is not claimed.
 - `cargo llvm-cov --version`: 0.9.1 available; coverage collection not run. Coverage is optional
   diagnostic evidence and does not substitute for exact comparisons.
 - `CARGO_NET_OFFLINE=true cargo mutants --file src/nim.rs --re 'replace nim_square'
@@ -329,13 +333,13 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
 
-## Current repair evidence
+## Prior repair evidence
 
-This section supersedes historical open-finding descriptions above. It does not assign a grade.
+This section records the repair author's evidence. Independent recheck 5 below determines the current dispositions and grade.
 `open_findings_have_repairs_or_reasons` first failed with `D3.9: missing disposition`;
 the repaired follow-up document supplies evidence or a remaining reason for every open statement.
 D4.9 remains S because the requested book table has not been supplied or read.
-No page was fetched and no mutation test was run. No disabled test existed to enable.
+In that repair pass no page was fetched and no mutation test was run. No disabled test existed to enable.
 The full gate on this head is reserved for factory validation.
 
 Focused validation of this repair pass:
@@ -348,7 +352,7 @@ Focused validation of this repair pass:
 - `gen_capi.py --check`, `tools/matlab/gen_mex.py --check`, `gen_keep.py --check`, and `gen_number_forms.py --check --complete`: passed. Fixtures, specs, parts, page rules, exact numbers, user text, Rust formatting, focused Clippy and Python lint/format checks passed.
 
 
-### Current measured fuzz bounds
+### Measured fuzz bounds from the repair pass
 
 Debug profile, fixed seeded inputs, sequential tests. Timings are observations from this run,
 not platform guarantees. Fixed counts keep each test bounded without a wall-clock assertion.
@@ -373,5 +377,68 @@ and `cargo test --offline --locked -j 2 --test sverif fuzz_thermograph_never_pan
 The simulated 72-second elapsed duration in `r3_fuzz_completion_accepts_slow_runner` is a diagnostic
 regression with no wait; it is not a measured 72-second fuzz run.
 
+## Independent recheck 5
 
-SVERIF: B 2026-12-09 156a5f23044e3749229d11a28febc54ca2a600dc
+Reviewed 2027-01-01 against assigned base `3a5ca6203cb80722aff8a02ed698e9b89bba64c4`.
+The earlier sections are historical evidence, not current open-finding lists.
+No production implementation, fixture, task plan or gate step changed.
+The grade is B: this is the lowest grade among the current open findings and limits.
+A repaired label alone closes nothing. Current dispositions follow.
+
+| Finding | Status | Grade | Statement and evidence |
+|---|---|---|---|
+| F1a | closed | A | D3.9: actual Python and wasm conversion matrices reject all six float classes for u64 and u32 and preserve an exact large integer. Commands and outputs below. |
+| F1b | open | B | D3.15: measured counts are honest and the general thermograph constructor is sampled, but the specified 100000 calls per function are not met. The universal no-panic assertion exceeds finite sampling. |
+| F1c | limit | B | D4.9: no authorized Winning Ways table or locator is present. Route O/S tests pass but cannot prove book-table agreement. GPL/LGPL engines and Numerical Recipes remain prohibited; no source was fetched. |
+| F2 | closed | A | D5.1: the definition states 39 exports; the count and complete names match the actual header. The C replay export audit and independent oracle checks pass. |
+| F3 | limit | B | Exhaustive public-api diff: cargo public-api is unavailable offline. Source-item enumeration and signature compile probes pass; they do not constitute a public-api diff. |
+| F4 | limit | B | Non-Wythoff upstream comparisons: no authorized independent engine or reference data was supplied. The upstream column remains absent; internal O/S agreement is retained without relabelling it upstream evidence. |
+| F5 | open | B | D7.6: full-gate execution on this head belongs to the factory and is prohibited during this session. Focused passing checks do not establish GATE GREEN. |
+| F6 | open | B | D1.17: Cargo.toml has the approved num_core dependency and vendor patch. The report previously claimed an empty dependency list. The statement needs owner-approved documentation alignment with the AGENTS.md exception; no implementation change is requested. |
+
+### Recheck commands
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --nocapture --test-threads=1`: 62 passed, 0 failed, 0 ignored, 30.88 seconds. This includes the grade, export-count, source-item, fresh-point, bounded-fuzz and package-guard checks. After recording F6 and strengthening closed-disposition assertions, the report and disposition tests were rerun as noted below.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif report_ -- --nocapture`: 2 passed; `nice -n 10 cargo test --offline --locked -j 2 --test sverif open_findings_have_repairs_or_reasons -- --exact`: 1 passed. Both reruns include the final F6 documentation mismatch and current closed dispositions.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0; no fallback interpreter was needed.
+- `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits. This supersedes the historical mpmath skip.
+- `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, 0 failed or ignored, 11.29 seconds; includes every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream.
+- `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_part1.py`: 62 passed in 0.55 seconds. Includes the six-case test_float_integer_inputs_are_rejected matrix (two actual binding calls per case) and test_large_python_integer_is_preserved.
+- `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi`: passed; the Python check used this fresh native build.
+- `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-wasm --target wasm32-unknown-unknown`, followed by `nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-cgt-wasm --example fixture_results > target/wasm/fixture_results.tsv` and `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm`: passed; 2331 fixture rows with equal bits; D3.9 float matrix: 12 calls rejected as bad_call; exact BigInt preserved.
+- `cargo public-api --version`: fails, no such command. `d1_function_list_is_exported_with_signatures` and `public_item_audit_covers_every_public_item` pass but do not close F3.
+- `cargo llvm-cov --version`: 0.9.1, available; coverage collection is optional and was not run. No coverage result is claimed.
+- `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST; `python3 -I tools/check_specs.py`: 14 specs, 37 functions, all implemented and consistent.
+- `python3 -I tools/check_pages.py --self-test` and `python3 -I tools/check_pages.py`: pass, 32 pages and 26 functions checked. `python3 -I tools/check_exact_numbers.py`, `python3 -I tools/lint/check_lints.py` and `python3 -I tools/check_user_text.py`: pass; no lint exception was added.
+- `nice -n 10 cargo fmt --all -- --check` and `nice -n 10 cargo clippy --offline --locked -j 2 -p ricemath-cgt --test sverif -- -D warnings`: pass.
+- `packaged_verification_does_not_need_repository_folders` passes. It proves the missing-folder guard, not a complete packaged-crate installation run. Repository-only verification is deliberately omitted when its inputs are not packaged.
+- `mw-test tests/sverif.rs` and the analogous Python filename invocation select zero Rust tests in this environment and exit 1. They are not passing evidence; the explicit focused Cargo and Python commands above run the intended tests.
+
+The initial baseline suite passed 61 tests in 32.77 seconds. The grade regression first
+failed on the old report with `current independent recheck evidence`, proving that the
+new current finding section is required. Its first post-edit run also exposed a parser
+bug: it treated the finding-table header as a finding. The filter was corrected before
+final validation. No test was disabled.
+
+The recheck confirms the repair pass's call counts: nim 430, nim positions 600000,
+Wythoff 60000, games/strings 8000, nimfield 240, surreal/dyadic 631083 and general
+thermograph 1000. These group totals do not mean 100000 calls to every function.
+The surreal conditional count is 83839 each for five functions and 11888 for
+thermograph_of_number. The displayed 72-second duration is simulated, with no wait.
+
+`PROVENANCE.md`, `spec/octal.yaml`, the available fresh-point header and the file list under `docs/sources/` (CI references only) were inspected
+again. No read book table or authorized external engine was added; upstream fields
+remain `-`. F1c and F4 are explicit source limits. This grading task is complete with
+those limits recorded and does not request prohibited sources or manufacture values.
+
+The package include list explicitly excludes `tests/sverif.rs` and `tests/sverif/**`;
+the new grade test remains repository-only. Reading Cargo.toml also revealed the
+D1.17 documentation mismatch (F6): num_core is permitted by AGENTS.md, but the
+statement still claims no dependency. This report records the mismatch without
+changing the task plan, Cargo.toml, PLAN.md or the frozen definition.
+
+The full `tools/gate.sh` command was not run, as required by the session's explicit
+restriction. The factory must establish exit 0 and last line GATE GREEN on the final
+head; D7.6 remains S until that evidence exists.
+
+SVERIF: B 2027-01-01 3a5ca6203cb80722aff8a02ed698e9b89bba64c4

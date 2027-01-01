@@ -1953,14 +1953,14 @@ fn fuzz_thermograph_never_panics() {
     );
 }
 
-/// Each open finding must have a repair command or an explicit remaining proof gap.
+/// Current open statements need a reason; closed statements retain their report evidence.
 #[test]
 fn open_findings_have_repairs_or_reasons() {
     if !repository_available() {
         return;
     }
     let followups = repo_text!("../docs/sverif/followups.md");
-    for id in ["D3.9", "D3.15", "D4.9", "D5.1"] {
+    for id in ["D3.15", "D4.9"] {
         let line = followups
             .lines()
             .find(|line| line.starts_with(&format!("- {id}:")))
@@ -1975,6 +1975,15 @@ fn open_findings_have_repairs_or_reasons() {
     assert_eq!(row[1], "yes");
     assert!(row[2].contains("test_float_integer_inputs_are_rejected"));
     assert_eq!(report_row("D5.1").unwrap()[1], "yes");
+    let current = report().split("## Independent recheck 5\n").nth(1).unwrap();
+    for id in ["D3.9", "D5.1"] {
+        assert!(
+            current.lines().any(|line| {
+                line.starts_with("| F") && line.contains("| closed |") && line.contains(id)
+            }),
+            "{id}: closed finding evidence required"
+        );
+    }
 }
 
 /// Repository-only checks return before reading inputs when a package omits their folders.
@@ -1982,4 +1991,36 @@ fn open_findings_have_repairs_or_reasons() {
 fn packaged_verification_does_not_need_repository_folders() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     assert!(!repository_available_at(&root.join("Cargo.toml")));
+}
+
+/// Given current finding grades, the last report line must retain the lowest open grade.
+#[test]
+fn report_grade_matches_current_open_findings() {
+    if !repository_available() {
+        return;
+    }
+    let text = report();
+    let current = text
+        .split("## Independent recheck 5\n")
+        .nth(1)
+        .expect("current independent recheck evidence");
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut findings = 0;
+    for line in current
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding |"))
+    {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        findings += 1;
+        assert!(["closed", "open", "limit"].contains(&cells[2]));
+        let rank = grades.iter().position(|grade| *grade == cells[3]).unwrap();
+        if cells[2] != "closed" {
+            worst = worst.max(rank);
+            assert!(repo_text!("../docs/sverif/followups.md").contains(cells[1]));
+        }
+    }
+    assert!(findings > 0, "current finding dispositions required");
+    let last: Vec<_> = text.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(last[1], grades[worst], "lowest open finding grade");
 }

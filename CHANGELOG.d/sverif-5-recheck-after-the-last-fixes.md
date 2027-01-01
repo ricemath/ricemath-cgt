@@ -1,0 +1,1 @@
+- Independently recheck the SVERIF repairs, distinguish current findings from historical evidence, retain grade B for measured fuzz and source limits, and test the grade against open finding dispositions. Full-gate validation remains with the factory.
