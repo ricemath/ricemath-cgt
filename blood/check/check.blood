@@ -120,7 +120,7 @@ fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.
             continue
         }
         if !known(f[0]) {
-            problems.push("unknown function: $(f[0])")
+            problems.push("unknown function: ${f[0]}")
             continue
         }
         let key = "${f[0]}\t${f[1]}"
@@ -129,7 +129,7 @@ fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.
         let got = call(f[0], f[1], mut seen)?
         compared = compared + 1
         if got != f[2] {
-            problems.push("different result for $(f[0]) $(f[1])")
+            problems.push("different result for ${f[0]} ${f[1]}")
         }
     }
     // Every case must be in the table exactly once, and no other case.
@@ -138,7 +138,7 @@ fn replay(table: str, mut problems: Vec<str>) -> u64 fails { std.Malformed, std.
         let n = counts.lookup(key.clone()).unwrap_or(0)
         if n != 1 { problems.push("case not exactly once in the table: $key") }
     }
-    if counts.len() != cases.len() { problems.push("the table has a case that is not in the list") }
+    if counts.len() != cases.len() { problems.push("the table and the list of cases differ in size") }
     // Every kind of error: one row per text that the functions gave, with the kind of the text.
     for s in seen {
         let kind = if s.starts_with("error:invalid") { "InvalidInput" } else { "NoValue" }
@@ -166,7 +166,9 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
         let problems: Vec<str> = Vec.new()
         let n = replay(table, mut problems)?
         if problems.len() > 0 {
-            for p in problems { std.sys.Stdio.eprintln(p) }
+            // The last line of the output is the report; the runtime adds its own line to stderr.
+            for p in problems { std.sys.Stdio.write_out(std.bytes.of_str("${p}\n"))? }
+            std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ\n"))?
             std.sys.Stdio.eprintln("ERROR: the Blood functions and the table differ")
             fail std.Malformed { at: 0 }
         }
