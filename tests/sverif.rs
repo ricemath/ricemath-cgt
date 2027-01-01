@@ -1953,14 +1953,14 @@ fn fuzz_thermograph_never_panics() {
     );
 }
 
-/// Each open finding must have a repair command or an explicit remaining proof gap.
+/// Current open statements need a reason; closed statements retain their report evidence.
 #[test]
 fn open_findings_have_repairs_or_reasons() {
     if !repository_available() {
         return;
     }
     let followups = repo_text!("../docs/sverif/followups.md");
-    for id in ["D3.9", "D3.15", "D4.9", "D5.1"] {
+    for id in ["D3.15", "D4.9"] {
         let line = followups
             .lines()
             .find(|line| line.starts_with(&format!("- {id}:")))
