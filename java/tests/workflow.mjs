@@ -35,7 +35,15 @@ print(json.dumps(sorted(ast.literal_eval(assignments[0].value))))
   const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assertNativeResourceSet(workflow, JSON.parse(result.stdout));
+  const expected = JSON.parse(result.stdout);
+  assertNativeResourceSet(workflow, expected);
+  const entry = workflow.match(/^          - target: aarch64-pc-windows-msvc\n(?:            [^\n]+\n)+/m);
+  assert.ok(entry, 'Missing Windows ARM64 matrix entry');
+  assert.throws(() => assertNativeResourceSet(workflow.replace(entry[0], ''), expected),
+    { code: 'ERR_ASSERTION' }, 'Removing a matrix entry must fail');
+  const added = entry[0].replaceAll('windows-aarch64', 'windows-test');
+  assert.throws(() => assertNativeResourceSet(workflow.replace(entry[0], entry[0] + added), expected),
+    { code: 'ERR_ASSERTION' }, 'Adding a matrix entry must fail');
 });
 
 test('Maven publication requires a v tag and the protected environment', () => {
@@ -143,7 +151,8 @@ with tempfile.TemporaryDirectory() as temporary:
     for name in names:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"" if mode == "empty" else b"test-library")
+        empty = mode == "empty" and name == "windows-aarch64/ricemath_cgt_capi.dll"
+        path.write_bytes(b"" if empty else b"test-library")
     runpy.run_path(str(script), run_name="__main__")
 `;
     const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
