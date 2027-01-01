@@ -126,3 +126,19 @@ priv fn wide_to_u64(a: Wide) -> Option<u64> {
 priv fn wide_xor(a: Wide, b: Wide) -> Wide {
     Wide { hi: a.hi ^ b.hi, lo: a.lo ^ b.lo }
 }
+
+// a << n for n from 0 to 127; the bits above the top are lost. 128 or more gives zero.
+priv fn wide_shl(a: Wide, n: u64) -> Wide {
+    if n == 0 { return a }
+    if n >= 128 { return Wide { hi: 0, lo: 0 } }
+    if n >= 64 { return Wide { hi: a.lo << (n - 64), lo: 0 } }
+    Wide { hi: (a.hi << n) | (a.lo >> (64 - n)), lo: a.lo << n }
+}
+
+// a >> n for n from 0 to 127. 128 or more gives zero.
+priv fn wide_shr(a: Wide, n: u64) -> Wide {
+    if n == 0 { return a }
+    if n >= 128 { return Wide { hi: 0, lo: 0 } }
+    if n >= 64 { return Wide { hi: 0, lo: a.hi >> (n - 64) } }
+    Wide { hi: a.hi >> n, lo: (a.lo >> n) | (a.hi << (64 - n)) }
+}

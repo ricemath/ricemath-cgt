@@ -11,10 +11,13 @@ use std::io::Write as _;
 use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
+use ricemath_cgt::surreal::{
+    birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
+};
 use ricemath_cgt::{
-    Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position, nim_inverse,
-    nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy, subtraction_period,
-    wythoff_pair, wythoff_winning_move,
+    Dyadic, Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position,
+    nim_inverse, nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy,
+    subtraction_period, wythoff_pair, wythoff_winning_move,
 };
 
 fn list(values: &[u32]) -> String {
@@ -369,6 +372,135 @@ fn case_lasker_p(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+const DYADICS: &[&str] = &[
+    "0",
+    "3/4",
+    "-3/4",
+    "1/2",
+    "7",
+    "-9",
+    "-39/8",
+    "-125/32",
+    "123/32",
+    "1/4611686018427387904",
+    "-1/4611686018427387904",
+    "9223372036854775807",
+    "-9223372036854775808",
+];
+
+fn dy(s: &str) -> Dyadic {
+    s.parse().unwrap_or(Dyadic::ZERO)
+}
+
+fn opt_text(x: Option<Dyadic>) -> String {
+    x.map_or_else(|| String::from("none"), |v| v.to_string())
+}
+
+fn signs_text(signs: &[i8]) -> String {
+    if signs.is_empty() {
+        return String::from("-");
+    }
+    let parts: Vec<String> = signs.iter().map(i8::to_string).collect();
+    parts.join(",")
+}
+
+fn case_birthday(out: &mut String, kinds: &mut Vec<String>) {
+    for &s in DYADICS {
+        row(out, "birthday", s, &birthday(dy(s)).to_string(), kinds);
+    }
+}
+
+fn case_simplest_between(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&str, &str)] = &[
+        ("none", "none"),
+        ("5/16", "1/2"),
+        ("-1", "1"),
+        ("0", "none"),
+        ("5/2", "none"),
+        ("none", "0"),
+        ("none", "-5/2"),
+        ("1", "3"),
+        ("2", "5/2"),
+        ("-5/2", "-2"),
+        ("1/4", "1/2"),
+        ("1", "1"),
+        ("2", "1"),
+        ("9223372036854775807", "none"),
+        ("none", "-9223372036854775808"),
+        ("1/4611686018427387904", "3/4611686018427387904"),
+        ("1/4611686018427387904", "2/4611686018427387904"),
+    ];
+    for &(lo, hi) in cases {
+        let bound = |t: &str| if t == "none" { None } else { Some(dy(t)) };
+        let result = text(simplest_between(bound(lo), bound(hi)));
+        row(
+            out,
+            "simplest_between",
+            &format!("{lo};{hi}"),
+            &result,
+            kinds,
+        );
+    }
+}
+
+fn case_sign_expansion(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&str, usize)] = &[
+        ("0", 0),
+        ("3/4", 3),
+        ("3/4", 2),
+        ("-3/4", 3),
+        ("7", 7),
+        ("-9", 9),
+        ("-9", 8),
+        ("-39/8", 8),
+        ("-39/8", 7),
+        ("-125/32", 9),
+        ("123/32", 40),
+        ("1/4611686018427387904", 63),
+        ("-1/4611686018427387904", 70),
+    ];
+    for &(x, len) in cases {
+        let mut buf = vec![0_i8; len];
+        let result = text(
+            sign_expansion(dy(x), &mut buf)
+                .map(|n| format!("{n};{}", signs_text(buf.get(..n).unwrap_or(&[])))),
+        );
+        row(out, "sign_expansion", &format!("{x};{len}"), &result, kinds);
+    }
+}
+
+fn case_from_sign_expansion(out: &mut String, kinds: &mut Vec<String>) {
+    let mut cases: Vec<Vec<i8>> = vec![
+        vec![],
+        vec![1],
+        vec![-1],
+        vec![1, -1, 1],
+        vec![-1, -1, -1, -1, -1, 1, -1, -1],
+        vec![1, 1, 1, 1],
+        vec![1, 0, 1],
+        vec![2],
+        vec![-1, 0],
+    ];
+    let mut deep = vec![1_i8];
+    deep.extend(core::iter::repeat_n(-1_i8, 63));
+    cases.push(deep);
+    let mut deep_ok = vec![1_i8];
+    deep_ok.extend(core::iter::repeat_n(-1_i8, 62));
+    cases.push(deep_ok);
+    for c in &cases {
+        let result = text(from_sign_expansion(c));
+        row(out, "from_sign_expansion", &signs_text(c), &result, kinds);
+    }
+}
+
+fn case_canonical_options(out: &mut String, kinds: &mut Vec<String>) {
+    for &s in DYADICS {
+        let (l, r) = canonical_options(dy(s));
+        let result = format!("{},{}", opt_text(l), opt_text(r));
+        row(out, "canonical_options", s, &result, kinds);
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -387,6 +519,11 @@ fn main() {
     case_staircase(&mut out, &mut kinds);
     case_lasker_grundy(&mut out, &mut kinds);
     case_lasker_p(&mut out, &mut kinds);
+    case_birthday(&mut out, &mut kinds);
+    case_simplest_between(&mut out, &mut kinds);
+    case_sign_expansion(&mut out, &mut kinds);
+    case_from_sign_expansion(&mut out, &mut kinds);
+    case_canonical_options(&mut out, &mut kinds);
     for kind in kinds {
         let name = if kind.starts_with("error:invalid") {
             "InvalidInput"
