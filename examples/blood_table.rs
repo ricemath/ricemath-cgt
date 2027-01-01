@@ -5,7 +5,7 @@
 //! the arguments are joined with `;`. A result is the value, `none`, `true` or `false`, or
 //! `error:` and the text of the error. The last lines give one row for each kind of error.
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::io::Write as _;
 
 use ricemath_cgt::{
@@ -137,10 +137,16 @@ fn case_subtraction_grundy(out: &mut String, kinds: &mut Vec<String>) {
     ];
     for &(set, n) in cases {
         let result = {
-        let mut out = vec![0u32; n];
-        text(subtraction_grundy(set, &mut out).map(|()| list(&out)))
-    };
-        row(out, "subtraction_grundy", &format!("{};{n}", list(set)), &result, kinds);
+            let mut out = vec![0u32; n];
+            text(subtraction_grundy(set, &mut out).map(|()| list(&out)))
+        };
+        row(
+            out,
+            "subtraction_grundy",
+            &format!("{};{n}", list(set)),
+            &result,
+            kinds,
+        );
     }
 }
 
@@ -209,7 +215,13 @@ fn case_is_wythoff_p_position(out: &mut String, kinds: &mut Vec<String>) {
     ];
     for &(a, b) in cases {
         let result = is_wythoff_p_position(a, b).to_string();
-        row(out, "is_wythoff_p_position", &format!("{a};{b}"), &result, kinds);
+        row(
+            out,
+            "is_wythoff_p_position",
+            &format!("{a};{b}"),
+            &result,
+            kinds,
+        );
     }
 }
 
@@ -231,8 +243,15 @@ fn case_wythoff_winning_move(out: &mut String, kinds: &mut Vec<String>) {
         (1, 0),
     ];
     for &(a, b) in cases {
-        let result = wythoff_winning_move(a, b).map_or_else(|| String::from("none"), |(x, y)| pair(x, y));
-        row(out, "wythoff_winning_move", &format!("{a};{b}"), &result, kinds);
+        let result =
+            wythoff_winning_move(a, b).map_or_else(|| String::from("none"), |(x, y)| pair(x, y));
+        row(
+            out,
+            "wythoff_winning_move",
+            &format!("{a};{b}"),
+            &result,
+            kinds,
+        );
     }
 }
 
@@ -249,7 +268,11 @@ fn main() {
     case_is_wythoff_p_position(&mut out, &mut kinds);
     case_wythoff_winning_move(&mut out, &mut kinds);
     for kind in kinds {
-        let name = if kind.starts_with("error:invalid") { "InvalidInput" } else { "NoValue" };
+        let name = if kind.starts_with("error:invalid") {
+            "InvalidInput"
+        } else {
+            "NoValue"
+        };
         writeln!(out, "error\t{name}\t{kind}").ok();
     }
     std::io::stdout().write_all(out.as_bytes()).ok();
