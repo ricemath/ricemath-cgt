@@ -1983,3 +1983,32 @@ fn packaged_verification_does_not_need_repository_folders() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     assert!(!repository_available_at(&root.join("Cargo.toml")));
 }
+
+/// Given current finding grades, the last report line must retain the lowest open grade.
+#[test]
+fn report_grade_matches_current_open_findings() {
+    if !repository_available() {
+        return;
+    }
+    let text = report();
+    let current = text
+        .split("## Independent recheck 5\n")
+        .nth(1)
+        .expect("current independent recheck evidence");
+    let grades = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut findings = 0;
+    for line in current.lines().filter(|line| line.starts_with("| F")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        findings += 1;
+        assert!(["closed", "open", "limit"].contains(&cells[2]));
+        let rank = grades.iter().position(|grade| *grade == cells[3]).unwrap();
+        if cells[2] != "closed" {
+            worst = worst.max(rank);
+            assert!(repo_text!("../docs/sverif/followups.md").contains(cells[1]));
+        }
+    }
+    assert!(findings > 0, "current finding dispositions required");
+    let last: Vec<_> = text.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(last[1], grades[worst], "lowest open finding grade");
+}
