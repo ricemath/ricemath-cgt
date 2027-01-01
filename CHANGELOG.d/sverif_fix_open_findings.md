@@ -1,0 +1,4 @@
+- Repaired verification evidence: actual wasm and ctypes float-input matrices reject conversion errors without rounding and preserve exact large integers; documented their existing bad_call/ValueError mappings.
+- Corrected the C export statement from 40 to 39 and required its test to compare the stated count with the header. Corrected the surreal fuzz count from 703034 to 631083 and added general thermograph sampling; documented measured per-function limits and the unavailable octal book table.
+- Read verification audit files at runtime and return with an explanation when repository folders are absent from a crate package.
+- Marked deliberate invalid float arguments in the ctypes regression test with a runtime-preserving typing cast so Pyright accepts the test without changing its rejection coverage or the public integer signatures.

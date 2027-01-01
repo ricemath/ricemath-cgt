@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import cast
 
 import pyrmathcgt as cgt
 import pytest
@@ -123,6 +124,27 @@ def test_input_outside_range_is_rejected() -> None:
         cgt.nim_product(1, -1)
     with pytest.raises(ValueError, match="without sign"):
         cgt.nim_square(1 << 64)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [float("nan"), float("inf"), -1.0, 0.5, float((1 << 53) + 1), sys.float_info.max],
+    ids=["nan", "infinity", "negative", "fraction", "unsafe-integer", "float-max"],
+)
+def test_float_integer_inputs_are_rejected(value: float) -> None:
+    """D3.9: actual ctypes calls reject conversions before any rounding or native call."""
+    # cast leaves the float unchanged for deliberate runtime validation of invalid input.
+    invalid = cast("int", value)
+    with pytest.raises(ValueError, match="integer of 64 bits without sign"):
+        cgt.nim_square(invalid)
+    with pytest.raises(ValueError, match="integer of 32 bits without sign"):
+        cgt.moore_nim_is_p_position([1], invalid)
+
+
+def test_large_python_integer_is_preserved() -> None:
+    """The exact integer 2^53+1 remains valid; only its float conversion is refused."""
+    value = (1 << 53) + 1
+    assert cgt.nim_product(value, 1) == value
 
 
 def test_stub_names_and_parameters_match() -> None:

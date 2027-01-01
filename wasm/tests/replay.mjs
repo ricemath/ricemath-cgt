@@ -109,6 +109,25 @@ assert.throws(() => m.f64.nimProduct128(1n << 128n, 1n), CgtError);
 assert.throws(() => m.f64.nimProduct128(-1n, 1n), CgtError);
 assert.throws(() => m.f64.nimWinningMove('1,2'), CgtError);
 assert.equal(m.f64.nimSquare(3), m.f64.nimSquare(3n));
+// D3.9: exercise real wrapper conversions and the module's numeric u32 slots.
+const rejectedFloatInputs = [
+  ['NaN', Number.NaN], ['infinity', Number.POSITIVE_INFINITY],
+  ['negative', -1], ['fraction', 0.5],
+  // Conversion already loses the low bit; the unsafe Number must still be refused.
+  ['2^53+1', Number((1n << 53n) + 1n)], ['f64 maximum', Number.MAX_VALUE],
+];
+for (const [label, value] of rejectedFloatInputs) {
+  for (const invoke of [
+    () => m.f64.nimSquare(value),
+    () => m.f64.mooreNimIsPPosition(value, [1n]),
+  ]) {
+    assert.throws(invoke,
+      (e) => e instanceof CgtError && e.status === 100 && e.code === 'bad_call', label);
+  }
+}
+assert.equal(m.f64.nimProduct((1n << 53n) + 1n, 1n), (1n << 53n) + 1n);
+console.log('D3.9 float matrix: 12 calls rejected as bad_call; exact BigInt preserved');
+
 // Every function of the module has a wrapper member, and the status kinds are mapped.
 const members = new Set(Object.keys(m.f64));
 for (const name of m.functionNames) {

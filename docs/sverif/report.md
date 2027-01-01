@@ -58,13 +58,13 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D3.6 | yes | F1 (R2-3): T thermograph_needing_more_than_max_points_is_no_value builds a game with 16 hot left options (oracle wall size 33, above MAX_POINTS=32) through public constructors and gets NoValue; the 15-option game (31 points) builds. T hot_games_meet_and_hidden_number_forms_are_no_value proves the minimal scaffold meeting and the hidden-number NoValue; d3_6 now requires NoValue for {-5\|5}. |
 | D3.7 | yes | T d3_7_dyadic_limits (exp 62 and 63, i64::MAX, i64::MIN, try_* vs checked_* agree) |
 | D3.8 | yes | T d3_8_each_error_variant_is_reachable |
-| D3.9 | S | F1 (SVERIF-FIX-R3-1): `r3_float_inputs_are_rejected_not_rounded` ran NaN, infinity, -1, 0.5, 2^53+1 and f64::MAX once (6 inputs, 6 rejected, 0 rounded) against the integer-argument rule written again as route P. The wasm and Python crates are not callable from tests/sverif.rs, so the bindings themselves were not run: stays S. |
+| D3.9 | yes | Repaired: actual binding tests, not a duplicated conversion rule. Python `test_float_integer_inputs_are_rejected` and `test_large_python_integer_is_preserved`: 7 cases passed (12 rejections plus exact integer control). wasm/tests/replay.mjs D3.9 matrix: 12 calls rejected as status 100 / bad_call, exact BigInt preserved; all 2331 replay rows agree. Conversion mappings are documented ValueError (ctypes) and bad_call (wasm), distinct from core InvalidInput. |
 | D3.10 | yes | T d3_10_octal_edges (0.0, 32 and 33 digits, digit 8 and 9, trailing 0, n = 0) |
 | D3.11 | yes | T d3_11_subtraction_edges (element 0, duplicate, unsorted, 64 and 65, n = 0) |
 | D3.12 | yes | T d3_12_green_tree_edges (empty, 256, 257, parent out of range) |
 | D3.13 | yes | T d3_13_wythoff_edges (k = 0, (0,0) is P, u64::MAX is NoValue, no panic near the end) |
 | D3.14 | yes | T d3_14_surreal_edges (birthday 0, lo >= hi names `hi`, None ends, signs name, near 2^62 no panic) |
-| D3.15 | S | F1 (SVERIF-FIX-R3-1): bounded deterministic fuzz, fixed xorshift seeds, each test under 5 s (debug profile), actual calls: nim_* 430 (4 x 100 + 3 slow x 10); nim positions 600000 (6 x 100000); wythoff 60000 (3 x 20000); games and strings 8000 (8 x 1000); surreal and dyadic 703034 (constructed inputs only; thermograph_of_number bounded to exponent <= 6 because its recursion is exponential); nimfield 240 (2 x 100 + 4 slow x 10). 100000 calls per function did not fit under 5 s for the nim, nimfield, games and wythoff functions, so D3.15 stays open (S). |
+| D3.15 | S | Repaired measurement and missing constructor sampling; bounded runs pass. See Current measured fuzz bounds below for actual per-function counts, domains and times. Corrected surreal total: 631083, previously 703034 because conditional calls were overcounted. Finite samples do not prove the universal no-panic claim or reach 100000 calls per function. |
 | D4.1 | yes | T d4_1_nim_field_laws (1000 fresh triples) |
 | D4.2 | yes | T d4_2_fermat_two_powers_square_to_three_halves (n = 0..5) |
 | D4.3 | yes | T d4_3_power_of_group_order_and_order_divides (40 fresh a) |
@@ -83,7 +83,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D4.16 | yes | F1: formulas.py Pointwise and gen_fixtures.py thermo_s provide the independent route. GATE passes tests/thermograph.rs number and hot-game properties; F1 (R2-3): T fresh_thermograph_walls_match_pointwise_evaluation replays fresh Pointwise values at every wall point against the crate walls, exactly. |
 | D4.17 | yes | F2 (R2-6): the D4.17 expectation (mast of `{a \| b}` is the simplest number between) does not apply to the existing constructor: PLAN adjustment 3 (owner decision) limits `thermograph` to scaffolds for `t >= -1`, and `{1 \| 5}` hides the number 2, so `NoValue` is the documented contract (T d4_17 and hot_games_meet_and_hidden_number_forms_are_no_value). README states the same limitation; T docs_counts_and_hidden_number_agree_with_plan. A mast for hidden numbers needs general short games (PLAN Later, owner decision). |
 | D4.18 | yes | T d4_18_determinism |
-| D5.1 | no | F2: header has 39 exports, not the stated 40; the 39 names of the statement equal the 39 exports, so only the count differs (owner note: correct 40 to 39 in docs/sverif/dod.md; not edited here). C replay covers 25 functions; literal-call audit of capi/tests finds no nim_discrete_log, nim_is_primitive or nim_inverse_128 call. Helper/version and other extension tests do exist. |
+| D5.1 | yes | Repaired: D5.1 now states 39 exports. T d5_1_statement_names_match_header_exports compares both the stated count and complete names with the header. C tests every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream already cover the extension exports; the earlier missing-call claim was obsolete. |
 | D5.2 | yes | GATE capi/tests/mutants_1_green_graph.rs all_error_kinds_decode_full_codes tests kinds 0..5 and 255 with positioned codes; smoke.c tests every kind name. replay.rs expected_code also handles InvalidInput (old report corrected). |
 | D5.3 | yes | F2 closed (R3): capi/tests/smoke.c buffer_contract (canaries, sanitizers in the gate) and capi/tests/replay.rs every_header_export_has_an_executed_test prove the short, exact and empty buffer contract as described in the section "C binding coverage and buffer proofs". |
 | D5.4 | yes | R exported Go counts match: nim 4, nimfield 9, nimpos 6, octal 3, subtraction 2, surreal 5, hackenbush 3, wythoff 3, thermograph 2. Dyadic and errors exist; GATE tests the port. |
@@ -328,5 +328,50 @@ Remaining gap: `nim128` and `green_graph` have one and two tests; no third test 
   wanted; any count, including 0, is valid and exactly `out_len` entries are written. `buffer_contract` in
   `capi/tests/smoke.c` shows with canaries that no entry outside the written range changes. The gate runs it under
   address and undefined-behaviour sanitizers.
+
+## Current repair evidence
+
+This section supersedes historical open-finding descriptions above. It does not assign a grade.
+`open_findings_have_repairs_or_reasons` first failed with `D3.9: missing disposition`;
+the repaired follow-up document supplies evidence or a remaining reason for every open statement.
+D4.9 remains S because the requested book table has not been supplied or read.
+No page was fetched and no mutation test was run. No disabled test existed to enable.
+The full gate on this head is reserved for factory validation.
+
+Focused validation of this repair pass:
+
+- `cargo test --offline --locked -j 2 --test sverif -- --test-threads=2`: 61 passed, zero failed or ignored, 17.51 s. The final count assertion was then tightened to parse the stated integer, and its focused test passed again.
+- `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, including the header export audit, extension oracle values and corrupted-stream rejection.
+- `python3 -m pytest -q -p no:cacheprovider python/tests/test_part1.py` with the built C library: 62 passed. The final six-input float matrix and exact-integer control passed again after making the negative input explicitly floating point.
+- `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv` with the freshly built wasm module: 2331 rows agree exactly; 12 float conversion calls rejected.
+- `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits.
+- `gen_capi.py --check`, `tools/matlab/gen_mex.py --check`, `gen_keep.py --check`, and `gen_number_forms.py --check --complete`: passed. Fixtures, specs, parts, page rules, exact numbers, user text, Rust formatting, focused Clippy and Python lint/format checks passed.
+
+
+### Current measured fuzz bounds
+
+Debug profile, fixed seeded inputs, sequential tests. Timings are observations from this run,
+not platform guarantees. Fixed counts keep each test bounded without a wall-clock assertion.
+Counts below are per named function, not a group total. D3.15 remains S.
+
+| Functions | Calls each | Observed group time | Domain and bound reason |
+|---|---|---|---|
+| nim_product, nim_square, nim_sqrt, nim_trace | 100 | 0.965 s including next row | Shifted random u64 values; field operations have substantial debug cost, so this bounded sample fits the short test budget. |
+| nim_power, nim_inverse, nim_order | 10 | included above | Shifted random u64, powers below 1000; repeated field operations cost more than single products. |
+| nim_winning_move, misere_nim_is_p_position, moore_nim_is_p_position, staircase_nim_winning_move, lasker_nim_grundy, lasker_nim_is_p_position | 100000 | 0.153 s | Lists of 0 to 5 shifted random heaps, k from 0 to 4; bounded list sizes. |
+| wythoff_pair, is_wythoff_p_position, wythoff_winning_move | 20000 | 0.893 s | Random full-width heaps; integer searches cost more than heap xor, so 20000 is the measured retained bound. |
+| subtraction_grundy, subtraction_period, octal_grundy, octal_period, hex_grundy, green_tree_value, green_graph_value, blue_red_string_value | 1000 | 2.013 s | Random valid and invalid sets, codes, trees and graphs, fewer than 12 elements and 70 outputs. Searches and graph traversal require a smaller workload; this is not 100000 calls each. |
+| nim_product_128, nim_square_128 | 100 | 1.025 s including next row | Shifted random u128; recursive field products increase debug cost. |
+| nim_power_128, nim_inverse_128, nim_discrete_log, nim_is_primitive | 10 | included above | Full-width shifted operands for powers/inverses, 16-bit operands for log/primitive; expensive repeated arithmetic is sampled at this bound. This tests functional completion only. |
+| simplest_between, from_sign_expansion | 100000 | 1.305 s including next two rows | Optional random dyadics, exponents 0 to 69 before construction; random signs include invalid entries. |
+| birthday, canonical_options, sign_expansion, Dyadic::checked_add, Dyadic::try_add | 83839 | included above | Called only when both generated dyadics construct successfully. This conditional count is measured, not 100000. Sign output has 70 entries. |
+| thermograph_of_number | 11888 | included above | Further restricted to exponent at most 6; recursive number options grow with exponent. No large-exponent throughput claim. |
+| thermograph | 1000 | 0.0043 s | Integer options from -10 to 10 or empty lists; small options bound construction cost. Two number constructors per iteration are additional setup calls, separate from the 11888 above. |
+
+Commands: `cargo test --offline --locked -j 2 --test sverif r3_fuzz -- --nocapture --test-threads=1`
+and `cargo test --offline --locked -j 2 --test sverif fuzz_thermograph_never_panics -- --exact --nocapture`.
+The simulated 72-second elapsed duration in `r3_fuzz_completion_accepts_slow_runner` is a diagnostic
+regression with no wait; it is not a measured 72-second fuzz run.
+
 
 SVERIF: B 2026-12-09 156a5f23044e3749229d11a28febc54ca2a600dc
