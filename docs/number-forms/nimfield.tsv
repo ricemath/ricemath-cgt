@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+nim_sqrt	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_trace	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_order	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_discrete_log	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_is_primitive	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_product_128	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_square_128	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_power_128	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning
+nim_inverse_128	-	-	-	-	-			finite-field elements and exponents are exact integers; floating and measured forms have no meaning

@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+birthday	-	-	-	-	-			exact Dyadic values and discrete sign expansions; floating rounding would change the game number; measured forms have no meaning
+simplest_between	-	-	-	-	-			exact Dyadic values and discrete sign expansions; floating rounding would change the game number; measured forms have no meaning
+sign_expansion	-	-	-	-	-			exact Dyadic values and discrete sign expansions; floating rounding would change the game number; measured forms have no meaning
+from_sign_expansion	-	-	-	-	-			exact Dyadic values and discrete sign expansions; floating rounding would change the game number; measured forms have no meaning
+canonical_options	-	-	-	-	-			exact Dyadic values and discrete sign expansions; floating rounding would change the game number; measured forms have no meaning

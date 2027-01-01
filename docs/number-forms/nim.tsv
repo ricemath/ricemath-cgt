@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+nim_product	-	-	-	-	-			nimbers and exponents are exact integers; floating and measured forms have no meaning
+nim_square	-	-	-	-	-			nimbers and exponents are exact integers; floating and measured forms have no meaning
+nim_power	-	-	-	-	-			nimbers and exponents are exact integers; floating and measured forms have no meaning
+nim_inverse	-	-	-	-	-			nimbers and exponents are exact integers; floating and measured forms have no meaning

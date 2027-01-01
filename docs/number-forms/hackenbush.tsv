@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+blue_red_string_value	-	-	-	-	-			exact colors, graph edges and nimbers; Dyadic values stay exact; no floating or measured parameter
+green_tree_value	-	-	-	-	-			exact colors, graph edges and nimbers; Dyadic values stay exact; no floating or measured parameter
+green_graph_value	-	-	-	-	-			exact colors, graph edges and nimbers; Dyadic values stay exact; no floating or measured parameter

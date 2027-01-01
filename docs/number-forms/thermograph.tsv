@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+thermograph_of_number	-	-	-	-	-			exact Dyadic numbers and thermograph options; floating rounding would change the walls; measured forms have no meaning
+thermograph	-	-	-	-	-			exact Dyadic numbers and thermograph options; floating rounding would change the walls; measured forms have no meaning

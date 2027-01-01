@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wythoff_pair	-	-	-	-	-			heap sizes and position indices are exact integer counts; floating and measured forms have no meaning
+is_wythoff_p_position	-	-	-	-	-			heap sizes and position indices are exact integer counts; floating and measured forms have no meaning
+wythoff_winning_move	-	-	-	-	-			heap sizes and position indices are exact integer counts; floating and measured forms have no meaning
