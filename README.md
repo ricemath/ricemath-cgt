@@ -1075,7 +1075,7 @@ For Grundy functions, the length of the output buffer sets the calculated prefix
 - Grundy values are `u32` whole numbers. Signs are `i8` values, +1 or -1.
 - `Dyadic` stores `m / 2^k` in lowest terms, with `m: i64` and `k <= 62`. `Dyadic::new` rejects a larger exponent. See the section of `birthday`.
 - `Thermograph` holds a mast, a temperature and two walls. See the section of `thermograph_of_number`.
-- All values are exact. The crate has no `f32` or `f64` API.
+- Number forms: `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. A ratio result is exact when the function has an exact formula. A 64-bit integer that `f64` cannot hold is an error, not a rounded input. For example, `name(1.5)` returns `1.5`, `name_f32(1.5_f32)` returns `1.5`, `name_u(1.5)` returns the measured result `1.5`, and `name_ratio((1, 2))` returns the exact ratio `1/2`. See `docs/number-forms.tsv` for the list.
 
 ## Accuracy
 
