@@ -1,0 +1,279 @@
+//! Prints the comparison table of the Blood port: one line for each case with the function name,
+//! the inputs, and the result computed by this library. It reads no file and holds no result.
+//!
+//! Line: `NAME<TAB>INPUTS<TAB>RESULT`. Integers are decimal, a list uses `,` (`-` for an empty list),
+//! the arguments are joined with `;`. A result is the value, `none`, `true` or `false`, or
+//! `error:` and the text of the error. The last lines give one row for each kind of error.
+
+use core::fmt::Write as _;
+use std::io::Write as _;
+
+use ricemath_cgt::{
+    Error, is_wythoff_p_position, nim_inverse, nim_power, nim_product, nim_square,
+    subtraction_grundy, subtraction_period, wythoff_pair, wythoff_winning_move,
+};
+
+fn list(values: &[u32]) -> String {
+    if values.is_empty() {
+        return String::from("-");
+    }
+    let parts: Vec<String> = values.iter().map(u32::to_string).collect();
+    parts.join(",")
+}
+
+fn text<T: ToString>(r: Result<T, Error>) -> String {
+    match r {
+        Ok(v) => v.to_string(),
+        Err(e) => format!("error:{e}"),
+    }
+}
+
+fn pair(a: u64, b: u64) -> String {
+    format!("{a},{b}")
+}
+
+fn row(out: &mut String, name: &str, inputs: &str, result: &str, kinds: &mut Vec<String>) {
+    if result.starts_with("error:") && !kinds.iter().any(|k| k.as_str() == result) {
+        kinds.push(result.to_string());
+    }
+    writeln!(out, "{name}\t{inputs}\t{result}").ok();
+}
+
+fn case_nim_product(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(u64, u64)] = &[
+        (0, 0),
+        (2, 255),
+        (16, 256),
+        (4_294_967_296, 18_446_744_073_709_551_614),
+        (6, 25),
+        (21, 5),
+        (65_536, 65_536),
+        (17_642_477_894_196_170_002, 17_974_134_908_476_648_745),
+        (18_446_744_073_709_551_615, 18_446_744_073_709_551_615),
+    ];
+    for &(a, b) in cases {
+        let result = nim_product(a, b).to_string();
+        row(out, "nim_product", &format!("{a};{b}"), &result, kinds);
+    }
+}
+
+fn case_nim_square(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[u64] = &[
+        0,
+        255,
+        18_446_744_073_709_551_614,
+        4_560_583_507_257_078_201,
+        15_167_482_848_930_421_703,
+        4_857_827_111_076_980_582,
+        4_779_603_312_552_075_188,
+        15_454_495_273_285_465_290,
+        200,
+        18_446_744_073_709_551_615,
+    ];
+    for &a in cases {
+        let result = nim_square(a).to_string();
+        row(out, "nim_square", &a.to_string(), &result, kinds);
+    }
+}
+
+fn case_nim_power(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(u64, u64)] = &[
+        (0, 0),
+        (1, 1),
+        (2, 2),
+        (3, 3),
+        (9_223_372_036_854_775_808, 255),
+        (18_446_744_073_709_551_615, 65_535),
+        (9_788_888_233_714_022_127, 18_446_744_073_709_551_614),
+        (15_432_736_758_895_198_318, 2),
+        (6_257_623_283_608_349_802, 2),
+        (0, 1),
+        (18_446_744_073_709_551_615, 18_446_744_073_709_551_615),
+    ];
+    for &(a, b) in cases {
+        let result = nim_power(a, b).to_string();
+        row(out, "nim_power", &format!("{a};{b}"), &result, kinds);
+    }
+}
+
+fn case_nim_inverse(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[u64] = &[
+        0,
+        1,
+        256,
+        4_294_967_295,
+        14_368_555_658_039_982_460,
+        6_526_345_146_330_622_059,
+        9_685_500_454_877_861_329,
+        1_133_578_185_226_336_198,
+        10_004_980_876_968_999_771,
+        18_446_744_073_709_551_615,
+    ];
+    for &a in cases {
+        let result = text(nim_inverse(a));
+        row(out, "nim_inverse", &a.to_string(), &result, kinds);
+    }
+}
+
+fn case_subtraction_grundy(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&[u32], usize)] = &[
+        (&[], 10),
+        (&[0, 2], 10),
+        (&[1], 60),
+        (&[1, 2, 3], 60),
+        (&[3, 5, 8], 60),
+        (&[5, 6, 9, 13], 60),
+        (&[3, 17, 40, 63], 160),
+        (&[7, 11, 29, 30, 41], 160),
+        (&[2, 9, 11, 24, 26], 160),
+        (&[1, 7, 19, 26, 31], 160),
+        (&[7, 17, 30, 31], 160),
+        (&[], 5),
+        (&[2, 1], 5),
+        (&[1, 1], 5),
+        (&[0], 5),
+        (&[65], 5),
+        (&[1, 2], 0),
+    ];
+    for &(set, n) in cases {
+        let result = {
+            let mut out = vec![0u32; n];
+            text(subtraction_grundy(set, &mut out).map(|()| list(&out)))
+        };
+        row(
+            out,
+            "subtraction_grundy",
+            &format!("{};{n}", list(set)),
+            &result,
+            kinds,
+        );
+    }
+}
+
+fn case_subtraction_period(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[&[u32]] = &[
+        &[],
+        &[0, 2],
+        &[1],
+        &[1, 2, 3],
+        &[3, 5, 8],
+        &[5, 6, 9, 13],
+        &[3, 17, 40, 63],
+        &[7, 11, 29, 30, 41],
+        &[2, 9, 11, 24, 26],
+        &[1, 7, 19, 26, 31],
+        &[7, 17, 30, 31],
+        &[2, 1],
+        &[1, 1],
+        &[0],
+        &[65],
+    ];
+    for &set in cases {
+        let result = text(subtraction_period(set).map(|(m, l)| pair(m as u64, l as u64)));
+        row(out, "subtraction_period", &list(set), &result, kinds);
+    }
+}
+
+fn case_wythoff_pair(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[u64] = &[
+        7_049_000_000_000_000_000,
+        7_050_000_000_000_000_000,
+        0,
+        3,
+        6,
+        9,
+        100,
+        1_000_000_000_000,
+        7_000_000_000_000_000_000,
+        701_088_301_033,
+        510_535_806_569,
+        1,
+        18_446_744_073_709_551_615,
+    ];
+    for &a in cases {
+        let result = text(wythoff_pair(a).map(|(x, y)| pair(x, y)));
+        row(out, "wythoff_pair", &a.to_string(), &result, kinds);
+    }
+}
+
+fn case_is_wythoff_p_position(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(u64, u64)] = &[
+        (0, 0),
+        (6, 4),
+        (12, 8),
+        (18, 12),
+        (24, 16),
+        (30, 20),
+        (36, 24),
+        (42, 28),
+        (3_730_932_361_629_093_762, 6_036_775_370_842_787_714),
+        (5, 3),
+        (3, 5),
+        (18_446_744_073_709_551_615, 0),
+        (0, 18_446_744_073_709_551_615),
+        (18_446_744_073_709_551_615, 18_446_744_073_709_551_615),
+    ];
+    for &(a, b) in cases {
+        let result = is_wythoff_p_position(a, b).to_string();
+        row(
+            out,
+            "is_wythoff_p_position",
+            &format!("{a};{b}"),
+            &result,
+            kinds,
+        );
+    }
+}
+
+fn case_wythoff_winning_move(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(u64, u64)] = &[
+        (0, 0),
+        (6, 4),
+        (12, 8),
+        (18, 12),
+        (24, 16),
+        (30, 20),
+        (36, 24),
+        (42, 28),
+        (3_730_932_361_629_093_762, 6_036_775_370_842_787_714),
+        (2, 2),
+        (18_446_744_073_709_551_615, 0),
+        (0, 18_446_744_073_709_551_615),
+        (18_446_744_073_709_551_615, 18_446_744_073_709_551_615),
+        (1, 0),
+    ];
+    for &(a, b) in cases {
+        let result =
+            wythoff_winning_move(a, b).map_or_else(|| String::from("none"), |(x, y)| pair(x, y));
+        row(
+            out,
+            "wythoff_winning_move",
+            &format!("{a};{b}"),
+            &result,
+            kinds,
+        );
+    }
+}
+
+fn main() {
+    let mut out = String::new();
+    let mut kinds: Vec<String> = Vec::new();
+    case_nim_product(&mut out, &mut kinds);
+    case_nim_square(&mut out, &mut kinds);
+    case_nim_power(&mut out, &mut kinds);
+    case_nim_inverse(&mut out, &mut kinds);
+    case_subtraction_grundy(&mut out, &mut kinds);
+    case_subtraction_period(&mut out, &mut kinds);
+    case_wythoff_pair(&mut out, &mut kinds);
+    case_is_wythoff_p_position(&mut out, &mut kinds);
+    case_wythoff_winning_move(&mut out, &mut kinds);
+    for kind in kinds {
+        let name = if kind.starts_with("error:invalid") {
+            "InvalidInput"
+        } else {
+            "NoValue"
+        };
+        writeln!(out, "error\t{name}\t{kind}").ok();
+    }
+    std::io::stdout().write_all(out.as_bytes()).ok();
+}

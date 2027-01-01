@@ -1,0 +1,130 @@
+namespace ricemath_cgt
+
+// floor(5 * square / root), splitting before multiplication to avoid overflow.
+priv fn quotient(square: Wide, root: Wide) -> Option<Wide> {
+    let dr = match wide_divrem(square, root) { .Some(x) => x, .None => return .None }
+    let q5 = match wide_mul_small(dr.0, 5) { .Some(x) => x, .None => return .None }
+    let r5 = match wide_mul_small(dr.1, 5) { .Some(x) => x, .None => return .None }
+    let rq = match wide_divrem(r5, root) { .Some(x) => x, .None => return .None }
+    wide_add(q5, rq.0)
+}
+
+// Newton iteration from 3*v, above sqrt(5)*v, then the final square corrections.
+priv fn sqrt_five_square(v: u64) -> Option<Wide> {
+    if v == 0 { return .Some(wide_from(0)) }
+    let wv = wide_from(v)
+    let square = match wide_mul(wv, wv) { .Some(x) => x, .None => return .None }
+    let root = match wide_mul_small(wv, 3) { .Some(x) => x, .None => return .None }
+    loop {
+        let q = match quotient(square, root) { .Some(x) => x, .None => return .None }
+        let sum = match wide_add(root, q) { .Some(x) => x, .None => return .None }
+        let next = wide_half(sum)
+        if wide_ge(next, root) { break }
+        root = next
+    }
+    loop {
+        let q = match quotient(square, root) { .Some(x) => x, .None => return .None }
+        if !wide_lt(q, root) { break }
+        root = match wide_sub(root, wide_from(1)) { .Some(x) => x, .None => return .None }
+    }
+    loop {
+        let next = match wide_add(root, wide_from(1)) { .Some(x) => x, .None => return .None }
+        let q = match quotient(square, next) { .Some(x) => x, .None => return .None }
+        if wide_lt(q, next) { return .Some(root) }
+        root = next
+    }
+}
+
+// The pair of `wythoff_pair`, or None where Rust gives the overflow error.
+priv fn pair_option(k: u64) -> Option<(u64, u64)> {
+    let root = match sqrt_five_square(k) { .Some(x) => x, .None => return .None }
+    let sum = match wide_add(wide_from(k), root) { .Some(x) => x, .None => return .None }
+    let a = wide_half(sum)
+    let b = match wide_add(a, wide_from(k)) { .Some(x) => x, .None => return .None }
+    let a64 = match wide_to_u64(a) { .Some(x) => x, .None => return .None }
+    let b64 = match wide_to_u64(b) { .Some(x) => x, .None => return .None }
+    .Some((a64, b64))
+}
+
+/// Gives the `k`-th losing position of Wythoff's game: `(a_k, b_k)` with `a_k = floor(k*phi)`
+/// and `b_k = a_k + k`.
+///
+/// Errors: `Error.NoValue` when `b_k` does not fit in a `u64`.
+pub fn wythoff_pair(k: u64) -> (u64, u64) fails { Error } {
+    match pair_option(k) {
+        .Some(p) => p,
+        .None => fail overflow(),
+    }
+}
+
+/// Tells you if the player to move loses at Wythoff's game: heaps `(a, b)` in either order.
+pub fn is_wythoff_p_position(a: u64, b: u64) -> bool {
+    let x = if a < b { a } else { b }
+    let y = if a < b { b } else { a }
+    match pair_option(y - x) {
+        .Some(p) => p.0 == x,
+        .None => false,
+    }
+}
+
+// rank(u, v) > rank(p, q): the total first (never a product), then the first heap.
+priv fn rank_gt(u: u64, v: u64, p: u64, q: u64) -> bool {
+    let s = wide_add(wide_from(u), wide_from(v))
+    let t = wide_add(wide_from(p), wide_from(q))
+    match s {
+        .Some(sw) => match t {
+            .Some(tw) => {
+                if sw == tw { u > p } else { wide_lt(tw, sw) }
+            },
+            .None => false,
+        },
+        .None => false,
+    }
+}
+
+// Only legal moves to P-positions enter the comparison.
+priv fn consider(a: u64, b: u64, x: u64, y: u64, best: Option<(u64, u64)>) -> Option<(u64, u64)> {
+    if x > a || y > b || (x == a && y == b) { return best }
+    if x != a && y != b && a - x != b - y { return best }
+    match best {
+        .None => .Some((x, y)),
+        .Some(p) => if rank_gt(x, y, p.0, p.1) { .Some((x, y)) } else { best },
+    }
+}
+
+priv fn consider_pair(a: u64, b: u64, k: u64, best: Option<(u64, u64)>) -> Option<(u64, u64)> {
+    match pair_option(k) {
+        .Some(p) => {
+            let first = consider(a, b, p.0, p.1, best)
+            consider(a, b, p.1, p.0, first)
+        },
+        .None => best,
+    }
+}
+
+/// Tells you what heap sizes to leave so that you win at Wythoff's game; None for a P-position.
+pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
+    if is_wythoff_p_position(a, b) { return .None }
+    let best: Option<(u64, u64)> = .None
+    let diff = if a < b { b - a } else { a - b }
+    best = consider_pair(a, b, diff, best)
+    for v in [a, b] {
+        let root = match sqrt_five_square(v) { .Some(x) => x, .None => return .None }
+        let wide = wide_from(v)
+        let lower = match wide_sub(root, wide) { .Some(x) => wide_half(x), .None => return .None }
+        let triple = match wide_mul_small(wide, 3) { .Some(x) => x, .None => return .None }
+        let upper = match wide_sub(triple, root) { .Some(x) => wide_half(x), .None => return .None }
+        for estimate in [lower, upper] {
+            let j = match wide_to_u64(estimate) { .Some(x) => x, .None => return .None }
+            let lo = if j > 3 { j - 3 } else { 0 }
+            let hi = if j > std.u64.MAX - 3 { std.u64.MAX } else { j + 3 }
+            let k = lo
+            loop {
+                best = consider_pair(a, b, k, best)
+                if k == hi { break }
+                k = k + 1
+            }
+        }
+    }
+    best
+}

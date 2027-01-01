@@ -1,0 +1,34 @@
+namespace ricemath_cgt
+
+/// Why a function gave no value.
+@derive(Eq, Show)
+pub enum Error {
+    /// An input is not valid: for example the nimber 0 where an inverse is asked for, or a
+    /// subtraction set that is not strictly increasing.
+    InvalidInput { name: str, reason: str },
+    /// The inputs are valid, but the result does not exist or does not fit its type.
+    NoValue { reason: str },
+}
+
+/// The text of an error, as the Rust `Display` writes it.
+pub fn Error.display(e: Error) -> str {
+    match e {
+        Error.InvalidInput { name, reason } => "invalid input $name: $reason",
+        Error.NoValue { reason } => "no value: $reason",
+    }
+}
+
+/// The error `Error.InvalidInput` of the argument `name`.
+pub fn invalid(name: str, reason: str) -> Error {
+    Error.InvalidInput { name: name.clone(), reason: reason.clone() }
+}
+
+/// The error `Error.NoValue`.
+pub fn no_value(reason: str) -> Error {
+    Error.NoValue { reason: reason.clone() }
+}
+
+/// The error `Error.NoValue` of a result that does not fit its type.
+pub fn overflow() -> Error {
+    no_value("the result or an intermediate value does not fit its type")
+}

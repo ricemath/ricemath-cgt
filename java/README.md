@@ -46,7 +46,7 @@ Bundled platforms (64-bit):
 |---|---|
 | Linux (glibc) | x86_64, aarch64 |
 | macOS | x86_64, aarch64 (Apple Silicon) |
-| Windows | x86_64 |
+| Windows | x86_64, aarch64 |
 
 Always launch with `--enable-native-access=ALL-UNNAMED` for a class-path application.
 The loader tries `-Dricemath.cgt.lib=/absolute/path/to/library`, then
@@ -65,7 +65,7 @@ Stage it under `target/java/resources/native/<os>-<arch>/`, then run
 `bash java/pack.sh target/java/resources`. This creates `target/java/ricemath-cgt.jar`.
 The offline gate also builds and tests a jar for its host.
 
-The Maven workflow builds all five native platforms, combines them in one jar,
+The Maven workflow builds all six native platforms, combines them in one jar,
 and replays that jar on each runner. A manual run builds and tests only.
 Only a `v<version>` tag can publish, through the `maven-central` environment.
 The environment needs `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,

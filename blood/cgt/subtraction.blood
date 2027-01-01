@@ -1,0 +1,113 @@
+namespace ricemath_cgt
+
+// Validate the subtraction set before computing any values. Gives the largest entry.
+priv fn width(set: [u32]) -> u64 fails { Error } {
+    let previous: u32 = 0
+    for s in set {
+        if s <= previous || s > 64 {
+            fail invalid("set", "must be strictly increasing with entries in 1..=64")
+        }
+        previous = s
+    }
+    if previous == 0 {
+        fail invalid("set", "must not be empty")
+    }
+    previous.to_u64()
+}
+
+// The least number that is not in the set of the bits of `options`. The bit 64 of the Rust
+// mask never matters: a set of at most 64 entries cannot hold the bits 0 to 63 and the bit 64.
+priv fn mex_of(options: u64) -> u32 {
+    let n: u32 = 0
+    while n < 64 && ((options >> n.to_u64()) & 1) == 1 {
+        n = n + 1
+    }
+    n
+}
+
+// The bit of the value `g` in a mask; values above 64 do not fit the Rust `u128` shift.
+priv fn option_bit(g: u64) -> u64 fails { Error } {
+    if g > 127 { fail overflow() }
+    if g >= 64 { return 0 }
+    1u64 << g
+}
+
+/// Fill `out[n]` with the Grundy value `G(n)` of the subtraction game.
+///
+/// Errors: `Error.InvalidInput` named `set` for an empty, unsorted, duplicate, or
+/// out-of-range set. `Error.NoValue` if an intermediate value cannot fit its type.
+pub fn subtraction_grundy(set: [u32], mut out: [u32]) -> () fails { Error } {
+    width(set)?
+    for n in 0..out.len() {
+        let options: u64 = 0
+        for s in set {
+            let s = s.to_u64()
+            if s > n { break }
+            let g = out[n - s]
+            options = options | option_bit(g.to_u64())?
+        }
+        out[n] = mex_of(options)
+    }
+}
+
+// Advance one window with a checked, bounded count of transitions.
+priv fn advance(set: [u32], mut window: [u8], w: u64, mut steps: u64) -> () fails { Error } {
+    steps = steps + 1
+    if steps > 16777216 {
+        fail no_value("subtraction cycle search exceeded 2^24 steps")
+    }
+    let options: u64 = 0
+    for s in set {
+        let g = window[w - s.to_u64()]
+        options = options | option_bit(g.to_u64())?
+    }
+    let next = mex_of(options).to_u8()
+    let i: u64 = 0
+    while i + 1 < w {
+        window[i] = window[i + 1]
+        i = i + 1
+    }
+    window[w - 1] = next
+}
+
+/// Return the exact preperiod `mu` and period `lambda` of the Grundy sequence.
+///
+/// Errors: `Error.InvalidInput` named `set` for an empty, unsorted, duplicate, or
+/// out-of-range set. `Error.NoValue` if the search exceeds `2^24` window transitions.
+pub fn subtraction_period(set: [u32]) -> (u64, u64) fails { Error } {
+    let w = width(set)?
+    let values: Vec<u32> = Vec.new()
+    for _ in 0..w { values.push(0u32) }
+    subtraction_grundy(set, mut values)?
+    let initial: [u8; 64] = [0u8; 64]
+    for i in 0..w {
+        initial[i] = values[i].to_u8()
+    }
+    let tortoise = initial
+    let hare = initial
+    let steps: u64 = 0
+    advance(set, mut hare, w, mut steps)?
+    let power: u64 = 1
+    let lambda: u64 = 1
+    while tortoise != hare {
+        if power == lambda {
+            tortoise = hare
+            power = power * 2
+            lambda = 0
+        }
+        advance(set, mut hare, w, mut steps)?
+        lambda = lambda + 1
+    }
+    tortoise = initial
+    hare = initial
+    for _ in 0..lambda {
+        advance(set, mut hare, w, mut steps)?
+    }
+    let mu: u64 = 0
+    while tortoise != hare {
+        advance(set, mut tortoise, w, mut steps)?
+        advance(set, mut hare, w, mut steps)?
+        mu = mu + 1
+    }
+    (mu, lambda)
+}

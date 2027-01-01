@@ -1,0 +1,79 @@
+namespace ricemath_cgt
+
+// The error of both functions for a bad set; an Ok result gives a marker that fails the compare.
+fn set_error(set: [u32]) -> Error {
+    let out: Vec<u32> = Vec.new()
+    out.push(0u32)
+    let first = match try subtraction_grundy(set, mut out) {
+        Result.Err(e) => e,
+        Result.Ok(_) => no_value("no error"),
+    }
+    let second = match try subtraction_period(set) {
+        Result.Err(e) => e,
+        Result.Ok(_) => no_value("no error"),
+    }
+    assert first == second
+    first
+}
+
+test "subtraction_grundy normal case" {
+    let out: Vec<u32> = Vec.new()
+    for _ in 0..4 { out.push(9u32) }
+    subtraction_grundy([1u32, 2u32], mut out)?
+    assert out[0] == 0
+    assert out[1] == 1
+    assert out[2] == 2
+    assert out[3] == 0
+}
+
+test "subtraction_grundy empty output is valid" {
+    let out: Vec<u32> = Vec.new()
+    subtraction_grundy([1u32], mut out)?
+    assert out.len() == 0
+}
+
+test "subtraction_grundy errors" {
+    let bad = "must be strictly increasing with entries in 1..=64"
+    assert set_error([]) == Error.InvalidInput { name: "set", reason: "must not be empty" }
+    assert set_error([2u32, 1u32]) == Error.InvalidInput { name: "set", reason: bad.clone() }
+    assert set_error([2u32, 2u32]) == Error.InvalidInput { name: "set", reason: bad.clone() }
+    assert set_error([0u32, 1u32]) == Error.InvalidInput { name: "set", reason: bad.clone() }
+    assert set_error([65u32]) == Error.InvalidInput { name: "set", reason: bad.clone() }
+}
+
+test "subtraction_period normal case" {
+    assert subtraction_period([1u32, 2u32])? == (0, 3)
+}
+
+test "subtraction_period with a preperiod" {
+    // G(n) for {2, 3}: 0 0 1 1 2 0 0 1 1 2 ...
+    assert subtraction_period([2u32, 3u32])? == (0, 5)
+    assert subtraction_period([1u32])? == (0, 2)
+}
+
+test "subtraction_period largest entry" {
+    let out: Vec<u32> = Vec.new()
+    for _ in 0..200 { out.push(0u32) }
+    subtraction_grundy([64u32], mut out)?
+    assert out[63] == 0
+    assert out[64] == 1
+    let p = subtraction_period([64u32])?
+    assert p == (0, 128)
+}
+
+test "advance budget accepts the limit and rejects later steps" {
+    // Given a width-one game, the last allowed transition still updates its state.
+    let window: Vec<u8> = Vec.new()
+    for _ in 0..64 { window.push(0u8) }
+    let steps: u64 = 16777215
+    advance([1u32], mut window, 1, mut steps)?
+    assert steps == 16777216
+    assert window[0] == 1
+    // When the budget is exceeded, the state does not change, also on retry.
+    for expected in [16777217u64, 16777218u64] {
+        let r = try advance([1u32], mut window, 1, mut steps)
+        assert r == Result.Err(Error.NoValue { reason: "subtraction cycle search exceeded 2^24 steps" })
+        assert steps == expected
+        assert window[0] == 1
+    }
+}

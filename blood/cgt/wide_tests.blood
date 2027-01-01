@@ -1,0 +1,81 @@
+namespace ricemath_cgt
+
+fn w(hi: u64, lo: u64) -> Wide {
+    Wide { hi, lo }
+}
+
+test "wide add carries across the word boundary" {
+    assert wide_add(w(0, std.u64.MAX), w(0, 1)) == Option.Some(w(1, 0))
+    assert wide_add(w(0, std.u64.MAX), w(0, std.u64.MAX)) == Option.Some(w(1, std.u64.MAX - 1))
+    assert wide_add(w(5, 7), w(1, 2)) == Option.Some(w(6, 9))
+}
+
+test "wide add of the largest values is None" {
+    let top = w(std.u64.MAX, std.u64.MAX)
+    assert wide_add(top, w(0, 1)) == Option.None
+    assert wide_add(top, wide_from(0)) == Option.Some(top)
+    assert wide_add(w(std.u64.MAX, 0), w(0, std.u64.MAX)) == Option.Some(top)
+    assert wide_add(w(std.u64.MAX, std.u64.MAX), w(std.u64.MAX, 0)) == Option.None
+}
+
+test "wide sub borrows across the word boundary" {
+    assert wide_sub(w(1, 0), w(0, 1)) == Option.Some(w(0, std.u64.MAX))
+    assert wide_sub(w(1, 0), w(1, 0)) == Option.Some(w(0, 0))
+    assert wide_sub(w(0, 0), w(0, 1)) == Option.None
+    assert wide_sub(w(0, 5), w(1, 0)) == Option.None
+    let top = w(std.u64.MAX, std.u64.MAX)
+    assert wide_sub(top, top) == Option.Some(w(0, 0))
+    assert wide_sub(top, w(0, 1)) == Option.Some(w(std.u64.MAX, std.u64.MAX - 1))
+}
+
+test "wide multiplication of words is exact" {
+    // (2^64 - 1)^2 = 2^128 - 2^65 + 1
+    assert wide_mul_u64(std.u64.MAX, std.u64.MAX) == w(std.u64.MAX - 1, 1)
+    assert wide_mul_u64(0, std.u64.MAX) == w(0, 0)
+    assert wide_mul_u64(4294967296, 4294967296) == w(1, 0)
+    assert wide_mul_u64(4294967295, 4294967295) == w(0, 18446744065119617025)
+}
+
+test "wide multiplication by a small factor" {
+    assert wide_mul_small(w(0, std.u64.MAX), 5) == Option.Some(w(4, std.u64.MAX - 4))
+    assert wide_mul_small(w(std.u64.MAX, std.u64.MAX), 1) == Option.Some(w(std.u64.MAX, std.u64.MAX))
+    assert wide_mul_small(w(std.u64.MAX, std.u64.MAX), 2) == Option.None
+    assert wide_mul_small(w(1, 0), std.u64.MAX) == Option.Some(w(std.u64.MAX, 0))
+    assert wide_mul_small(w(2, 0), std.u64.MAX) == Option.None
+    assert wide_mul(w(0, 3), w(0, 5)) == Option.Some(w(0, 15))
+    assert wide_mul(w(1, 0), w(1, 0)) == Option.None
+    assert wide_mul(w(0, 5), w(1, 0)) == Option.Some(w(5, 0))
+}
+
+test "wide comparison and halving" {
+    assert wide_lt(w(0, std.u64.MAX), w(1, 0))
+    assert !wide_lt(w(1, 0), w(1, 0))
+    assert wide_ge(w(1, 0), w(1, 0))
+    assert wide_ge(w(2, 0), w(1, std.u64.MAX))
+    assert wide_half(w(1, 0)) == w(0, 9223372036854775808)
+    assert wide_half(w(std.u64.MAX, std.u64.MAX)) == w(9223372036854775807, std.u64.MAX)
+    assert wide_half(w(0, 1)) == w(0, 0)
+}
+
+test "wide division and remainder" {
+    assert wide_divrem(w(0, 17), w(0, 5)) == Option.Some((w(0, 3), w(0, 2)))
+    assert wide_divrem(w(1, 0), w(0, 2)) == Option.Some((w(0, 9223372036854775808), w(0, 0)))
+    assert wide_divrem(w(1, 0), w(0, std.u64.MAX)) == Option.Some((w(0, 1), w(0, 1)))
+    let top = w(std.u64.MAX, std.u64.MAX)
+    assert wide_divrem(top, w(0, 1)) == Option.Some((top, w(0, 0)))
+    assert wide_divrem(top, top) == Option.Some((w(0, 1), w(0, 0)))
+    assert wide_divrem(top, w(std.u64.MAX, 0)) == Option.Some((w(0, 1), w(0, std.u64.MAX)))
+    assert wide_divrem(top, w(9223372036854775808, 0)) == Option.Some((w(0, 1), w(9223372036854775807, std.u64.MAX)))
+    assert wide_divrem(w(0, 5), w(1, 0)) == Option.Some((w(0, 0), w(0, 5)))
+    assert wide_divrem(w(0, 5), w(0, 0)) == Option.None
+    // 5 * 2^64 / 2^64 = 5
+    assert wide_divrem(w(5, 0), w(1, 0)) == Option.Some((w(0, 5), w(0, 0)))
+    assert wide_divrem(w(5, 7), w(1, 0)) == Option.Some((w(0, 5), w(0, 7)))
+}
+
+test "wide conversion" {
+    assert wide_to_u64(w(0, 9)) == Option.Some(9)
+    assert wide_to_u64(w(1, 0)) == Option.None
+    assert wide_is_zero(w(0, 0))
+    assert !wide_is_zero(w(1, 0))
+}
