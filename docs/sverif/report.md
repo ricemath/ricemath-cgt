@@ -1,6 +1,6 @@
-# SVERIF independent recheck 5:  code against docs/sverif/dod.md
+# SVERIF independent recheck 5: code against docs/sverif/dod.md
 
-Rechecked base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
+Historical first recheck: base `f65f23a1886e95c6b0ad135ebf1a0c41e2f65762` on 2026-12-06 after both fix rows.
 Scope: Rust and the five binding surfaces named in D5. No production code or protected fixture changed.
 The focused command `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passed all
 35 tests, zero failed and zero ignored (16.58 seconds after the recheck edits).
@@ -348,7 +348,7 @@ Focused validation of this repair pass:
 - `gen_capi.py --check`, `tools/matlab/gen_mex.py --check`, `gen_keep.py --check`, and `gen_number_forms.py --check --complete`: passed. Fixtures, specs, parts, page rules, exact numbers, user text, Rust formatting, focused Clippy and Python lint/format checks passed.
 
 
-### Current measured fuzz bounds
+### Measured fuzz bounds from the repair pass
 
 Debug profile, fixed seeded inputs, sequential tests. Timings are observations from this run,
 not platform guarantees. Fixed counts keep each test bounded without a wall-clock assertion.
@@ -393,7 +393,39 @@ A repaired label alone closes nothing. Current dispositions follow.
 
 ### Recheck commands
 
-Evidence is recorded below as the focused commands complete. The final grade assertion
-is checked by `report_grade_matches_current_open_findings` in `tests/sverif.rs`.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0; no fallback interpreter was needed.
+- `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits. This supersedes the historical mpmath skip.
+- `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, 0 failed or ignored, 11.29 seconds; includes every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream.
+- `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_CGT_LIB="$PWD/target/release/libricemath_cgt_capi.so" nice -n 10 python3 -m pytest -q -p no:cacheprovider python/tests/test_part1.py`: 62 passed in 0.55 seconds. Includes the six-case test_float_integer_inputs_are_rejected matrix (two actual binding calls per case) and test_large_python_integer_is_preserved.
+- `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-capi`: passed; the Python check used this fresh native build.
+- `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cgt-wasm --target wasm32-unknown-unknown`, followed by `nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-cgt-wasm --example fixture_results > target/wasm/fixture_results.tsv` and `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv target/wasm32-unknown-unknown/release/ricemath_cgt_wasm.wasm`: passed; 2331 fixture rows with equal bits; D3.9 float matrix: 12 calls rejected as bad_call; exact BigInt preserved.
+- `cargo public-api --version`: fails, no such command. `d1_function_list_is_exported_with_signatures` and `public_item_audit_covers_every_public_item` pass but do not close F3.
+- `cargo llvm-cov --version`: 0.9.1, available; coverage collection is optional and was not run. No coverage result is claimed.
+- `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST; `python3 -I tools/check_specs.py`: 14 specs, 37 functions, all implemented and consistent.
+- `python3 -I tools/check_pages.py --self-test` and `python3 -I tools/check_pages.py`: pass, 32 pages and 26 functions checked. `python3 -I tools/check_exact_numbers.py`, `python3 -I tools/lint/check_lints.py` and `python3 -I tools/check_user_text.py`: pass; no lint exception was added.
+- `nice -n 10 cargo fmt --all -- --check` and `nice -n 10 cargo clippy --offline --locked -j 2 -p ricemath-cgt --test sverif -- -D warnings`: pass.
+- `packaged_verification_does_not_need_repository_folders` passes. It proves the missing-folder guard, not a complete packaged-crate installation run. Repository-only verification is deliberately omitted when its inputs are not packaged.
+- `mw-test tests/sverif.rs` and the analogous Python filename invocation select zero Rust tests in this environment and exit 1. They are not passing evidence; the explicit focused Cargo and Python commands above run the intended tests.
+
+The initial baseline suite passed 61 tests in 32.77 seconds. The grade regression first
+failed on the old report with `current independent recheck evidence`, proving that the
+new current finding section is required. Its first post-edit run also exposed a parser
+bug: it treated the finding-table header as a finding. The filter was corrected before
+final validation. No test was disabled.
+
+The recheck confirms the repair pass's call counts: nim 430, nim positions 600000,
+Wythoff 60000, games/strings 8000, nimfield 240, surreal/dyadic 631083 and general
+thermograph 1000. These group totals do not mean 100000 calls to every function.
+The surreal conditional count is 83839 each for five functions and 11888 for
+thermograph_of_number. The displayed 72-second duration is simulated, with no wait.
+
+`PROVENANCE.md`, `spec/octal.yaml` and the available fresh-point header were inspected
+again. No read book table or authorized external engine was added; upstream fields
+remain `-`. F1c and F4 are explicit source limits. This grading task is complete with
+those limits recorded and does not request prohibited sources or manufacture values.
+
+The full `tools/gate.sh` command was not run, as required by the session's explicit
+restriction. The factory must establish exit 0 and last line GATE GREEN on the final
+head; D7.6 remains S until that evidence exists.
 
 SVERIF: B 2027-01-01 3a5ca6203cb80722aff8a02ed698e9b89bba64c4

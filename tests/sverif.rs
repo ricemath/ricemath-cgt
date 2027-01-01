@@ -1998,7 +1998,10 @@ fn report_grade_matches_current_open_findings() {
     let grades = ["A", "B", "C", "D", "F"];
     let mut worst = 0;
     let mut findings = 0;
-    for line in current.lines().filter(|line| line.starts_with("| F")) {
+    for line in current
+        .lines()
+        .filter(|line| line.starts_with("| F") && !line.starts_with("| Finding |"))
+    {
         let cells: Vec<_> = line.split('|').map(str::trim).collect();
         findings += 1;
         assert!(["closed", "open", "limit"].contains(&cells[2]));
