@@ -36,7 +36,11 @@ fn wythoff_module_has_the_three_functions() {
         return;
     };
     assert!(src.starts_with("namespace ricemath_cgt"));
-    for name in ["wythoff_pair", "is_wythoff_p_position", "wythoff_winning_move"] {
+    for name in [
+        "wythoff_pair",
+        "is_wythoff_p_position",
+        "wythoff_winning_move",
+    ] {
         assert!(src.contains(&format!("pub fn {name}(")), "{name}");
     }
     let tests = read("blood/cgt/wythoff_tests.blood").unwrap_or_default();
