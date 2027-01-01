@@ -1,0 +1,297 @@
+namespace ricemath_cgt
+
+// A dyadic rational `num / 2^exp` in lowest terms, with `exp` at most 62. It stands for the
+// seed type `Dyadic` of the Rust crate and has only the operations that src/surreal.rs needs.
+/// A dyadic rational `num / 2^exp` in lowest terms (`exp` at most 62).
+@derive(Copy, Eq, Show)
+pub struct Dyadic { num: i64, exp: u32 }
+
+// A signed value of two words: the sign and the magnitude. Zero has `neg` false. It stands
+// for the `i128` of the Rust code.
+@derive(Copy, Eq, Show)
+priv struct SWide { neg: bool, mag: Wide }
+
+// The magnitude of a 64-bit integer, exact also for the smallest value.
+priv fn mag_i64(n: i64) -> u64 {
+    if n >= 0 { n.to_u64() } else { (0 - (n + 1)).to_u64() + 1 }
+}
+
+priv fn sw_from_i64(n: i64) -> SWide {
+    SWide { neg: n < 0, mag: wide_from(mag_i64(n)) }
+}
+
+priv fn sw_neg(a: SWide) -> SWide {
+    if wide_is_zero(a.mag) { a } else { SWide { neg: !a.neg, mag: a.mag } }
+}
+
+// a << n; the value stays below 2^127 where it is used.
+priv fn sw_shl(a: SWide, n: u64) -> SWide {
+    SWide { neg: a.neg, mag: wide_shl(a.mag, n) }
+}
+
+// a + b; the sum stays below 2^127 where it is used.
+priv fn sw_add(a: SWide, b: SWide) -> SWide {
+    if a.neg == b.neg {
+        let sum = wide_add(a.mag, b.mag).unwrap_or(a.mag)
+        return SWide { neg: a.neg, mag: sum }
+    }
+    if wide_lt(a.mag, b.mag) {
+        let d = wide_sub(b.mag, a.mag).unwrap_or(b.mag)
+        return SWide { neg: b.neg, mag: d }
+    }
+    let d = wide_sub(a.mag, b.mag).unwrap_or(a.mag)
+    SWide { neg: !wide_is_zero(d) && a.neg, mag: d }
+}
+
+// a < b
+priv fn sw_lt(a: SWide, b: SWide) -> bool {
+    if a.neg != b.neg { return a.neg }
+    if a.neg { wide_lt(b.mag, a.mag) } else { wide_lt(a.mag, b.mag) }
+}
+
+// The value as a 64-bit integer, or None when it does not fit.
+priv fn sw_to_i64(a: SWide) -> Option<i64> {
+    if a.mag.hi != 0 { return .None }
+    let top: u64 = 9223372036854775808
+    if a.neg {
+        if a.mag.lo > top { return .None }
+        if a.mag.lo == top { return .Some(std.i64.MIN) }
+        return .Some(0 - a.mag.lo.to_i64())
+    }
+    if a.mag.lo >= top { return .None }
+    .Some(a.mag.lo.to_i64())
+}
+
+// The dyadic of `a / 2^exp` in lowest terms, or None when it does not fit.
+priv fn dy_reduce(a: SWide, exp: u32) -> Option<Dyadic> {
+    if wide_is_zero(a.mag) { return .Some(Dyadic { num: 0, exp: 0 }) }
+    let mag = a.mag
+    let e = exp
+    while e > 0 && (mag.lo & 1) == 0 {
+        mag = wide_half(mag)
+        e = e - 1
+    }
+    if e > 62 { return .None }
+    match sw_to_i64(SWide { neg: a.neg, mag }) {
+        .Some(n) => .Some(Dyadic { num: n, exp: e }),
+        .None => .None,
+    }
+}
+
+/// The dyadic `num / 2^exp` in lowest terms.
+///
+/// Errors: `Error.InvalidInput` named `exp` when the exponent in lowest terms is above 62.
+pub fn dyadic(num: i64, exp: u32) -> Dyadic fails { Error } {
+    match dy_reduce(sw_from_i64(num), exp) {
+        .Some(d) => d,
+        .None => fail invalid("exp", "the denominator in lowest terms is above 2^62"),
+    }
+}
+
+/// The text of a dyadic: `n` for an integer, else `n/d` with `d = 2^exp`.
+pub fn dyadic_text(x: Dyadic) -> str {
+    if x.exp == 0 { return "${x.num}" }
+    let d: u64 = 1 << x.exp.to_u64()
+    "${x.num}/${d}"
+}
+
+// The two values of a and b scaled to the larger exponent, and that exponent.
+priv fn aligned(a: Dyadic, b: Dyadic) -> (SWide, SWide, u32) {
+    let e = if a.exp > b.exp { a.exp } else { b.exp }
+    (sw_shl(sw_from_i64(a.num), (e - a.exp).to_u64()), sw_shl(sw_from_i64(b.num), (e - b.exp).to_u64()), e)
+}
+
+// a < b
+priv fn dy_lt(a: Dyadic, b: Dyadic) -> bool {
+    let t = aligned(a, b)
+    sw_lt(t.0, t.1)
+}
+
+// a + b, or None when the sum does not fit.
+priv fn dy_add(a: Dyadic, b: Dyadic) -> Option<Dyadic> {
+    let t = aligned(a, b)
+    dy_reduce(sw_add(t.0, t.1), t.2)
+}
+
+// a - b, or None when the difference does not fit.
+priv fn dy_sub(a: Dyadic, b: Dyadic) -> Option<Dyadic> {
+    let t = aligned(a, b)
+    dy_reduce(sw_add(t.0, sw_neg(t.1)), t.2)
+}
+
+// a / 2, or None when the result does not fit.
+priv fn dy_half(a: Dyadic) -> Option<Dyadic> {
+    dy_reduce(sw_from_i64(a.num), a.exp + 1)
+}
+
+// floor(n / 2^s) for s below 64.
+priv fn floor_shr(n: i64, s: u32) -> i64 {
+    let s = s.to_u64()
+    if n >= 0 { return (n.to_u64() >> s).to_i64() }
+    let q = (mag_i64(n) - 1) >> s
+    (0 - q.to_i64()) - 1
+}
+
+// The largest integer not above x.
+priv fn dy_floor(x: Dyadic) -> i64 {
+    floor_shr(x.num, x.exp)
+}
+
+priv fn above_lo(lo: Option<Dyadic>, x: Dyadic) -> bool {
+    match lo {
+        .Some(l) => dy_lt(l, x),
+        .None => true,
+    }
+}
+
+priv fn below_hi(hi: Option<Dyadic>, x: Dyadic) -> bool {
+    match hi {
+        .Some(h) => dy_lt(x, h),
+        .None => true,
+    }
+}
+
+priv fn int_dyadic(n: i64) -> Dyadic {
+    Dyadic { num: n, exp: 0 }
+}
+
+/// Tells you on which day a surreal number is made. A small number is made early.
+///
+/// The birthday of `x = m / 2^k` (lowest terms): `|x|` for an integer, else
+/// `floor(|x|) + 1 + k`.
+pub fn birthday(x: Dyadic) -> u64 {
+    let magnitude = mag_i64(x.num)
+    let k = x.exp.to_u64()
+    if k == 0 { magnitude } else { (magnitude >> k) + 1 + k }
+}
+
+/// Finds the simplest surreal number between two bounds (`None`: no bound).
+///
+/// Errors: `Error.InvalidInput` named `hi` when both bounds exist and `lo >= hi`.
+/// `Error.NoValue` when the result does not fit.
+pub fn simplest_between(lo: Option<Dyadic>, hi: Option<Dyadic>) -> Dyadic fails { Error } {
+    match (lo, hi) {
+        (.Some(l), .Some(h)) => {
+            if !dy_lt(l, h) { fail invalid("hi", "must be above lo") }
+        },
+        _ => {},
+    }
+    let zero = int_dyadic(0)
+    if above_lo(lo, zero) && below_hi(hi, zero) { return zero }
+    // The interval is on one side of 0: try the integer next to the bound nearest to 0.
+    let integer: Option<i64> = match (lo, hi) {
+        (.Some(l), _) if !dy_lt(l, zero) => {
+            let f = dy_floor(l)
+            if f == std.i64.MAX { .None } else { .Some(f + 1) }
+        },
+        (_, .Some(h)) => {
+            let f = dy_floor(h)
+            if h.exp == 0 {
+                if f == std.i64.MIN { .None } else { .Some(f - 1) }
+            } else {
+                .Some(f)
+            }
+        },
+        _ => .None,
+    }
+    let n = match integer {
+        .Some(v) => v,
+        .None => fail overflow(),
+    }
+    let candidate = int_dyadic(n)
+    if above_lo(lo, candidate) && below_hi(hi, candidate) { return candidate }
+    // An interval without an integer has both bounds.
+    let l = match lo { .Some(v) => v, .None => fail overflow() }
+    let h = match hi { .Some(v) => v, .None => fail overflow() }
+    for kk in 1..63 {
+        let k = kk.to_u32()
+        let m: i64 = if k >= l.exp {
+            let scaled = sw_shl(sw_from_i64(l.num), (k - l.exp).to_u64())
+            match sw_to_i64(sw_add(scaled, sw_from_i64(1))) {
+                .Some(v) => v,
+                .None => fail overflow(),
+            }
+        } else {
+            let f = floor_shr(l.num, l.exp - k)
+            if f == std.i64.MAX { fail overflow() }
+            f + 1
+        }
+        let x = match dy_reduce(sw_from_i64(m), k) {
+            .Some(v) => v,
+            .None => fail overflow(),
+        }
+        if dy_lt(x, h) { return x }
+    }
+    fail overflow()
+}
+
+/// Writes a surreal number as a path of `+1` and `-1` steps from 0 to the front of `out`
+/// and gives its length, which is the birthday of `x`.
+///
+/// Errors: `Error.InvalidInput` named `out` when `out` is shorter than the birthday.
+pub fn sign_expansion(x: Dyadic, mut out: [i8]) -> u64 fails { Error } {
+    let len = birthday(x)
+    if len > out.len() { fail invalid("out", "shorter than the birthday of x") }
+    let sign: i8 = if x.num < 0 { -1 } else { 1 }
+    let against: i8 = 0 - sign
+    let k = x.exp.to_u64()
+    if k == 0 {
+        for i in 0..len { out[i] = sign }
+        return len
+    }
+    // `|x| = n + r / 2^k`: `n + 1` signs, one opposite sign, then one sign for each of the
+    // first `k - 1` binary digits of `r / 2^k`.
+    let magnitude = mag_i64(x.num)
+    let head = len - k
+    for i in 0..head { out[i] = sign }
+    out[head] = against
+    for j in 0..(k - 1) {
+        let bit = k - 1 - j
+        out[head + 1 + j] = if ((magnitude >> bit) & 1) == 1 { sign } else { against }
+    }
+    len
+}
+
+/// Turns a path of `+1` and `-1` steps back into a surreal number. The empty list gives 0.
+///
+/// Errors: `Error.InvalidInput` named `signs` when an entry is not `+1` or `-1`.
+/// `Error.NoValue` when a value does not fit.
+pub fn from_sign_expansion(signs: [i8]) -> Dyadic fails { Error } {
+    for s in signs {
+        if s != 1 && s != -1 { fail invalid("signs", "each entry must be +1 or -1") }
+    }
+    let lo: Option<Dyadic> = .None
+    let hi: Option<Dyadic> = .None
+    let x = int_dyadic(0)
+    let one = int_dyadic(1)
+    for s in signs {
+        if s > 0 { lo = .Some(x) } else { hi = .Some(x) }
+        let next: Option<Dyadic> = match (lo, hi) {
+            (.Some(l), .Some(h)) => match dy_add(l, h) {
+                .Some(sum) => dy_half(sum),
+                .None => .None,
+            },
+            (.Some(l), .None) => dy_add(l, one),
+            (.None, .Some(h)) => dy_sub(h, one),
+            (.None, .None) => .Some(int_dyadic(0)),
+        }
+        x = match next {
+            .Some(v) => v,
+            .None => fail overflow(),
+        }
+    }
+    x
+}
+
+/// Gives the left and right options of the canonical form of `x`.
+pub fn canonical_options(x: Dyadic) -> (Option<Dyadic>, Option<Dyadic>) {
+    if x.exp == 0 {
+        let n = x.num
+        if n > 0 { return (.Some(int_dyadic(n - 1)), .None) }
+        if n < 0 { return (.None, .Some(int_dyadic(n + 1))) }
+        return (.None, .None)
+    }
+    // `m` is odd, so `(m - 1) / 2^k` and `(m + 1) / 2^k` reduce and always fit.
+    let step = Dyadic { num: 1, exp: x.exp }
+    (dy_sub(x, step), dy_add(x, step))
+}
