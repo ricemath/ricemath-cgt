@@ -3,7 +3,7 @@
 set -euo pipefail
 here="${BASH_SOURCE[0]%/*}"; [ "$here" = "${BASH_SOURCE[0]}" ] && here=.
 cd "$here/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 cargo build --release --offline --locked -p ricemath-cgt-capi
 lib_dir="$PWD/target/release"
