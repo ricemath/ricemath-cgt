@@ -1975,6 +1975,15 @@ fn open_findings_have_repairs_or_reasons() {
     assert_eq!(row[1], "yes");
     assert!(row[2].contains("test_float_integer_inputs_are_rejected"));
     assert_eq!(report_row("D5.1").unwrap()[1], "yes");
+    let current = report().split("## Independent recheck 5\n").nth(1).unwrap();
+    for id in ["D3.9", "D5.1"] {
+        assert!(
+            current.lines().any(|line| {
+                line.starts_with("| F") && line.contains("| closed |") && line.contains(id)
+            }),
+            "{id}: closed finding evidence required"
+        );
+    }
 }
 
 /// Repository-only checks return before reading inputs when a package omits their folders.

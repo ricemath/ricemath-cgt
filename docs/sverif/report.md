@@ -31,7 +31,7 @@ not close a request for fresh oracle points. No ignored regression existed on th
 | D1.14 | yes | R: no public short_game, loopy or quotient item in src; first-digit split rules are explicitly scoped to hex_grundy in src/octal.rs and spec/hex_games.yaml. |
 | D1.15 | yes | G: no hit in src/ |
 | D1.16 | yes | GATE check_specs: 14 specs, 37 functions, 37 implemented, all consistent. |
-| D1.17 | yes | R Cargo.toml: empty dependencies, default std, publish=false, dual licence; src/lib.rs has cfg_attr no_std and forbid unsafe_code. GATE also builds no_std. |
+| D1.17 | no | Independent recheck 5 F6 (B, documentation mismatch): Cargo.toml declares num_core (ricemath-core), with the checked vendor patch; this dependency is explicitly permitted by AGENTS.md, but the literal dependency-free statement is false. The no_std, licence and unsafe restrictions are unchanged. |
 | D1.18 | yes | R case-insensitive CGSuite, GPL and Numerical Recipes scan of src has zero hits; PROVENANCE retains the no-port statement. This is a source-text check, not proof of historical authorship. |
 | D2.1 | yes | T fresh_nim_functions_match_oracle (nim_product, 2^16 to u64::MAX-2 inputs) |
 | D2.2 | yes | T fresh_nim_functions_match_oracle (nim_square against oracle product of a with a) |
@@ -394,9 +394,11 @@ A repaired label alone closes nothing. Current dispositions follow.
 | F3 | limit | B | Exhaustive public-api diff: cargo public-api is unavailable offline. Source-item enumeration and signature compile probes pass; they do not constitute a public-api diff. |
 | F4 | limit | B | Non-Wythoff upstream comparisons: no authorized independent engine or reference data was supplied. The upstream column remains absent; internal O/S agreement is retained without relabelling it upstream evidence. |
 | F5 | open | B | D7.6: full-gate execution on this head belongs to the factory and is prohibited during this session. Focused passing checks do not establish GATE GREEN. |
+| F6 | open | B | D1.17: Cargo.toml has the approved num_core dependency and vendor patch. The report previously claimed an empty dependency list. The statement needs owner-approved documentation alignment with the AGENTS.md exception; no implementation change is requested. |
 
 ### Recheck commands
 
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif -- --nocapture --test-threads=1`: 62 passed, 0 failed, 0 ignored, 30.88 seconds. This includes the grade, export-count, source-item, fresh-point, bounded-fuzz and package-guard checks. After recording F6 and strengthening closed-disposition assertions, the report and disposition tests were rerun as noted below.
 - `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0; no fallback interpreter was needed.
 - `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits. This supersedes the historical mpmath skip.
 - `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, 0 failed or ignored, 11.29 seconds; includes every_header_export_has_an_executed_test, oracle_three_arithmetic_exports and oracle_replay_rejects_a_corrupted_stream.
@@ -423,10 +425,16 @@ thermograph 1000. These group totals do not mean 100000 calls to every function.
 The surreal conditional count is 83839 each for five functions and 11888 for
 thermograph_of_number. The displayed 72-second duration is simulated, with no wait.
 
-`PROVENANCE.md`, `spec/octal.yaml` and the available fresh-point header were inspected
+`PROVENANCE.md`, `spec/octal.yaml`, the available fresh-point header and the file list under `docs/sources/` (CI references only) were inspected
 again. No read book table or authorized external engine was added; upstream fields
 remain `-`. F1c and F4 are explicit source limits. This grading task is complete with
 those limits recorded and does not request prohibited sources or manufacture values.
+
+The package include list explicitly excludes `tests/sverif.rs` and `tests/sverif/**`;
+the new grade test remains repository-only. Reading Cargo.toml also revealed the
+D1.17 documentation mismatch (F6): num_core is permitted by AGENTS.md, but the
+statement still claims no dependency. This report records the mismatch without
+changing the task plan, Cargo.toml, PLAN.md or the frozen definition.
 
 The full `tools/gate.sh` command was not run, as required by the session's explicit
 restriction. The factory must establish exit 0 and last line GATE GREEN on the final

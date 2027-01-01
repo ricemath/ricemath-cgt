@@ -16,4 +16,5 @@ KEY_TAIL: SVERIF-FIX-R4-4-REMAINING-VERIFICATION
 
 - F3 (B, tool limit): `cargo public-api --version` must succeed before an exhaustive API diff can be recorded. The current compile probe and source-item audit are narrower evidence.
 - F4 (B, source limit): non-Wythoff upstream comparisons need an authorized independent source. `tools/sverif/fresh_points.py --check` validates internal routes and five mpmath Wythoff comparisons, without filling missing upstream values.
+- F6 / D1.17 (B): `Cargo.toml` declares the approved num_core dependency and checked vendor patch. Obtain owner-approved alignment of the dependency-free statement with the explicit exception in `AGENTS.md`; the recheck changes no plan, criterion or implementation.
 - F5 / D7.6 (B): the factory must run `tools/gate.sh` on the final head, exit 0 and observe GATE GREEN as its last line. This session explicitly forbids a whole-gate command. Historical passes do not prove this head.
