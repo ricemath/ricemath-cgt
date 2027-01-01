@@ -5,6 +5,7 @@ import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, syml
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+const started = performance.now();
 const repo = resolve(import.meta.dirname, '..');
 const read = (name) => readFileSync(join(repo, name), 'utf8');
 const run = (cmd, args, options = {}) => spawnSync(cmd, args, { encoding: 'utf8', timeout: 55000, ...options });
@@ -105,7 +106,9 @@ esac
   for (const mutation of ['removed', 'duplicate', 'bit']) {
     for (const outcome of ['accept', 'unrelated']) {
       const mode = `${mutation}-${outcome}`;
-      ok(execute({ REPLAY_MODE: mode }).status !== 0, `reject negative replay ${mode}`);
+      const result = execute({ REPLAY_MODE: mode });
+      const diagnostic = outcome === 'accept' ? `Blood replay accepted ${mutation} mutation` : `Blood replay ${mutation} failed without the comparison diagnostic`;
+      ok(result.status !== 0 && result.stderr.includes(diagnostic), `reject negative replay ${mode}: ${result.stdout}${result.stderr}`);
     }
   }
   ok(execute({ SUMMARY: good.replace('executed=35', 'executed=0 cached=35') }).status !== 0, 'gate rejects cached run');
@@ -121,7 +124,9 @@ esac
   ok(read('CHANGELOG.d/blood-gate.md').startsWith('- '), 'Blood change-log part');
   ok(gateText.indexOf('for part in tools/gate.d/') > gateText.indexOf('step "Visual Basic'), 'parts follow main language steps');
   ok(gateText.indexOf('for part in tools/gate.d/') < gateText.indexOf('step "User pages:'), 'parts precede pages');
-  console.log(`blood gate acceptance: ${assertions} checks passed`);
+  const seconds = (performance.now() - started) / 1000;
+  ok(seconds < 60, 'acceptance checks finish under one minute');
+  console.log(`blood gate acceptance: ${assertions} checks passed in ${seconds.toFixed(2)}s`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
