@@ -683,7 +683,8 @@ fn edge_values() -> Vec<u64> {
 
 /// The first primitive nimber from 2^32 on (smaller nimbers lie in proper subfields).
 fn primitive_element() -> u64 {
-    ((1_u64 << 32)..)
+    (0_u64..1 << 16)
+        .map(|k| (1_u64 << 32) + k)
         .find(|&a| nim_is_primitive(a))
         .unwrap_or(2)
 }
@@ -768,7 +769,7 @@ fn edge_values_128() -> Vec<u128> {
 fn case_nim_product_128(out: &mut String, kinds: &mut Vec<String>) {
     let v = edge_values_128();
     for (i, &a) in v.iter().enumerate() {
-        let b = v[(i * 3 + 1) % v.len()];
+        let b = v.get((i * 3 + 1) % v.len()).copied().unwrap_or(0);
         row(
             out,
             "nim_product_128",
@@ -801,7 +802,7 @@ fn case_nim_square_128(out: &mut String, kinds: &mut Vec<String>) {
 fn case_nim_power_128(out: &mut String, kinds: &mut Vec<String>) {
     let v = edge_values_128();
     for (i, &a) in v.iter().enumerate() {
-        let e = v[(i * 5 + 2) % v.len()];
+        let e = v.get((i * 5 + 2) % v.len()).copied().unwrap_or(0);
         row(
             out,
             "nim_power_128",
