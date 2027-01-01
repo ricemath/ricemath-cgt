@@ -6,6 +6,46 @@ import { spawnSync } from 'node:child_process';
 const workflow = readFileSync('.github/workflows/maven.yml', 'utf8');
 const cRelease = readFileSync('.github/workflows/c-release.yml', 'utf8');
 
+function assertNativeResourceSet(source, expected) {
+  const matrix = source.match(/matrix: &platforms\n([\s\S]*?)\n    runs-on:/);
+  assert.ok(matrix, 'Missing native platforms matrix');
+  const entries = matrix[1].split(/^\s+- target:/m).slice(1);
+  assert.ok(entries.length > 0, 'Empty native platforms matrix');
+  const resources = entries.map((entry) => {
+    const platform = entry.match(/^\s+platform: ([\w-]+)\s*$/m);
+    const library = entry.match(/^\s+library: ([\w.-]+)\s*$/m);
+    assert.ok(platform && library, 'Matrix entry needs platform and library');
+    return `${platform[1]}/${library[1]}`;
+  });
+  assert.deepEqual([...new Set(resources)].sort(), [...new Set(expected)].sort());
+}
+
+test('Maven native resource set matches the platforms matrix', () => {
+  const program = `
+import ast
+import json
+from pathlib import Path
+tree = ast.parse(Path("java/check-native-set.py").read_text())
+assignments = [node for node in tree.body if isinstance(node, ast.Assign)
+               and any(isinstance(target, ast.Name) and target.id == "EXPECTED"
+                       for target in node.targets)]
+assert len(assignments) == 1
+print(json.dumps(sorted(ast.literal_eval(assignments[0].value))))
+`;
+  const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const expected = JSON.parse(result.stdout);
+  assertNativeResourceSet(workflow, expected);
+  const entry = workflow.match(/^          - target: aarch64-pc-windows-msvc\n(?:            [^\n]+\n)+/m);
+  assert.ok(entry, 'Missing Windows ARM64 matrix entry');
+  assert.throws(() => assertNativeResourceSet(workflow.replace(entry[0], ''), expected),
+    { code: 'ERR_ASSERTION' }, 'Removing a matrix entry must fail');
+  const added = entry[0].replaceAll('windows-aarch64', 'windows-test');
+  assert.throws(() => assertNativeResourceSet(workflow.replace(entry[0], entry[0] + added), expected),
+    { code: 'ERR_ASSERTION' }, 'Adding a matrix entry must fail');
+});
+
 test('Maven publication requires a v tag and the protected environment', () => {
   assert.match(workflow, /tags: \['v\*'\]/);
   assert.match(workflow, /workflow_dispatch:/);
@@ -102,6 +142,7 @@ with tempfile.TemporaryDirectory() as temporary:
         "macos-x86_64/libricemath_cgt_capi.dylib",
         "macos-aarch64/libricemath_cgt_capi.dylib",
         "windows-x86_64/ricemath_cgt_capi.dll",
+        "windows-aarch64/ricemath_cgt_capi.dll",
     ]
     if mode == "missing":
         names.pop()
@@ -110,12 +151,13 @@ with tempfile.TemporaryDirectory() as temporary:
     for name in names:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"" if mode == "empty" else b"test-library")
+        empty = mode == "empty" and name == "windows-aarch64/ricemath_cgt_capi.dll"
+        path.write_bytes(b"" if empty else b"test-library")
     runpy.run_path(str(script), run_name="__main__")
 `;
     const result = spawnSync('python3', ['-c', program], { encoding: 'utf8', timeout: 2000 });
     assert.ifError(result.error);
     assert.equal(result.status, mode === 'complete' ? 0 : 1, result.stdout + result.stderr);
-    assert.match(result.stdout + result.stderr, mode === 'complete' ? /all five platforms/ : /mismatch|Empty/);
+    assert.match(result.stdout + result.stderr, mode === 'complete' ? /all six platforms/ : /mismatch|Empty/);
   });
 }
