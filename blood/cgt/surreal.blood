@@ -126,9 +126,9 @@ priv fn dy_half(a: Dyadic) -> Option<Dyadic> {
 
 // floor(n / 2^s) for s below 64.
 priv fn floor_shr(n: i64, s: u32) -> i64 {
-    let s = s.to_u64()
-    if n >= 0 { return (n.to_u64() >> s).to_i64() }
-    let q = (mag_i64(n) - 1) >> s
+    let sh = s.to_u64()
+    if n >= 0 { return (n.to_u64() >> sh).to_i64() }
+    let q = (mag_i64(n) - 1) >> sh
     (0 - q.to_i64()) - 1
 }
 
