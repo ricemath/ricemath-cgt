@@ -1,0 +1,1 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts stop with `MISSING TOOL: kotlinc`, `php`, `swift` or `dotnet` and status 1 when their tool is not installed, instead of printing SKIPPED and exiting 0. The new step `tools/gate.d/64-language-gate-tools.sh` runs each script with only bash, dirname and readlink on PATH and fails if a script again prints a skipped check.
