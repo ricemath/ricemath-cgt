@@ -15,9 +15,9 @@ use ricemath_cgt::surreal::{
     birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
 };
 use ricemath_cgt::{
-    Dyadic, Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position, nim_inverse,
-    nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy, subtraction_period,
-    wythoff_pair, wythoff_winning_move,
+    Dyadic, Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position,
+    nim_inverse, nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy,
+    subtraction_period, wythoff_pair, wythoff_winning_move,
 };
 
 fn list(values: &[u32]) -> String {
@@ -433,7 +433,13 @@ fn case_simplest_between(out: &mut String, kinds: &mut Vec<String>) {
     for &(lo, hi) in cases {
         let bound = |t: &str| if t == "none" { None } else { Some(dy(t)) };
         let result = text(simplest_between(bound(lo), bound(hi)));
-        row(out, "simplest_between", &format!("{lo};{hi}"), &result, kinds);
+        row(
+            out,
+            "simplest_between",
+            &format!("{lo};{hi}"),
+            &result,
+            kinds,
+        );
     }
 }
 
