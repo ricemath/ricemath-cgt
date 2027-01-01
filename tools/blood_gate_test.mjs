@@ -37,6 +37,8 @@ try {
     ['blood/cgt/nim.blood', (s) => `${s}\nneeds { std.sys.Fs }\n`],
     ...'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ').map((f) => ['blood/cgt/nim_tests.blood', (s) => `${s}\nstd.math.${f} (1)\n`]),
     ['blood/cgt/nim.blood', (s) => `${s}\nsin(1)\n`],
+    ['blood/cgt/nim.blood', (s) => s + '\nlet text = "${std.math.sin(1)}"\n'],
+    ['blood/cgt/nim.blood', (s) => s + '\nlet text = "${std.sys.Fs.read_text("input")}"\n'],
   ];
   for (const [file, mutate] of mutations) {
     const path = join(root, file), original = readFileSync(path, 'utf8');

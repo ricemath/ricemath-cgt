@@ -86,8 +86,10 @@ def source_tests(root: Path) -> int:
             continue
         name = path.relative_to(root).as_posix()
         code = uncomment(path.read_text())
-        # Strings cannot introduce foreign declarations, imports or calls.
+        # Interpolation expressions are executable even when surrounded by a string.
+        expressions = re.findall(r"\$\{([^}]*)\}", code)
         code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)
+        code += "\n" + uncomment("\n".join(expressions))
         if re.search(r"\b(extern|ffi)\b", code):
             msg = f"{name}: foreign linkage is forbidden"
             raise ValueError(msg)
