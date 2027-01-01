@@ -125,6 +125,25 @@ def test_input_outside_range_is_rejected() -> None:
         cgt.nim_square(1 << 64)
 
 
+@pytest.mark.parametrize(
+    "value",
+    [float("nan"), float("inf"), -1, 0.5, float((1 << 53) + 1), sys.float_info.max],
+    ids=["nan", "infinity", "negative", "fraction", "unsafe-integer", "float-max"],
+)
+def test_float_integer_inputs_are_rejected(value: float) -> None:
+    """D3.9: actual ctypes calls reject conversions before any rounding or native call."""
+    with pytest.raises(ValueError, match="integer of 64 bits without sign"):
+        cgt.nim_square(value)
+    with pytest.raises(ValueError, match="integer of 32 bits without sign"):
+        cgt.moore_nim_is_p_position([1], value)
+
+
+def test_large_python_integer_is_preserved() -> None:
+    """The exact integer 2^53+1 remains valid; only its float conversion is refused."""
+    value = (1 << 53) + 1
+    assert cgt.nim_product(value, 1) == value
+
+
 def test_stub_names_and_parameters_match() -> None:
     """Every name of `__all__` is in `__init__.pyi`, and functions have the same parameters."""
     tree = ast.parse((ROOT / "python/pyrmathcgt/__init__.pyi").read_text(encoding="utf-8"))
