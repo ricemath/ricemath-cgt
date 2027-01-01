@@ -1,0 +1,5 @@
+namespace check
+
+pub fn main() {
+    // Foundation only: no comparison with the table has run.
+}
