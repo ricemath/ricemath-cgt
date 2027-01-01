@@ -28,6 +28,7 @@ static void valid_calls(void)
     int8_t signs[8] = {0};
     size_t len = 0;
     const rm_cgt_dyadic zero = {0, 0};
+    const rm_cgt_dyadic large_integer = {INT64_C(9007199254740993), 0};
     const rm_cgt_dyadic number = {-39, 3};
     rm_cgt_dyadic dyadic = {0, 0};
     rm_cgt_pair pair = {0, 0, 0};
@@ -52,6 +53,9 @@ static void valid_calls(void)
     CHECK(rm_cgt_is_wythoff_p_position(1, 2, &boolean, NULL) == 0); CHECK(boolean == 1);
     CHECK(rm_cgt_wythoff_winning_move(1, 2, &pair, NULL) == 0); CHECK(pair.found == 0);
     CHECK(rm_cgt_birthday(&zero, &scalar, NULL) == 0); CHECK(scalar == 0);
+    /* Integer and dyadic inputs never pass through a floating conversion. */
+    CHECK(rm_cgt_birthday(&large_integer, &scalar, NULL) == 0);
+    CHECK(scalar == UINT64_C(9007199254740993));
     CHECK(rm_cgt_nim_winning_move(heaps, 2, &move, NULL) == 0);
     CHECK(move.found == 1 && move.heap == 1 && move.size == 1);
     CHECK(rm_cgt_misere_nim_is_p_position(heaps, 2, &boolean, NULL) == 0);

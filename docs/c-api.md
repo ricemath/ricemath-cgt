@@ -1306,6 +1306,19 @@ How to read an error:
 
 ## Number types
 
+The shared [number-form index](number-forms.tsv) marks every added form as `-`:
+these functions use exact integers, nimbers and dyadic fractions. There are no
+`_f32`, `_ratio` or `_i64` exports and no `rm_ratio` input type. The generated
+[C coverage report](c-number-forms.tsv) gives the reason for each function,
+including functions with lists or structures. The library allocates no memory.
+
+C silently converts an `int64_t` to `double`, even above `2^53`. Keep integer
+arguments in their declared integer types. For example, `9007199254740993`
+remains exact as a heap size or as the numerator of `rm_cgt_dyadic` with
+exponent zero. `rm_cgt_nim_square(2, &out, NULL)` succeeds with `out = 3`;
+the dyadic `{3, 1}` means `3/2`. There is no rounded ratio input to reject,
+no ratio denominator that can be zero, and no conversion to the range of `float`.
+
 | C type | Meaning |
 | ------ | ------- |
 | `uint64_t` | A nimber, a heap size or an index: 0 to 2^64 - 1. |
