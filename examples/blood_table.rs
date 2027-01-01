@@ -8,9 +8,11 @@
 use core::fmt::Write as _;
 use std::io::Write as _;
 
+use ricemath_cgt::hackenbush::{blue_red_string_value, green_graph_value, green_tree_value};
 use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
+use ricemath_cgt::octal::{hex_grundy, octal_grundy, octal_period};
 use ricemath_cgt::surreal::{
     birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
 };
@@ -501,6 +503,162 @@ fn case_canonical_options(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+fn filled(n: usize, run: impl FnOnce(&mut [u32]) -> Result<(), Error>) -> String {
+    let mut buf = vec![0_u32; n];
+    text(run(&mut buf).map(|()| list(&buf)))
+}
+
+fn case_octal_grundy(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&str, usize)] = &[
+        ("0.77", 24),
+        ("0.07", 24),
+        ("0.137", 24),
+        ("0.6", 24),
+        ("0.51", 24),
+        ("0.7", 0),
+        ("0.00000000000000000000000000000001", 2),
+        ("1.07", 8),
+        ("0.8", 8),
+        ("0.70", 8),
+        ("0.", 8),
+        ("07", 8),
+        ("0.0", 0),
+        ("0.111111111111111111111111111111111", 8),
+    ];
+    for &(code, n) in cases {
+        let result = filled(n, |b| octal_grundy(code, b));
+        row(out, "octal_grundy", &format!("{code};{n}"), &result, kinds);
+    }
+}
+
+fn case_octal_period(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&str, usize)] = &[
+        ("0.77", 400),
+        ("0.07", 400),
+        ("0.6", 400),
+        ("0.15", 400),
+        ("0.7", 100),
+        ("0.77", 155),
+        ("0.77", 156),
+        ("0.7", 0),
+        ("0.7", 1),
+        ("0.1", 2),
+        ("0.8", 8),
+        ("1.07", 8),
+    ];
+    for &(code, n) in cases {
+        let mut buf = vec![0_u32; n];
+        let result = text(octal_period(code, &mut buf).map(|p| match p {
+            Some((a, b)) => pair(a as u64, b as u64),
+            None => String::from("none"),
+        }));
+        row(out, "octal_period", &format!("{code};{n}"), &result, kinds);
+    }
+}
+
+fn case_hex_grundy(out: &mut String, kinds: &mut Vec<String>) {
+    let cases: &[(&str, usize)] = &[
+        ("0.77", 24),
+        ("4.0", 16),
+        ("8.0", 16),
+        ("c.0", 16),
+        ("0.a3f", 40),
+        ("4.7", 24),
+        ("7", 4),
+        ("1.7", 4),
+        ("0.0", 4),
+        ("0.g", 4),
+        ("0.", 4),
+        ("0.10", 4),
+    ];
+    for &(code, n) in cases {
+        let result = filled(n, |b| hex_grundy(code, b));
+        row(out, "hex_grundy", &format!("{code};{n}"), &result, kinds);
+    }
+}
+
+fn colours_text(blue: &[bool]) -> String {
+    if blue.is_empty() {
+        return String::from("-");
+    }
+    let parts: Vec<&str> = blue.iter().map(|&b| if b { "1" } else { "0" }).collect();
+    parts.join(",")
+}
+
+fn case_blue_red_string_value(out: &mut String, kinds: &mut Vec<String>) {
+    let mut cases: Vec<Vec<bool>> = vec![
+        vec![],
+        vec![true],
+        vec![false],
+        vec![true, false],
+        vec![false, true],
+        vec![true, false, false],
+        vec![true, true, false],
+        vec![false, true, true, false],
+        vec![true, false, true, false, true, false],
+        vec![true; 5],
+        vec![false; 7],
+    ];
+    let mut ok = vec![false; 63];
+    ok[0] = true;
+    cases.push(ok);
+    let mut deep = vec![false; 64];
+    deep[0] = true;
+    cases.push(deep);
+    let mut wide = vec![true; 64];
+    wide[0] = false;
+    cases.push(wide);
+    for c in &cases {
+        let result = text(blue_red_string_value(c));
+        row(out, "blue_red_string_value", &colours_text(c), &result, kinds);
+    }
+}
+
+fn case_green_tree_value(out: &mut String, kinds: &mut Vec<String>) {
+    let stalk = |n: u32| -> Vec<u32> { (0..n).collect() };
+    let cases: Vec<Vec<u32>> = vec![
+        vec![],
+        vec![0],
+        vec![0, 0],
+        vec![0, 0, 0, 0, 0],
+        stalk(17),
+        stalk(256),
+        vec![0, 1, 1, 0, 4, 4],
+        vec![1],
+        vec![0, 2],
+        vec![0, 1, 3],
+        vec![5],
+        stalk(257),
+    ];
+    for c in &cases {
+        let result = text(green_tree_value(c));
+        row(out, "green_tree_value", &list(c), &result, kinds);
+    }
+}
+
+fn case_green_graph_value(out: &mut String, kinds: &mut Vec<String>) {
+    let many = vec![(0_u32, 1_u32); 257];
+    let cases: Vec<Vec<(u32, u32)>> = vec![
+        vec![],
+        vec![(0, 1)],
+        vec![(0, 1), (1, 2)],
+        vec![(0, 1), (1, 2), (2, 0)],
+        vec![(0, 1), (1, 2), (2, 0), (2, 3)],
+        vec![(1, 2), (2, 3)],
+        vec![(0, 0), (0, 1)],
+        vec![(0, 1), (0, 1)],
+        vec![(0, 256)],
+        vec![(0, 257)],
+        vec![(257, 0)],
+        many,
+    ];
+    for c in &cases {
+        let flat: Vec<u32> = c.iter().flat_map(|&(u, v)| [u, v]).collect();
+        let result = text(green_graph_value(c));
+        row(out, "green_graph_value", &list(&flat), &result, kinds);
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -524,6 +682,12 @@ fn main() {
     case_sign_expansion(&mut out, &mut kinds);
     case_from_sign_expansion(&mut out, &mut kinds);
     case_canonical_options(&mut out, &mut kinds);
+    case_octal_grundy(&mut out, &mut kinds);
+    case_octal_period(&mut out, &mut kinds);
+    case_hex_grundy(&mut out, &mut kinds);
+    case_blue_red_string_value(&mut out, &mut kinds);
+    case_green_tree_value(&mut out, &mut kinds);
+    case_green_graph_value(&mut out, &mut kinds);
     for kind in kinds {
         let name = if kind.starts_with("error:invalid") {
             "InvalidInput"
