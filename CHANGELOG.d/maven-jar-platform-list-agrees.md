@@ -1,0 +1,1 @@
+- Accept all six Maven native platforms, including Windows ARM64; check the resource set against the workflow matrix and test both Windows ARM64 architecture aliases.
