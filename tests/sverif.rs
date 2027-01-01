@@ -257,7 +257,7 @@ fn wythoff_pair_past_u64_is_an_error() {
 }
 
 /// D5.1: the names the statement lists, compared with the `cgt_*` exports of the header.
-/// The statement says 40 but lists 39 names; the header has the same 39. Only the count differs.
+/// The stated count and the listed names must both agree with the header exports.
 #[test]
 fn d5_1_statement_names_match_header_exports() {
     let dod = include_str!("../docs/sverif/dod.md");
@@ -302,8 +302,8 @@ fn d5_1_statement_names_match_header_exports() {
     assert!(only_header.is_empty(), "exported only: {only_header:?}");
     assert_eq!(exports.len(), 39, "header exports");
     assert!(
-        row.contains("40 `cgt_*`"),
-        "D5.1 states 40; names listed and exported are {}",
+        row.contains(&format!("{} `cgt_*`", exports.len())),
+        "D5.1 count must match names listed and exported: {}",
         stated.len()
     );
 }
