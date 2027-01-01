@@ -338,6 +338,16 @@ D4.9 remains S because the requested book table has not been supplied or read.
 No page was fetched and no mutation test was run. No disabled test existed to enable.
 The full gate on this head is reserved for factory validation.
 
+Focused validation of this repair pass:
+
+- `cargo test --offline --locked -j 2 --test sverif -- --test-threads=2`: 61 passed, zero failed or ignored, 17.51 s. The final count assertion was then tightened to parse the stated integer, and its focused test passed again.
+- `cargo test --offline --locked -j 2 -p ricemath-cgt-capi --test replay`: 5 passed, including the header export audit, extension oracle values and corrupted-stream rejection.
+- `python3 -m pytest -q -p no:cacheprovider python/tests/test_part1.py` with the built C library: 62 passed. The final six-input float matrix and exact-integer control passed again after making the negative input explicitly floating point.
+- `node wasm/tests/replay.mjs target/wasm/fixture_results.tsv` with the freshly built wasm module: 2331 rows agree exactly; 12 float conversion calls rejected.
+- `python3 -I tools/sverif/fresh_points.py --check`: 407 fresh rows match; 5 mpmath checks at 60 digits.
+- `gen_capi.py --check`, `tools/matlab/gen_mex.py --check`, `gen_keep.py --check`, and `gen_number_forms.py --check --complete`: passed. Fixtures, specs, parts, page rules, exact numbers, user text, Rust formatting, focused Clippy and Python lint/format checks passed.
+
+
 ### Current measured fuzz bounds
 
 Debug profile, fixed seeded inputs, sequential tests. Timings are observations from this run,
