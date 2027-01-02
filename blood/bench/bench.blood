@@ -1,0 +1,176 @@
+namespace bench
+
+pub fn bench_nim_product(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.nim_product(17642477894196170002u64, 17974134908476648745u64))
+    }
+    acc
+}
+
+pub fn bench_nim_square(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.nim_square(4560583507257078201u64))
+    }
+    acc
+}
+
+pub fn bench_nim_power(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.nim_power(9788888233714022127u64, 18446744073709551614u64))
+    }
+    acc
+}
+
+pub fn bench_nim_inverse(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(match try ricemath_cgt.nim_inverse(4294967295u64) {
+            .Ok(v) => v,
+            .Err(_) => 0u64,
+        })
+    }
+    acc
+}
+
+pub fn bench_nim_sqrt(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.nim_sqrt(4560583507257078201u64))
+    }
+    acc
+}
+
+pub fn bench_nim_trace(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.nim_trace(4560583507257078201u64))
+    }
+    acc
+}
+
+pub fn bench_nim_is_primitive(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        if ricemath_cgt.nim_is_primitive(2u64) {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_nim_product_128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_cgt.nim_product_128((3u64, 5u64), (7u64, 11u64))
+        acc = acc.wrapping_add(r.0).wrapping_add(r.1)
+    }
+    acc
+}
+
+pub fn bench_nim_square_128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let r = ricemath_cgt.nim_square_128((3u64, 5u64))
+        acc = acc.wrapping_add(r.0).wrapping_add(r.1)
+    }
+    acc
+}
+
+pub fn bench_wythoff_pair(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(match try ricemath_cgt.wythoff_pair(1000u64) {
+            .Ok(p) => p.0.wrapping_add(p.1),
+            .Err(_) => 0u64,
+        })
+    }
+    acc
+}
+
+pub fn bench_is_wythoff_p_position(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        if ricemath_cgt.is_wythoff_p_position(1000u64, 1618u64) {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_lasker_nim_grundy(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_cgt.lasker_nim_grundy(1000u64))
+    }
+    acc
+}
+
+pub fn bench_dyadic_new(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(match try ricemath_cgt.Dyadic.new(12345i64, 7u32) {
+            .Ok(d) => ricemath_cgt.Dyadic.exponent(d).to_u64(),
+            .Err(_) => 0u64,
+        })
+    }
+    acc
+}
+
+pub fn bench_dyadic_checked_add(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let x = ricemath_cgt.Dyadic.from_int(3i64)
+        match ricemath_cgt.Dyadic.checked_add(x, x) {
+            .Some(d) => acc = acc.wrapping_add(ricemath_cgt.Dyadic.floor(d).to_u64()),
+            .None => acc = acc.wrapping_add(0u64),
+        }
+    }
+    acc
+}
+
+pub fn bench_nim_winning_move(mut b: std.perf.Bencher) -> u64 {
+    let heaps: Vec<u64> = Vec.new()
+    heaps.push(3u64)
+    heaps.push(4u64)
+    heaps.push(5u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        match ricemath_cgt.nim_winning_move(heaps) {
+            .Some(m) => acc = acc.wrapping_add(m.0).wrapping_add(m.1),
+            .None => acc = acc.wrapping_add(0u64),
+        }
+    }
+    acc
+}
+
+pub fn bench_misere_nim_is_p_position(mut b: std.perf.Bencher) -> u64 {
+    let heaps: Vec<u64> = Vec.new()
+    heaps.push(3u64)
+    heaps.push(4u64)
+    heaps.push(5u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        if ricemath_cgt.misere_nim_is_p_position(heaps) {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_subtraction_period(mut b: std.perf.Bencher) -> u64 {
+    let set: Vec<u32> = Vec.new()
+    set.push(1u32)
+    set.push(3u32)
+    set.push(4u32)
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(match try ricemath_cgt.subtraction_period(set) {
+            .Ok(p) => p.0.wrapping_add(p.1),
+            .Err(_) => 0u64,
+        })
+    }
+    acc
+}
