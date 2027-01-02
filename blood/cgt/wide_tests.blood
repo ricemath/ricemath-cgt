@@ -114,7 +114,23 @@ test "signed wide conversion at the 64-bit limits" {
 }
 
 test "signed wide add carries and borrows across the word boundary" {
-    let max = sw_from_i64(std.i64.MAX)
-    let sum = sw_add(sw_shl(max, 1), sw_from_i64(2))
-    assert sum == SWide { neg: false, mag: w(0, 9223372036854775808 + 9223372036854775807) + 1 }
+    // (2^63 - 1) * 2 + 2 = 2^64
+    let sum = sw_add(sw_shl(sw_from_i64(std.i64.MAX), 1), sw_from_i64(2))
+    assert sum == SWide { neg: false, mag: w(1, 0) }
+    // -2^64 + 1 = -(2^64 - 1)
+    let d = sw_add(SWide { neg: true, mag: w(1, 0) }, sw_from_i64(1))
+    assert d == SWide { neg: true, mag: w(0, std.u64.MAX) }
+    // x + (-x) = 0 with a false sign
+    let z = sw_add(sw_from_i64(std.i64.MIN), sw_neg(sw_from_i64(std.i64.MIN)))
+    assert z == SWide { neg: false, mag: w(0, 0) }
+    assert sw_lt(sw_from_i64(-1), sw_from_i64(0))
+    assert !sw_lt(sw_from_i64(5), sw_from_i64(5))
+    assert sw_lt(SWide { neg: true, mag: w(1, 0) }, sw_from_i64(std.i64.MIN))
+}
+
+test "dyadic reduction uses the wide halving" {
+    assert dy_reduce(sw_shl(sw_from_i64(3), 64), 64) == Option.Some(Dyadic { num: 3, exp: 0 })
+    assert dy_reduce(sw_from_i64(1), 63) == Option.None
+    assert dy_reduce(sw_from_i64(std.i64.MIN), 0) == Option.Some(Dyadic { num: std.i64.MIN, exp: 0 })
+    assert dy_reduce(sw_shl(sw_from_i64(1), 64), 0) == Option.None
 }
