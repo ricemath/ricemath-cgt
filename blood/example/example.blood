@@ -1,0 +1,24 @@
+namespace example
+
+fn line(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(std.bytes.of_str("${text}\n"))?
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let product = ricemath_cgt.nim_product(5, 6)
+        line("nim product of 5 and 6: ${product}")?
+        let heaps: Vec<u64> = Vec.new()
+        heaps.push(3)
+        heaps.push(4)
+        heaps.push(5)
+        match ricemath_cgt.nim_winning_move(heaps) {
+            .Some(m) => line("winning move: heap ${m.0} to size ${m.1}")?,
+            .None => line("no winning move")?,
+        }
+        match try ricemath_cgt.nim_inverse(0) {
+            .Ok(v) => line("inverse: ${v}")?,
+            .Err(e) => line("error: ${ricemath_cgt.Error.display(e)}")?,
+        }
+    }
+}
