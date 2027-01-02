@@ -984,27 +984,75 @@ const DYADIC_PAIRS: &[(&str, &str)] = &[
 
 fn case_dyadic(out: &mut String, kinds: &mut Vec<String>) {
     for &(n, e) in DYADIC_NEW {
-        row(out, "dyadic_new", &format!("{n};{e}"), &text(Dyadic::new(n, e)), kinds);
+        row(
+            out,
+            "dyadic_new",
+            &format!("{n};{e}"),
+            &text(Dyadic::new(n, e)),
+            kinds,
+        );
     }
     for n in [0_i64, 5, -5, i64::MAX, i64::MIN] {
-        row(out, "dyadic_from_int", &n.to_string(), &Dyadic::from_int(n).to_string(), kinds);
+        row(
+            out,
+            "dyadic_from_int",
+            &n.to_string(),
+            &Dyadic::from_int(n).to_string(),
+            kinds,
+        );
     }
     for &s in DYADICS {
         let x = dy(s);
-        row(out, "dyadic_numerator", s, &x.numerator().to_string(), kinds);
+        row(
+            out,
+            "dyadic_numerator",
+            s,
+            &x.numerator().to_string(),
+            kinds,
+        );
         row(out, "dyadic_exponent", s, &x.exponent().to_string(), kinds);
-        row(out, "dyadic_is_integer", s, &x.is_integer().to_string(), kinds);
+        row(
+            out,
+            "dyadic_is_integer",
+            s,
+            &x.is_integer().to_string(),
+            kinds,
+        );
         row(out, "dyadic_floor", s, &x.floor().to_string(), kinds);
-        row(out, "dyadic_checked_neg", s, &opt_text(x.checked_neg()), kinds);
-        row(out, "dyadic_checked_half", s, &opt_text(x.checked_half()), kinds);
+        row(
+            out,
+            "dyadic_checked_neg",
+            s,
+            &opt_text(x.checked_neg()),
+            kinds,
+        );
+        row(
+            out,
+            "dyadic_checked_half",
+            s,
+            &opt_text(x.checked_half()),
+            kinds,
+        );
         row(out, "dyadic_try_neg", s, &text(x.try_neg()), kinds);
         row(out, "dyadic_try_half", s, &text(x.try_half()), kinds);
     }
     for &(a, b) in DYADIC_PAIRS {
         let (x, y) = (dy(a), dy(b));
         let inputs = format!("{a};{b}");
-        row(out, "dyadic_checked_add", &inputs, &opt_text(x.checked_add(y)), kinds);
-        row(out, "dyadic_checked_sub", &inputs, &opt_text(x.checked_sub(y)), kinds);
+        row(
+            out,
+            "dyadic_checked_add",
+            &inputs,
+            &opt_text(x.checked_add(y)),
+            kinds,
+        );
+        row(
+            out,
+            "dyadic_checked_sub",
+            &inputs,
+            &opt_text(x.checked_sub(y)),
+            kinds,
+        );
         row(out, "dyadic_try_add", &inputs, &text(x.try_add(y)), kinds);
         row(out, "dyadic_try_sub", &inputs, &text(x.try_sub(y)), kinds);
     }
