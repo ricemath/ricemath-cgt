@@ -3,6 +3,8 @@ require_tool blood
 node tools/blood_gate_test.mjs
 blood_tests=$(python3 -I tools/check_blood.py)
 python3 -I tools/check_blood.py --prepare
+python3 -I tools/check_blood.py --names
+python3 -I tools/check_blood.py --script tools/gate.d/80-blood.sh
 export CARGO_BUILD_JOBS=2
 cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
 blood_root="$PWD/target/blood"
@@ -14,6 +16,9 @@ blood_output=$(run_blood test 2>&1) || { printf '%s\n' "$blood_output"; fail "Bl
 printf '%s\n' "$blood_output"
 python3 -I tools/check_blood.py --test-count "$blood_tests" <<< "$blood_output"
 run_blood lint
+run_blood build example.main -o "$blood_root/example"
+(cd target/blood/work && "$blood_root/example") > "$blood_root/example.actual"
+python3 -I tools/check_blood.py --example "$blood_root/example.actual"
 run_blood build check.main -o "$blood_root/replay"
 blood_output=$(cd target/blood/work && "$blood_root/replay" "$blood_root/table.tsv")
 printf '%s\n' "$blood_output"
