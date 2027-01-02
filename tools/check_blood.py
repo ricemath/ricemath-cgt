@@ -206,17 +206,17 @@ def missing_names(root: Path) -> list[str]:
     """Return the public names of src/ that are in neither blood/cgt/ nor the page line."""
     rust = set()
     for path in sorted((root / "src").glob("*.rs")):
-        rust |= set(re.findall(r"^\s*pub (?:const )?fn ([a-z][a-z0-9_]*)", path.read_text(), re.M))
+        rust |= set(re.findall(r"^\s*pub (?:const )?fn ([a-z][a-z0-9_]*)", path.read_text(), re.MULTILINE))
     blood, ported = set(), []
     for path in sorted((root / "blood/cgt").glob("*.blood")):
         text = path.read_text()
-        ported += re.findall(r"^// Not ported: ([A-Za-z_][A-Za-z0-9_.]*)", text, re.M)
+        ported += re.findall(r"^// Not ported: ([A-Za-z_][A-Za-z0-9_.]*)", text, re.MULTILINE)
         if not path.name.endswith("_tests.blood"):
             blood |= set(re.findall(r"^pub fn (?:[A-Za-z_]\w*\.)?([a-z][a-z0-9_]*)\(",
-                                    uncomment(text), re.M))
+                                    uncomment(text), re.MULTILINE))
     page = (root / "blood/README.md").read_text()
     line = set()
-    for found in re.findall(r"^Not in this language:(.*)$", page, re.M):
+    for found in re.findall(r"^Not in this language:(.*)$", page, re.MULTILINE):
         line |= words(found)
     lost = sorted(rust - blood - line)
     lost += sorted(f"{name} (Not ported, but not on the page line)" for name in ported
@@ -232,9 +232,25 @@ def script_faults(path: Path) -> list[str]:
                    if not line.lstrip().startswith("#") for m in re.finditer(bad, line)})
 
 
+def require_names(root: Path) -> None:
+    """Fail and name each public name of src/ that is in neither place."""
+    lost = missing_names(root)
+    if lost:
+        msg = "public names of src/ in neither blood/cgt/ nor the line 'Not in this language:': "
+        raise ValueError(msg + ", ".join(lost))
+
+
+def require_unlinked(path: Path) -> None:
+    """Fail when a gate step holds a linker word."""
+    bad = script_faults(path)
+    if bad:
+        msg = f"{path}: the Blood step links a library: {', '.join(bad)}"
+        raise ValueError(msg)
+
+
 def block_after(text: str, marker: str) -> str:
     """Return the first fenced block after a marker line."""
-    match = re.search(re.escape(marker) + r"\n```[a-z]*\n(.*?)\n```", text, re.S)
+    match = re.search(re.escape(marker) + r"\n```[a-z]*\n(.*?)\n```", text, re.DOTALL)
     if match is None:
         msg = f"blood/README.md: no block after {marker}"
         raise ValueError(msg)
@@ -272,17 +288,11 @@ def main() -> None:
         elif args.prepare:
             prepare(args.root)
         elif args.names:
-            lost = missing_names(args.root)
-            if lost:
-                msg = "public names of src/ in neither blood/cgt/ nor the line 'Not in this language:': " + ", ".join(lost)
-                raise ValueError(msg)
+            require_names(args.root)
         elif args.example:
             example(args.root, args.example)
         elif args.script:
-            bad = script_faults(args.script)
-            if bad:
-                msg = f"{args.script}: the Blood step links a library: {', '.join(bad)}"
-                raise ValueError(msg)
+            require_unlinked(args.script)
         elif args.mutate:
             mutate(args.mutate)
         else:

@@ -38,7 +38,7 @@ fn all_blood() -> Vec<PathBuf> {
 #[test]
 fn workspace_and_package_declarations() {
     let ws = read("blood/workspace.blood");
-    assert!(ws.contains(r#"members: ["cgt", "check"]"#) && ws.contains(r#"toolchain: "0.0.25""#));
+    assert!(ws.contains(r#"members: ["cgt", "check", "example"]"#) && ws.contains(r#"toolchain: "0.0.25""#));
     let lib = read("blood/cgt/package.blood");
     let cargo = read("Cargo.toml");
     let version = cargo
