@@ -52,10 +52,10 @@ try {
   ok(check(root).status === 0, 'comment-only markers');
 
   // Given current output, when counters are missing, cached or nonzero, then freshness fails.
-  const summary = (s, count = '89') => run('python3', ['-I', checker, '--test-count', count], { input: s });
-  const good = 'picked=89 executed=89 passed=89 failed=0 skipped=0 refused=0';
+  const summary = (s, count = '97') => run('python3', ['-I', checker, '--test-count', count], { input: s });
+  const good = 'picked=97 executed=97 passed=97 failed=0 skipped=0 refused=0';
   ok(summary(good).status === 0, 'fresh counters');
-  for (const bad of ['', good.replace('executed=89', 'executed=0 cached=89'), good.replace('passed=89', 'passed=42'), good.replace('failed=0', 'failed=1'), good.replace('skipped=0', 'skipped=1'), good.replace('refused=0', 'refused=1'), good.replace('picked=89', 'picked=x'), `${good} picked=89`, `${good} cached=1`]) {
+  for (const bad of ['', good.replace('executed=97', 'executed=0 cached=97'), good.replace('passed=97', 'passed=42'), good.replace('failed=0', 'failed=1'), good.replace('skipped=0', 'skipped=1'), good.replace('refused=0', 'refused=1'), good.replace('picked=97', 'picked=x'), `${good} picked=97`, `${good} cached=1`]) {
     ok(summary(bad).status !== 0, `reject counters: ${bad}`);
   }
   ok(summary(good, '0').status !== 0, 'positive declared count');
@@ -85,7 +85,7 @@ set -eu
 [[ "$BLOOD_TOOLCHAIN_AUTO" == 0 && "$BLOOD_OFFLINE" == 1 && "$(ulimit -v)" == 8388608 && "$PWD" == */target/blood/work ]]
 case "$1" in
 check) [[ ! -e stale && ! -d .blood ]]; mkdir .blood ;;
-test) echo "\${SUMMARY:-picked=89 executed=89 passed=89 failed=0 skipped=0 refused=0}" ;;
+test) echo "\${SUMMARY:-picked=97 executed=97 passed=97 failed=0 skipped=0 refused=0}" ;;
 lint) : ;;
 build) [[ "$2" == check.main && "$3" == -o ]]; printf '%s' '#!/bin/bash
 if [[ "$1" == *table.tsv ]]; then echo "compared lines: 1"; exit 0; fi
@@ -113,7 +113,7 @@ esac
       ok(result.status !== 0 && result.stderr.includes(diagnostic), `reject negative replay ${mode}: ${result.stdout}${result.stderr}`);
     }
   }
-  ok(execute({ SUMMARY: good.replace('executed=89', 'executed=0 cached=89') }).status !== 0, 'gate rejects cached run');
+  ok(execute({ SUMMARY: good.replace('executed=97', 'executed=0 cached=97') }).status !== 0, 'gate rejects cached run');
 
   // Given the scope and gate, when inspected, then Blood follows languages and precedes pages.
   const scope = read('tools/gate_scope.py');

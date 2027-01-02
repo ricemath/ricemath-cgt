@@ -1,0 +1,106 @@
+namespace ricemath_cgt
+
+priv fn num(n: i64) -> Thermograph fails { Error } {
+    thermograph_of_number(dyadic(n, 0)?)?
+}
+
+priv fn one(g: Thermograph) -> Vec<Thermograph> {
+    let v: Vec<Thermograph> = Vec.new()
+    v.push(g.clone())
+    v
+}
+
+priv fn wall_text(w: [(Dyadic, Dyadic)]) -> str {
+    let s = ""
+    for i in 0..w.len() {
+        if i > 0 { s = "$s," }
+        s = "$s${dyadic_text(w[i].0)}:${dyadic_text(w[i].1)}"
+    }
+    s
+}
+
+test "thermograph_of_number integers" {
+    let g = num(2)?
+    assert dyadic_text(mast(g)) == "2"
+    assert dyadic_text(temperature(g)) == "-1"
+    assert wall_text(left_wall(g)) == "-1:2"
+    assert wall_text(right_wall(g)) == "-1:2"
+}
+
+test "thermograph_of_number noninteger" {
+    let g = thermograph_of_number(dyadic(1, 1)?)?
+    assert dyadic_text(mast(g)) == "1/2"
+    assert dyadic_text(temperature(g)) == "-1/2"
+    assert wall_text(left_wall(g)) == "-1:1,-1/2:1/2"
+    assert wall_text(right_wall(g)) == "-1:0,-1/2:1/2"
+}
+
+test "thermograph_of_number negative and zero" {
+    let z = num(0)?
+    assert dyadic_text(mast(z)) == "0"
+    let g = thermograph_of_number(dyadic(-1, 1)?)?
+    assert dyadic_text(mast(g)) == "-1/2"
+    assert dyadic_text(temperature(g)) == "-1/2"
+}
+
+test "thermograph of the switch {1|-1}" {
+    let g = thermograph(one(num(1)?), one(num(-1)?))?
+    assert dyadic_text(mast(g)) == "0"
+    assert dyadic_text(temperature(g)) == "1"
+    assert wall_text(left_wall(g)) == "-1:2,1:0"
+    assert wall_text(right_wall(g)) == "-1:-2,1:0"
+}
+
+test "thermograph of {0|0} and {3|1}" {
+    let g = thermograph(one(num(0)?), one(num(0)?))?
+    assert dyadic_text(mast(g)) == "0"
+    assert dyadic_text(temperature(g)) == "0"
+    let h = thermograph(one(num(3)?), one(num(1)?))?
+    assert dyadic_text(mast(h)) == "2"
+    assert dyadic_text(temperature(h)) == "1"
+}
+
+test "thermograph with two options on a side" {
+    let l: Vec<Thermograph> = Vec.new()
+    l.push(num(4)?)
+    l.push(thermograph(one(num(3)?), one(num(1)?))?)
+    let r: Vec<Thermograph> = Vec.new()
+    r.push(thermograph(one(num(-1)?), one(num(-2)?))?)
+    r.push(num(0)?)
+    let g = thermograph(l, r)?
+    assert dyadic_text(mast(g)) == "5/4"
+    assert dyadic_text(temperature(g)) == "11/4"
+}
+
+test "thermograph errors" {
+    let empty: Vec<Thermograph> = Vec.new()
+    match try thermograph(empty.clone(), one(num(1)?)) {
+        Result.Ok(_) => assert false,
+        Result.Err(e) => assert Error.display(e) == "invalid input left: no option",
+    }
+    match try thermograph(one(num(1)?), empty.clone()) {
+        Result.Ok(_) => assert false,
+        Result.Err(e) => assert Error.display(e) == "invalid input right: no option",
+    }
+    match try thermograph(empty.clone(), empty.clone()) {
+        Result.Ok(_) => assert false,
+        Result.Err(e) => assert Error.display(e) == "invalid input left: no option",
+    }
+    match try thermograph(one(num(-5)?), one(num(5)?)) {
+        Result.Ok(_) => assert false,
+        Result.Err(e) => assert Error.display(e) == "no value: the form hides a number",
+    }
+}
+
+test "crossing excludes the existing right endpoint" {
+    // The right scaffold of {2|-2}, minus t, is flat at -2 until t=2; the number -1 meets it at t=1.
+    let hot = thermograph(one(num(2)?), one(num(-2)?))?
+    let opts: Vec<Thermograph> = Vec.new()
+    opts.push(hot)
+    opts.push(num(-1)?)
+    let zero = dyadic(0, 0)?
+    let two = dyadic(2, 0)?
+    let one_d = dyadic(1, 0)?
+    assert crossing(opts.clone(), true, zero, one_d)? == Option.None
+    assert crossing(opts.clone(), true, zero, two)? == Option.Some(one_d)
+}
