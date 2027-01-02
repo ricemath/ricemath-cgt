@@ -101,3 +101,20 @@ test "wide shifts cross the word boundary" {
     assert wide_shr(w(5, 5), 128) == w(0, 0)
     assert wide_shr(w(5, 5), 0) == w(5, 5)
 }
+
+test "signed wide conversion at the 64-bit limits" {
+    let min = sw_from_i64(std.i64.MIN)
+    assert min == SWide { neg: true, mag: w(0, 9223372036854775808) }
+    assert sw_to_i64(min) == Option.Some(std.i64.MIN)
+    assert sw_to_i64(sw_from_i64(std.i64.MAX)) == Option.Some(std.i64.MAX)
+    assert sw_to_i64(sw_neg(min)) == Option.None
+    assert sw_to_i64(sw_shl(sw_from_i64(1), 64)) == Option.None
+    assert sw_from_i64(0) == SWide { neg: false, mag: w(0, 0) }
+    assert sw_neg(sw_from_i64(0)) == sw_from_i64(0)
+}
+
+test "signed wide add carries and borrows across the word boundary" {
+    let max = sw_from_i64(std.i64.MAX)
+    let sum = sw_add(sw_shl(max, 1), sw_from_i64(2))
+    assert sum == SWide { neg: false, mag: w(0, 9223372036854775808 + 9223372036854775807) + 1 }
+}
