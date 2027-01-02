@@ -3,6 +3,7 @@ namespace ricemath_cgt
 /// The nim product of `a` and `b`, both below `2^bits` (`bits` a power of two).
 priv fn nim_mul_bits(a: u64, b: u64, bits: u64) -> u64 {
     if bits == 1 { return a & b }
+    if a == 0 || b == 0 { return 0 }
     let h = bits / 2
     let mask = (1u64 << h) - 1
     let a0 = a & mask
