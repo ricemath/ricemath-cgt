@@ -24,10 +24,10 @@ The run had no web access. No venue page was read. Each venue below is marked `n
 - Form (length, title, tags): not read in this run.
 - Date the page was read: not read in this run.
 
-### Blood project discussions (https://github.com/anomalyco/blood/discussions)
+### Blood project discussions
 
-- Name: Blood project discussions.
-- Link: https://github.com/anomalyco/blood/discussions (the link was not read; the page of the project names it only if the run reads it).
+- Name: Blood project discussions (named by the task as a page of the Blood project; the address was not read in this run).
+- Link: not read in this run.
 - What it is: not read in this run.
 - Who may post: not read in this run.
 - Posting rules: not read in this run.
@@ -53,7 +53,7 @@ Not named by any page that this run read. Not listed.
 ### Repository issues page (for faults, not for an announcement)
 
 - Name: issues page of this repository.
-- Link: https://github.com/ricemath/ricemath-cgt/issues (named in README.md).
+- Link: https://github.com/ricemath/ricemath-cgt/issues (named in the root README.md:1121).
 - What it is: where a fault in this package is reported.
 - Who may post: not read in this run.
 - Posting rules: not read in this run.
@@ -65,7 +65,7 @@ Not named by any page that this run read. Not listed.
 
 ### Short text (at most 280 characters)
 
-ricemath-cgt for Blood: exact combinatorial game maths in native Blood, with no C and no Rust code. 43 functions and methods are ported, and each gives the same bits as the Rust library in the repository tests. Tested with Blood 0.0.25. Blood is pre-alpha. This package is young. MIT OR Apache-2.0.
+ricemath-cgt for Blood: exact combinatorial game maths, native Blood, no C, no Rust. 43 functions and methods are ported; each gives the same bits as the Rust library in the repository tests. Tested with Blood 0.0.25. Blood is pre-alpha. This package is young.
 
 ### Paragraph text
 
@@ -93,18 +93,18 @@ To report a fault in this package, use the issues page of the repository: https:
 
 ## Proof of each statement and number
 
-- Name of the library and its content (nimber arithmetic, winning moves in nim and Wythoff's game, Grundy values, surreal numbers, thermographs, Hackenbush): README.md:7 and blood/README.md:7 (this line is the library description of the repository README; the Blood README has the same content in its headings).
-- Native Blood package, no C code, no Rust library call: README.md:7 ("It is written in Blood only: it calls no C library and no Rust library."); blood/cgt/package.blood (`caps: []`, no C file in blood/cgt/).
+- Name of the library and its content (nimber arithmetic, winning moves in nim and Wythoff's game, Grundy values, surreal numbers, thermographs, Hackenbush): blood/README.md:7.
+- Native Blood package, no C code, no Rust library call: blood/README.md:7 ("It is written in Blood only: it calls no C library and no Rust library."); blood/cgt/ holds only `.blood` files.
 - `caps: []`: blood/cgt/package.blood.
 - Same bits as the Rust library in the tests: blood/check/ (table replay that compares the inputs with the Rust library); blood/cgt/wythoff_tests.blood:4 (comment on the replay); blood/PERFORMANCE.md:93 ("629-line Rust table replay").
 - 43 entries: count of the `###` headings in blood/README.md (43).
 - Not ported, the endings `_ratio`, `_i64`, `_u` and `_propagate`: blood/README.md:623 (line `Not in this language:`).
-- Blood 0.0.25: blood/README.md:5; blood/PERFORMANCE.md:21 (`Compiler: blood 0.0.25.`); `blood --version` in this run printed `blood 0.0.25`.
+- Blood 0.0.25: blood/README.md:5; blood/PERFORMANCE.md:22 (`Compiler: blood 0.0.25.`); `blood --version` in this run printed `blood 0.0.25`.
 - Blood is pre-alpha and not for production use: blood/README.md:5.
 - This package is young: blood/cgt/package.blood (version `0.1.2`); the repository's tags (`git tag -l`) are v0.1.0, v0.1.1, c-v0.1.2, go/v0.1.2 and py-v0.1.2. No tag for the Blood package is named in the text.
 - Licence MIT OR Apache-2.0: Cargo.toml:7 (`license = "MIT OR Apache-2.0"`); LICENSE-APACHE; LICENSE-MIT.
 - Install line: blood/README.md, section Install (`blood pkg add github:ricemath/ricemath-cgt@COMMIT --path blood/cgt`). The texts write `TAG-OR-COMMIT` in the place of `COMMIT`; the owner fills it before a post. `blood guide packages` (run in this run) states that `github:owner/repo@v1.0.0` takes a Git tag or a 40-hex SHA.
 - Fault report, package: README.md:1121 (link to the issues page).
-- Fault report, compiler: blood/COMPILER-BUGS.md (file exists; its first line starts `# Blood compiler faults`).
+- Fault report, compiler: blood/COMPILER-BUGS.md (file exists; its opening line is `# Blood compiler faults`).
 - No speed number in the texts. Any speed number must come from blood/PERFORMANCE.md with its conditions; none is used here.
 - No tag or release is named in the texts. `git tag -l` shows v0.1.0, v0.1.1, c-v0.1.2, go/v0.1.2 and py-v0.1.2.
