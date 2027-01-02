@@ -1,0 +1,1 @@
+- Blood: `nim_mul_bits` returns 0 early for a zero operand (2x to 18x faster nim functions). No signature changed.

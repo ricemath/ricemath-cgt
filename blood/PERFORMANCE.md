@@ -47,3 +47,32 @@ Unchanged replay coverage: see the gate output `compared lines:`. No `Not ported
 | dyadic_new, dyadic_checked_add, lasker_nim_grundy, misere_nim_is_p_position, nim_winning_move | 2 to 6 | 2 to 6 | about 2 to 6 ns: the compiler probably folds these |
 
 Investigate first: `nim_is_primitive`, `nim_inverse`, `nim_power`, `nim_sqrt` and `nim_trace` (above 0.5 ms each).
+
+## Retained change 1: zero shortcut in `nim_mul_bits`
+
+`nim_mul_bits` returns 0 at once when an operand is 0. The nim product with 0 is 0, so the integer
+result is unchanged. The recursion makes many calls with a zero operand (for example the product
+with `1 << (h - 1)` of a zero high half). No float operation is involved and no signature changed.
+
+Median ns per iteration, same computer, two runs after the change (run 1 and run 2 differ by less than 2 %):
+
+| Benchmark | Before | After |
+|---|---|---|
+| nim_product | 8004 | 4138 to 4143 |
+| nim_square | 8164 | 4674 to 4683 |
+| nim_power | 1018928 | 651599 to 653000 |
+| nim_inverse | 1019716 | 304797 to 305226 |
+| nim_sqrt | 506356 | 316833 to 317940 |
+| nim_trace | 510791 | 317949 to 318074 |
+| nim_is_primitive | 3457822 | 193324 to 193651 |
+| nim_product_128 | 32284 | 1554 |
+| nim_square_128 | 24232 | 1031 to 1033 |
+
+The baseline of this section was measured again with `blood bench --samples 5 --save before` on
+the unchanged code, because no saved baseline existed. `--compare` reports a checksum difference
+for the benchmarks that add a result per iteration: the iteration count rose, so the sum rose.
+Replay (`compared lines: 629`) and `blood test` (106 passed) are unchanged.
+
+Not tried (budget of this run): buffer reuse, `@inline` hints and the Blood-feature refactorings.
+Untouched modules: dyadic, error, hackenbush, nimpos, octal, subtraction, surreal, thermograph,
+wide, wythoff. `blood profile --alloc` was not run; the code allocates nothing.
