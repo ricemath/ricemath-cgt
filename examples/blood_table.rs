@@ -953,6 +953,111 @@ fn case_thermograph_accessors(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+const DYADIC_NEW: &[(i64, u32)] = &[
+    (0, 0),
+    (3, 2),
+    (4, 3),
+    (-8, 2),
+    (0, 62),
+    (1, 62),
+    (-1, 62),
+    (1, 63),
+    (2, 63),
+    (i64::MAX, 0),
+    (i64::MIN, 0),
+    (i64::MIN, 62),
+    (5, 100),
+];
+
+const DYADIC_PAIRS: &[(&str, &str)] = &[
+    ("0", "0"),
+    ("1/2", "1/4"),
+    ("3/4", "-3/4"),
+    ("7", "-9"),
+    ("9223372036854775807", "1"),
+    ("-9223372036854775808", "-1"),
+    ("9223372036854775807", "1/2"),
+    ("1/4611686018427387904", "1/4611686018427387904"),
+    ("-1/4611686018427387904", "1/4611686018427387904"),
+    ("-125/32", "123/32"),
+];
+
+fn case_dyadic(out: &mut String, kinds: &mut Vec<String>) {
+    for &(n, e) in DYADIC_NEW {
+        row(
+            out,
+            "dyadic_new",
+            &format!("{n};{e}"),
+            &text(Dyadic::new(n, e)),
+            kinds,
+        );
+    }
+    for n in [0_i64, 5, -5, i64::MAX, i64::MIN] {
+        row(
+            out,
+            "dyadic_from_int",
+            &n.to_string(),
+            &Dyadic::from_int(n).to_string(),
+            kinds,
+        );
+    }
+    for &s in DYADICS {
+        let x = dy(s);
+        row(
+            out,
+            "dyadic_numerator",
+            s,
+            &x.numerator().to_string(),
+            kinds,
+        );
+        row(out, "dyadic_exponent", s, &x.exponent().to_string(), kinds);
+        row(
+            out,
+            "dyadic_is_integer",
+            s,
+            &x.is_integer().to_string(),
+            kinds,
+        );
+        row(out, "dyadic_floor", s, &x.floor().to_string(), kinds);
+        row(
+            out,
+            "dyadic_checked_neg",
+            s,
+            &opt_text(x.checked_neg()),
+            kinds,
+        );
+        row(
+            out,
+            "dyadic_checked_half",
+            s,
+            &opt_text(x.checked_half()),
+            kinds,
+        );
+        row(out, "dyadic_try_neg", s, &text(x.try_neg()), kinds);
+        row(out, "dyadic_try_half", s, &text(x.try_half()), kinds);
+    }
+    for &(a, b) in DYADIC_PAIRS {
+        let (x, y) = (dy(a), dy(b));
+        let inputs = format!("{a};{b}");
+        row(
+            out,
+            "dyadic_checked_add",
+            &inputs,
+            &opt_text(x.checked_add(y)),
+            kinds,
+        );
+        row(
+            out,
+            "dyadic_checked_sub",
+            &inputs,
+            &opt_text(x.checked_sub(y)),
+            kinds,
+        );
+        row(out, "dyadic_try_add", &inputs, &text(x.try_add(y)), kinds);
+        row(out, "dyadic_try_sub", &inputs, &text(x.try_sub(y)), kinds);
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -994,6 +1099,7 @@ fn main() {
     case_thermograph_of_number(&mut out, &mut kinds);
     case_thermograph(&mut out, &mut kinds);
     case_thermograph_accessors(&mut out, &mut kinds);
+    case_dyadic(&mut out, &mut kinds);
     for kind in kinds {
         let name = if kind.starts_with("error:invalid") {
             "InvalidInput"

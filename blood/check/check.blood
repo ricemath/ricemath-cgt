@@ -451,6 +451,55 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
     if name == "right_wall" {
         return show_wall(ricemath_cgt.right_wall(game(inputs)?))
     }
+    if name.starts_with("dyadic_") {
+        return call_dyadic(name, p, mut seen)?
+    }
+    "unknown function"
+}
+
+fn dyadic_result(r: Result<ricemath_cgt.Dyadic, ricemath_cgt.Error>, mut seen: Vec<str>) -> str {
+    match r {
+        Result.Ok(v) => ricemath_cgt.dyadic_text(v),
+        Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+    }
+}
+
+// The functions of dyadic.blood; the table name is `dyadic_` and the Rust name.
+fn call_dyadic(name: str, p: Vec<str>, mut seen: Vec<str>) -> str fails { std.Malformed, std.Overflow, ricemath_cgt.Error } {
+    if name == "dyadic_new" {
+        let e = std.num.parse_u64(p[1])?.to_u32()
+        let r = try ricemath_cgt.Dyadic.new(std.num.parse_i64(p[0])?, e)
+        return dyadic_result(r, mut seen)
+    }
+    if name == "dyadic_from_int" {
+        return ricemath_cgt.dyadic_text(ricemath_cgt.Dyadic.from_int(std.num.parse_i64(p[0])?))
+    }
+    let a = parse_dyadic(p[0])?
+    if name == "dyadic_numerator" { return "${ricemath_cgt.Dyadic.numerator(a)}" }
+    if name == "dyadic_exponent" { return "${ricemath_cgt.Dyadic.exponent(a)}" }
+    if name == "dyadic_is_integer" { return show_bool(ricemath_cgt.Dyadic.is_integer(a)) }
+    if name == "dyadic_floor" { return "${ricemath_cgt.Dyadic.floor(a)}" }
+    if name == "dyadic_checked_neg" { return show_bound(ricemath_cgt.Dyadic.checked_neg(a)) }
+    if name == "dyadic_checked_half" { return show_bound(ricemath_cgt.Dyadic.checked_half(a)) }
+    if name == "dyadic_try_neg" {
+        let r = try ricemath_cgt.Dyadic.try_neg(a)
+        return dyadic_result(r, mut seen)
+    }
+    if name == "dyadic_try_half" {
+        let r = try ricemath_cgt.Dyadic.try_half(a)
+        return dyadic_result(r, mut seen)
+    }
+    let b = parse_dyadic(p[1])?
+    if name == "dyadic_checked_add" { return show_bound(ricemath_cgt.Dyadic.checked_add(a, b)) }
+    if name == "dyadic_checked_sub" { return show_bound(ricemath_cgt.Dyadic.checked_sub(a, b)) }
+    if name == "dyadic_try_add" {
+        let r = try ricemath_cgt.Dyadic.try_add(a, b)
+        return dyadic_result(r, mut seen)
+    }
+    if name == "dyadic_try_sub" {
+        let r = try ricemath_cgt.Dyadic.try_sub(a, b)
+        return dyadic_result(r, mut seen)
+    }
     "unknown function"
 }
 
@@ -475,6 +524,20 @@ fn known(name: str) -> bool {
         || name == "nim_power_128" || name == "nim_inverse_128"
         || name == "thermograph_of_number" || name == "thermograph" || name == "mast"
         || name == "temperature" || name == "left_wall" || name == "right_wall"
+        || name == "dyadic_new"
+        || name == "dyadic_from_int"
+        || name == "dyadic_numerator"
+        || name == "dyadic_exponent"
+        || name == "dyadic_is_integer"
+        || name == "dyadic_floor"
+        || name == "dyadic_checked_add"
+        || name == "dyadic_checked_sub"
+        || name == "dyadic_checked_neg"
+        || name == "dyadic_checked_half"
+        || name == "dyadic_try_add"
+        || name == "dyadic_try_sub"
+        || name == "dyadic_try_neg"
+        || name == "dyadic_try_half"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
