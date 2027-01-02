@@ -117,7 +117,9 @@ def native(root: Path) -> int:
         ),
         "blood/check/package.blood": 'Package { name: "check" entry: "check.main" '
         'deps: [Dep { name: "ricemath_cgt" }] caps: [.Env, .Fs, .Stdio] }',
-        "blood/bench/package.blood": 'Package { name: "bench" deps: [Dep { name: "ricemath_cgt" }] caps: [] }',
+        "blood/bench/package.blood": (
+            'Package { name: "bench" deps: [Dep { name: "ricemath_cgt" }] caps: [] }'
+        ),
         "blood/example/package.blood": 'Package { name: "example" entry: "example.main" '
         'deps: [Dep { name: "ricemath_cgt" }] caps: [.Stdio] }',
     }
