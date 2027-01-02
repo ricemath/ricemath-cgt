@@ -135,8 +135,9 @@ pub fn nim_discrete_log(base: u64, a: u64) -> u64 fails { Error } {
 
 /// Whether `a` generates every nonzero nimber: the order is `2^64 - 1`. Zero gives false.
 pub fn nim_is_primitive(a: u64) -> bool {
-    let r = try nim_order(a)
-    r == Result.Ok(std.u64.MAX)
+    try { nim_order(a)? == std.u64.MAX } catch {
+        Error.InvalidInput { .. } | Error.NoValue { .. } => false,
+    }
 }
 
 /// The nim product of two 128-bit nimbers, each a pair (hi, lo).

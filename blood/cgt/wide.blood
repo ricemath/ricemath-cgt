@@ -54,6 +54,7 @@ priv fn wide_sub(a: Wide, b: Wide) -> Option<Wide> {
 }
 
 // The exact product of two 64-bit words, by 32-bit halves.
+@overflow(wrap)
 priv fn wide_mul_u64(x: u64, y: u64) -> Wide {
     let mask: u64 = 4294967295
     let x0 = x & mask
@@ -99,6 +100,9 @@ priv fn wide_bit(a: Wide, i: u64) -> u64 {
 // (a / b, a % b) for b not zero, by shift and subtract; None when b is zero.
 priv fn wide_divrem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
     if wide_is_zero(b) { return .None }
+    if a.hi == 0 && b.hi == 0 {
+        return .Some((Wide { hi: 0, lo: a.lo / b.lo }, Wide { hi: 0, lo: a.lo % b.lo }))
+    }
     let q = Wide { hi: 0, lo: 0 }
     let r = Wide { hi: 0, lo: 0 }
     for n in 0..128 {

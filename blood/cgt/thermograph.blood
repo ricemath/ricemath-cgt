@@ -91,7 +91,7 @@ priv fn wall_at(points: [(Dyadic, Dyadic)], t: Dyadic) -> Dyadic fails { Error }
 }
 
 priv fn line_at(g: Thermograph, left_side: bool, t: Dyadic) -> Dyadic fails { Error } {
-    let v = if left_side { wall_at(g.right.clone(), t)? } else { wall_at(g.left.clone(), t)? }
+    let v = if left_side { wall_at(g.right, t)? } else { wall_at(g.left, t)? }
     if left_side { t_sub(v, t)? } else { t_add(v, t)? }
 }
 
@@ -158,42 +158,32 @@ priv fn push_time(mut ts: Vec<Dyadic>, v: Dyadic) -> u64 fails { Error } {
 
 // Sorts the times and removes the repeated values.
 priv fn normalize(ts: [Dyadic]) -> Vec<Dyadic> {
-    let sorted: Vec<Dyadic> = Vec.new()
+    let sorted: Vec<Dyadic> = Vec.with_capacity<Dyadic>(ts.len())
     for v in ts {
         let pos = sorted.len()
-        while pos > 0 && dy_lt(v, sorted[pos - 1]) { pos = pos - 1 }
-        if pos == sorted.len() {
-            sorted.push(v)
-        } else {
-            let tail: Vec<Dyadic> = Vec.new()
-            for j in pos..sorted.len() { tail.push(sorted[j]) }
-            let head: Vec<Dyadic> = Vec.new()
-            for j in 0..pos { head.push(sorted[j]) }
-            head.push(v)
-            for w in tail { head.push(w) }
-            sorted = head
+        sorted.push(v)
+        while pos > 0 && dy_lt(v, sorted[pos - 1]) {
+            sorted[pos] = sorted[pos - 1]
+            pos = pos - 1
         }
+        sorted[pos] = v
     }
-    let out: Vec<Dyadic> = Vec.new()
+    let out: Vec<Dyadic> = Vec.with_capacity<Dyadic>(sorted.len())
     for v in sorted {
         if out.len() == 0 || out[out.len() - 1] != v { out.push(v) }
     }
     out
 }
 
-// Adds the point `(t, v)` to a wall; a point on the line of the last two replaces the last.
-priv fn push_point(wall: [(Dyadic, Dyadic)], t: Dyadic, v: Dyadic) -> Vec<(Dyadic, Dyadic)> fails { Error } {
+// Adds the point `(t, v)` to a wall in place; a point on the line of the last two replaces the last.
+priv fn push_point(mut wall: Vec<(Dyadic, Dyadic)>, t: Dyadic, v: Dyadic) -> () fails { Error } {
     let n = wall.len()
-    let collinear = false
-    if n >= 2 {
-        collinear = dy_cmp(wall[n - 1].1, wall[n - 2].1) == dy_cmp(v, wall[n - 1].1)
+    if n >= 2 && dy_cmp(wall[n - 1].1, wall[n - 2].1) == dy_cmp(v, wall[n - 1].1) {
+        wall[n - 1] = (t, v)
+        return ()
     }
-    let keep = if collinear { n - 1 } else { n }
-    if keep >= MAX_POINTS { fail no_value("wall too long") }
-    let out: Vec<(Dyadic, Dyadic)> = Vec.new()
-    for i in 0..keep { out.push(wall[i]) }
-    out.push((t, v))
-    out
+    if n >= MAX_POINTS { fail no_value("wall too long") }
+    wall.push((t, v))
 }
 
 /// The thermograph of the number `x`.
@@ -203,9 +193,10 @@ priv fn push_point(wall: [(Dyadic, Dyadic)], t: Dyadic, v: Dyadic) -> Vec<(Dyadi
 pub fn thermograph_of_number(x: Dyadic) -> Thermograph fails { Error } {
     let minus_one = int_dyadic(-1)
     if x.exp == 0 {
-        let w: Vec<(Dyadic, Dyadic)> = Vec.new()
+        let w: Vec<(Dyadic, Dyadic)> = Vec.with_capacity<(Dyadic, Dyadic)>(1)
         w.push((minus_one, x))
-        return Thermograph { mast: x, temp: minus_one, left: w.clone(), right: w.clone() }
+        let w2 = w.clone()
+        return Thermograph { mast: x, temp: minus_one, left: move w, right: move w2 }
     }
     let d = dyadic(1, x.exp)?
     let lo = thermograph_of_number(t_sub(x, d)?)?
@@ -274,15 +265,15 @@ pub fn thermograph(left: [Thermograph], right: [Thermograph]) -> Thermograph fai
         .None => t_add(prev_t, t_half(prev_d)?)?,
     }
     let mast_v = scaffold(left, true, temp_v)?
-    let lw: Vec<(Dyadic, Dyadic)> = Vec.new()
-    let rw: Vec<(Dyadic, Dyadic)> = Vec.new()
+    let lw: Vec<(Dyadic, Dyadic)> = Vec.with_capacity<(Dyadic, Dyadic)>(times.len() + 1)
+    let rw: Vec<(Dyadic, Dyadic)> = Vec.with_capacity<(Dyadic, Dyadic)>(times.len() + 1)
     for t in times {
         if dy_lt(t, temp_v) {
-            lw = push_point(lw, t, scaffold(left, true, t)?)?
-            rw = push_point(rw, t, scaffold(right, false, t)?)?
+            push_point(mut lw, t, scaffold(left, true, t)?)?
+            push_point(mut rw, t, scaffold(right, false, t)?)?
         }
     }
-    lw = push_point(lw, temp_v, mast_v)?
-    rw = push_point(rw, temp_v, mast_v)?
-    Thermograph { mast: mast_v, temp: temp_v, left: lw, right: rw }
+    push_point(mut lw, temp_v, mast_v)?
+    push_point(mut rw, temp_v, mast_v)?
+    Thermograph { mast: mast_v, temp: temp_v, left: move lw, right: move rw }
 }
