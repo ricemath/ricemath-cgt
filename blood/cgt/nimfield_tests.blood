@@ -1,0 +1,88 @@
+namespace ricemath_cgt
+
+test "nim_sqrt normal cases" {
+    assert nim_sqrt(3) == 2
+    assert nim_sqrt(0) == 0
+    assert nim_sqrt(1) == 1
+    assert nim_square(nim_sqrt(123456789)) == 123456789
+    assert nim_sqrt(std.u64.MAX) != 0
+}
+
+test "nim_trace normal cases" {
+    assert nim_trace(1) == 0
+    assert nim_trace(0) == 0
+    assert nim_trace(nim_square(12345)) == nim_trace(12345)
+}
+
+test "nim_order normal cases" {
+    assert nim_order(1)? == 1
+    assert nim_order(2)? == 3
+    assert nim_order(3)? == 3
+    assert nim_order(4)? == 15
+    assert nim_order(16)? == 85
+}
+
+test "nim_order of zero is an error" {
+    let r = try nim_order(0)
+    assert r == Result.Err(Error.InvalidInput { name: "a", reason: "the nimber 0 has no multiplicative order" })
+}
+
+test "nim_discrete_log normal cases" {
+    assert nim_discrete_log(2, 3)? == 2
+    assert nim_discrete_log(2, 1)? == 0
+    assert nim_discrete_log(2, 2)? == 1
+    let target = nim_power(7, 12345)
+    assert nim_power(7, nim_discrete_log(7, target)?) == target
+}
+
+test "nim_discrete_log errors" {
+    let r0 = try nim_discrete_log(0, 3)
+    assert r0 == Result.Err(Error.InvalidInput { name: "base", reason: "the logarithm base must be nonzero" })
+    let r1 = try nim_discrete_log(2, 0)
+    assert r1 == Result.Err(Error.InvalidInput { name: "a", reason: "the logarithm target must be nonzero" })
+    let r2 = try nim_discrete_log(2, 4)
+    assert r2 == Result.Err(Error.NoValue { reason: "the target is outside the base subgroup" })
+}
+
+test "prime_log returns the reduced exponent" {
+    assert prime_log(2, 1, 3) == .Some(0)
+    assert prime_log(2, 2, 3) == .Some(1)
+    assert prime_log(2, 3, 3) == .Some(2)
+}
+
+test "nim_is_primitive normal cases" {
+    assert !nim_is_primitive(0)
+    assert !nim_is_primitive(1)
+    assert !nim_is_primitive(2)
+}
+
+test "nim_product_128 normal cases" {
+    assert nim_product_128((1, 0), (1, 0)) == (1, 1u64 << 63)
+    assert nim_product_128((0, 2), (0, 2)) == (0, 3)
+    assert nim_product_128((0, 0), (5, 7)) == (0, 0)
+    assert nim_product_128((0, 1), (5, 7)) == (5, 7)
+}
+
+test "nim_square_128 normal cases" {
+    assert nim_square_128((0, 2)) == (0, 3)
+    assert nim_square_128((0, 0)) == (0, 0)
+    assert nim_square_128((1, 0)) == (1, 1u64 << 63)
+}
+
+test "nim_power_128 normal cases" {
+    assert nim_power_128((0, 0), (0, 0)) == (0, 1)
+    assert nim_power_128((0, 2), (0, 3)) == (0, 1)
+    assert nim_power_128((0, 0), (0, 4)) == (0, 0)
+    assert nim_power_128((9, 9), (0, 2)) == nim_square_128((9, 9))
+}
+
+test "nim_inverse_128 normal cases" {
+    assert nim_inverse_128((0, 2))? == (0, 3)
+    let x = nim_inverse_128((5, 7))?
+    assert nim_product_128(x, (5, 7)) == (0, 1)
+}
+
+test "nim_inverse_128 of zero is an error" {
+    let r = try nim_inverse_128((0, 0))
+    assert r == Result.Err(Error.InvalidInput { name: "a", reason: "the nimber 0 has no inverse" })
+}

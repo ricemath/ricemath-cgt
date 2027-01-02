@@ -9,6 +9,10 @@ use core::fmt::Write as _;
 use std::io::Write as _;
 
 use ricemath_cgt::hackenbush::{blue_red_string_value, green_graph_value, green_tree_value};
+use ricemath_cgt::nimfield::{
+    nim_discrete_log, nim_inverse_128, nim_is_primitive, nim_order, nim_power_128, nim_product_128,
+    nim_sqrt, nim_square_128, nim_trace,
+};
 use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
@@ -664,6 +668,170 @@ fn case_green_graph_value(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+/// Edge values of the 64-bit cases: small values, the ends of the field tower and the top.
+fn edge_values() -> Vec<u64> {
+    let mut v: Vec<u64> = (0..5).collect();
+    for k in [3_u32, 4, 8, 16, 32] {
+        v.push(1_u64 << k);
+    }
+    for k in [4_u32, 8, 16, 32] {
+        v.push((1_u64 << k) - 1);
+    }
+    v.push(u64::MAX);
+    v
+}
+
+/// The first primitive nimber from 2^32 on (smaller nimbers lie in proper subfields).
+fn primitive_element() -> u64 {
+    (0_u64..1 << 16)
+        .map(|k| (1_u64 << 32) + k)
+        .find(|&a| nim_is_primitive(a))
+        .unwrap_or(2)
+}
+
+fn case_nim_sqrt(out: &mut String, kinds: &mut Vec<String>) {
+    for a in edge_values() {
+        row(
+            out,
+            "nim_sqrt",
+            &a.to_string(),
+            &nim_sqrt(a).to_string(),
+            kinds,
+        );
+    }
+}
+
+fn case_nim_trace(out: &mut String, kinds: &mut Vec<String>) {
+    for a in edge_values() {
+        row(
+            out,
+            "nim_trace",
+            &a.to_string(),
+            &nim_trace(a).to_string(),
+            kinds,
+        );
+    }
+}
+
+fn case_nim_order(out: &mut String, kinds: &mut Vec<String>) {
+    for a in edge_values() {
+        row(out, "nim_order", &a.to_string(), &text(nim_order(a)), kinds);
+    }
+    let g = primitive_element();
+    row(out, "nim_order", &g.to_string(), &text(nim_order(g)), kinds);
+}
+
+fn case_nim_is_primitive(out: &mut String, kinds: &mut Vec<String>) {
+    let g = primitive_element();
+    for a in [0_u64, 1, 2, 3, g, u64::MAX] {
+        row(
+            out,
+            "nim_is_primitive",
+            &a.to_string(),
+            &nim_is_primitive(a).to_string(),
+            kinds,
+        );
+    }
+}
+
+fn case_nim_discrete_log(out: &mut String, kinds: &mut Vec<String>) {
+    let g = primitive_element();
+    let cases: Vec<(u64, u64)> = vec![
+        (2, 3),
+        (2, 1),
+        (2, 2),
+        (0, 3),
+        (2, 0),
+        (0, 0),
+        (2, 4),
+        (16, nim_power(16, 5)),
+        (7, nim_power(7, 12_345)),
+        (g, nim_power(g, 123_456_789_012_345)),
+        (g, u64::MAX),
+        (g, 1),
+    ];
+    for (b, a) in cases {
+        row(
+            out,
+            "nim_discrete_log",
+            &format!("{b};{a}"),
+            &text(nim_discrete_log(b, a)),
+            kinds,
+        );
+    }
+}
+
+fn edge_values_128() -> Vec<u128> {
+    let big: u128 = (0x1234_5678_9abc_def0_u128 << 64) | 0x0fed_cba9_8765_4321;
+    vec![0, 1, 2, 1 << 64, 3 << 63, big, u128::MAX]
+}
+
+fn case_nim_product_128(out: &mut String, kinds: &mut Vec<String>) {
+    let v = edge_values_128();
+    for (i, &a) in v.iter().enumerate() {
+        let b = v.get((i * 3 + 1) % v.len()).copied().unwrap_or(0);
+        row(
+            out,
+            "nim_product_128",
+            &format!("{a};{b}"),
+            &nim_product_128(a, b).to_string(),
+            kinds,
+        );
+    }
+    row(
+        out,
+        "nim_product_128",
+        &format!("{};{}", u128::MAX, u128::MAX),
+        &nim_product_128(u128::MAX, u128::MAX).to_string(),
+        kinds,
+    );
+}
+
+fn case_nim_square_128(out: &mut String, kinds: &mut Vec<String>) {
+    for a in edge_values_128() {
+        row(
+            out,
+            "nim_square_128",
+            &a.to_string(),
+            &nim_square_128(a).to_string(),
+            kinds,
+        );
+    }
+}
+
+fn case_nim_power_128(out: &mut String, kinds: &mut Vec<String>) {
+    let v = edge_values_128();
+    for (i, &a) in v.iter().enumerate() {
+        let e = v.get((i * 5 + 2) % v.len()).copied().unwrap_or(0);
+        row(
+            out,
+            "nim_power_128",
+            &format!("{a};{e}"),
+            &nim_power_128(a, e).to_string(),
+            kinds,
+        );
+    }
+    row(
+        out,
+        "nim_power_128",
+        "0;0",
+        &nim_power_128(0, 0).to_string(),
+        kinds,
+    );
+}
+
+fn case_nim_inverse_128(out: &mut String, kinds: &mut Vec<String>) {
+    for a in edge_values_128() {
+        row(
+            out,
+            "nim_inverse_128",
+            &a.to_string(),
+            &text(nim_inverse_128(a)),
+            kinds,
+        );
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -676,6 +844,15 @@ fn main() {
     case_wythoff_pair(&mut out, &mut kinds);
     case_is_wythoff_p_position(&mut out, &mut kinds);
     case_wythoff_winning_move(&mut out, &mut kinds);
+    case_nim_sqrt(&mut out, &mut kinds);
+    case_nim_trace(&mut out, &mut kinds);
+    case_nim_order(&mut out, &mut kinds);
+    case_nim_is_primitive(&mut out, &mut kinds);
+    case_nim_discrete_log(&mut out, &mut kinds);
+    case_nim_product_128(&mut out, &mut kinds);
+    case_nim_square_128(&mut out, &mut kinds);
+    case_nim_power_128(&mut out, &mut kinds);
+    case_nim_inverse_128(&mut out, &mut kinds);
     case_nim_winning_move(&mut out, &mut kinds);
     case_misere(&mut out, &mut kinds);
     case_moore(&mut out, &mut kinds);

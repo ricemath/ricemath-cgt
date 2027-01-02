@@ -1,0 +1,179 @@
+namespace ricemath_cgt
+
+// The 128-bit nimbers of this file are pairs (hi, lo) of 64-bit words; the public functions
+// take and give these pairs where the Rust functions take and give a `u128`.
+
+// The seven primes of 2^64 - 1, in the order of the Rust constant.
+priv fn prime_at(i: u64) -> u64 {
+    if i == 0 { return 3 }
+    if i == 1 { return 5 }
+    if i == 2 { return 17 }
+    if i == 3 { return 257 }
+    if i == 4 { return 641 }
+    if i == 5 { return 65537 }
+    6700417
+}
+
+/// Finds the square root of a nimber: the unique `s` with `s (x) s = a`, by 63 nim squarings.
+pub fn nim_sqrt(a: u64) -> u64 {
+    let root = a
+    for _ in 0..63 {
+        root = nim_square(root)
+    }
+    root
+}
+
+/// Reduces a nimber to one bit, 0 or 1: the nim sum of `a, a^2, ..., a^(2^63)`.
+pub fn nim_trace(a: u64) -> u64 {
+    let term = a
+    let trace = a
+    for _ in 1..64 {
+        term = nim_square(term)
+        trace = trace ^ term
+    }
+    trace
+}
+
+/// The least `n >= 1` with `a^n = 1`.
+///
+/// Errors: `Error.InvalidInput` (`a`) when `a` is 0.
+pub fn nim_order(a: u64) -> u64 fails { Error } {
+    if a == 0 {
+        fail invalid("a", "the nimber 0 has no multiplicative order")
+    }
+    let order = std.u64.MAX
+    for i in 0..7 {
+        let prime = prime_at(i)
+        while order % prime == 0 && nim_power(a, order / prime) == 1 {
+            order = order / prime
+        }
+    }
+    order
+}
+
+// (base^e) mod modulus, for values below 2^32.
+priv fn modular_power(b: u64, e: u64, modulus: u64) -> u64 {
+    let base = b
+    let exponent = e
+    let value: u64 = 1
+    while exponent > 0 {
+        if exponent & 1 != 0 {
+            value = value * base % modulus
+        }
+        base = base * base % modulus
+        exponent = exponent >> 1
+    }
+    value
+}
+
+// The exponent below `prime` with base^exponent = a, by baby steps and giant steps; None if no such.
+priv fn prime_log(base: u64, a: u64, prime: u64) -> Option<u64> {
+    let width: u64 = 1
+    while width * width < prime { width = width + 1 }
+    let babies: Map<u64, u64> = Map.new()
+    let value: u64 = 1
+    for exponent in 0..width {
+        babies.insert(value, exponent)
+        value = nim_product(value, base)
+    }
+    let step = nim_power(base, prime - width % prime)
+    let giant = a
+    for i in 0..width {
+        match babies.lookup(giant) {
+            .Some(found) => { return .Some((i * width + found) % prime) },
+            .None => {},
+        }
+        giant = nim_product(giant, step)
+    }
+    .None
+}
+
+/// The smallest exponent `e >= 0` with `base^e = a` (Pohlig-Hellman).
+///
+/// Errors: `Error.InvalidInput` (`base`, then `a`) for zero; `Error.NoValue` when the target
+/// is outside the subgroup of the base.
+pub fn nim_discrete_log(base: u64, a: u64) -> u64 fails { Error } {
+    if base == 0 {
+        fail invalid("base", "the logarithm base must be nonzero")
+    }
+    if a == 0 {
+        fail invalid("a", "the logarithm target must be nonzero")
+    }
+    let order = nim_order(base)?
+    let exponent = wide_from(0)
+    for i in 0..7 {
+        let prime = prime_at(i)
+        if order % prime != 0 { continue }
+        let cofactor = order / prime
+        let residue = match prime_log(nim_power(base, cofactor), nim_power(a, cofactor), prime) {
+            .Some(r) => r,
+            .None => { fail no_value("the target is outside the base subgroup") },
+        }
+        let inverse = modular_power(cofactor % prime, prime - 2, prime)
+        let term = match wide_mul_small(wide_mul_u64(residue, cofactor), inverse) {
+            .Some(t) => t,
+            .None => { fail overflow() },
+        }
+        let sum = match wide_add(exponent, term) {
+            .Some(s) => s,
+            .None => { fail overflow() },
+        }
+        exponent = match wide_divrem(sum, wide_from(order)) {
+            .Some(qr) => qr.1,
+            .None => { fail overflow() },
+        }
+    }
+    let small = match wide_to_u64(exponent) {
+        .Some(v) => v,
+        .None => { fail no_value("the logarithm exceeds u64") },
+    }
+    if nim_power(base, small) != a {
+        fail no_value("the target is outside the base subgroup")
+    }
+    small
+}
+
+/// Whether `a` generates every nonzero nimber: the order is `2^64 - 1`. Zero gives false.
+pub fn nim_is_primitive(a: u64) -> bool {
+    let r = try nim_order(a)
+    r == Result.Ok(std.u64.MAX)
+}
+
+/// The nim product of two 128-bit nimbers, each a pair (hi, lo).
+pub fn nim_product_128(a: (u64, u64), b: (u64, u64)) -> (u64, u64) {
+    let lo = nim_product(a.1, b.1)
+    let hi = nim_product(a.0, b.0)
+    let mid = nim_product(a.1 ^ a.0, b.1 ^ b.0)
+    (mid ^ lo, lo ^ nim_product(hi, 1u64 << 63))
+}
+
+/// The nim square of a 128-bit nimber (hi, lo).
+pub fn nim_square_128(a: (u64, u64)) -> (u64, u64) {
+    let hi = nim_square(a.0)
+    (hi, nim_square(a.1) ^ nim_product(hi, 1u64 << 63))
+}
+
+/// The nim power `a^e` of 128-bit values (hi, lo), by square and multiply; `0^0 = 1`.
+pub fn nim_power_128(a: (u64, u64), e: (u64, u64)) -> (u64, u64) {
+    let base = a
+    let exponent = Wide { hi: e.0, lo: e.1 }
+    let value: (u64, u64) = (0, 1)
+    while !wide_is_zero(exponent) {
+        if wide_bit(exponent, 0) != 0 {
+            value = nim_product_128(value, base)
+        }
+        base = nim_square_128(base)
+        exponent = wide_half(exponent)
+    }
+    value
+}
+
+/// The nim inverse of a 128-bit nimber, as `a^(2^128 - 2)`.
+///
+/// Errors: `Error.InvalidInput` (`a`) when `a` is 0.
+pub fn nim_inverse_128(a: (u64, u64)) -> (u64, u64) fails { Error } {
+    if a.0 == 0 && a.1 == 0 {
+        fail invalid("a", "the nimber 0 has no inverse")
+    }
+    nim_power_128(a, (std.u64.MAX, std.u64.MAX - 1))
+}
