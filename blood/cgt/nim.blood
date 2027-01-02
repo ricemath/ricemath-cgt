@@ -1,10 +1,49 @@
 namespace ricemath_cgt
 
+// The nim product of `x` (< 2^bits) with `2^(bits - 1)` (`bits` a power of two).
+@overflow(wrap)
+priv fn nim_mul_half(x: u64, bits: u64) -> u64 {
+    if x == 0 || bits == 1 { return x }
+    if bits == 2 {
+        if x == 1 { return 2 }
+        if x == 2 { return 3 }
+        return 1
+    }
+    let h = bits >> 1
+    let mask = (1u64 << h) - 1
+    let x0 = x & mask
+    let x1 = x >> h
+    let p0 = nim_mul_half(x0, h)
+    let p1 = nim_mul_half(x1, h)
+    ((p1 ^ p0) << h) ^ nim_mul_half(p1, h)
+}
+
+// The nim square of `a` (< 2^bits) (`bits` a power of two).
+// In characteristic 2, (a1 * 2^h + a0)^2 = (a1^2 << h) ^ a0^2 ^ (a1^2 (x) 2^(h - 1)).
+@overflow(wrap)
+priv fn nim_square_bits(a: u64, bits: u64) -> u64 {
+    if a <= 1 { return a }
+    if bits == 2 { return a ^ 1 }
+    let h = bits >> 1
+    let mask = (1u64 << h) - 1
+    let a0 = a & mask
+    let a1 = a >> h
+    let lo = nim_square_bits(a0, h)
+    let hi = nim_square_bits(a1, h)
+    (hi << h) ^ lo ^ nim_mul_half(hi, h)
+}
+
 /// The nim product of `a` and `b`, both below `2^bits` (`bits` a power of two).
+@overflow(wrap)
 priv fn nim_mul_bits(a: u64, b: u64, bits: u64) -> u64 {
-    if bits == 1 { return a & b }
     if a == 0 || b == 0 { return 0 }
-    let h = bits / 2
+    if a == 1 { return b }
+    if b == 1 { return a }
+    if bits == 2 {
+        if a == b { return if a == 2 { 3 } else { 2 } }
+        return 1
+    }
+    let h = bits >> 1
     let mask = (1u64 << h) - 1
     let a0 = a & mask
     let a1 = a >> h
@@ -13,7 +52,7 @@ priv fn nim_mul_bits(a: u64, b: u64, bits: u64) -> u64 {
     let lo = nim_mul_bits(a0, b0, h)
     let hi = nim_mul_bits(a1, b1, h)
     let mid = nim_mul_bits(a0 ^ a1, b0 ^ b1, h)
-    ((mid ^ lo) << h) ^ lo ^ nim_mul_bits(hi, 1u64 << (h - 1), h)
+    ((mid ^ lo) << h) ^ lo ^ nim_mul_half(hi, h)
 }
 
 /// Multiplies two nimbers by the nimber rules. The nim product `a (x) b` of two nimbers below `2^64`.
@@ -23,7 +62,7 @@ pub fn nim_product(a: u64, b: u64) -> u64 {
 
 /// The nim square `a (x) a`.
 pub fn nim_square(a: u64) -> u64 {
-    nim_mul_bits(a, a, 64)
+    nim_square_bits(a, 64)
 }
 
 /// The nim power `a^e` (`a^0 = 1`, also for `a = 0`), by square and multiply over the bits of `e`, from the lowest bit.
@@ -35,7 +74,7 @@ pub fn nim_power(a: u64, e: u64) -> u64 {
         if ex & 1 == 1 {
             r = nim_mul_bits(r, base, 64)
         }
-        base = nim_mul_bits(base, base, 64)
+        base = nim_square_bits(base, 64)
         ex = ex >> 1
     }
     r
