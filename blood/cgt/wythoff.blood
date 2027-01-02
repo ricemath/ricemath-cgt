@@ -2,10 +2,10 @@ namespace ricemath_cgt
 
 // floor(5 * square / root), splitting before multiplication to avoid overflow.
 priv fn quotient(square: Wide, root: Wide) -> Option<Wide> {
-    let dr = match wide_divrem(square, root) { .Some(x) => x, .None => return .None }
-    let q5 = match wide_mul_small(dr.0, 5) { .Some(x) => x, .None => return .None }
-    let r5 = match wide_mul_small(dr.1, 5) { .Some(x) => x, .None => return .None }
-    let rq = match wide_divrem(r5, root) { .Some(x) => x, .None => return .None }
+    let dr = wide_divrem(square, root)?
+    let q5 = wide_mul_small(dr.0, 5)?
+    let r5 = wide_mul_small(dr.1, 5)?
+    let rq = wide_divrem(r5, root)?
     wide_add(q5, rq.0)
 }
 
@@ -13,23 +13,23 @@ priv fn quotient(square: Wide, root: Wide) -> Option<Wide> {
 priv fn sqrt_five_square(v: u64) -> Option<Wide> {
     if v == 0 { return .Some(wide_from(0)) }
     let wv = wide_from(v)
-    let square = match wide_mul(wv, wv) { .Some(x) => x, .None => return .None }
-    let root = match wide_mul_small(wv, 3) { .Some(x) => x, .None => return .None }
+    let square = wide_mul(wv, wv)?
+    let root = wide_mul_small(wv, 3)?
     loop {
-        let q = match quotient(square, root) { .Some(x) => x, .None => return .None }
-        let sum = match wide_add(root, q) { .Some(x) => x, .None => return .None }
+        let q = quotient(square, root)?
+        let sum = wide_add(root, q)?
         let next = wide_half(sum)
         if wide_ge(next, root) { break }
         root = next
     }
     loop {
-        let q = match quotient(square, root) { .Some(x) => x, .None => return .None }
+        let q = quotient(square, root)?
         if !wide_lt(q, root) { break }
-        root = match wide_sub(root, wide_from(1)) { .Some(x) => x, .None => return .None }
+        root = wide_sub(root, wide_from(1))?
     }
     loop {
-        let next = match wide_add(root, wide_from(1)) { .Some(x) => x, .None => return .None }
-        let q = match quotient(square, next) { .Some(x) => x, .None => return .None }
+        let next = wide_add(root, wide_from(1))?
+        let q = quotient(square, next)?
         if wide_lt(q, next) { return .Some(root) }
         root = next
     }
@@ -37,12 +37,12 @@ priv fn sqrt_five_square(v: u64) -> Option<Wide> {
 
 // The pair of `wythoff_pair`, or None where Rust gives the overflow error.
 priv fn pair_option(k: u64) -> Option<(u64, u64)> {
-    let root = match sqrt_five_square(k) { .Some(x) => x, .None => return .None }
-    let sum = match wide_add(wide_from(k), root) { .Some(x) => x, .None => return .None }
+    let root = sqrt_five_square(k)?
+    let sum = wide_add(wide_from(k), root)?
     let a = wide_half(sum)
-    let b = match wide_add(a, wide_from(k)) { .Some(x) => x, .None => return .None }
-    let a64 = match wide_to_u64(a) { .Some(x) => x, .None => return .None }
-    let b64 = match wide_to_u64(b) { .Some(x) => x, .None => return .None }
+    let b = wide_add(a, wide_from(k))?
+    let a64 = wide_to_u64(a)?
+    let b64 = wide_to_u64(b)?
     .Some((a64, b64))
 }
 
@@ -109,13 +109,13 @@ pub fn wythoff_winning_move(a: u64, b: u64) -> Option<(u64, u64)> {
     let diff = if a < b { b - a } else { a - b }
     best = consider_pair(a, b, diff, best)
     for v in [a, b] {
-        let root = match sqrt_five_square(v) { .Some(x) => x, .None => return .None }
+        let root = sqrt_five_square(v)?
         let wide = wide_from(v)
-        let lower = match wide_sub(root, wide) { .Some(x) => wide_half(x), .None => return .None }
-        let triple = match wide_mul_small(wide, 3) { .Some(x) => x, .None => return .None }
-        let upper = match wide_sub(triple, root) { .Some(x) => wide_half(x), .None => return .None }
+        let lower = wide_half(wide_sub(root, wide)?)
+        let triple = wide_mul_small(wide, 3)?
+        let upper = wide_half(wide_sub(triple, root)?)
         for estimate in [lower, upper] {
-            let j = match wide_to_u64(estimate) { .Some(x) => x, .None => return .None }
+            let j = wide_to_u64(estimate)?
             let lo = if j > 3 { j - 3 } else { 0 }
             let hi = if j > std.u64.MAX - 3 { std.u64.MAX } else { j + 3 }
             let k = lo

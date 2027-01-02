@@ -2,12 +2,12 @@ namespace ricemath_cgt
 
 // The digits of an octal code `0.d1d2...`, or the error of the Rust function.
 priv fn parse_code(code: str) -> Vec<u8> fails { Error } {
-    let chars: Vec<u8> = std.bytes.of_str(code)
+    let chars: [u8] = code
     // The prefix `0.` is the character codes 48 and 46.
     if chars.len() < 2 || chars[0] != 48 || chars[1] != 46 {
         fail invalid("code", "expected prefix 0.")
     }
-    let digits: Vec<u8> = Vec.new()
+    let digits: Vec<u8> = Vec.with_capacity<u8>(chars.len() - 2)
     let ok = true
     for i in 2..chars.len() {
         let c = chars[i]
@@ -49,7 +49,7 @@ priv fn trailing_ones(bits: u64) -> u64 {
 }
 
 priv fn fill_grundy(initial: u8, digits: [u8], mut out: [u32]) -> () fails { Error } {
-    let seen: Vec<u64> = Vec.new()
+    let seen: Vec<u64> = Vec.with_capacity<u64>(128)
     for _ in 0..128 { seen.push(0u64) }
     for n in 0..out.len() {
         for w in 0..128 { seen[w] = 0 }
@@ -111,7 +111,7 @@ pub fn octal_period(code: str, mut out: [u32]) -> Option<(u64, u64)> fails { Err
 ///
 /// Errors: `Error.InvalidInput` named `code` for a bad code. `Error.NoValue` as `octal_grundy`.
 pub fn hex_grundy(code: str, mut out: [u32]) -> () fails { Error } {
-    let chars: Vec<u8> = std.bytes.of_str(code)
+    let chars: [u8] = code
     let dot: u64 = 0
     let has_dot = false
     for i in 0..chars.len() {
@@ -132,7 +132,7 @@ pub fn hex_grundy(code: str, mut out: [u32]) -> () fails { Error } {
         fail invalid("code", "expected initial digit 0, 4, 8 or c")
     }
     let count = chars.len() - dot - 1
-    let digits: Vec<u8> = Vec.new()
+    let digits: Vec<u8> = Vec.with_capacity<u8>(count)
     let ok = true
     for i in (dot + 1)..chars.len() {
         let c = chars[i]

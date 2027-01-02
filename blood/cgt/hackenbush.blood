@@ -51,7 +51,7 @@ priv fn check_parents(parent: [u32]) -> () fails { Error } {
 /// above its vertex. `Error.NoValue` on overflow.
 pub fn green_tree_value(parent: [u32]) -> u64 fails { Error } {
     check_parents(parent)?
-    let val: Vec<u64> = Vec.new()
+    let val: Vec<u64> = Vec.with_capacity<u64>(257)
     for _ in 0..257 { val.push(0u64) }
     let k = parent.len()
     while k >= 1 {
@@ -140,12 +140,12 @@ pub fn green_graph_value(edges: [(u32, u32)]) -> u64 fails { Error } {
     if bad {
         fail invalid("edges", "at most 256 edges with vertex labels at most 256")
     }
-    let nodes: Vec<GraphVertex> = Vec.new()
+    let nodes: Vec<GraphVertex> = Vec.with_capacity<GraphVertex>(257)
     for _ in 0..257 { nodes.push(no_vertex()) }
-    let bridges: Vec<bool> = Vec.new()
+    let bridges: Vec<bool> = Vec.with_capacity<bool>(256)
     for _ in 0..256 { bridges.push(false) }
     graph_bridges(edges, mut nodes, mut bridges)
-    let classes: Vec<u64> = Vec.new()
+    let classes: Vec<u64> = Vec.with_capacity<u64>(257)
     for i in 0..257 { classes.push(i) }
     for i in 0..edges.len() {
         let u = edges[i].0.to_u64()
@@ -156,7 +156,7 @@ pub fn green_graph_value(edges: [(u32, u32)]) -> u64 fails { Error } {
             classes[a] = b
         }
     }
-    let values: Vec<u64> = Vec.new()
+    let values: Vec<u64> = Vec.with_capacity<u64>(257)
     for _ in 0..257 { values.push(0u64) }
     for i in 0..edges.len() {
         let u = edges[i].0.to_u64()
