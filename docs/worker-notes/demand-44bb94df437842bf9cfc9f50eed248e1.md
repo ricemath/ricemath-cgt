@@ -1,2 +1,3 @@
 Start: read AGENTS.md, check blood/ state, port thermograph.
 Plan: blood/cgt/thermograph.blood using Dyadic from surreal.blood; tests; table lines; check dispatch; changelog.
+thermograph.blood + tests pass (97). Next: table rows in examples/blood_table.rs, check.blood dispatch, cases.blood, changelog.
