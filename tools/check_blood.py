@@ -109,7 +109,9 @@ def native(root: Path) -> int:
     tree = root / "blood"
     version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
     declarations = {
-        "blood/workspace.blood": 'Workspace { members: ["cgt", "check", "example"], toolchain: "0.0.25" }',
+        "blood/workspace.blood": (
+            'Workspace { members: ["cgt", "check", "example"], toolchain: "0.0.25" }'
+        ),
         "blood/cgt/package.blood": (
             f'Package {{ name: "ricemath_cgt", version: "{version}", caps: [] }}'
         ),
@@ -206,30 +208,48 @@ def missing_names(root: Path) -> list[str]:
     """Return the public names of src/ that are in neither blood/cgt/ nor the page line."""
     rust = set()
     for path in sorted((root / "src").glob("*.rs")):
-        rust |= set(re.findall(r"^\s*pub (?:const )?fn ([a-z][a-z0-9_]*)", path.read_text(), re.MULTILINE))
+        found = re.findall(
+            r"^\s*pub (?:const )?fn ([a-z][a-z0-9_]*)", path.read_text(), re.MULTILINE
+        )
+        rust |= set(found)
     blood, ported = set(), []
     for path in sorted((root / "blood/cgt").glob("*.blood")):
         text = path.read_text()
         ported += re.findall(r"^// Not ported: ([A-Za-z_][A-Za-z0-9_.]*)", text, re.MULTILINE)
         if not path.name.endswith("_tests.blood"):
-            blood |= set(re.findall(r"^pub fn (?:[A-Za-z_]\w*\.)?([a-z][a-z0-9_]*)\(",
-                                    uncomment(text), re.MULTILINE))
+            blood |= set(
+                re.findall(
+                    r"^pub fn (?:[A-Za-z_]\w*\.)?([a-z][a-z0-9_]*)\(", uncomment(text), re.MULTILINE
+                )
+            )
     page = (root / "blood/README.md").read_text()
     line = set()
     for found in re.findall(r"^Not in this language:(.*)$", page, re.MULTILINE):
         line |= words(found)
     lost = sorted(rust - blood - line)
-    lost += sorted(f"{name} (Not ported, but not on the page line)" for name in ported
-                   if name.split(".")[-1] not in line)
+    lost += sorted(
+        f"{name} (Not ported, but not on the page line)"
+        for name in ported
+        if name.split(".")[-1] not in line
+    )
     return lost
 
 
 def script_faults(path: Path) -> list[str]:
     """Return the linkage words that a gate step must not hold."""
     text = path.read_text()
-    bad = r"\b(?:gcc|clang|cc|ld|ar)\b|(?<![-\w])-l\w|\bLD_LIBRARY_PATH\b|LIBRARY_PATH|libricemath|capi|\.a\b|\.so\b"
-    return sorted({m.group(0) for line in text.splitlines()
-                   if not line.lstrip().startswith("#") for m in re.finditer(bad, line)})
+    bad = (
+        r"\b(?:gcc|clang|cc|ld|ar)\b|(?<![-\w])-l\w|LIBRARY_PATH|libricemath|capi"
+        r"|\.a\b|\.so\b"
+    )
+    return sorted(
+        {
+            m.group(0)
+            for line in text.splitlines()
+            if not line.lstrip().startswith("#")
+            for m in re.finditer(bad, line)
+        }
+    )
 
 
 def require_names(root: Path) -> None:
