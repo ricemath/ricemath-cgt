@@ -17,6 +17,7 @@ use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
 use ricemath_cgt::octal::{hex_grundy, octal_grundy, octal_period};
+use ricemath_cgt::thermograph::{Thermograph, thermograph, thermograph_of_number};
 use ricemath_cgt::surreal::{
     birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
 };
@@ -832,6 +833,120 @@ fn case_nim_inverse_128(out: &mut String, kinds: &mut Vec<String>) {
     }
 }
 
+// Games in the notation of the fixture file: a number `m/2^k`, or `{L,L|R,R}` with games inside.
+const NUMBERS: &[&str] = &[
+    "0",
+    "1",
+    "-1",
+    "5",
+    "-17",
+    "1/2",
+    "-1/2",
+    "3/4",
+    "-5/8",
+    "1/4611686018427387904",
+    "9223372036854775807",
+];
+
+const GAMES: &[&str] = &[
+    "{1|-1}",
+    "{2|-1}",
+    "{0|0}",
+    "{0|{0|0}}",
+    "{{0|0}|1}",
+    "{3|1}",
+    "{{3|1}|-2}",
+    "{{2|0}|{0|-2}}",
+    "{4,{3|1}|{-1|-2},0}",
+    "{3/4|-1/8}",
+    "{1|1}",
+    "{1/2|1/2}",
+    "{{4|2}|{-2|-4}}",
+    "{10|{2|-6}}",
+    "{{5|3},{4|1}|{0|-3},-2}",
+];
+
+const BAD_GAMES: &[&str] = &["{-5|5}", "{|5}", "{5|}", "{|}"];
+
+fn split_top(s: &str, sep: char) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let (mut depth, mut start) = (0_i32, 0_usize);
+    for (i, c) in s.char_indices() {
+        if c == '{' {
+            depth += 1;
+        } else if c == '}' {
+            depth -= 1;
+        } else if c == sep && depth == 0 {
+            parts.push(s.get(start..i).unwrap_or(""));
+            start = i + 1;
+        }
+    }
+    parts.push(s.get(start..).unwrap_or(""));
+    parts
+}
+
+fn options(s: &str) -> Result<Vec<Thermograph>, Error> {
+    if s.is_empty() {
+        return Ok(Vec::new());
+    }
+    split_top(s, ',').into_iter().map(game).collect()
+}
+
+fn game(s: &str) -> Result<Thermograph, Error> {
+    let Some(inner) = s.strip_prefix('{').and_then(|t| t.strip_suffix('}')) else {
+        return thermograph_of_number(dy(s));
+    };
+    let sides = split_top(inner, '|');
+    let left = options(sides.first().copied().unwrap_or(""))?;
+    let right = options(sides.get(1).copied().unwrap_or(""))?;
+    thermograph(&left, &right)
+}
+
+fn wall_text(w: &[[Dyadic; 2]]) -> String {
+    let parts: Vec<String> = w.iter().map(|p| format!("{}:{}", p[0], p[1])).collect();
+    parts.join(",")
+}
+
+fn thermograph_text(g: &Thermograph) -> String {
+    format!(
+        "{};{};{};{}",
+        g.mast(),
+        g.temperature(),
+        wall_text(g.left_wall()),
+        wall_text(g.right_wall())
+    )
+}
+
+fn case_thermograph_of_number(out: &mut String, kinds: &mut Vec<String>) {
+    for &s in NUMBERS {
+        row(
+            out,
+            "thermograph_of_number",
+            s,
+            &text(thermograph_of_number(dy(s)).map(|g| thermograph_text(&g))),
+            kinds,
+        );
+    }
+}
+
+fn case_thermograph(out: &mut String, kinds: &mut Vec<String>) {
+    for &s in GAMES.iter().chain(BAD_GAMES) {
+        row(out, "thermograph", s, &text(game(s).map(|g| thermograph_text(&g))), kinds);
+    }
+}
+
+fn case_thermograph_accessors(out: &mut String, kinds: &mut Vec<String>) {
+    for &s in GAMES.iter().take(6) {
+        let Ok(g) = game(s) else {
+            continue;
+        };
+        row(out, "mast", s, &g.mast().to_string(), kinds);
+        row(out, "temperature", s, &g.temperature().to_string(), kinds);
+        row(out, "left_wall", s, &wall_text(g.left_wall()), kinds);
+        row(out, "right_wall", s, &wall_text(g.right_wall()), kinds);
+    }
+}
+
 fn main() {
     let mut out = String::new();
     let mut kinds: Vec<String> = Vec::new();
@@ -870,6 +985,9 @@ fn main() {
     case_blue_red_string_value(&mut out, &mut kinds);
     case_green_tree_value(&mut out, &mut kinds);
     case_green_graph_value(&mut out, &mut kinds);
+    case_thermograph_of_number(&mut out, &mut kinds);
+    case_thermograph(&mut out, &mut kinds);
+    case_thermograph_accessors(&mut out, &mut kinds);
     for kind in kinds {
         let name = if kind.starts_with("error:invalid") {
             "InvalidInput"
