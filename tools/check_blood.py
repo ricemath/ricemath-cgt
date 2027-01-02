@@ -110,13 +110,16 @@ def native(root: Path) -> int:
     version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
     declarations = {
         "blood/workspace.blood": (
-            'Workspace { members: ["cgt", "check", "example"], toolchain: "0.0.25" }'
+            'Workspace { members: ["cgt", "check", "example", "bench"], toolchain: "0.0.25" }'
         ),
         "blood/cgt/package.blood": (
             f'Package {{ name: "ricemath_cgt", version: "{version}", caps: [] }}'
         ),
         "blood/check/package.blood": 'Package { name: "check" entry: "check.main" '
         'deps: [Dep { name: "ricemath_cgt" }] caps: [.Env, .Fs, .Stdio] }',
+        "blood/bench/package.blood": (
+            'Package { name: "bench" deps: [Dep { name: "ricemath_cgt" }] caps: [] }'
+        ),
         "blood/example/package.blood": 'Package { name: "example" entry: "example.main" '
         'deps: [Dep { name: "ricemath_cgt" }] caps: [.Stdio] }',
     }
