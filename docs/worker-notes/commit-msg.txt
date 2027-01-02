@@ -1,0 +1,5 @@
+CGT-BLOOD-4-MODULE-DYADIC-1: derive the Blood gate self-test count from the sources
+
+The self-test hard-coded 97 tests; the package declares 100.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
