@@ -1,0 +1,1 @@
+- Port the dyadic module to Blood with tests and comparison-table lines for all 14 functions, and keep the Blood gate step complete for the dyadic module.
