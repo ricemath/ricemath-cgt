@@ -1,0 +1,58 @@
+namespace ricemath_cgt
+
+fn dd(n: i64, e: u32) -> Dyadic fails { Error } {
+    Dyadic.new(n, e)?
+}
+
+test "dyadic new reduces to lowest terms" {
+    assert Dyadic.new(12, 3)? == dd(3, 1)?
+    assert Dyadic.new(0, 9)? == Dyadic.from_int(0)
+    assert Dyadic.new(-8, 2)? == Dyadic.from_int(-2)
+    assert Dyadic.new(2, 63)? == dd(1, 62)?
+    assert Dyadic.is_integer(dd(-8, 2)?)
+    assert !Dyadic.is_integer(dd(1, 1)?)
+}
+
+test "dyadic new exponent above 62 is an error" {
+    let r = try Dyadic.new(1, 63)
+    assert r == Result.Err(Error.InvalidInput { name: "exp", reason: "the denominator in lowest terms is above 2^62" })
+}
+
+test "dyadic accessors and floor" {
+    assert Dyadic.numerator(dd(6, 3)?) == 3
+    assert Dyadic.exponent(dd(6, 3)?) == 2
+    assert Dyadic.exponent(dd(1, 62)?) == 62
+    assert Dyadic.numerator(Dyadic.from_int(std.i64.MIN)) == std.i64.MIN
+    assert Dyadic.floor(dd(-5, 3)?) == -1
+    assert Dyadic.floor(dd(-5, 2)?) == -2
+    assert Dyadic.floor(dd(7, 1)?) == 3
+    assert Dyadic.floor(Dyadic.from_int(std.i64.MIN)) == std.i64.MIN
+}
+
+test "dyadic checked arithmetic" {
+    assert Dyadic.checked_add(dd(3, 2)?, dd(1, 2)?) == Option.Some(Dyadic.from_int(1))
+    assert Dyadic.checked_sub(dd(3, 2)?, dd(7, 3)?) == Option.Some(dd(-1, 3)?)
+    assert Dyadic.checked_neg(dd(5, 1)?) == Option.Some(dd(-5, 1)?)
+    assert Dyadic.checked_half(dd(5, 1)?) == Option.Some(dd(5, 2)?)
+    assert Dyadic.checked_half(dd(1, 62)?) == Option.None
+    assert Dyadic.checked_half(Dyadic.from_int(6)) == Option.Some(Dyadic.from_int(3))
+    assert Dyadic.checked_add(Dyadic.from_int(std.i64.MAX), Dyadic.from_int(1)) == Option.None
+    assert Dyadic.checked_sub(Dyadic.from_int(std.i64.MIN), Dyadic.from_int(1)) == Option.None
+    assert Dyadic.checked_neg(Dyadic.from_int(std.i64.MIN)) == Option.None
+    assert Dyadic.checked_add(dd(std.i64.MAX, 2)?, dd(1, 2)?) == Option.Some(Dyadic.from_int(1 << 61))
+}
+
+test "dyadic try arithmetic" {
+    assert Dyadic.try_add(dd(1, 1)?, dd(1, 1)?)? == Dyadic.from_int(1)
+    assert Dyadic.try_sub(dd(1, 1)?, dd(1, 1)?)? == Dyadic.from_int(0)
+    assert Dyadic.try_neg(dd(1, 1)?)? == dd(-1, 1)?
+    assert Dyadic.try_half(dd(1, 1)?)? == dd(1, 2)?
+}
+
+test "dyadic try arithmetic errors" {
+    let no = Error.NoValue { reason: "the result or an intermediate value does not fit its type" }
+    assert (try Dyadic.try_neg(Dyadic.from_int(std.i64.MIN))) == Result.Err(no.clone())
+    assert (try Dyadic.try_add(Dyadic.from_int(std.i64.MAX), Dyadic.from_int(1))) == Result.Err(no.clone())
+    assert (try Dyadic.try_sub(Dyadic.from_int(std.i64.MIN), Dyadic.from_int(1))) == Result.Err(no.clone())
+    assert (try Dyadic.try_half(dd(1, 62)?)) == Result.Err(no.clone())
+}
