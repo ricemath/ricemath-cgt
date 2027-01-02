@@ -1,0 +1,1 @@
+- Blood: optimized `nim_square_bits`/`nim_mul_half`/`wide_divrem`, removed clones/allocations in `thermograph`/`octal`/`hackenbush`, used `?`/`catch` in `wythoff`/`nimfield`, and published `blood/PERFORMANCE.md`. No public signature changed.
