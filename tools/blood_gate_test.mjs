@@ -27,12 +27,13 @@ try {
     ['blood/cgt/package.blood', (s) => s.replace('caps: []', '')],
     ['blood/cgt/package.blood', (s) => s.replace('caps:', 'deps: [] caps:')],
     ['blood/cgt/package.blood', (s) => s.replace('caps:', 'test_deps: [] caps:')],
-    ...['cgt', 'check'].map((m) => [`blood/${m}/package.blood`, (s) => s.replace('Package {', 'Package { ffi: []')]),
+    ...['cgt', 'check', 'example'].map((m) => [`blood/${m}/package.blood`, (s) => s.replace('Package {', 'Package { ffi: []')]),
     ['blood/workspace.blood', (s) => s.replace(', toolchain: "0.0.25"', '')],
     ['blood/workspace.blood', (s) => s.replace('0.0.25', '0.0.24')],
     ['blood/workspace.blood', (s) => s.replace('"check"', '"other"')],
     ['blood/check/package.blood', (s) => s.replace('.Env, .Fs, .Stdio', '.Stdio')],
     ['blood/cgt/nim.blood', (s) => `${s}\nextern fn foreign()\n`],
+    ['blood/example/example.blood', (s) => `${s}\nextern fn foreign()\n`],
     ['blood/check/check.blood', (s) => `${s}\nextern service foreign\n`],
     ['blood/cgt/nim.blood', (s) => `${s}\nneeds { std.sys.Fs }\n`],
     ...'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ').map((f) => ['blood/cgt/nim_tests.blood', (s) => `${s}\nstd.math.${f} (1)\n`]),
@@ -47,6 +48,19 @@ try {
     ok(result.status !== 0 && `${result.stdout}${result.stderr}`.includes(file), `reject ${file}: ${result.stdout}${result.stderr}`);
     writeFileSync(path, original);
   }
+  // Given a public name of src/ with no twin and no line entry, then the check names it.
+  mkdirSync(join(root, 'src'));
+  writeFileSync(join(root, 'src/x.rs'), 'pub fn nim_product_extra() {}\n');
+  const names = run('python3', ['-I', checker, '--root', root, '--names']);
+  ok(names.status !== 0 && `${names.stdout}${names.stderr}`.includes('nim_product_extra'), `names check: ${names.stdout}${names.stderr}`);
+  const page = join(root, 'blood/README.md'), pageText = readFileSync(page, 'utf8');
+  writeFileSync(page, pageText.replace('Not in this language:', 'Not in this language: nim_product_extra'));
+  ok(run('python3', ['-I', checker, '--root', root, '--names']).status === 0, 'name on the page line passes');
+  writeFileSync(page, pageText);
+  // Given a gate step that links a library, then the check fails.
+  const linked = join(temp, 'linked.sh');
+  writeFileSync(linked, 'gcc -o x y.c -lricemath_cgt_capi\nexport LD_LIBRARY_PATH=target\n');
+  ok(run('python3', ['-I', checker, '--script', linked]).status !== 0, 'linking step fails');
   const source = join(root, 'blood/cgt/nim.blood');
   writeFileSync(source, `${read('blood/cgt/nim.blood')}\n// extern fn std.sys.Fs std.math.sin(1) ffi\n/* extern service /* nested */ std.sys.Fs */\n`);
   ok(check(root).status === 0, 'comment-only markers');
@@ -67,7 +81,11 @@ try {
   const gate = join(temp, 'gate');
   mkdirSync(join(gate, 'tools'), { recursive: true });
   cpSync(join(repo, 'blood'), join(gate, 'blood'), { recursive: true, filter: (p) => !p.split('/').includes('.blood') });
-  for (const name of ['Cargo.toml', '.gitignore', 'tools/check_blood.py', 'tools/gate_scope.py']) writeFileSync(join(gate, name), read(name));
+  for (const name of ['Cargo.toml', '.gitignore', 'tools/check_blood.py', 'tools/gate_scope.py', 'tools/gate.d/80-blood.sh']) {
+    if (name.includes('gate.d')) mkdirSync(join(gate, 'tools/gate.d'), { recursive: true });
+    writeFileSync(join(gate, name), read(name));
+  }
+  cpSync(join(repo, 'src'), join(gate, 'src'), { recursive: true });
   const bin = join(temp, 'bin'); mkdirSync(bin);
   for (const name of ['python3', 'nice']) {
     const found = run('/bin/bash', ['-c', `command -v ${name}`]).stdout.trim();
@@ -90,7 +108,11 @@ case "$1" in
 check) [[ ! -e stale && ! -d .blood ]]; mkdir .blood ;;
 test) echo "\${SUMMARY:-picked=${N} executed=${N} passed=${N} failed=0 skipped=0 refused=0}" ;;
 lint) : ;;
-build) [[ "$2" == check.main && "$3" == -o ]]; printf '%s' '#!/bin/bash
+build) if [[ "$2" == example.main && "$3" == -o ]]; then printf '%s' '#!/bin/bash
+echo "nim product of 5 and 6: 8"
+echo "winning move: heap 0 to size 1"
+echo "error: invalid input a: the nimber 0 has no inverse"
+' > "$4"; chmod +x "$4"; exit 0; fi; [[ "$2" == check.main && "$3" == -o ]]; printf '%s' '#!/bin/bash
 if [[ "$1" == *table.tsv ]]; then echo "compared lines: 1"; exit 0; fi
 case "\${REPLAY_MODE:-reject}:$1" in
 *-accept:*\${REPLAY_MODE%-accept}.tsv) exit 0 ;;

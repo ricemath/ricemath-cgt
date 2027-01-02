@@ -109,12 +109,16 @@ def native(root: Path) -> int:
     tree = root / "blood"
     version = tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
     declarations = {
-        "blood/workspace.blood": 'Workspace { members: ["cgt", "check"], toolchain: "0.0.25" }',
+        "blood/workspace.blood": (
+            'Workspace { members: ["cgt", "check", "example"], toolchain: "0.0.25" }'
+        ),
         "blood/cgt/package.blood": (
             f'Package {{ name: "ricemath_cgt", version: "{version}", caps: [] }}'
         ),
         "blood/check/package.blood": 'Package { name: "check" entry: "check.main" '
         'deps: [Dep { name: "ricemath_cgt" }] caps: [.Env, .Fs, .Stdio] }',
+        "blood/example/package.blood": 'Package { name: "example" entry: "example.main" '
+        'deps: [Dep { name: "ricemath_cgt" }] caps: [.Stdio] }',
     }
     for name, expected in declarations.items():
         path = root / name
@@ -195,6 +199,97 @@ def mutate(table: Path) -> None:
     (table.parent / "bit.tsv").write_text("".join(lines))
 
 
+def words(text: str) -> set[str]:
+    """Return the identifiers of a text."""
+    return set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text))
+
+
+def missing_names(root: Path) -> list[str]:
+    """Return the public names of src/ that are in neither blood/cgt/ nor the page line."""
+    rust = set()
+    for path in sorted((root / "src").glob("*.rs")):
+        found = re.findall(
+            r"^\s*pub (?:const )?fn ([a-z][a-z0-9_]*)", path.read_text(), re.MULTILINE
+        )
+        rust |= set(found)
+    blood, ported = set(), []
+    for path in sorted((root / "blood/cgt").glob("*.blood")):
+        text = path.read_text()
+        ported += re.findall(r"^// Not ported: ([A-Za-z_][A-Za-z0-9_.]*)", text, re.MULTILINE)
+        if not path.name.endswith("_tests.blood"):
+            blood |= set(
+                re.findall(
+                    r"^pub fn (?:[A-Za-z_]\w*\.)?([a-z][a-z0-9_]*)\(", uncomment(text), re.MULTILINE
+                )
+            )
+    page = (root / "blood/README.md").read_text()
+    line = set()
+    for found in re.findall(r"^Not in this language:(.*)$", page, re.MULTILINE):
+        line |= words(found)
+    lost = sorted(rust - blood - line)
+    lost += sorted(
+        f"{name} (Not ported, but not on the page line)"
+        for name in ported
+        if name.split(".")[-1] not in line
+    )
+    return lost
+
+
+def script_faults(path: Path) -> list[str]:
+    """Return the linkage words that a gate step must not hold."""
+    text = path.read_text()
+    bad = (
+        r"\b(?:gcc|clang|cc|ld|ar)\b|(?<![-\w])-l\w|LIBRARY_PATH|libricemath|capi"
+        r"|\.a\b|\.so\b"
+    )
+    return sorted(
+        {
+            m.group(0)
+            for line in text.splitlines()
+            if not line.lstrip().startswith("#")
+            for m in re.finditer(bad, line)
+        }
+    )
+
+
+def require_names(root: Path) -> None:
+    """Fail and name each public name of src/ that is in neither place."""
+    lost = missing_names(root)
+    if lost:
+        msg = "public names of src/ in neither blood/cgt/ nor the line 'Not in this language:': "
+        raise ValueError(msg + ", ".join(lost))
+
+
+def require_unlinked(path: Path) -> None:
+    """Fail when a gate step holds a linker word."""
+    bad = script_faults(path)
+    if bad:
+        msg = f"{path}: the Blood step links a library: {', '.join(bad)}"
+        raise ValueError(msg)
+
+
+def block_after(text: str, marker: str) -> str:
+    """Return the first fenced block after a marker line."""
+    match = re.search(re.escape(marker) + r"\n```[a-z]*\n(.*?)\n```", text, re.DOTALL)
+    if match is None:
+        msg = f"blood/README.md: no block after {marker}"
+        raise ValueError(msg)
+    return match[1]
+
+
+def example(root: Path, actual: Path) -> None:
+    """Require that the page shows the example code and its output."""
+    page = (root / "blood/README.md").read_text()
+    code = (root / "blood/example/example.blood").read_text().rstrip("\n")
+    if block_after(page, "<!-- code of blood/example/example.blood -->") != code:
+        msg = "blood/README.md: the code of the example differs from blood/example/example.blood"
+        raise ValueError(msg)
+    shown = block_after(page, "<!-- expected output of blood/example/example.blood -->")
+    if shown.strip() != actual.read_text().strip() or not shown.strip():
+        msg = "blood/README.md: the output of the example differs from the page"
+        raise ValueError(msg)
+
+
 def main() -> None:
     """Run the requested gate check without reading any stored execution output."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -203,12 +298,21 @@ def main() -> None:
     action.add_argument("--test-count", type=int)
     action.add_argument("--prepare", action="store_true")
     action.add_argument("--mutate", type=Path)
+    action.add_argument("--names", action="store_true")
+    action.add_argument("--example", type=Path)
+    action.add_argument("--script", type=Path)
     args = parser.parse_args()
     try:
         if args.test_count is not None:
             counters(sys.stdin.read(), args.test_count)
         elif args.prepare:
             prepare(args.root)
+        elif args.names:
+            require_names(args.root)
+        elif args.example:
+            example(args.root, args.example)
+        elif args.script:
+            require_unlinked(args.script)
         elif args.mutate:
             mutate(args.mutate)
         else:
