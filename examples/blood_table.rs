@@ -17,10 +17,10 @@ use ricemath_cgt::nimpos::{
     lasker_nim_grundy, lasker_nim_is_p_position, staircase_nim_winning_move,
 };
 use ricemath_cgt::octal::{hex_grundy, octal_grundy, octal_period};
-use ricemath_cgt::thermograph::{Thermograph, thermograph, thermograph_of_number};
 use ricemath_cgt::surreal::{
     birthday, canonical_options, from_sign_expansion, sign_expansion, simplest_between,
 };
+use ricemath_cgt::thermograph::{Thermograph, thermograph, thermograph_of_number};
 use ricemath_cgt::{
     Dyadic, Error, is_wythoff_p_position, misere_nim_is_p_position, moore_nim_is_p_position,
     nim_inverse, nim_power, nim_product, nim_square, nim_winning_move, subtraction_grundy,
@@ -931,7 +931,13 @@ fn case_thermograph_of_number(out: &mut String, kinds: &mut Vec<String>) {
 
 fn case_thermograph(out: &mut String, kinds: &mut Vec<String>) {
     for &s in GAMES.iter().chain(BAD_GAMES) {
-        row(out, "thermograph", s, &text(game(s).map(|g| thermograph_text(&g))), kinds);
+        row(
+            out,
+            "thermograph",
+            s,
+            &text(game(s).map(|g| thermograph_text(&g))),
+            kinds,
+        );
     }
 }
 
