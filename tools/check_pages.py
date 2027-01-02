@@ -25,6 +25,7 @@ _LANGS = [
     ("Swift", BASE + "swift/README.md"),
     ("Visual Basic", BASE + "vb/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
+    ("Blood", BASE + "blood/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 FOOTER = (
@@ -40,7 +41,7 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "java/README.md", "csharp/README.md", "r/README.md", "fortran/README.md",
          "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md",
-         "vb/README.md",
+         "vb/README.md", "blood/README.md",
          "docs/*.md", "docs/pages/*.md"]
 FUNCTIONS = "docs/pages/functions.md"
 # Pages that must name every function of functions.md (a section or a 'Not in this language' line).
