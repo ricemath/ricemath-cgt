@@ -178,6 +178,61 @@ fn show_wide(w: (u64, u64)) -> str {
     s
 }
 
+// The parts of `t` between the separators `sep` (a byte) that are not inside braces.
+fn split_top(t: str, sep: u8) -> Vec<str> {
+    let parts: Vec<str> = Vec.new()
+    let bytes = std.bytes.of_str(t)
+    let depth: i64 = 0
+    let start: u64 = 0
+    for i in 0..bytes.len() {
+        let c = bytes[i]
+        if c == 123 { depth = depth + 1 }
+        if c == 125 { depth = depth - 1 }
+        if c == sep && depth == 0 {
+            parts.push(t[start..i].clone())
+            start = i + 1
+        }
+    }
+    parts.push(t[start..bytes.len()].clone())
+    parts
+}
+
+fn game_options(t: str) -> Vec<ricemath_cgt.Thermograph> fails { ricemath_cgt.Error } {
+    let out: Vec<ricemath_cgt.Thermograph> = Vec.new()
+    if t.is_empty() { return out }
+    for part in split_top(t, 44) { out.push(game(part)?) }
+    out
+}
+
+// A game in the notation of the table: a number, or `{L,L|R,R}` with games inside.
+fn game(t: str) -> ricemath_cgt.Thermograph fails { ricemath_cgt.Error } {
+    if !t.starts_with("{") {
+        let x: Option<ricemath_cgt.Dyadic> = try parse_dyadic(t)
+        return match x {
+            .Some(v) => ricemath_cgt.thermograph_of_number(v)?,
+            .None => fail ricemath_cgt.invalid("game", "not a number"),
+        }
+    }
+    let inner = t[1..t.len() - 1]
+    let sides = split_top(inner, 124)
+    let left = game_options(if sides.len() > 0 { sides[0].clone() } else { "" })?
+    let right = game_options(if sides.len() > 1 { sides[1].clone() } else { "" })?
+    ricemath_cgt.thermograph(left, right)?
+}
+
+fn show_wall(w: [(ricemath_cgt.Dyadic, ricemath_cgt.Dyadic)]) -> str {
+    let s = ""
+    for i in 0..w.len() {
+        if i > 0 { s.push(",") }
+        s.push("${ricemath_cgt.dyadic_text(w[i].0)}:${ricemath_cgt.dyadic_text(w[i].1)}")
+    }
+    s
+}
+
+fn show_thermograph(g: ricemath_cgt.Thermograph) -> str {
+    "${ricemath_cgt.dyadic_text(ricemath_cgt.mast(g))};${ricemath_cgt.dyadic_text(ricemath_cgt.temperature(g))};${show_wall(ricemath_cgt.left_wall(g))};${show_wall(ricemath_cgt.right_wall(g))}"
+}
+
 fn show_result_u64(r: Result<u64, ricemath_cgt.Error>, mut seen: Vec<str>) -> str {
     match r {
         Result.Ok(v) => show_u64(v),
@@ -370,6 +425,32 @@ fn call(name: str, inputs: str, mut seen: Vec<str>) -> str fails { std.Malformed
             Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
         }
     }
+    if name == "thermograph_of_number" {
+        let r = try ricemath_cgt.thermograph_of_number(parse_dyadic(inputs)?)
+        return match r {
+            Result.Ok(g) => show_thermograph(g),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "thermograph" {
+        let r = try game(inputs)
+        return match r {
+            Result.Ok(g) => show_thermograph(g),
+            Result.Err(e) => { seen.push(text_of_error(e)); text_of_error(e) },
+        }
+    }
+    if name == "mast" {
+        return ricemath_cgt.dyadic_text(ricemath_cgt.mast(game(inputs)?))
+    }
+    if name == "temperature" {
+        return ricemath_cgt.dyadic_text(ricemath_cgt.temperature(game(inputs)?))
+    }
+    if name == "left_wall" {
+        return show_wall(ricemath_cgt.left_wall(game(inputs)?))
+    }
+    if name == "right_wall" {
+        return show_wall(ricemath_cgt.right_wall(game(inputs)?))
+    }
     "unknown function"
 }
 
@@ -392,6 +473,8 @@ fn known(name: str) -> bool {
         || name == "nim_discrete_log" || name == "nim_is_primitive"
         || name == "nim_product_128" || name == "nim_square_128"
         || name == "nim_power_128" || name == "nim_inverse_128"
+        || name == "thermograph_of_number" || name == "thermograph" || name == "mast"
+        || name == "temperature" || name == "left_wall" || name == "right_wall"
 }
 
 // Replay the table text. Gives the number of compared lines and the list of problems.
