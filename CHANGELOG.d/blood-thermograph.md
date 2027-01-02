@@ -1,0 +1,1 @@
+- Port the thermograph module to Blood with tests and comparison-table lines, and check nimfield and thermograph in the Blood gate step.
