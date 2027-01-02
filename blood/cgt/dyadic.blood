@@ -1,0 +1,96 @@
+namespace ricemath_cgt
+
+// Port of the 14 public functions of src/dyadic.rs. The type `Dyadic`, its reduction and the
+// signed two-word arithmetic are in surreal.blood and wide.blood. The functions are methods
+// of `Dyadic`: the Rust `Dyadic::new` is `Dyadic.new`, and `x.numerator()` is `Dyadic.numerator(x)`.
+// The Rust traits `Ord`, `Display` and `FromStr` are not among the 14 functions.
+
+/// The largest exponent `k` of a denominator `2^k`.
+pub const DYADIC_MAX_EXP: u32 = 62
+
+/// The exact fraction `num / 2^exp` in lowest terms.
+///
+/// Errors: `Error.InvalidInput` named `exp` when the exponent in lowest terms is above 62.
+pub fn Dyadic.new(num: i64, exp: u32) -> Dyadic fails { Error } {
+    match dy_reduce(sw_from_i64(num), exp) {
+        .Some(d) => d,
+        .None => fail invalid("exp", "the denominator in lowest terms is above 2^62"),
+    }
+}
+
+/// The integer `n` as a dyadic.
+pub fn Dyadic.from_int(n: i64) -> Dyadic {
+    Dyadic { num: n, exp: 0 }
+}
+
+/// The numerator.
+pub fn Dyadic.numerator(x: Dyadic) -> i64 {
+    x.num
+}
+
+/// The exponent `k` of the denominator `2^k`.
+pub fn Dyadic.exponent(x: Dyadic) -> u32 {
+    x.exp
+}
+
+/// True when the value is an integer.
+pub fn Dyadic.is_integer(x: Dyadic) -> bool {
+    x.exp == 0
+}
+
+/// The largest integer at most the value.
+pub fn Dyadic.floor(x: Dyadic) -> i64 {
+    floor_shr(x.num, x.exp)
+}
+
+/// `a + b`, or None when the result does not fit.
+pub fn Dyadic.checked_add(a: Dyadic, b: Dyadic) -> Option<Dyadic> {
+    dy_add(a, b)
+}
+
+/// `a - b`, or None when the result does not fit.
+pub fn Dyadic.checked_sub(a: Dyadic, b: Dyadic) -> Option<Dyadic> {
+    dy_sub(a, b)
+}
+
+/// `-a`, or None for the smallest `i64` integer.
+pub fn Dyadic.checked_neg(a: Dyadic) -> Option<Dyadic> {
+    dy_reduce(sw_neg(sw_from_i64(a.num)), a.exp)
+}
+
+/// `a / 2`, or None when the exponent would pass 62.
+pub fn Dyadic.checked_half(a: Dyadic) -> Option<Dyadic> {
+    dy_half(a)
+}
+
+/// `a + b`. Errors: `Error.NoValue` (`overflow()`) when the result does not fit.
+pub fn Dyadic.try_add(a: Dyadic, b: Dyadic) -> Dyadic fails { Error } {
+    match dy_add(a, b) {
+        .Some(d) => d,
+        .None => fail overflow(),
+    }
+}
+
+/// `a - b`. Errors: `Error.NoValue` (`overflow()`) when the result does not fit.
+pub fn Dyadic.try_sub(a: Dyadic, b: Dyadic) -> Dyadic fails { Error } {
+    match dy_sub(a, b) {
+        .Some(d) => d,
+        .None => fail overflow(),
+    }
+}
+
+/// `-a`. Errors: `Error.NoValue` (`overflow()`) for the smallest `i64` integer.
+pub fn Dyadic.try_neg(a: Dyadic) -> Dyadic fails { Error } {
+    match Dyadic.checked_neg(a) {
+        .Some(d) => d,
+        .None => fail overflow(),
+    }
+}
+
+/// `a / 2`. Errors: `Error.NoValue` (`overflow()`) when the exponent would pass 62.
+pub fn Dyadic.try_half(a: Dyadic) -> Dyadic fails { Error } {
+    match dy_half(a) {
+        .Some(d) => d,
+        .None => fail overflow(),
+    }
+}
